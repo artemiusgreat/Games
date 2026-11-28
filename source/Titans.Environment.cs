@@ -256,4 +256,4 @@ public partial class Titans
   // draw from the same stream start, so a seed edit moves
   // both instead of silently drifting apart.
   private const int ScatterSeed = 0x5EED;
-
+}

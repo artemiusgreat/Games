@@ -264,6 +264,7 @@ public partial class Titans
     }
     this.AddChild(tree);
     this.RegisterTree(tree, pos, scale, totalH);
+  }
   private static bool ScatterFree(Vector2 p, float clearR)
   {
     // The lanes and pads (maps/Arena.cs) are TOURNAMENT test
@@ -411,7 +412,6 @@ public partial class Titans
   private readonly System.Collections.Generic.List<RiderWalker> _fieldRiders = new();
 
 
-}
 
   private void RegisterTree(Node3D tree, Vector3 pos, float scale, float totalH)
   {
@@ -473,3 +473,4 @@ public partial class Titans
   // photo scene's only grass.
 
   }
+}
