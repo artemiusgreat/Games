@@ -254,6 +254,12 @@ public partial class TeamSelectScreen : Control
     TeamRoster.EnsureTourney();
     int sel = TeamRoster.TourneyTeam;
 
+    this.RefreshTeamRows();
+    this.RefreshRiderRows(sel);
+  }
+
+  private void RefreshTeamRows()
+  {
     // ---- teams: uniform rows, each with its own '−' ----
     foreach (var ch in this._teamRows.GetChildren())
     {
@@ -335,6 +341,10 @@ public partial class TeamSelectScreen : Control
             TeamRoster.Tourney.Count >= TeamRoster.MaxTeams));
     this._teamCount.Text = $"{TeamRoster.Tourney.Count} OF {TeamRoster.MaxTeams} TEAMS - at least two teams always stand";
 
+  }
+
+  private void RefreshRiderRows(int sel)
+  {
     // ---- riders of the open team: dropdown per slot ----
     var open = TeamRoster.Tourney[sel];
     this._riderHead.Text = $"Team {sel + 1} riders" + (sel == 0 ? " - Active" : "");
