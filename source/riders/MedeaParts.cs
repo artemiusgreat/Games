@@ -18,7 +18,7 @@ public static class MedeaParts
     // its own object (the head), the left-shoulder
     // block is the missile pod, the shield and its pin
     // ride the left arm, the twin-barrel Cannon is the
-    // right arm, and the legs are Enyo's (hub + toes).
+    // right arm, and the legs are the shared digitigrade set (hub + toes).
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Torso", "Pelvis");
     parts.AddPart(PartId.Head, "HEAD", 45f, byName, "Tower");
     parts.AddPart(PartId.ArmL, "LEFT ARM", 85f, byName, "Shield", "Cylinder");

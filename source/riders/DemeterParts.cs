@@ -13,8 +13,8 @@ public static class DemeterParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Dire Wolf upper body (owner's hand split) on the Enyo
-    // leg rig. Head = cockpit dome split, Pod_L = the left
+    // Dire Wolf upper body (owner's hand split) on the shared
+    // digitigrade leg rig. Head = cockpit dome split, Pod_L = the left
     // shoulder rack split (bands measured on the mesh).
     parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
     {

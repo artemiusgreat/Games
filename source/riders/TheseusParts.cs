@@ -13,7 +13,7 @@ public static class TheseusParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Hauptmann upper body (owner's hand split) on the Enyo
+    // Hauptmann upper body (owner's hand split) on the shared digitigrade
     // leg rig. Head = cockpit prow split; the sculpt's LRM
     // rack sits on the RIGHT shoulder (bands measured).
     parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]

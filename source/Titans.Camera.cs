@@ -447,7 +447,7 @@ public partial class Titans
     else if (this._camMode == CamMode.PhotoGround)
     {
       // Ground level by the hand-placed trees, looking across
-      // the road at the Enyo.
+      // the road at the enemy.
       var tp = new Vector3(PhotoGroundX, Main.HeightAt(PhotoGroundX, PhotoGroundSampleZ) + PhotoGroundEyeHeight, PhotoGroundZ);
       this._cam.GlobalPosition = tp;
       this._cam.LookAt(this._player.RootPos + Vector3.Up * PhotoGroundLookHeight, Vector3.Up);

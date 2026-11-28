@@ -344,7 +344,7 @@ public static class FlowUi
     var probe = NavHeading("", RiderSelectorFontSize, Gold, HorizontalAlignment.Center);
     var font = probe.GetThemeFont("font");
     float w = 0f;
-    foreach (var s in RiderSpecs.All)
+    foreach (var s in RiderSpecs.AvailableRiders)
     {
       var t = $"{NameCase(s.Name)} - {s.Tonnage:F0}T - {NameCase(s.ClassLabel)} - Active";
       w = Mathf.Max(w, font.GetStringSize(t, HorizontalAlignment.Left, -1f, RiderSelectorFontSize).X);

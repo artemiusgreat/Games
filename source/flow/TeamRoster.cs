@@ -33,7 +33,7 @@ public static class TeamRoster
   {
     if (Story.Count == 0)
     {
-      Story.Add(Make(RiderSpecs.Enyo));
+      Story.Add(Make(RiderSpecs.AvailableRiders[0]));
     }
 
     if (StorySlot < 0 || StorySlot >= Story.Count)
@@ -66,14 +66,14 @@ public static class TeamRoster
   {
     if (Tourney.Count == 0)
     {
-      Tourney.Add(new List<TeamMember> { Make(RiderSpecs.Enyo) });
+      Tourney.Add(new List<TeamMember> { Make(RiderSpecs.AvailableRiders[0]) });
       Tourney.Add(new List<TeamMember> { Make(RiderSpecs.Hector) });
     }
     foreach (var t in Tourney)
     {
       if (t.Count == 0)
       {
-        t.Add(Make(RiderSpecs.Enyo));
+        t.Add(Make(RiderSpecs.AvailableRiders[0]));
       }
     }
 

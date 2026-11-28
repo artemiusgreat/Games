@@ -101,10 +101,10 @@ public partial class Titans
     switch (this._standTestStage)
     {
       case StandTestStage.FirstSwap:
-        if (this._standTestFrames > StandFirstSwapFrame) { this.SetRiderSelection(RiderId.Hector, RiderId.Enyo); this._standTestStage = StandTestStage.SecondSwap; }
+        if (this._standTestFrames > StandFirstSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this._standTestStage = StandTestStage.SecondSwap; }
         break;
       case StandTestStage.SecondSwap:
-        if (this._standTestFrames > StandSecondSwapFrame) { this.SetRiderSelection(RiderId.Enyo, RiderId.Hector); this._standTestStage = StandTestStage.Deploy; }
+        if (this._standTestFrames > StandSecondSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id); this._standTestStage = StandTestStage.Deploy; }
         break;
       case StandTestStage.Deploy:
         if (this._standTestFrames > StandDeployFrame)
@@ -167,7 +167,7 @@ public partial class Titans
   private const float CaptureOrbitRate = 0.85f;  // rad/s the captures phase orbits the legs at
   private const float CaptureProofPitch = 0.18f; // the closing proof frame's torso pitch
   private const float FlatsFoeX = 60f;           // the flats trio's third rider, parked off the lane
-  private const float LabExpectedEnyoWeaponWeight = 72f; // the Enyo default loadout's total weapon tonnage
+  private const float LabExpectedDefaultWeaponWeight = 72f; // the default rider's default loadout total weapon tonnage
   private const float StompTreeX = 6f;
   private const float StompTreeZ = 16f;
   private const float StompPlayerStartZ = 27f;
@@ -247,7 +247,7 @@ public partial class Titans
           // RiderLab rules, exercised on the pure data layer:
           // weight cap and slot type must both refuse.
           var lab = new LoadoutState();
-          var spec = RiderSpecs.Enyo;
+          var spec = RiderSpecs.AvailableRiders[0];
           var cap = lab.Check(spec, PartId.Torso, WeaponCatalog.HeavyCannon);
           if (cap == null || !cap.Contains("weighs"))
           { Dbg.Err($"DUEL FAIL: lab weight cap not enforced ({cap})"); this.GetTree().Quit(1); return; }
@@ -256,12 +256,12 @@ public partial class Titans
           if (lab.TryAssign(spec, PartId.ArmR, WeaponCatalog.LargeLaser) != null
               || lab.TryAssign(spec, PartId.PodL, WeaponCatalog.Lrm) != null)
           { Dbg.Err("DUEL FAIL: lab legal fits refused"); this.GetTree().Quit(1); return; }
-          if (Mathf.Abs(LoadoutState.DefaultFor(RiderSpecs.Enyo).TotalWeaponWeight - LabExpectedEnyoWeaponWeight) > LabTonnageTolerance)
+          if (Mathf.Abs(LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]).TotalWeaponWeight - LabExpectedDefaultWeaponWeight) > LabTonnageTolerance)
           { Dbg.Err("DUEL FAIL: default fit tonnage != 72t"); this.GetTree().Quit(1); return; }
           Dbg.Print("LABTEST PASS slot type + 13t chest cap enforced (HC refused on weight, AC refused on the mirrored energy arm), legal fits accepted, default fit = 72t (every slot filled)");
           // Capacity rule (owner, MW4 model): every chassis'
           // slot caps sum to exactly its tonnage.
-          foreach (var sp in RiderSpecs.All)
+          foreach (var sp in RiderSpecs.AvailableRiders)
           {
             float sum = 0f; foreach (var sl in sp.Slots)
             {
@@ -290,15 +290,15 @@ public partial class Titans
           // Distribution (owner): heavier riders carry MORE
           // hardpoints, so their firepower survives losing
           // a single mount.
-          if (RiderSpecs.Hector.Slots.Length < RiderSpecs.Enyo.Slots.Length)
-          { Dbg.Err("DUEL FAIL: the 100t Hector must carry at least as many hardpoints as the 75t Enyo"); this.GetTree().Quit(1); return; }
-          Dbg.Print($"LABTEST DISTRIBUTION PASS hardpoints: Enyo {RiderSpecs.Enyo.Slots.Length}, Hector {RiderSpecs.Hector.Slots.Length} (tied since Enyo's three-type chest mount; Hector's mounts are the roster's largest - 30t gun, 28t pod)");
+          if (RiderSpecs.AvailableRiders[1].Slots.Length < RiderSpecs.AvailableRiders[0].Slots.Length)
+          { Dbg.Err($"DUEL FAIL: the {RiderSpecs.AvailableRiders[1].Tonnage:F0}t {RiderSpecs.AvailableRiders[1].Name} must carry at least as many hardpoints as the {RiderSpecs.AvailableRiders[0].Tonnage:F0}t {RiderSpecs.AvailableRiders[0].Name}"); this.GetTree().Quit(1); return; }
+          Dbg.Print($"LABTEST DISTRIBUTION PASS hardpoints: {RiderSpecs.AvailableRiders[0].Name} {RiderSpecs.AvailableRiders[0].Slots.Length}, {RiderSpecs.AvailableRiders[1].Name} {RiderSpecs.AvailableRiders[1].Slots.Length} (tied since {RiderSpecs.AvailableRiders[0].Name}'s three-type chest mount; {RiderSpecs.AvailableRiders[1].Name}'s mounts are the roster's largest)");
           // Rider selection (round 22): swap both chassis and
           // verify the duel follows - parts layout, pools
           // and equipped defs all follow the spec.
-          this.SetRiderSelection(RiderId.Hector, RiderId.Enyo);
-          if (this._playerSpec.Id != RiderId.Hector || this._enemySpec.Id != RiderId.Enyo
-              || this._hpPlayer != RiderSpecs.Hector.MaxHp || this._hpEnemy != RiderSpecs.Enyo.MaxHp
+          this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
+          if (this._playerSpec.Id != RiderSpecs.AvailableRiders[1].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[0].Id
+              || this._hpPlayer != RiderSpecs.AvailableRiders[1].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[0].MaxHp
               || this._defBallistic?.Id != WeaponId.HeavyCannon
               || !this._partsEnemy.Alive(PartId.PodL))
           { Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id})"); this.GetTree().Quit(1); return; }
@@ -318,9 +318,9 @@ public partial class Titans
           this._selHoldT += delta;
           if (this._selHoldT > SelHoldSeconds)
           {
-            this.SetRiderSelection(RiderId.Enyo, RiderId.Hector);
-            if (this._playerSpec.Id != RiderId.Enyo || this._enemySpec.Id != RiderId.Hector
-                || this._hpPlayer != RiderSpecs.Enyo.MaxHp || this._hpEnemy != RiderSpecs.Hector.MaxHp || this._defEnergy?.Id != WeaponId.LargeLaser)
+            this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id);
+            if (this._playerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[1].Id
+                || this._hpPlayer != RiderSpecs.AvailableRiders[0].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[1].MaxHp || this._defEnergy?.Id != WeaponId.LargeLaser)
             { Dbg.Err("DUEL FAIL: rider selection restore wrong"); this.GetTree().Quit(1); return; }
             this._selStage = SelectionStage.Restored;
             Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults restored");
@@ -938,7 +938,7 @@ public partial class Titans
       // mesh (no volumes of its own), the case that
       // salvoed into its own feet (owner, 2026-11-23).
       if (EnvVars.IsSet(EnvVars.Hector))
-      { this.SetRiderSelection(RiderId.Hector, RiderId.Enyo); this.ApplyLoadout(); }
+      { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this.ApplyLoadout(); }
       this.LrmStage(LrmCase.FlatControl);
       return;
     }
@@ -1302,7 +1302,7 @@ public partial class Titans
   // centre line's origin is the rider's TORSO BONE - if a
   // rig parks that bone off the body's centre axis, the
   // "centre" line is off-centre for that rider only (the
-  // hill probe's Enyo measures clean). This probe swaps
+  // hill probe's default rider measures clean). This probe swaps
   // every chassis into the player seat and prints the
   // torso bone's offset in rider-local space (lateral /
   // forward / height above the root), plus each fitted
@@ -1321,14 +1321,14 @@ public partial class Titans
 
     this._boneT = 0f;
     this._boneIdx++;
-    if (this._boneIdx >= RiderSpecs.All.Length)
+    if (this._boneIdx >= RiderSpecs.AvailableRiders.Length)
     {
       Dbg.Print("BONEPROBE DONE");
       this.GetTree().Quit(0);
       return;
     }
-    var spec = RiderSpecs.All[this._boneIdx];
-    this.SetRiderSelection(spec.Id, RiderId.Enyo);
+    var spec = RiderSpecs.AvailableRiders[this._boneIdx];
+    this.SetRiderSelection(spec.Id, RiderSpecs.AvailableRiders[0].Id);
     // Bone census (owner, 2026-11-25): logic names bones
     // generically (Bones constants) - EVERY rider must
     // define every one of them, or the generic code is
@@ -1403,7 +1403,7 @@ public partial class Titans
       var s1 = home + new Vector3(BpMate1OffsetX, 0f, 0f); s1.Y = Main.HeightAt(s1.X, s1.Z);
       var s2 = home + new Vector3(BpMate2OffsetX, 0f, 0f); s2.Y = Main.HeightAt(s2.X, s2.Z);
       this._bpMate1 = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "BP1", 60, 0, s1, 0f, "BPMate1");
-      this._bpMate2 = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Enyo)), Roles.AllyPrefix + "BP2", 61, 0, s2, 0f, "BPMate2");
+      this._bpMate2 = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[0]), Roles.AllyPrefix + "BP2", 61, 0, s2, 0f, "BPMate2");
       this._allies.Add(this._bpMate1); this._allies.Add(this._bpMate2);
       var living = this.CompanionList().FindAll(a => !a.Dead);
       Dbg.Print($"BINDPROBE staged: companions={living.Count} first={(living.Count > 0 ? living[0].Spec.Name : "-")}");
@@ -1774,7 +1774,7 @@ public partial class Titans
     this._dbT += dt;
     if (this._dbPhase == DebrisPhase.FindSlope && this._dbT > DbStageSeconds)
     {
-      this.SetRiderSelection(RiderId.Hector, RiderId.Enyo); this.ApplyLoadout();
+      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this.ApplyLoadout();
       this._camMode = CamMode.Chase;
       // Find the steepest ground on the map (the pad
       // fan only found flattened site ground, ~12 deg -
@@ -1857,7 +1857,7 @@ public partial class Titans
       // Stage a rider whose rack HAS a PPC (the mission
       // default player's longest energy reach is the Large
       // Laser's 750 - staging his lane proved nothing).
-      this.SetRiderSelection(RiderId.Hector, RiderId.Enyo); this.ApplyLoadout();
+      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this.ApplyLoadout();
       float rackMax = 0f; foreach (var g in this._gunsEnergy)
       {
         rackMax = Mathf.Max(rackMax, g.Def.Range);
@@ -1999,7 +1999,7 @@ public partial class Titans
       this._pointBest = PointBestUnmeasured;
       this._pointBestPitch = 0f;
       this._pointT = 0f;
-      Dbg.Print($"POINTTEST staged {(this._pointHector ? RiderId.Hector : RiderId.Enyo)} r={r:F0} labOpen={this._labOpen} camMode={this._camMode} frozen={this._frozen} playerSpec={this._playerSpec.Id}");
+      Dbg.Print($"POINTTEST staged {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this._labOpen} camMode={this._camMode} frozen={this._frozen} playerSpec={this._playerSpec.Id}");
       return;
     }
     if (this._pointStage >= 0)
@@ -2040,7 +2040,7 @@ public partial class Titans
       {
         int idx = this._pointStage;
         float r = this.ActivePointRanges[idx];
-        Dbg.Print($"POINTTEST {(this._pointHector ? RiderId.Hector : RiderId.Enyo)} stand r={r:F0} bestCenterMiss={this._pointBest:F0}px at pitch {this._pointBestPitch:F2} " +
+        Dbg.Print($"POINTTEST {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0} bestCenterMiss={this._pointBest:F0}px at pitch {this._pointBestPitch:F2} " +
             (this._pointBest <= PointReachableTolerance ? "REACHABLE" : "UNREACHABLE - the crosshair never lands on the hilltop chest"));
         this._pointNext = idx + 1;
         this._pointStage = PointStageNone;
@@ -2370,7 +2370,7 @@ public partial class Titans
   private enum BrakeStage { NotStarted = -1, Accelerate, Stopping }
   // Brake subjects in order: a light chassis, then the heavy
   // one whose spec Accel used to glide 5+ seconds.
-  private static readonly RiderId[] BrakeSubjects = { RiderId.Enyo, RiderId.Hector };
+  private static readonly RiderId[] BrakeSubjects = { RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id };
   private int _brakeSubject;
   private const float ParkedEnemyZ = -100f; // where idle fixtures park the enemy, off every lane
   private const float BrakeRunSpeed = 12.6f;
@@ -2605,15 +2605,15 @@ public partial class Titans
     this.GetTree().Quit(1);
   }
 
-  // The seeded bracket: team 1 = Enyo (driven) + Demeter,
-  // team 2 = Hector (enemy seat) + Prometheus (foe seat),
-  // team 3 = Medea (hostile NPC record).
+  // The seeded bracket, by AvailableRiders index: team 1 = [0] (driven) + [4],
+  // team 2 = [1] (enemy seat) + [2] (foe seat),
+  // team 3 = [3] (hostile NPC record).
   private void SeedBracketTest()
   {
     TeamRoster.Tourney.Clear();
-    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Enyo), TeamRoster.Make(RiderSpecs.Demeter) });
-    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Hector), TeamRoster.Make(RiderSpecs.Prometheus) });
-    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Medea) });
+    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[0]), TeamRoster.Make(RiderSpecs.AvailableRiders[4]) });
+    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[1]), TeamRoster.Make(RiderSpecs.AvailableRiders[2]) });
+    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[3]) });
     TeamRoster.TourneyTeam = 0;
   }
 
@@ -2625,7 +2625,7 @@ public partial class Titans
     {
       this._bracketStaged = true;
       if (!this._bracketActive) { this.BracketFail("bracket not active"); return; }
-      if (this._playerSpec.Id != RiderId.Enyo || this._enemySpec.Id != RiderId.Hector)
+      if (this._playerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[1].Id)
       { this.BracketFail($"seats wrong: player={this._playerSpec.Id} enemy={this._enemySpec.Id}"); return; }
       if (this._foe == null || this._foe.Spec.Id != RiderId.Prometheus)
       { this.BracketFail($"foe seat should host Prometheus, got {this._foe?.Spec.Id.ToString() ?? "none"}"); return; }
@@ -2907,21 +2907,21 @@ public partial class Titans
   // BEHAVIOUR - damage, routing, reactions, salvo counts -
   // on single fits: one energy arm, one ballistic arm, two
   // missile pods. Since the owner's mirrored-symmetry
-  // ruling, no shipped rider has that layout (Enyo, the
-  // suites' original body, now mirrors energy on both
+  // ruling, no shipped rider has that layout (the
+  // suites' original body now mirrors energy on both
   // arms), so the suites fit their range loadout on this
-  // harness-only spec: Enyo's body numbers with the legacy
-  // slot layout. It is not in RiderSpecs.All and never
+  // harness-only spec: the default rider's body numbers with the legacy
+  // slot layout. It is not in RiderSpecs.AvailableRiders and never
   // reaches the game; loadout legality on the shipped
   // riders is asserted by LABTEST and the duel suite on
   // the real specs and real defaults.
   private static readonly RiderSpec RangeFixtureSpec = new()
   {
-    Id = RiderId.Enyo,
+    Id = RiderSpecs.AvailableRiders[0].Id,
     Name = "RANGE FIXTURE",
     Tonnage = 75f,
     JumpCapable = true,
-    ModelPath = Paths.EnyoModel,
+    ModelPath = RiderSpecs.AvailableRiders[0].ModelPath,
     MaxHp = 260f,
     Height = 13f,
     Radius = 2.0f,
@@ -4601,7 +4601,7 @@ public partial class Titans
 
   // --range-test: per-weapon Range enforcement (owner's rule:
   // a weapon reaches its catalog Range and no further), staged
-  // in the Mission world against the stock Enyo loadout with
+  // in the Mission world against the stock default loadout with
   // the Sarna MW4 ranges (Large Laser 600, Autocannon 600,
   // LRM 1000):
   //   A: laser at the enemy 1074u away - no damage (600 < 1074)
@@ -5665,7 +5665,7 @@ public partial class Titans
     this._bsT += dt;
     if (this._bsPhase == BeamPhase.Stage && this._bsT > BsStageSeconds)
     {
-      this.SetRiderSelection(RiderId.Hector, RiderId.Enyo);
+      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
       if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
       this._labOpen = false;

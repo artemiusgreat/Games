@@ -4,7 +4,7 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Enyo: breakable-part layout - which meshes form which
+// Breakable-part layout for this rider - which meshes form which
 // part, the torso carve regions and the per-part HP. One file
 // per rider (owner, 2026-11-27), structured like the maps;
 // RiderParts keeps only the shared part machinery and calls
