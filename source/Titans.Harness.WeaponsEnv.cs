@@ -241,6 +241,7 @@ public partial class Titans
     // TERRAIN convergence - the same search a player
     // does when he turns toward a slope. Round 27:
     this.WpnFarHillHunt();
+  }
 
 
   private void WpnReturnFire(float dt)
@@ -306,7 +307,6 @@ public partial class Titans
     }
   }
 
-}
 
   private void WpnFarHillHunt()
   {
