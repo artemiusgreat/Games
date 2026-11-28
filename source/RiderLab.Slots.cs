@@ -137,7 +137,6 @@ public partial class RiderLab : Control
     }
   }
 
-}
 
   private VBoxContainer BuildSidebarFrame(HBoxContainer mid)
   {
