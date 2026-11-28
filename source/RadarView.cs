@@ -214,28 +214,7 @@ public partial class RadarView : Control
     // the relief tracks and rotates with the scope.
     if (this.Player != null)
     {
-      this.HeightTex ??= BuildHeightTexture();
-      // Per-triangle draws: a single fan polygon with a
-      // centre vertex does NOT triangulate reliably in
-      // Godot (only one wedge of it rendered - the layer
-      // was effectively invisible in play, 2026-11-20).
-      // Triangles always rasterize.
-      const int SEG = HeightFanSegments;
-      var tint = HeightTintColor;
-      var pw = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);
-      var uvC = WorldUv(pw);
-      for (int k = 0; k < SEG; k++)
-      {
-        float a0 = (float)k / SEG * Mathf.Tau;
-        float a1 = (float)(k + 1) / SEG * Mathf.Tau;
-        var d0 = new Vector2(Mathf.Sin(a0), -Mathf.Cos(a0)); // 0 = ahead (up)
-        var d1 = new Vector2(Mathf.Sin(a1), -Mathf.Cos(a1));
-        this.DrawPolygon(
-                    new[] { c, c + d0 * half, c + d1 * half },
-                    new[] { tint, tint, tint },
-                    new[] { uvC, WorldUv(pw + this.ScopeToWorld(d0 * this.Range)), WorldUv(pw + this.ScopeToWorld(d1 * this.Range)) },
-                    this.HeightTex);
-      }
+      this.DrawHeightmapUnderlay(c, half);
     }
 
     // Grid clipped to the circle: each line is drawn only
@@ -330,5 +309,31 @@ public partial class RadarView : Control
             c + new Vector2(-5f, 6f)
         };
     this.DrawPolygon(pts, new[] { FriendlyColor });
+  }
+
+  private void DrawHeightmapUnderlay(Vector2 c, float half)
+  {
+    this.HeightTex ??= BuildHeightTexture();
+    // Per-triangle draws: a single fan polygon with a
+    // centre vertex does NOT triangulate reliably in
+    // Godot (only one wedge of it rendered - the layer
+    // was effectively invisible in play, 2026-11-20).
+    // Triangles always rasterize.
+    const int SEG = HeightFanSegments;
+    var tint = HeightTintColor;
+    var pw = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);
+    var uvC = WorldUv(pw);
+    for (int k = 0; k < SEG; k++)
+    {
+      float a0 = (float)k / SEG * Mathf.Tau;
+      float a1 = (float)(k + 1) / SEG * Mathf.Tau;
+      var d0 = new Vector2(Mathf.Sin(a0), -Mathf.Cos(a0)); // 0 = ahead (up)
+      var d1 = new Vector2(Mathf.Sin(a1), -Mathf.Cos(a1));
+      this.DrawPolygon(
+                  new[] { c, c + d0 * half, c + d1 * half },
+                  new[] { tint, tint, tint },
+                  new[] { uvC, WorldUv(pw + this.ScopeToWorld(d0 * this.Range)), WorldUv(pw + this.ScopeToWorld(d1 * this.Range)) },
+                  this.HeightTex);
+    }
   }
 }

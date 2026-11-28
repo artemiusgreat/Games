@@ -234,6 +234,18 @@ public partial class RiderLab : Control
       else if (this.Loadout.JumpJets) { jetsText = "Fitted - hold Space in the duel to fly"; }
       this._jetsLine.Text = jetsText;
     }
+    this.RefreshSlotPanels();
+    this._paperdoll?.Layout();
+    if (this._tonnage != null)
+    {
+      this._tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
+    }
+
+    this._speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
+  }
+
+  private void RefreshSlotPanels()
+  {
     foreach (var (id, panel) in this._slots)
     {
       var ids = this.Loadout.WeaponsIn(id);
@@ -343,13 +355,6 @@ public partial class RiderLab : Control
         panel.ListBox.AddChild(rowPanel);
       }
     }
-    this._paperdoll?.Layout();
-    if (this._tonnage != null)
-    {
-      this._tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
-    }
-
-    this._speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
   }
 
 }
