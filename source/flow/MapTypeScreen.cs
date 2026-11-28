@@ -285,6 +285,7 @@ public partial class MapTypeScreen : Control
     v.AddChild(rule);
 
     this.CardBody(v, artPath, desc, action, featured, go);
+  }
 
   private static void SetIgnoreMouse(Control c)
   {
@@ -297,7 +298,6 @@ public partial class MapTypeScreen : Control
       }
     }
   }
-}
 
   private void CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, System.Action go)
   {
