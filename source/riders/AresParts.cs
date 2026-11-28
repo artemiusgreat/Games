@@ -42,7 +42,8 @@ public static class AresParts
     });
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "TorsoCore");
     parts.AddPart(PartId.PodL, "LEFT SHOULDER", 45f, byName, "Left_Shoulder");
-    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "TorsoHead", "tripo_part_132", "tripo_part_136", "tripo_part_143", "tripo_part_153", "tripo_part_154", "tripo_part_181");
+    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "TorsoHead", "tripo_part_132", "tripo_part_136", "tripo_part_143", "tripo_part_153", "tripo_part_154",
+      "tripo_part_181");
     parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName, "Left_Cannon");
     parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName, "Right_Cannon", "Right_Shoulder");
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin");

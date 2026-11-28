@@ -112,7 +112,9 @@ public partial class Titans
       this._sfxPool.Add(p);
       this._sfxProtected.Add(false);
     }
-    Dbg.Print($"SFX loaded laser={this._sfxLaser != null} ppc={this._sfxPpc != null} cannon={this._sfxCannon != null} rocket={this._sfxRocket != null} hit={this._sfxHit != null} tree={this._sfxTree != null} explosion={this._sfxExplosion != null} steps={this._sfxStepA != null}/{this._sfxStepB != null} thruster={this._sfxThruster != null}");
+    Dbg.Print($"SFX loaded laser={this._sfxLaser != null} ppc={this._sfxPpc != null} cannon={this._sfxCannon != null} "
+      + $"rocket={this._sfxRocket != null} hit={this._sfxHit != null} tree={this._sfxTree != null} "
+      + $"explosion={this._sfxExplosion != null} steps={this._sfxStepA != null}/{this._sfxStepB != null} thruster={this._sfxThruster != null}");
   }
 
   // Speak the order (owner, 2026-11-25): SetTeamOrder is
@@ -298,7 +300,8 @@ public partial class Titans
       {
         if (!this._thrusterPlayers.TryGetValue(w, out var p))
         {
-          p = new AudioStreamPlayer3D { Stream = this._sfxThruster, MaxDistance = ThrusterMaxDistance, VolumeDb = ThrusterVolumeDb };  // owner, 2026-11-17: thrusters sit under the fight, not over it
+          p = new AudioStreamPlayer3D { Stream = this._sfxThruster, MaxDistance = ThrusterMaxDistance,
+            VolumeDb = ThrusterVolumeDb };  // owner, 2026-11-17: thrusters sit under the fight, not over it
           this.AddChild(p);
           this._thrusterPlayers[w] = p;
         }

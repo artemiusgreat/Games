@@ -350,7 +350,8 @@ public partial class MissionScreen : Control
       var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", FlowUi.SmallTextFontSize, doneRow ? FlowUi.Dim : FlowUi.Ink, HorizontalAlignment.Left, wrap: true);
       pitch.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(pitch);
-      var meta = FlowUi.MakeLabel($"{mm.Name} · {mm.Type} · {mm.Payment:N0} credits · Threat {FlowUi.ThreatPips(mm.Threat)}", FlowUi.SubTextFontSize, FlowUi.Dim);
+      var meta = FlowUi.MakeLabel($"{mm.Name} · {mm.Type} · {mm.Payment:N0} credits · Threat {FlowUi.ThreatPips(mm.Threat)}", FlowUi.SubTextFontSize,
+        FlowUi.Dim);
       meta.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(meta);
       bool isSigned = signed == mm;
@@ -580,7 +581,8 @@ public partial class MissionScreen : Control
       root.AddChild(label);
       var ring = new MeshInstance3D
       {
-        Mesh = new TorusMesh { InnerRadius = PatronRingInnerRadius, OuterRadius = PatronRingOuterRadius, Rings = PatronRingSegments, RingSegments = PatronRingSegmentSides },
+        Mesh = new TorusMesh { InnerRadius = PatronRingInnerRadius, OuterRadius = PatronRingOuterRadius, Rings = PatronRingSegments,
+          RingSegments = PatronRingSegmentSides },
         Position = new Vector3(hp.X, PatronRingHeight, hp.Z),
         Visible = false
       };

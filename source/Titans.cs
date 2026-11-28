@@ -263,7 +263,8 @@ public partial class Titans : Node3D
   private RiderSpec _enemySpec = RiderSpecs.Hector;
   private WeaponDef _defEnergy, _defBallistic, _defPodL, _defPodR, _defEnemyBallistic;
   private PartId? _enemyBallisticSlot;
-  private readonly System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> _gunsEnergy = new(), _gunsBallistic = new(), _podGunsL = new(), _podGunsR = new();
+  private readonly System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> _gunsEnergy = new(), _gunsBallistic = new(), _podGunsL = new(),
+    _podGunsR = new();
   // Firing groups (owner): the player assigns every fitted
   // weapon to a group in the lab; the duel fires the selected
   // group as one volley (each weapon through its own firing
@@ -379,7 +380,9 @@ public partial class Titans : Node3D
   private Label _lblPlayerHp, _lblEnemyHp, _banner, _bannerSub;
   private Label _feedLabel, _lblWeaponStatus, _lblThr;
   private readonly System.Collections.Generic.List<(string Text, float Life)> _feed = new();
-  private int _targetIdx = -1; // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe, 2026-11-23)
+  // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
+  // 2026-11-23)
+  private int _targetIdx = -1;
   private LeaveOverlay _leaveDialog;
   private TeamOverlay _teamDialog;
   private ControlsOverlay _controlsDialog;
@@ -523,17 +526,20 @@ public partial class Titans : Node3D
         this._hectorLab = true;
       }
 
-      if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true, out var lr))
+      if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
+        out var lr))
       {
         this._labRiderId = lr;
       }
 
-      if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true, out var pr))
+      if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
+        out var pr))
       {
         this._playerSpec = RiderSpecs.ById(pr);
       }
 
-      if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true, out var er))
+      if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
+        out var er))
       {
         this._enemySpec = RiderSpecs.ById(er);
       }
@@ -625,7 +631,9 @@ public partial class Titans : Node3D
     // AOT_VERBOSE set - normal play stays quiet.
     Dbg.On = this._test || this._weaponsTest || this._breakTest || this._missionTest || this._terrainTest || this._lagCheck
         || this._labShot || this._photo || this._photoTest || this._ffaTest || this._teamTest || this._bracketTest
-        || this._deployTest || this._pointTest || this._longshotTest || this._rangeTest || this._standTest || this._ppcProbe || this._debrisProbe || this._guardProbe || this._ffProbe || this._sfxProbe || this._targetProbe || this._feedProbe || this._ambientProbe || this._beamShot || this._controlsShot || this._bindingsProbe || this._stoneShot || this._boneProbe
+        || this._deployTest || this._pointTest || this._longshotTest || this._rangeTest || this._standTest || this._ppcProbe
+        || this._debrisProbe || this._guardProbe || this._ffProbe || this._sfxProbe || this._targetProbe || this._feedProbe
+        || this._ambientProbe || this._beamShot || this._controlsShot || this._bindingsProbe || this._stoneShot || this._boneProbe
         || this._brakeTest || this._lrmProbe || this._gaitShot || this._viewShot || this._flipbookTest || this._grassShot || this._boomShot || this._leaveShot
         || OS.HasEnvironment("AOT_VERBOSE");
     if (this._bracketTest)
@@ -875,8 +883,10 @@ public partial class Titans : Node3D
     this._player.RefreshMaterials();
     this._enemy.RefreshMaterials();
     await this.BuildFrame(); // staged build: player + enemy in, foe next
-    if (((!this.PrecisionTest && !this._lrmProbe && !this._boneProbe && !this._ppcProbe && !this._debrisProbe && !this._guardProbe && !this._ffProbe && !this._sfxProbe && !this._targetProbe && !this._feedProbe && !this._ambientProbe && !this._beamShot && !this._controlsShot && !this._bindingsProbe && !this._stoneShot && !this._viewShot && !this._brakeTest) || this._ffaTest)
-        && (!this._bracketActive || this._foeMember != null))
+    bool foeSkipped = !this.PrecisionTest && !this._lrmProbe && !this._boneProbe && !this._ppcProbe && !this._debrisProbe
+      && !this._guardProbe && !this._ffProbe && !this._sfxProbe && !this._targetProbe && !this._feedProbe && !this._ambientProbe
+      && !this._beamShot && !this._controlsShot && !this._bindingsProbe && !this._stoneShot && !this._viewShot && !this._brakeTest;
+    if ((foeSkipped || this._ffaTest) && (!this._bracketActive || this._foeMember != null))
     {
       this.BuildFoe();
     }
@@ -901,7 +911,9 @@ public partial class Titans : Node3D
 
     this.BuildBracketNPCs();
     this.RefreshHitCaps();
-    this._targetIdx = -1; // the HUD may have latched a pick during the staged build, before the guards mustered and the riders were placed - the first live frame re-picks the nearest (2026-11-23)
+    // the HUD may have latched a pick during the staged build, before the guards mustered and the riders were placed - the first live frame re-picks the
+    // nearest (2026-11-23)
+    this._targetIdx = -1;
     this._prevPlayerRoot = this._player.RootPos;
     this._prevEnemyRoot = this._enemy.RootPos;
     this._hit.PartResolver = (id, pt) => this.PartsForRole(id).AttributePoint(pt);
@@ -938,7 +950,13 @@ public partial class Titans : Node3D
 
     this.BuildHud(layer);
     this.ApplyLoadout();
-    if (!this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest && !this._gaitShot && !this._ffaTest && !this._lrmProbe && !this._boneProbe && !this._ppcProbe && !this._debrisProbe && !this._guardProbe && !this._ffProbe && !this._sfxProbe && !this._targetProbe && !this._feedProbe && !this._ambientProbe && !this._beamShot && !this._controlsShot && !this._bindingsProbe && !this._stoneShot && !this._viewShot && !this._brakeTest && !this._pointTest && !this._grassShot && !this._boomShot && !this._lagCheck && !this._flipbookTest && !this._missionTest && !this._leaveShot && !this._longshotTest && !this._rangeTest && !this._teamTest && !this._bracketTest && !this._deployTest)
+    bool noTestMode = !this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest && !this._gaitShot
+      && !this._ffaTest && !this._lrmProbe && !this._boneProbe && !this._ppcProbe && !this._debrisProbe && !this._guardProbe && !this._ffProbe
+      && !this._sfxProbe && !this._targetProbe && !this._feedProbe && !this._ambientProbe && !this._beamShot && !this._controlsShot
+      && !this._bindingsProbe && !this._stoneShot && !this._viewShot && !this._brakeTest && !this._pointTest && !this._grassShot
+      && !this._boomShot && !this._lagCheck && !this._flipbookTest && !this._missionTest && !this._leaveShot && !this._longshotTest
+      && !this._rangeTest && !this._teamTest && !this._bracketTest && !this._deployTest;
+    if (noTestMode)
     {
       // Pre-game RiderLab (owner): the duel waits behind the lab
       // until DEPLOY. Test modes skip straight to the duel.
@@ -1312,7 +1330,8 @@ public partial class Titans : Node3D
       {
         var back = -RiderWalker.HeadingVec(this._player.TorsoYawWorld);
         var camRel = this._cam.GlobalPosition - this._player.RootPos;
-        Dbg.Print($"HECTORCAM legsYaw={this._player.LegsYaw:F2} torsoWorld={this._player.TorsoYawWorld:F2} engineTorso={this._player.EngineTorsoYaw():F2} camBehind={camRel.Dot(back):F2} camSide={camRel.Dot(new Vector3(-back.Z, 0f, back.X)):F2}");
+        Dbg.Print($"HECTORCAM legsYaw={this._player.LegsYaw:F2} torsoWorld={this._player.TorsoYawWorld:F2} engineTorso={this._player.EngineTorsoYaw():F2}"
+          + $" camBehind={camRel.Dot(back):F2} camSide={camRel.Dot(new Vector3(-back.Z, 0f, back.X)):F2}");
         this.QueueCapture(HectorChaseCapture, "hectorP", CamMode.Chase, () => this.GetTree().Quit());
         this._hectorCamT = -999f;
       }
@@ -1341,7 +1360,8 @@ public partial class Titans : Node3D
       this._loadout.TryAssign(this._playerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);  // AC 12 + HC 16 = 28 > 25 cap: must refuse
       var err = this._loadout.Check(this._playerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);
       this._lab.Refresh();
-      Dbg.Print($"MULTISHOT fitted arm_L={string.Join(",", this._loadout.WeaponsIn(PartId.ArmL))} pod_L={string.Join(",", this._loadout.WeaponsIn(PartId.PodL))} arm_R refused: {err}");
+      Dbg.Print($"MULTISHOT fitted arm_L={string.Join(",", this._loadout.WeaponsIn(PartId.ArmL))} "
+        + $"pod_L={string.Join(",", this._loadout.WeaponsIn(PartId.PodL))} arm_R refused: {err}");
     }
 
     // The capture waits for BOTH wall time and a frame
@@ -1476,8 +1496,10 @@ public partial class Titans : Node3D
           this.SpawnImpactLight(under, new Color(1f, 0.6f, 0.3f), 3f, 12f, 0.4f);
           Dbg.Print("PHOTO warmup: camera sweep + underground FX burst");
         }
-        ulong sliceEnd = this._warmPose switch { WarmPose.Overhead => WarmOverheadSliceEndMs, WarmPose.Ground => WarmGroundSliceEndMs, WarmPose.Vista => WarmVistaSliceEndMs, _ => WarmLabSliceEndMs };
-        if (warmEl > sliceEnd && this._warmPoseFrames >= WarmMinFramesPerPose) { this._warmPose = (WarmPose)((int)this._warmPose + 1); this._warmPoseFrames = 0; }
+        ulong sliceEnd = this._warmPose switch { WarmPose.Overhead => WarmOverheadSliceEndMs, WarmPose.Ground => WarmGroundSliceEndMs,
+          WarmPose.Vista => WarmVistaSliceEndMs, _ => WarmLabSliceEndMs };
+        if (warmEl > sliceEnd && this._warmPoseFrames >= WarmMinFramesPerPose) { this._warmPose = (WarmPose)((int)this._warmPose
+          + 1); this._warmPoseFrames = 0; }
         return;
       }
       float labK = this._playerSpec.Height / ReferenceChassisHeight; // showroom framing scales with the chassis, like the chase cam

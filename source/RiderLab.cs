@@ -184,7 +184,8 @@ public partial class RiderLab : Control
     {
       var w = WeaponCatalog.ById(this.Weapon);
       var preview = new PanelContainer();
-      var sb = new StyleBoxFlat { BgColor = DragPreviewBackground, ContentMarginLeft = DragPreviewMarginX, ContentMarginRight = DragPreviewMarginX, ContentMarginTop = DragPreviewMarginY, ContentMarginBottom = DragPreviewMarginY };
+      var sb = new StyleBoxFlat { BgColor = DragPreviewBackground, ContentMarginLeft = DragPreviewMarginX, ContentMarginRight = DragPreviewMarginX,
+        ContentMarginTop = DragPreviewMarginY, ContentMarginBottom = DragPreviewMarginY };
       sb.SetCornerRadiusAll(DragPreviewCornerRadius);
       preview.AddThemeStyleboxOverride("panel", sb);
       var pl = new Label { Text = Abbrev(w) };
@@ -322,11 +323,13 @@ public partial class RiderLab : Control
   {
     Control root = drag != null ? drag : new Control();
     root.CustomMinimumSize = new Vector2(size, size);
-    root.SizeFlagsVertical = SizeFlags.ShrinkCenter; // else the row stretches the tile and the bottom-anchored abbreviation falls outside the icon (owner's closeup)
+    // else the row stretches the tile and the bottom-anchored abbreviation falls outside the icon (owner's closeup)
+    root.SizeFlagsVertical = SizeFlags.ShrinkCenter;
                                                      // ExpandMode IgnoreSize is load-bearing: KeepSize makes
                                                      // the TextureRect's minimum size the texture's 48px, which
                                                      // inflates the whole tile past the row (measured live).
-    var tex = new TextureRect { Texture = Icon(w), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
+    var tex = new TextureRect { Texture = Icon(w), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
     tex.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     root.AddChild(tex);
     // Backdrop strip behind the abbreviation (owner): a real
@@ -337,7 +340,8 @@ public partial class RiderLab : Control
     strip.OffsetTop = -(size >= LargeTileThreshold ? TileStripLargeHeight : TileStripSmallHeight) - TileStripInset;
     strip.OffsetBottom = -TileStripInset;
     root.AddChild(strip);
-    var ab = new Label { Text = Abbrev(w), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+    var ab = new Label { Text = Abbrev(w), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+      MouseFilter = MouseFilterEnum.Ignore };
     ab.AddThemeFontSizeOverride("font_size", size >= LargeTileThreshold ? TileAbbrevLargeFontSize : TileAbbrevSmallFontSize);
     ab.AddThemeColorOverride("font_color", TextBright);
     ab.AddThemeColorOverride("font_shadow_color", TileShadow);
@@ -883,7 +887,8 @@ public partial class RiderLab : Control
     // to nothing while the containers overflowed visibly - the
     // lab's text sat directly on the bright scene.
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    var bg = new ColorRect { Color = LabBackground }; // light dim (owner): the rider is the lab's centerpiece and must read clearly through it; panels and rows carry their own opaque backgrounds
+    // light dim (owner): the rider is the lab's centerpiece and must read clearly through it; panels and rows carry their own opaque backgrounds
+    var bg = new ColorRect { Color = LabBackground };
     bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     this.AddChild(bg);
 
@@ -893,12 +898,19 @@ public partial class RiderLab : Control
     root.OffsetLeft = RootSideMargin; root.OffsetTop = RootTopMargin; root.OffsetRight = -RootSideMargin; root.OffsetBottom = -RootBottomMargin;
     this.AddChild(root);
 
-    var title = new Label { Text = this.Spec.Name }; // title is the rider name only (owner, 2026-11-23); tonnage/class/house moved to the status stack below the weapon list
+    // title is the rider name only (owner, 2026-11-23); tonnage/class/house moved to the status stack below the weapon list
+    var title = new Label { Text = this.Spec.Name };
     FlowUi.Heading(title);
     title.AddThemeFontSizeOverride("font_size", TitleFontSize);
     title.AddThemeColorOverride("font_color", TitleText);
     root.AddChild(title);
-    var sub = new Label { Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. A hardpoint fits as many weapons of its type as its tonnage allows. Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel)." };
+    var sub = new Label
+    {
+      Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. "
+        + "A hardpoint fits as many weapons of its type as its tonnage allows. "
+        + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
+        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel)."
+    };
     sub.AddThemeColorOverride("font_color", TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     root.AddChild(sub);
@@ -956,7 +968,8 @@ public partial class RiderLab : Control
     // the front-end's selector row cycling Weapon /
     // Equipment, the same control as the planet and
     // rider selectors. Either arrow flips the page.
-    var tabSlider = FlowUi.SelectorRow(out this._tabName, TabSelectorFontSize, step => this.ShowLabTab(this._tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
+    var tabSlider = FlowUi.SelectorRow(out this._tabName, TabSelectorFontSize,
+      step => this.ShowLabTab(this._tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
     // The page name reads in Open Sans (owner, 2026-11-15:
     // the same-day Cinzel pass reverted at his word), and
     // the slider's arrows take the bottom bar's 1px frame.
@@ -984,8 +997,11 @@ public partial class RiderLab : Control
     rowsBox.AddThemeConstantOverride("separation", RowsSeparation);
     rowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     var rowsMargin = new MarginContainer();
-    rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill; // rows take the sidebar's full width, like the equipment page (owner, 2026-11-14): without the expand flag the scroll's child chain kept its content minimum and the rows stopped short
-    rowsMargin.AddThemeConstantOverride("margin_right", SidebarPadding); // air between the rows and the scrollbar: equal to the panel padding on the scrollbar's other side (owner, 2026-11-14)
+    // rows take the sidebar's full width, like the equipment page (owner, 2026-11-14): without the expand flag the scroll's child chain kept its content
+    // minimum and the rows stopped short
+    rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    rowsMargin.AddThemeConstantOverride("margin_right",
+      SidebarPadding); // air between the rows and the scrollbar: equal to the panel padding on the scrollbar's other side (owner, 2026-11-14)
     rowsMargin.AddChild(rowsBox);
     scroll.AddChild(rowsMargin);
     // The catalog is three stacked lists (owner): Lasers,
@@ -1078,7 +1094,8 @@ public partial class RiderLab : Control
     thSb.SetBorderWidthAll(ThinBorderWidth);
     thSb.SetCornerRadiusAll(0);
     thFrame.AddThemeStyleboxOverride("panel", thSb);
-    var thLabel = new Label { Text = "TH", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+    var thLabel = new Label { Text = "TH", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+      MouseFilter = MouseFilterEnum.Ignore };
     thLabel.AddThemeFontSizeOverride("font_size", TileFrameFontSize);
     thLabel.AddThemeColorOverride("font_color", TextBright);
     thFrame.AddChild(thLabel);
@@ -1427,12 +1444,15 @@ public partial class RiderLab : Control
   public string DumpLayout()
   {
     var sb = new System.Text.StringBuilder();
-    sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"LABLAYOUT live={this._paperdoll?.LiveCount} areaPos={this._paperdoll?.GetGlobalPosition()} areaSize={this._paperdoll?.Size}");
+    sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
+      $"LABLAYOUT live={this._paperdoll?.LiveCount} areaPos={this._paperdoll?.GetGlobalPosition()} areaSize={this._paperdoll?.Size}");
     foreach (var (id, panel) in this._slots)
     {
       var c = panel.GetGlobalRect().GetCenter();
       var a = this._paperdoll?.LiveAnchor(id);
-      sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"LABLAYOUT {id} panel=({c.X:F0},{c.Y:F0}) size=({panel.Size.X:F0},{panel.Size.Y:F0}) anchor={(a.HasValue ? $"({a.Value.X:F0},{a.Value.Y:F0})" : "none")}");
+      sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
+        $"LABLAYOUT {id} panel=({c.X:F0},{c.Y:F0}) size=({panel.Size.X:F0},{panel.Size.Y:F0}"
+          + $") anchor={(a.HasValue ? $"({a.Value.X:F0},{a.Value.Y:F0})" : "none")}");
     }
     return sb.ToString();
   }
@@ -1484,7 +1504,8 @@ public partial class RiderLab : Control
           textW = Mathf.Max(textW, font.GetStringSize(d.Name, HorizontalAlignment.Left, -1f, WeaponNameFontSize).X);
           textW = Mathf.Max(textW, font.GetStringSize(Metrics(d), HorizontalAlignment.Left, -1f, WeaponStatsFontSize).X);
         }
-        panel.NeedW = ids.Count == 0 ? 0f : NeedWMargins + NeedWScrollbar + FittedTileSize + FittedRowSeparation + textW + FittedRowSeparation + GroupButtonWidth + NeedWTrailingSlack;
+        panel.NeedW = ids.Count == 0 ? 0f : NeedWMargins + NeedWScrollbar + FittedTileSize + FittedRowSeparation + textW + FittedRowSeparation
+          + GroupButtonWidth + NeedWTrailingSlack;
       }
       foreach (var child in panel.ListBox.GetChildren())
       {

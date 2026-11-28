@@ -508,7 +508,8 @@ public partial class Titans
     var aim = tp + targetVel * tof;
     var dir = this.ApplyInaccuracy((aim - muzzle).Normalized(),
         parts.Alive(PartId.Head) ? InaccuracySensedDeg : InaccuracyHeadlessDeg);
-    var shell = this.SpawnProjectile(muzzle, dir * speed, 0f, def?.Damage ?? FallbackShellDamage, 0f, tag, rocket: false, weaponWeight: def?.Weight ?? FallbackShellWeight); // shells fly straight (owner)
+    var shell = this.SpawnProjectile(muzzle, dir * speed, 0f, def?.Damage ?? FallbackShellDamage, 0f, tag, rocket: false,
+      weaponWeight: def?.Weight ?? FallbackShellWeight); // shells fly straight (owner)
     if (def != null && speed > 0f)
     {
       shell.Life = def.Range / speed; // and burn out at the weapon's range

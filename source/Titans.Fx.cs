@@ -332,7 +332,8 @@ public partial class Titans
       this.AddChild(mi);
       mi.GlobalPosition = point;
       var dir = new Vector3(this._fxRng.RandfRange(-1f, 1f), this._fxRng.RandfRange(SparkDirYMin, 1f), this._fxRng.RandfRange(-1f, 1f)).Normalized();
-      this._sparks.Add((mi, dir * speed * this._fxRng.RandfRange(SparkSpeedJitterMin, SparkSpeedJitterMax), this._fxRng.RandfRange(SparkLifeMin, SparkLifeMax)));
+      this._sparks.Add((mi, dir * speed * this._fxRng.RandfRange(SparkSpeedJitterMin, SparkSpeedJitterMax),
+        this._fxRng.RandfRange(SparkLifeMin, SparkLifeMax)));
     }
   }
 
@@ -458,9 +459,11 @@ public partial class Titans
     // salvos never merge.
     if (kind == "rocket")
     {
-      if (this._simT - this._lastRocketHitSfxT > RocketHitSfxThrottleSeconds) { this._lastRocketHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point, HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
+      if (this._simT - this._lastRocketHitSfxT > RocketHitSfxThrottleSeconds) { this._lastRocketHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
+        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
     }
-    else if (this._simT - this._lastHitSfxT > HitSfxThrottleSeconds) { this._lastHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point, HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
+    else if (this._simT - this._lastHitSfxT > HitSfxThrottleSeconds) { this._lastHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
+      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
     if (jolt > 0f)
     {
       RiderWalker shooter = source == Roles.Player ? this._player : source == Roles.Enemy ? this._enemy : null;
@@ -505,7 +508,8 @@ public partial class Titans
     this.SpawnExplosionFx(center + Vector3.Up * DeathExplosionHeight);
     this.SpawnFlipbookFireball(center + Vector3.Up * DeathExplosionHeight, DeathFireballSize, DeathFireballSeconds);
     this._fxBooms--; // the death bundle is not a rocket hit; keep counters honest
-    this.SpawnBurst(center, FireParticleMat, DeathBurstAmount, DeathBurstLife, DeathBurstVelMin, DeathBurstVelMax, new Vector3(0f, DeathBurstGravityY, 0f), DeathBurstMeshRadius, DeathBurstScaleMin, DeathBurstScaleMax);
+    this.SpawnBurst(center, FireParticleMat, DeathBurstAmount, DeathBurstLife, DeathBurstVelMin, DeathBurstVelMax, new Vector3(0f, DeathBurstGravityY, 0f),
+      DeathBurstMeshRadius, DeathBurstScaleMin, DeathBurstScaleMax);
     this.SpawnBurnEmitter(w.RootPos + Vector3.Up * DeathBurnHeight, DeathBurnSeconds);
     this._exploding = true;
     parts.ExplodeAll();

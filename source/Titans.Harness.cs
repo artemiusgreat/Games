@@ -101,10 +101,12 @@ public partial class Titans
     switch (this._standTestStage)
     {
       case StandTestStage.FirstSwap:
-        if (this._standTestFrames > StandFirstSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this._standTestStage = StandTestStage.SecondSwap; }
+        if (this._standTestFrames > StandFirstSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id,
+          RiderSpecs.AvailableRiders[0].Id); this._standTestStage = StandTestStage.SecondSwap; }
         break;
       case StandTestStage.SecondSwap:
-        if (this._standTestFrames > StandSecondSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id); this._standTestStage = StandTestStage.Deploy; }
+        if (this._standTestFrames > StandSecondSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id,
+          RiderSpecs.AvailableRiders[1].Id); this._standTestStage = StandTestStage.Deploy; }
         break;
       case StandTestStage.Deploy:
         if (this._standTestFrames > StandDeployFrame)
@@ -258,7 +260,8 @@ public partial class Titans
           { Dbg.Err("DUEL FAIL: lab legal fits refused"); this.GetTree().Quit(1); return; }
           if (Mathf.Abs(LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]).TotalWeaponWeight - LabExpectedDefaultWeaponWeight) > LabTonnageTolerance)
           { Dbg.Err("DUEL FAIL: default fit tonnage != 72t"); this.GetTree().Quit(1); return; }
-          Dbg.Print("LABTEST PASS slot type + 13t chest cap enforced (HC refused on weight, AC refused on the mirrored energy arm), legal fits accepted, default fit = 72t (every slot filled)");
+          Dbg.Print("LABTEST PASS slot type + 13t chest cap enforced (HC refused on weight, AC refused on the mirrored energy arm), "
+            + "legal fits accepted, default fit = 72t (every slot filled)");
           // Capacity rule (owner, MW4 model): every chassis'
           // slot caps sum to exactly its tonnage.
           foreach (var sp in RiderSpecs.AvailableRiders)
@@ -291,8 +294,15 @@ public partial class Titans
           // hardpoints, so their firepower survives losing
           // a single mount.
           if (RiderSpecs.AvailableRiders[1].Slots.Length < RiderSpecs.AvailableRiders[0].Slots.Length)
-          { Dbg.Err($"DUEL FAIL: the {RiderSpecs.AvailableRiders[1].Tonnage:F0}t {RiderSpecs.AvailableRiders[1].Name} must carry at least as many hardpoints as the {RiderSpecs.AvailableRiders[0].Tonnage:F0}t {RiderSpecs.AvailableRiders[0].Name}"); this.GetTree().Quit(1); return; }
-          Dbg.Print($"LABTEST DISTRIBUTION PASS hardpoints: {RiderSpecs.AvailableRiders[0].Name} {RiderSpecs.AvailableRiders[0].Slots.Length}, {RiderSpecs.AvailableRiders[1].Name} {RiderSpecs.AvailableRiders[1].Slots.Length} (tied since {RiderSpecs.AvailableRiders[0].Name}'s three-type chest mount; {RiderSpecs.AvailableRiders[1].Name}'s mounts are the roster's largest)");
+          {
+            Dbg.Err($"DUEL FAIL: the {RiderSpecs.AvailableRiders[1].Tonnage:F0}t {RiderSpecs.AvailableRiders[1].Name} must carry at least "
+              + $"as many hardpoints as the {RiderSpecs.AvailableRiders[0].Tonnage:F0}t {RiderSpecs.AvailableRiders[0].Name}");
+            this.GetTree().Quit(1); return;
+          }
+          Dbg.Print($"LABTEST DISTRIBUTION PASS hardpoints: {RiderSpecs.AvailableRiders[0].Name} {RiderSpecs.AvailableRiders[0].Slots.Length}, "
+            + $"{RiderSpecs.AvailableRiders[1].Name} {RiderSpecs.AvailableRiders[1].Slots.Length} "
+            + $"(tied since {RiderSpecs.AvailableRiders[0].Name}'s three-type chest mount; "
+              + $"{RiderSpecs.AvailableRiders[1].Name}'s mounts are the roster's largest)");
           // Rider selection (round 22): swap both chassis and
           // verify the duel follows - parts layout, pools
           // and equipped defs all follow the spec.
@@ -301,7 +311,8 @@ public partial class Titans
               || this._hpPlayer != RiderSpecs.AvailableRiders[1].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[0].MaxHp
               || this._defBallistic?.Id != WeaponId.HeavyCannon
               || !this._partsEnemy.Alive(PartId.PodL))
-          { Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id})"); this.GetTree().Quit(1); return; }
+          { Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id}"
+            + $")"); this.GetTree().Quit(1); return; }
           this._selStage = SelectionStage.HoldingSwap; this._selHoldT = 0f;
           Dbg.Print("LABTEST SELECTION swapped to Hector player; holding across live frames (HUD must survive a pod-less chassis)");
         }
@@ -320,10 +331,12 @@ public partial class Titans
           {
             this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id);
             if (this._playerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[1].Id
-                || this._hpPlayer != RiderSpecs.AvailableRiders[0].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[1].MaxHp || this._defEnergy?.Id != WeaponId.LargeLaser)
+                || this._hpPlayer != RiderSpecs.AvailableRiders[0].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[1].MaxHp
+                  || this._defEnergy?.Id != WeaponId.LargeLaser)
             { Dbg.Err("DUEL FAIL: rider selection restore wrong"); this.GetTree().Quit(1); return; }
             this._selStage = SelectionStage.Restored;
-            Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults restored");
+            Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults "
+              + "restored");
           }
         }
         if (this._phaseT > SettlePhaseSeconds && this._selStage != SelectionStage.HoldingSwap)
@@ -366,7 +379,8 @@ public partial class Titans
           float legs = this._player.LegsYaw;
           float torso = this._player.EngineTorsoYaw();
           float rel = Mathf.RadToDeg(RiderWalker.WrapAngle(torso - legs));
-          Dbg.Print($"DUEL TWIST legsYaw={Mathf.RadToDeg(legs):F1}deg torsoWorldYaw(engine)={Mathf.RadToDeg(torso):F1}deg relative={rel:F1}deg twistCmd={Mathf.RadToDeg(this._player.TorsoTwist):F1}deg");
+          Dbg.Print($"DUEL TWIST legsYaw={Mathf.RadToDeg(legs):F1}deg torsoWorldYaw(engine)={Mathf.RadToDeg(torso):F1}deg relative={rel:F1}"
+            + $"deg twistCmd={Mathf.RadToDeg(this._player.TorsoTwist):F1}deg");
           this.QueueCapture(ProofDir + "duel_torso_twist.png", "twist", CamMode.Twist, () =>
                     {
                       this.SetPhase(DuelPhase.Stomp);
@@ -386,7 +400,8 @@ public partial class Titans
           Destructible treeD = null;
           foreach (var d in this._destructibles)
           {
-            if (d.Kind == DestrKind.Tree && Mathf.Abs(d.Center.X - StompTreeX) < StompTreeMatchTolerance && Mathf.Abs(d.Center.Z - StompTreeZ) < StompTreeMatchTolerance)
+            if (d.Kind == DestrKind.Tree && Mathf.Abs(d.Center.X - StompTreeX) < StompTreeMatchTolerance
+              && Mathf.Abs(d.Center.Z - StompTreeZ) < StompTreeMatchTolerance)
             {
               treeD = d;
             }
@@ -417,7 +432,8 @@ public partial class Titans
           this._minRiderSep = Mathf.Min(this._minRiderSep, dist);
           if (this._phaseT > HeadOnSettleSeconds)
           {
-            if (Mathf.Abs(dist - this._minRiderSep) < HeadOnSepDriftTolerance && dist <= this._player.CollisionRadius + this._enemy.CollisionRadius + RiderBody.Gap + HeadOnContactSlack)
+            if (Mathf.Abs(dist - this._minRiderSep) < HeadOnSepDriftTolerance && dist <= this._player.CollisionRadius + this._enemy.CollisionRadius
+              + RiderBody.Gap + HeadOnContactSlack)
             {
               this._stallTimer += delta;
             }
@@ -428,7 +444,8 @@ public partial class Titans
 
             if (this._stallTimer > HeadOnStallSeconds)
             {
-              Dbg.Print($"DUEL RIDER minSep={this._minRiderSep:F3} finalSep={dist:F3} sumRadii={this._player.CollisionRadius + this._enemy.CollisionRadius:F2}");
+              Dbg.Print($"DUEL RIDER minSep={this._minRiderSep:F3} finalSep={dist:F3} sumRadii={this._player.CollisionRadius
+                + this._enemy.CollisionRadius:F2}");
               this.QueueCapture(ProofDir + "duel_collision_rider.png", CaptureTags.Rider, CamMode.RiderSide);
               this.SetPhase(DuelPhase.PlayerLimp);
             }
@@ -448,7 +465,8 @@ public partial class Titans
           this.ResetDuel();
           this._partsPlayer.DamagePart(PartId.LegL, LimpWreckDamage);
           if (this._partsPlayer.Alive(PartId.LegL)) { Dbg.Err("DUEL FAIL: player leg_L not wrecked"); this.GetTree().Quit(1); break; }
-          if (Mathf.Abs(this._player.SpeedFactor - LimpFactorExpected) > LimpFactorTolerance) { Dbg.Err($"DUEL FAIL: limp factor {this._player.SpeedFactor:F2} != 0.55"); this.GetTree().Quit(1); break; }
+          if (Mathf.Abs(this._player.SpeedFactor - LimpFactorExpected) > LimpFactorTolerance)
+          { Dbg.Err($"DUEL FAIL: limp factor {this._player.SpeedFactor:F2} != 0.55"); this.GetTree().Quit(1); break; }
           this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
           this._enemy.Teleport(new Vector3(LimpEnemyTeleportX, Main.HeightAt(LimpEnemyTeleportX, LimpEnemyTeleportZ), LimpEnemyTeleportZ), Mathf.Pi);
           this._playerYaw = 0f; this._enemyYaw = Mathf.Pi;
@@ -554,12 +572,15 @@ public partial class Titans
           var aimWide = this.TorsoAimPoint();
           var scrW = this._cam.UnprojectPosition(aimWide);
           var vpW = this.GetViewport().GetVisibleRect().Size;
-          if (this._aimTarget != Roles.Terrain || aimWide.DistanceTo(this._player.RootPos) > AimWideReachMax || scrW.DistanceTo(vpW * 0.5f) > AimWideCenterTolerance)
-          { Dbg.Err($"DUEL FAIL: wide aim cannot reach the feet (target='{this._aimTarget}' dist={aimWide.DistanceTo(this._player.RootPos):F1} scr=({scrW.X:F0},{scrW.Y:F0}) center=({vpW.X * 0.5f:F0},{vpW.Y * 0.5f:F0})"); this.GetTree().Quit(1); break; }
+          if (this._aimTarget != Roles.Terrain || aimWide.DistanceTo(this._player.RootPos) > AimWideReachMax
+            || scrW.DistanceTo(vpW * 0.5f) > AimWideCenterTolerance)
+          { Dbg.Err($"DUEL FAIL: wide aim cannot reach the feet (target='{this._aimTarget}' dist={aimWide.DistanceTo(this._player.RootPos):F1} scr=({scrW.X:F0}"
+            + $",{scrW.Y:F0}) center=({vpW.X * 0.5f:F0},{vpW.Y * 0.5f:F0})"); this.GetTree().Quit(1); break; }
           if (this._player.TorsoPitch < TorsoPitchClampThreshold)
           { Dbg.Err("DUEL FAIL: torso pitch escaped its clamp"); this.GetTree().Quit(1); break; }
           this._player.AimPitchWide = float.NaN;
-          Dbg.Print($"DUEL WIDEAIM PASS free mouse pitch reaches the ground in front of the feet, on the crosshair (dist {aimWide.DistanceTo(this._player.RootPos):F1}u); torso pitch stays clamped");
+          Dbg.Print($"DUEL WIDEAIM PASS free mouse pitch reaches the ground in front of the feet, on the crosshair "
+            + $"(dist {aimWide.DistanceTo(this._player.RootPos):F1}u); torso pitch stays clamped");
           // Reticle TRUTH (round 27): at every pitch the
           // crosshair must BE the screen center, and the
           // convergence point (what the weapons converge
@@ -577,10 +598,12 @@ public partial class Titans
             this._aimPoint = this.TorsoAimPoint();
             this.UpdateReticle();
             if (this._cross.ReticlePos.DistanceTo(ctrAim) > ReticleCenterTolerance)
-            { Dbg.Err($"DUEL FAIL: crosshair is not at screen center (step {i}: got {this._cross.ReticlePos}, center {ctrAim})"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
+            { Dbg.Err($"DUEL FAIL: crosshair is not at screen center (step {i}: got {this._cross.ReticlePos}, center {ctrAim}"
+              + $")"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
             var proj = this._cam.UnprojectPosition(this._reticlePoint);
             if (proj.DistanceTo(ctrAim) > ReticleProjectionTolerance)
-            { Dbg.Err($"DUEL FAIL: convergence point off the crosshair (step {i}: proj ({proj.X:F0},{proj.Y:F0}), center ({ctrAim.X:F0},{ctrAim.Y:F0}))"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
+            { Dbg.Err($"DUEL FAIL: convergence point off the crosshair (step {i}: proj ({proj.X:F0},{proj.Y:F0}), center ({ctrAim.X:F0},{ctrAim.Y:F0}"
+              + $"))"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
           }
           if (this._aimStep == AimStep.Failed)
           {
@@ -646,12 +669,15 @@ public partial class Titans
           // the full 360°, fully backward included.
           this._player.TorsoTwist = TwistExtremeAngle;
           if (this._player.TorsoTwist < TwistUnclampedThreshold)
-          { Dbg.Err($"DUEL FAIL: torso twist {Mathf.RadToDeg(this._player.TorsoTwist):F0}deg was clamped (full 360 required)"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
+          { Dbg.Err($"DUEL FAIL: torso twist {Mathf.RadToDeg(this._player.TorsoTwist):F0}"
+            + $"deg was clamped (full 360 required)"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
           this._player.TorsoTwist = -TwistExtremeAngle;
           if (this._player.TorsoTwist > -TwistUnclampedThreshold)
-          { Dbg.Err($"DUEL FAIL: torso twist {Mathf.RadToDeg(this._player.TorsoTwist):F0}deg was clamped (full 360 required)"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
+          { Dbg.Err($"DUEL FAIL: torso twist {Mathf.RadToDeg(this._player.TorsoTwist):F0}"
+            + $"deg was clamped (full 360 required)"); this._aimStep = AimStep.Failed; this.GetTree().Quit(1); break; }
           this._player.TorsoTwist = 0f;
-          Dbg.Print($"DUEL AIM PASS pitch aimY {aimDown.Y:F1} -> {aimUp.Y:F1}, twist dxz={dxz:F1}, crosshair IS the convergence point: laser hits low, misses high; twist unclamped (full 360)");
+          Dbg.Print($"DUEL AIM PASS pitch aimY {aimDown.Y:F1} -> {aimUp.Y:F1}, twist dxz={dxz:F1}"
+            + $", crosshair IS the convergence point: laser hits low, misses high; twist unclamped (full 360)");
           // Rendered-pitch check next (steps 1-2): the AIM
           // math above is property-based; these read the
           // skeleton's actual facing after a StepWalker ran.
@@ -787,7 +813,8 @@ public partial class Titans
   private const int WReturnFireShots = 6;
   private const double WReturnFireSettleSeconds = 1.4;
   private const int WReturnFireMinHits = 5;
-  private const float WReturnFireDamagePerHit = 40f; // the Heavy Cannon's damage (WeaponDef): Hector's waist gun since the AC/20 was deleted (2026-11-25) - the 18 this held was the AC/20's
+  // the Heavy Cannon's damage (WeaponDef): Hector's waist gun since the AC/20 was deleted (2026-11-25) - the 18 this held was the AC/20's
+  private const float WReturnFireDamagePerHit = 40f;
   private const double WReturnFireTimeoutSeconds = 35;
   private const double WKillCaptureSeconds = 0.9;
   private const double WKillVerdictDelay = 1.8;
@@ -1021,10 +1048,12 @@ public partial class Titans
           {
             var lkTry = this.AimLockWalker();
             if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
-            Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} lock={(lkTry == this._enemy ? "ENEMY" : lkTry == null ? "none" : "other")}");
+            Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
+              + $"lock={(lkTry == this._enemy ? "ENEMY" : lkTry == null ? "none" : "other")}");
           }
         }
-        if (lk6 != this._enemy) { Dbg.Err("LRMPROBE FAIL acquisition: no clear sightline in the arena survey locked the enemy"); this.GetTree().Quit(1); return; }
+        if (lk6 != this._enemy)
+        { Dbg.Err("LRMPROBE FAIL acquisition: no clear sightline in the arena survey locked the enemy"); this.GetTree().Quit(1); return; }
         // The arena's longest clear cast measures
         // 218.4u (survey, 5-degree steps): the exact
         // diameter is mesa-blocked and the shoulder
@@ -1052,8 +1081,10 @@ public partial class Titans
         }
         this.TorsoAimPoint();
         lk6 = this.AimLockWalker();
-        Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} lock={(lk6 == this._enemy ? "ENEMY" : lk6 == null ? "none" : "other")}");
-        if (lk6 != this._enemy) { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
+        Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
+          + $"lock={(lk6 == this._enemy ? "ENEMY" : lk6 == null ? "none" : "other")}");
+        if (lk6 != this._enemy)
+        { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
         this.FireLrmSalvo(this._lrmAim, lk6);
         return;
       }
@@ -1105,7 +1136,8 @@ public partial class Titans
       if (this._lrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
       { Dbg.Err($"LRMPROBE FAIL homing: locked salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
       if (this._lrmCase == LrmCase.HomingControl && onTarget > 0)
-      { Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return; }
+      { Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
+        + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return; }
       if (this._lrmCase == LrmCase.Acquisition && onTarget < launched / 2)
       { Dbg.Err($"LRMPROBE FAIL acquisition-homing: reticle-acquired salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
       this._lrmCase++;
@@ -1128,7 +1160,8 @@ public partial class Titans
       LrmCase.MesaSetback => (LrmSetbackPlayerPos, LrmSetbackEnemyPos),        // mesa setback -> slope foot, 48u
       LrmCase.HomingLocked => (LrmFlatPlayerPos, LrmHomingEnemyPos),  // homing: locked, target walks off (76u, flat line east of the mesa)
       LrmCase.HomingControl => (LrmFlatPlayerPos, LrmHomingEnemyPos),  // homing control: unlocked, same walk
-      LrmCase.Acquisition => (LrmAcquisitionPlayerPos, LrmAcquisitionEnemyPos), // acquisition: lock via the REAL reticle path at 226u (past the old 220u cap; the arena's 115u world bound forbids a longer chord), target walks off
+      LrmCase.Acquisition => (LrmAcquisitionPlayerPos, LrmAcquisitionEnemyPos),
+        // acquisition: lock via the REAL reticle path at 226u (past the old 220u cap; the arena's 115u world bound forbids a longer chord), target walks off
       _ => (LrmMesaPlayerPos, LrmLongEnemyPos),    // long, 110u (past the 75u solve cap)
     };
     this._player.Teleport(pp, Mathf.Pi);
@@ -1244,7 +1277,8 @@ public partial class Titans
       var aim = this.TorsoAimPoint();
       if (this._aimTarget == Roles.Enemy || this._ffT > FfAimTimeoutSeconds)
       {
-        Dbg.Print($"FFPROBE aim: target='{this._aimTarget}' reticle={aim} player={this._player.RootPos} mate={this._ffMate.Walker.RootPos} cam={this._cam.GlobalPosition}");
+        Dbg.Print($"FFPROBE aim: target='{this._aimTarget}' reticle={aim} player={this._player.RootPos} mate={this._ffMate.Walker.RootPos}"
+          + $" cam={this._cam.GlobalPosition}");
         this.FireSalvoVolley(aim, this._podGunsL, this._podGunsR);
         this._ffPhase = FfPhase.ResolveBehind; this._ffT = 0f;
       }
@@ -1280,7 +1314,8 @@ public partial class Titans
       var aim = this.TorsoAimPoint();
       if (this._aimTarget == this._ffMate.Role || this._ffT > FfAimTimeoutSeconds)
       {
-        Dbg.Print($"FFPROBE2 aim: target='{this._aimTarget}' (mate role '{this._ffMate.Role}') reticle={aim} player={this._player.RootPos} mate={this._ffMate.Walker.RootPos}");
+        Dbg.Print($"FFPROBE2 aim: target='{this._aimTarget}' (mate role '{this._ffMate.Role}') reticle={aim} player={this._player.RootPos}"
+          + $" mate={this._ffMate.Walker.RootPos}");
         this.FireSalvoVolley(aim, this._podGunsL, this._podGunsR);
         this._ffPhase = FfPhase.ResolveFront; this._ffT = 0f;
       }
@@ -1444,7 +1479,8 @@ public partial class Titans
         if (d < bd) { bd = d; best = i; }
       }
       var tgt = this.ActiveTargetWalker();
-      Dbg.Print($"BINDPROBE shift+tab -> targetIdx={this._targetIdx} expect={best} dist={(tgt != null ? this._player.RootPos.DistanceTo(tgt.RootPos) : -1f):F1}");
+      Dbg.Print($"BINDPROBE shift+tab -> targetIdx={this._targetIdx} expect={best} dist={(tgt != null ? this._player.RootPos.DistanceTo(tgt.RootPos) : -1f):F1}"
+        + $"");
       if (best < 0 || this._targetIdx != best) { Dbg.Print("BINDPROBE FAIL closest enemy"); this.GetTree().Quit(1); return; }
       SendKey(Key.Key4, shift: true);
       this._bpPhase = BindingsPhase.OrderStop; this._bpT = 0f;
@@ -1458,7 +1494,8 @@ public partial class Titans
     }
     else if (this._bpPhase == BindingsPhase.OrderProtect && this._bpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE shift+5 -> order={this._teamOrder} (expect ProtectCompanion); anchor={this.ProtectAnchor()} companion={(this.ActiveCompanion() != null ? this.ActiveCompanion().Walker.RootPos.ToString() : "null")}");
+      Dbg.Print($"BINDPROBE shift+5 -> order={this._teamOrder} (expect ProtectCompanion); anchor={this.ProtectAnchor()}"
+        + $" companion={(this.ActiveCompanion() != null ? this.ActiveCompanion().Walker.RootPos.ToString() : "null")}");
       if (this._teamOrder != TeamOrder.ProtectCompanion) { Dbg.Print("BINDPROBE FAIL order 5"); this.GetTree().Quit(1); return; }
       // Sniper view moved T -> RMB (owner, 2026-11-25):
       // RMB toggles it on, T must do nothing, RMB again
@@ -1671,7 +1708,10 @@ public partial class Titans
     else if (this._gpPhase == GuardPhase.PlayerTarget && this._gpT > GpObserveSeconds)
     {
       var nearW = this.NearestTeamWalker(this._gpGuard.Walker.RootPos);
-      Dbg.Print($"GUARDPROBE t4 target={(this._gpGuard.TargetW != null ? this.TagOf(this._gpGuard.TargetW) : "none")} engaged={this._gpGuard.Engaged} guardShots={this._allyShots - this._gpShots0} playerPos={this._player.RootPos} guardPos={this._gpGuard.Walker.RootPos} dist={this._gpGuard.Walker.RootPos.DistanceTo(this._player.RootPos):F0} nearTeam={(nearW != null ? this.TagOf(nearW) : "null")} tickReady={this.TickReady(this._gpGuard.Walker)} isMission={WorldConfig.IsMission}");
+      Dbg.Print($"GUARDPROBE t4 target={(this._gpGuard.TargetW != null ? this.TagOf(this._gpGuard.TargetW) : "none")} "
+        + $"engaged={this._gpGuard.Engaged} guardShots={this._allyShots - this._gpShots0} playerPos={this._player.RootPos} "
+        + $"guardPos={this._gpGuard.Walker.RootPos} dist={this._gpGuard.Walker.RootPos.DistanceTo(this._player.RootPos):F0} "
+        + $"nearTeam={(nearW != null ? this.TagOf(nearW) : "null")} tickReady={this.TickReady(this._gpGuard.Walker)} isMission={WorldConfig.IsMission}");
       if (this._gpMate != null)
       {
         var spot = this._gpGuard.GuardHome + new Vector3(GpMateSpotOffsetX, 0f, 0f);
@@ -1682,7 +1722,8 @@ public partial class Titans
     }
     else if (this._gpPhase == GuardPhase.MateTarget && this._gpT > GpObserveSeconds)
     {
-      Dbg.Print($"GUARDPROBE t8 target={(this._gpGuard.TargetW != null ? this.TagOf(this._gpGuard.TargetW) : "none")} engaged={this._gpGuard.Engaged} guardShots={this._allyShots - this._gpShots0}");
+      Dbg.Print($"GUARDPROBE t8 target={(this._gpGuard.TargetW != null ? this.TagOf(this._gpGuard.TargetW) : "none")} engaged={this._gpGuard.Engaged}"
+        + $" guardShots={this._allyShots - this._gpShots0}");
       // Detection phases (owner, 2026-11-25): a SECOND
       // guard, never engaged - stage the player close
       // but behind terrain and expect NO engagement;
@@ -1725,20 +1766,24 @@ public partial class Titans
       if (!found) { Dbg.Print("GUARDPROBE no blocked spot found near guard2"); this.GetTree().Quit(1); return; }
       this._gpGuard2.Engaged = false; this._gpGuard2.Alerted = false;
       this._player.Teleport(spot, 0f);
-      Dbg.Print($"GUARDPROBE los-stage guard2={this._gpGuard2.Role} spot={spot} dist={this._gpGuard2.Walker.RootPos.DistanceTo(spot):F0} losClear={this.HasLineOfSight(this._gpGuard2.Walker, this._player)}");
+      Dbg.Print($"GUARDPROBE los-stage guard2={this._gpGuard2.Role} spot={spot} dist={this._gpGuard2.Walker.RootPos.DistanceTo(spot):F0}"
+        + $" losClear={this.HasLineOfSight(this._gpGuard2.Walker, this._player)}");
       this._gpPhase = GuardPhase.BlockedStage; this._gpT = 0f;
     }
     else if (this._gpPhase == GuardPhase.BlockedStage && this._gpT > GpBlockedSeconds)
     {
-      Dbg.Print($"GUARDPROBE los-blocked engaged={this._gpGuard2.Engaged} target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect False/none)");
-      var hit = new HitModel.Result { Hit = true, T = 1f, Point = this._gpGuard2.Walker.RootPos + Vector3.Up * GpChestHeight, Target = this._gpGuard2.Role, Zone = HitZone.Torso, ZoneFrac = GpAlertZoneFrac, Part = PartId.None };
+      Dbg.Print($"GUARDPROBE los-blocked engaged={this._gpGuard2.Engaged} "
+        + $"target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect False/none)");
+      var hit = new HitModel.Result { Hit = true, T = 1f, Point = this._gpGuard2.Walker.RootPos + Vector3.Up * GpChestHeight, Target = this._gpGuard2.Role,
+        Zone = HitZone.Torso, ZoneFrac = GpAlertZoneFrac, Part = PartId.None };
       this.ApplyDamage(this._gpGuard2.Walker, GpAlertDamage, hit, Roles.Player, GpAlertHitDistance, "cannon");
       Dbg.Print($"GUARDPROBE alert-applied alerted={this._gpGuard2.Alerted} (expect True)");
       this._gpPhase = GuardPhase.AlertCheck; this._gpT = 0f;
     }
     else if (this._gpPhase == GuardPhase.AlertCheck && this._gpT > GpAlertSeconds)
     {
-      Dbg.Print($"GUARDPROBE los-alerted engaged={this._gpGuard2.Engaged} target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect True/player)");
+      Dbg.Print($"GUARDPROBE los-alerted engaged={this._gpGuard2.Engaged} "
+        + $"target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect True/player)");
       Dbg.Print("GUARDPROBE DONE");
       this.GetTree().Quit(0);
     }
@@ -1888,7 +1933,8 @@ public partial class Titans
       this._ppcCastT = cast.T;
       this._ppcHp0 = this._hpEnemy;
       this.FireLaser(this.TorsoAimPoint());
-      Dbg.Print($"PPCCPROBE fired: laneTry={this._ppcTry} castT={cast.T:F1} playerToEnemy={this._player.RootPos.DistanceTo(this._enemy.RootPos):F1} enemyHp={this._ppcHp0:F0}");
+      Dbg.Print($"PPCCPROBE fired: laneTry={this._ppcTry} castT={cast.T:F1} playerToEnemy={this._player.RootPos.DistanceTo(this._enemy.RootPos):F1}"
+        + $" enemyHp={this._ppcHp0:F0}");
       this._ppcPhase = PpcPhase.CheckDamage; this._ppcT = 0f;
     }
     else if (this._ppcPhase == PpcPhase.CheckDamage && this._ppcT > PpcCheckSeconds)
@@ -1994,12 +2040,15 @@ public partial class Titans
       this._player.SetDrive(0f, 0f);
       this._player.TorsoTwist = 0f;
       this._hpPlayer = InvulnerableHp; this._hpEnemy = InvulnerableHp;
-      this._pointPitch = PointPitchStart; // round 27: sweep the FULL wide travel - under center-crosshair aiming a close top-edge target is crossed at NEGATIVE pitch (the camera hovers above its chest)
+      // round 27: sweep the FULL wide travel - under center-crosshair aiming a close top-edge target is crossed at NEGATIVE pitch (the camera hovers above its
+      // chest)
+      this._pointPitch = PointPitchStart;
       this._pointDbgNext = PointPitchDbgStart;
       this._pointBest = PointBestUnmeasured;
       this._pointBestPitch = 0f;
       this._pointT = 0f;
-      Dbg.Print($"POINTTEST staged {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this._labOpen} camMode={this._camMode} frozen={this._frozen} playerSpec={this._playerSpec.Id}");
+      Dbg.Print($"POINTTEST staged {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this._labOpen}"
+        + $" camMode={this._camMode} frozen={this._frozen} playerSpec={this._playerSpec.Id}");
       return;
     }
     if (this._pointStage >= 0)
@@ -2028,7 +2077,9 @@ public partial class Titans
       if ((this._pointStage == 0 || this._pointStage == this.ActivePointRanges.Length - 1) && this._pointPitch >= this._pointDbgNext)
       {
         this._pointDbgNext += PointPitchDbgStep;
-        Dbg.Print($"POINTDBG w={this._pointWalk} p={this._pointPitch:F2} behind={chestBehind} ctr=({ctrP.X:F0},{ctrP.Y:F0}) chest=({fs.X:F0},{fs.Y:F0}) legsYaw={this._player.LegsYaw:F2} torsoYaw={this._player.TorsoYawWorld:F2} root={this._player.RootPos} spd={this._player.Speed:F1} camPos={this._cam.GlobalPosition} retPt={this._reticlePoint}");
+        Dbg.Print($"POINTDBG w={this._pointWalk} p={this._pointPitch:F2} behind={chestBehind} ctr=({ctrP.X:F0},{ctrP.Y:F0}) "
+          + $"chest=({fs.X:F0},{fs.Y:F0}) legsYaw={this._player.LegsYaw:F2} torsoYaw={this._player.TorsoYawWorld:F2} "
+          + $"root={this._player.RootPos} spd={this._player.Speed:F1} camPos={this._cam.GlobalPosition} retPt={this._reticlePoint}");
       }
       if (!chestBehind)
       {
@@ -2040,7 +2091,8 @@ public partial class Titans
       {
         int idx = this._pointStage;
         float r = this.ActivePointRanges[idx];
-        Dbg.Print($"POINTTEST {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0} bestCenterMiss={this._pointBest:F0}px at pitch {this._pointBestPitch:F2} " +
+        Dbg.Print($"POINTTEST {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0}"
+          + $" bestCenterMiss={this._pointBest:F0}px at pitch {this._pointBestPitch:F2} " +
             (this._pointBest <= PointReachableTolerance ? "REACHABLE" : "UNREACHABLE - the crosshair never lands on the hilltop chest"));
         this._pointNext = idx + 1;
         this._pointStage = PointStageNone;
@@ -2099,12 +2151,15 @@ public partial class Titans
       var vp = this.GetViewport().GetVisibleRect().Size;
       var head = this._cam.UnprojectPosition(this._player.RootPos + Vector3.Up * this._playerSpec.Height);
       var feet = this._cam.UnprojectPosition(this._player.RootPos);
-      bool headIn = head.X > 0f && head.X < vp.X && head.Y > 0f && head.Y < vp.Y && !this._cam.IsPositionBehind(this._player.RootPos + Vector3.Up * this._playerSpec.Height);
+      bool headIn = head.X > 0f && head.X < vp.X && head.Y > 0f && head.Y < vp.Y
+        && !this._cam.IsPositionBehind(this._player.RootPos + Vector3.Up * this._playerSpec.Height);
       bool feetIn = feet.X > 0f && feet.X < vp.X && feet.Y > 0f && feet.Y < vp.Y && !this._cam.IsPositionBehind(this._player.RootPos);
-      Dbg.Print($"BOOMSWEEP stand={(this._boomStage == BoomStage.Flats ? "flats" : "skirt")} pitch={this._boomPitch:F2} head=({head.X:F0},{head.Y:F0}) feet=({feet.X:F0},{feet.Y:F0}) headIn={headIn} feetIn={feetIn} camPos={this._cam.GlobalPosition}");
+      Dbg.Print($"BOOMSWEEP stand={(this._boomStage == BoomStage.Flats ? "flats" : "skirt")} pitch={this._boomPitch:F2} head=({head.X:F0},{head.Y:F0}"
+        + $") feet=({feet.X:F0},{feet.Y:F0}) headIn={headIn} feetIn={feetIn} camPos={this._cam.GlobalPosition}");
       if (this._boomStage == BoomStage.Flats)
       {
-        string cap = Mathf.Abs(this._boomPitch + BoomShotCapPitch) < BoomShotCapTolerance ? "down" : Mathf.Abs(this._boomPitch) < BoomShotCapTolerance ? "level" : Mathf.Abs(this._boomPitch - BoomShotCapPitch) < BoomShotCapTolerance ? "up" : null;
+        string cap = Mathf.Abs(this._boomPitch + BoomShotCapPitch) < BoomShotCapTolerance ? "down" : Mathf.Abs(this._boomPitch) < BoomShotCapTolerance
+          ? "level" : Mathf.Abs(this._boomPitch - BoomShotCapPitch) < BoomShotCapTolerance ? "up" : null;
         if (cap != null)
         {
           this.QueueCapture($"{ProofDir}boom_{cap}.png", $"{CaptureTags.Boom}{cap}", CamMode.Chase);
@@ -2248,7 +2303,8 @@ public partial class Titans
         this.UpdateCamera(SimulatedFrameDelta);
         settle++;
       }
-      Dbg.Print($"LAGCHECK cameraLag={lag0:F2}u one frame after a 1.2rad yaw + 0.8rad pitch flick; settleFrames={settle} to within 0.05u (0 = camera exact every frame)");
+      Dbg.Print($"LAGCHECK cameraLag={lag0:F2}u one frame after a 1.2rad yaw + 0.8rad pitch flick; "
+        + $"settleFrames={settle} to within 0.05u (0 = camera exact every frame)");
       // The rock stage is gone with the rocks (owner,
       // 2026-11-20) and the prop circles with the
       // buildings (2026-11-27): the tree stomp verdict
@@ -2268,7 +2324,8 @@ public partial class Titans
         sp.Y = Main.HeightAt(sp.X, sp.Z);
         this._player.Teleport(sp, 0f);
         this._player.SetDrive(0f, 0f);
-        Dbg.Print($"LAGCHECK tree at ({this._lagTree.Center.X:F0},{this._lagTree.Center.Z:F0}) trunkR={this._lagTree.Radius:F2} stagedDist={off:F2} oldTrigger={this._player.CollisionRadius + LagOldTriggerMargin:F2} bodyReach={this._player.CollisionRadius + this._lagTree.Radius:F2}");
+        Dbg.Print($"LAGCHECK tree at ({this._lagTree.Center.X:F0},{this._lagTree.Center.Z:F0}) trunkR={this._lagTree.Radius:F2} stagedDist={off:F2}"
+          + $" oldTrigger={this._player.CollisionRadius + LagOldTriggerMargin:F2} bodyReach={this._player.CollisionRadius + this._lagTree.Radius:F2}");
       }
       else
       {
@@ -2455,7 +2512,8 @@ public partial class Titans
       float moved1 = new Vector2(this._foe.Walker.RootPos.X - this._ffaHome1.X, this._foe.Walker.RootPos.Z - this._ffaHome1.Z).Length();
       bool dmg = this._hpPlayer < this._playerSpec.MaxHp || this._hpEnemy < this._enemySpec.MaxHp || this._foe.Hp < this._foe.Spec.MaxHp
           || AnyPartDamaged(this._partsPlayer) || AnyPartDamaged(this._partsEnemy) || AnyPartDamaged(this._foe.Parts);
-      Dbg.Print($"FFATEST moved foe0={moved0:F1} foe={moved1:F1} shots foe0={this._enemyShots} foe={this._foeShots} anyDamage={dmg} hp P={this._hpPlayer:F0} E={this._hpEnemy:F0} F1={this._foe.Hp:F0}");
+      Dbg.Print($"FFATEST moved foe0={moved0:F1} foe={moved1:F1} shots foe0={this._enemyShots} foe={this._foeShots} anyDamage={dmg} hp P={this._hpPlayer:F0}"
+        + $" E={this._hpEnemy:F0} F1={this._foe.Hp:F0}");
       if (moved0 > FfaMoveMin && moved1 > FfaMoveMin && this._enemyShots > 0 && this._foeShots > 0 && dmg)
       {
         Dbg.Print("FFATEST PASS both opponents closed, fired, and drew blood in the free-for-all");
@@ -2686,7 +2744,10 @@ public partial class Titans
       if (this._bracketT > BracketFightSeconds)
       {
         float moved = FlatDist(this._bracketNpc.Walker.RootPos, this._bracketNpcHome);
-        Dbg.Print($"BRACKETTEST fight: npcMoved={moved:F1} bracketShots={this._bracketShots} npcTarget={(this._bracketNpc.TargetW == null ? "none" : this.TeamOf(this._bracketNpc.TargetW).ToString(System.Globalization.CultureInfo.InvariantCulture))} playerHp={this._hpPlayer:F0}");
+        var bracketNpcTarget = this._bracketNpc.TargetW == null ? "none"
+          : this.TeamOf(this._bracketNpc.TargetW).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Dbg.Print($"BRACKETTEST fight: npcMoved={moved:F1} bracketShots={this._bracketShots} "
+          + $"npcTarget={bracketNpcTarget} playerHp={this._hpPlayer:F0}");
         if (this._bracketNpc.TargetW == null) { this.BracketFail("hostile NPC never picked a target"); return; }
         if (this.TeamOf(this._bracketNpc.TargetW) == 2) { this.BracketFail("hostile NPC targeted its own team"); return; }
         if (moved <= BracketMoveMin && this._bracketShots <= 0) { this.BracketFail("hostile NPC neither moved nor fired"); return; }
@@ -2812,7 +2873,8 @@ public partial class Titans
     {
       float m0 = FlatDist(this._allies[0].Walker.RootPos, this._teamAllyHome0);
       float m1 = FlatDist(this._allies[1].Walker.RootPos, this._teamAllyHome1);
-      Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this._allyShots} enemyShots={this._enemyShots} engaged={this._foe0Engaged} hpE={this._hpEnemy:F0} hpF={(this._foe?.Hp ?? -1):F0} teamHp={this._hpPlayer:F0}/{this._allies[0].Hp:F0}/{this._allies[1].Hp:F0}");
+      Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this._allyShots} enemyShots={this._enemyShots} engaged={this._foe0Engaged}"
+        + $" hpE={this._hpEnemy:F0} hpF={(this._foe?.Hp ?? -1):F0} teamHp={this._hpPlayer:F0}/{this._allies[0].Hp:F0}/{this._allies[1].Hp:F0}");
       if (m0 + m1 <= TeamFightMoveMin) { this.TeamFail("allies did not move to engage"); return; }
       if (this._allyShots <= 0) { this.TeamFail("allies never fired"); return; }
       if (!this._foe0Engaged) { this.TeamFail("defender never engaged the team"); return; }
@@ -2854,7 +2916,8 @@ public partial class Titans
     else if (this._teamPhase == TeamPhase.PassCheck)
     {
       if (this._leaderSlot != this._teamWantSlot || this._playerSpec.Id != this._teamWantSpec)
-      { this.TeamFail($"command pass wrong: leaderSlot={this._leaderSlot} spec={this._playerSpec.Id}, wanted {this._teamWantSlot}/{this._teamWantSpec}"); return; }
+      { this.TeamFail($"command pass wrong: leaderSlot={this._leaderSlot} spec={this._playerSpec.Id}, wanted {this._teamWantSlot}/{this._teamWantSpec}"
+        + $""); return; }
       if (this._playerDead) { this.TeamFail("the new leader is still flagged dead"); return; }
       Dbg.Print($"TEAMTEST PASS PASS command passed to slot {this._leaderSlot} ({this._playerSpec.Id})");
       this._teamDialog?.Open(this.TeamRows());
@@ -3060,7 +3123,8 @@ public partial class Titans
           }
 
           if (this._wJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this._wJoltSeen:F2})"); return; }
-          Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 hectorHp={this._hpEnemy:F0} legL partHp={this._partsEnemy.HpOf(PartId.LegL):F0} (shells routed to torso; reaction: jolt {this._wJoltSeen:F2})");
+          Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 hectorHp={this._hpEnemy:F0} legL partHp={this._partsEnemy.HpOf(PartId.LegL):F0}"
+            + $" (shells routed to torso; reaction: jolt {this._wJoltSeen:F2})");
           this._enemyDmgEvents = 0; this._enemyDmgTotal = 0f;
           this.SetWPhase(WeaponsPhase.Lrm);
         }
@@ -3119,7 +3183,8 @@ public partial class Titans
           // capsule), so return fire could not miss at all. At
           // 45u the TOF (0.9s) spans a full reversal and the
           // dodge is measurable again.
-          this.WSetup(new Vector3(0f, Main.HeightAt(0f, WReturnFirePlayerZ), WReturnFirePlayerZ), new Vector3(0f, Main.HeightAt(0f, WReturnFireEnemyZ), WReturnFireEnemyZ));
+          this.WSetup(new Vector3(0f, Main.HeightAt(0f, WReturnFirePlayerZ), WReturnFirePlayerZ),
+            new Vector3(0f, Main.HeightAt(0f, WReturnFireEnemyZ), WReturnFireEnemyZ));
           this._playerDmgEvents = 0; this._playerDmgTotal = 0f; this._enemyShots = 0; this._wPrevShots = 0;
           this._enemyMayFire = true;
           this._wStrafeT = 0; this._wStrafeDir = 1f;
@@ -3338,7 +3403,8 @@ public partial class Titans
           if (splinters < 5) { this.WFail($"tree threw only {splinters} splinters (want 5)"); return; }
           int tp = this._fxParticles - this._wEnvParticles0;
           if (tp < 3) { this.WFail($"tree death spawned only {tp} particle systems (want fire burst + burning wreck)"); return; }
-          Dbg.Print($"ENVTEST TREE-HIT PASS laser aimed at the visible crown (1.5u off-axis) converged on it and destroyed the tree in one hit, colliders removed at once, FX fired (+{splinters} splinters, {tp} particle systems)");
+          Dbg.Print($"ENVTEST TREE-HIT PASS laser aimed at the visible crown (1.5u off-axis) converged on it and destroyed the tree in one hit, "
+            + $"colliders removed at once, FX fired (+{splinters} splinters, {tp} particle systems)");
           this._wEnvStep = WeaponsEnvStep.TreeSmoke;
         }
         else if (this._wEnvStep == WeaponsEnvStep.TreeSmoke)
@@ -3464,7 +3530,8 @@ public partial class Titans
           if (!onFar) { this.WFail("no bearing on the 85u circle gives the cursor and a gun a clear line to the far Hector"); return; }
           this._cdLaser = 0f;
           this.FireLaser(convF);
-          if (this._enemySpec.MaxHp - this._hpEnemy < WFarMinDamage) { this.WFail($"far cursor shot did not damage the Hector (hp={this._hpEnemy:F0})"); return; }
+          if (this._enemySpec.MaxHp - this._hpEnemy < WFarMinDamage)
+          { this.WFail($"far cursor shot did not damage the Hector (hp={this._hpEnemy:F0})"); return; }
           Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {this._enemySpec.MaxHp - this._hpEnemy:F0}");
           // FAR HILL (owner, round 13): the cursor on a
           // distant hillside with a clear line must
@@ -3956,7 +4023,8 @@ public partial class Titans
         else if (this._bStep == BreakStep.Third && this.BStepT > BDenyCheckSeconds)
         {
           this.ResetDuel();
-          this.BSetup(new Vector3(BLegPlayerX, Main.HeightAt(BLegPlayerX, BLegPlayerZ), BLegPlayerZ), new Vector3(0f, Main.HeightAt(0f, BLegEnemyZ), BLegEnemyZ));
+          this.BSetup(new Vector3(BLegPlayerX, Main.HeightAt(BLegPlayerX, BLegPlayerZ), BLegPlayerZ),
+            new Vector3(0f, Main.HeightAt(0f, BLegEnemyZ), BLegEnemyZ));
           this._bDragMax = 0f;
           this.SetBPhase(BreakPhase.Leg);
         }
@@ -4670,7 +4738,8 @@ public partial class Titans
     }
     else if (this._rgPhase == RangePhase.CheckFar && this._rgT > RgCheckFarSeconds)
     {
-      if (this._hpEnemy < this._rgHp0 - RgHpEpsilon) { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this._rgHp0:F0} -> {this._hpEnemy:F0})"); this.GetTree().Quit(1); return; }
+      if (this._hpEnemy < this._rgHp0 - RgHpEpsilon)
+      { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this._rgHp0:F0} -> {this._hpEnemy:F0})"); this.GetTree().Quit(1); return; }
       Dbg.Print("RANGE A PASS: no damage beyond range");
       var home = PadWorld(0);
       var dirIn = (home - this._enemy.RootPos); dirIn.Y = 0f; dirIn = dirIn.Normalized();
@@ -4765,7 +4834,8 @@ public partial class Titans
       else
       {
         Dbg.Print($"RANGE D: shell end along={this._rgLastAlong:F0}u (autocannon range 600)");
-        if (this._rgLastAlong < RgBurnoutMinAlong || this._rgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
+        if (this._rgLastAlong < RgBurnoutMinAlong
+          || this._rgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
         Dbg.Print("RANGE TEST DONE");
         this.GetTree().Quit(0);
       }
@@ -4825,14 +4895,16 @@ public partial class Titans
     this._fzMaxY = Mathf.Max(this._fzMaxY, this._player.RootPos.Y);
     if (this._fzT > FreezeTotalSeconds)
     {
-      Dbg.Print($"FREEZE stepsDuringFlight={this._fzStepsFrozen} maxJumpH={this._fzMaxH:F1} maxRootY={this._fzMaxY:F1} settleY={this._player.RootPos.Y:F1} settleSole={this._player.SoleLevel:F1}");
+      Dbg.Print($"FREEZE stepsDuringFlight={this._fzStepsFrozen} maxJumpH={this._fzMaxH:F1} maxRootY={this._fzMaxY:F1} settleY={this._player.RootPos.Y:F1}"
+        + $" settleSole={this._player.SoleLevel:F1}");
       // Settled = on the ground HERE, not at an absolute
       // height: the original staging plaza was the flat
       // Harbor floor at 0; on the standard terrain the
       // rider ends wherever the cycles carried it, so the
       // settle term reads the ground under its feet.
       float groundY = Main.HeightAt(this._player.RootPos.X, this._player.RootPos.Z);
-      if (this._fzSteps0 >= 0 && this._fzStepsFrozen == 0 && this._fzMaxH > FreezeMinJumpHeight && this._fzMaxY < FreezeMaxRootY && !this._player.Airborne && this._player.RootPos.Y <= groundY + FreezeSettleMaxY)
+      if (this._fzSteps0 >= 0 && this._fzStepsFrozen == 0 && this._fzMaxH > FreezeMinJumpHeight && this._fzMaxY < FreezeMaxRootY && !this._player.Airborne
+        && this._player.RootPos.Y <= groundY + FreezeSettleMaxY)
       { Dbg.Print("FREEZE PASS: no steps in flight, no altitude ratchet, lands every cycle"); this.GetTree().Quit(0); return; }
       Dbg.Err("FREEZE FAIL"); this.GetTree().Quit(1);
     }
@@ -4916,7 +4988,8 @@ public partial class Titans
       {
         Dbg.Print($"MISSION PATROL end: enemy maxDisp={this._mMaxDisp:F0}u maxDistFromHome={this._mMaxHome:F0}u; foe maxDistFromHome={this._mMaxHomeF:F0}u");
         if (this._mMaxDisp < MPatrolMinDisplacement) { Dbg.Err("MISSION FAIL: enemy did not patrol"); this.GetTree().Quit(1); return; }
-        if (this._mMaxHome > MBaseLeashRadius || this._mMaxHomeF > MBaseLeashRadius) { Dbg.Err("MISSION FAIL: a defender left its base"); this.GetTree().Quit(1); return; }
+        if (this._mMaxHome > MBaseLeashRadius
+          || this._mMaxHomeF > MBaseLeashRadius) { Dbg.Err("MISSION FAIL: a defender left its base"); this.GetTree().Quit(1); return; }
         // Aggro phase: put the player 190u from the enemy
         // base - inside the 260u aggro ring - and watch the
         // defender come out to fight.
@@ -5078,7 +5151,9 @@ public partial class Titans
           this.QueueCapture(ProofDir + "terrain_duel.png", CaptureTags.TDuel, CamMode.GroundDuel, () =>
                     {
                       var vp = this.GetViewport();
-                      Dbg.Print($"TERRAIN RENDER drawCalls={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame)} prims={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame)} objects={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.ObjectsInFrame)}");
+                      Dbg.Print($"TERRAIN RENDER drawCalls={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame)} "
+                        + $"prims={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame)} "
+                        + $"objects={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.ObjectsInFrame)}");
                       // RUN phase setup: back to the flat spawn, facing -Z.
                       this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, TSpawnZ), TSpawnZ), 0f);
                       this._tRunFrom = this._player.RootPos;
@@ -5096,7 +5171,8 @@ public partial class Titans
         // run speed (spec Accel varies 2.4-4.2 across the roster;
         // a fixed 2.0s mark measured the acceleration ramp of the
         // slow-Accel riders and failed them on speed alone).
-        if (this._tRunMark < 0f && (this._player.Speed >= TRunReadyFraction * this._playerSpec.MaxSpeed * RunFactor || this._tPhaseT > TRunMarkTimeoutSeconds)) { this._tRunFrom = this._player.RootPos; this._tRunMark = (float)this._tPhaseT; }
+        if (this._tRunMark < 0f && (this._player.Speed >= TRunReadyFraction * this._playerSpec.MaxSpeed * RunFactor
+          || this._tPhaseT > TRunMarkTimeoutSeconds)) { this._tRunFrom = this._player.RootPos; this._tRunMark = (float)this._tPhaseT; }
         if (this._tRunMark >= 0f) // stance audit: how far apart do the feet get at run speed?
         {
           var j = this._player.DebugLegJoints();
@@ -5110,7 +5186,8 @@ public partial class Titans
         {
           var d = new Vector2(this._player.RootPos.X - this._tRunFrom.X, this._player.RootPos.Z - this._tRunFrom.Z).Length();
           float avg = d / ((float)this._tPhaseT - this._tRunMark);
-          Dbg.Print($"RUNTEST steadySpeed={avg:F2} (cmd {this._playerSpec.MaxSpeed * RunFactor:F1}) segDist={d:F1} maxSlide={this._player.MaxSlide:F4} maxPlantedDiff={this._player.MaxPlantedDiff():F3} maxAnkleSplit={this._tRunMaxSplit:F2} maxAnkleLat={this._tRunMaxLat:F2}");
+          Dbg.Print($"RUNTEST steadySpeed={avg:F2} (cmd {this._playerSpec.MaxSpeed * RunFactor:F1}) segDist={d:F1} maxSlide={this._player.MaxSlide:F4}"
+            + $" maxPlantedDiff={this._player.MaxPlantedDiff():F3} maxAnkleSplit={this._tRunMaxSplit:F2} maxAnkleLat={this._tRunMaxLat:F2}");
           if (this._tRunMaxSplit > TRunMaxSplit) { this.TFail($"run ankle split {this._tRunMaxSplit:F2} > 10 (legs spread)"); return; }
           if (avg < TRunMinSpeed) { this.TFail($"run steady speed {avg:F2} < 11.4"); return; }
           if (this._player.MaxPlantedDiff() > TPlantedDiffMax) { this.TFail($"run planted diff {this._player.MaxPlantedDiff():F3} > 0.08"); return; }
@@ -5151,7 +5228,8 @@ public partial class Titans
             this._tApex2 = hgtNow;
           }
         }
-        if (this._tPhaseT > TFlyPhaseTimeoutSeconds) { this.TFail($"FLYTEST timeout in stage {(int)this._tJumpStage} (charge {this._player.JumpCharge:F2}, h {this._player.JumpHeight:F1})"); return; }
+        if (this._tPhaseT > TFlyPhaseTimeoutSeconds)
+        { this.TFail($"FLYTEST timeout in stage {(int)this._tJumpStage} (charge {this._player.JumpCharge:F2}, h {this._player.JumpHeight:F1})"); return; }
         switch (this._tJumpStage)
         {
           case FlyStage.Settle: // settle; the unfitted Hector must not lift even with thrust commanded
@@ -5197,7 +5275,8 @@ public partial class Titans
               // walk alone caps at 4.2; jets+W must read
               // ~7.2 (the accel ramp eats the distance
               // signal: 9.1u with push vs ~7.1 without).
-              if (this._tBurnSpeed < TFlyMinBurnSpeed) { this.TFail($"burn-end speed {this._tBurnSpeed:F1} < 6.5 - thrusters did not push the rider forward"); return; }
+              if (this._tBurnSpeed < TFlyMinBurnSpeed)
+              { this.TFail($"burn-end speed {this._tBurnSpeed:F1} < 6.5 - thrusters did not push the rider forward"); return; }
               if (this._tBurnDist < TFlyMinBurnDistance) { this.TFail($"burn travel {this._tBurnDist:F1} < 8.5"); return; }
               this._tJumpStage = FlyStage.PartialRecharge;
             }
@@ -5211,14 +5290,16 @@ public partial class Titans
               this._player.SetThrust(false);
               Dbg.Print($"FLYTEST partial apex={this._tApex2:F1} (full {this._tJumpApex:F1})");
               if (this._tApex2 < TFlyPartialMinApex) { this.TFail($"partial-charge flight too low ({this._tApex2:F1})"); return; }
-              if (this._tApex2 > this._tJumpApex - TFlyPartialMargin) { this.TFail($"partial flight ({this._tApex2:F1}) not lower than full ({this._tJumpApex:F1})"); return; }
+              if (this._tApex2 > this._tJumpApex - TFlyPartialMargin)
+              { this.TFail($"partial flight ({this._tApex2:F1}) not lower than full ({this._tJumpApex:F1})"); return; }
               this._tJumpStage = FlyStage.FullRecharge;
             }
             break;
           case FlyStage.FullRecharge: // full recharge on the ground completes the contract
             if (this._player.JumpCharge >= TFlyFullCharge)
             {
-              Dbg.Print("FLYTEST PASS hold-to-fly: full burn clears enemy height with forward push and no flyover shove, empty tanks descend, partial charge flies lower, ground recharge refills");
+              Dbg.Print("FLYTEST PASS hold-to-fly: full burn clears enemy height with forward push and no flyover shove, "
+                + "empty tanks descend, partial charge flies lower, ground recharge refills");
               Dbg.Print("TERRAINTEST DONE");
               this.GetTree().Quit(0);
               this._tPhase = TerrainPhase.CapturesPending;
@@ -5304,7 +5385,8 @@ public partial class Titans
                 {
                   long draws = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
                   long prims = (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
-                  Dbg.Print($"PHOTO STATS drawCalls={draws} primitives={prims} avgFps={(this._fpsN > 0 ? this._fpsSum / this._fpsN : 0f):F1} (llvmpipe - not representative)");
+                  Dbg.Print($"PHOTO STATS drawCalls={draws} primitives={prims} avgFps={(this._fpsN > 0 ? this._fpsSum / this._fpsN : 0f):F1}"
+                    + $" (llvmpipe - not representative)");
                   Dbg.Print("PHOTO DONE");
                   this.GetTree().Quit();
                 })));
@@ -5328,7 +5410,8 @@ public partial class Titans
       foreach (var (legName, hip, knee, ankle, planted, stepT) in this._enemy.DebugLegJoints())
       {
         float Lat(Vector3 p) => (p - this._enemy.RootPos).Dot(right);
-        Dbg.Print($"GAITDBG t={this._gaitT:F2} {legName}: hipLat={Lat(hip):F3} kneeLat={Lat(knee):F3} ankleLat={Lat(ankle):F3} planted={planted} stepT={stepT:F2}");
+        Dbg.Print($"GAITDBG t={this._gaitT:F2} {legName}: hipLat={Lat(hip):F3} kneeLat={Lat(knee):F3} "
+          + $"ankleLat={Lat(ankle):F3} planted={planted} stepT={stepT:F2}");
       }
       // Ground-contact audit (owner, 2026-11-15: "legs don't
       // touch the ground, gap between leg and shadow"): the
@@ -5566,7 +5649,8 @@ public partial class Titans
     }
     else if (this._fpPhase == FeedPhase.CheckReset && this._fpT > FpCheckSeconds)
     {
-      Dbg.Print($"FEEDPROBE after reset: order={this._teamOrder} feedAttack={this.FeedHas("ATTACK MY TARGET")} labelVisible={(this._feedLabel != null && this._feedLabel.Visible)} labelText=[{(this._feedLabel != null ? this._feedLabel.Text : "null")}]");
+      Dbg.Print($"FEEDPROBE after reset: order={this._teamOrder} feedAttack={this.FeedHas("ATTACK MY TARGET")} labelVisible={(this._feedLabel != null
+        && this._feedLabel.Visible)} labelText=[{(this._feedLabel != null ? this._feedLabel.Text : "null")}]");
       if (this._teamOrder != TeamOrder.AttackTarget || !this.FeedHas("ATTACK MY TARGET") || this._feedLabel == null || !this._feedLabel.Visible)
       { Dbg.Print("FEEDPROBE FAIL reset"); this.GetTree().Quit(1); return; }
       foreach (var a in this._allies)
@@ -5579,7 +5663,8 @@ public partial class Titans
     }
     else if (this._fpPhase == FeedPhase.CheckWing && this._fpT > FpCheckSeconds)
     {
-      Dbg.Print($"FEEDPROBE wing dead: order={this._teamOrder} feedClosest={this.FeedHas("ATTACK CLOSEST ENEMY")} labelVisible={(this._feedLabel != null && this._feedLabel.Visible)}");
+      Dbg.Print($"FEEDPROBE wing dead: order={this._teamOrder} feedClosest={this.FeedHas("ATTACK CLOSEST ENEMY")} labelVisible={(this._feedLabel != null
+        && this._feedLabel.Visible)}");
       bool ok = this._teamOrder == TeamOrder.AttackNearby && this.FeedHas("ATTACK CLOSEST ENEMY") && this._feedLabel != null && this._feedLabel.Visible;
       Dbg.Print(ok ? "FEEDPROBE PASS" : "FEEDPROBE FAIL wing");
       this.GetTree().Quit(ok ? 0 : 1);
@@ -5614,7 +5699,8 @@ public partial class Titans
     if (this._ambPhase == AmbientPhase.Rest && this._ambT > AmbRestSeconds)
     {
       this._ambRestServo = this._servoPlayer.VolumeDb;
-      Dbg.Print($"AMBPROBE rest: windPlaying={this._windPlayer.Playing} windDb={this._windPlayer.VolumeDb:F1} servoPlaying={this._servoPlayer.Playing} servoDb={this._ambRestServo:F1}");
+      Dbg.Print($"AMBPROBE rest: windPlaying={this._windPlayer.Playing} windDb={this._windPlayer.VolumeDb:F1} servoPlaying={this._servoPlayer.Playing}"
+        + $" servoDb={this._ambRestServo:F1}");
       this._ambPhase = AmbientPhase.Walking; this._ambT = 0;
     }
     else if (this._ambPhase == AmbientPhase.Walking)
@@ -5770,7 +5856,8 @@ public partial class Titans
       // a torso gun rides the axis and hits either way.
       var arm = this._gunsEnergy.FindAll(g => g.Slot == PartId.ArmL || g.Slot == PartId.ArmR);
       this.FireLaserVolley(camPos + this._aimDir * Aim.ConvergenceRange, arm);
-      Dbg.Print($"BEAMSHOT LONG range={this._farConverge:F0} rootDist={this._player.RootPos.DistanceTo(this._enemy.RootPos):F0} armGuns={arm.Count} hp {hpBefore:F0} -> {this._hpEnemy:F0} {(this._hpEnemy < hpBefore ? "HIT" : "MISS")}");
+      Dbg.Print($"BEAMSHOT LONG range={this._farConverge:F0} rootDist={this._player.RootPos.DistanceTo(this._enemy.RootPos):F0} "
+        + $"armGuns={arm.Count} hp {hpBefore:F0} -> {this._hpEnemy:F0} {(this._hpEnemy < hpBefore ? "HIT" : "MISS")}");
       this._aimParallel = false;
       this._bsPhase = BeamPhase.LongFrame; this._bsT = 0;
     }

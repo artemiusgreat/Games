@@ -165,7 +165,8 @@ public partial class MapTypeScreen : Control
     }
 
     float cardW = Mathf.Clamp((vp.X - 2f * PageMarginHorizontal - CardGap) / 2f, CardMinWidth, CardMaxWidth);
-    float cardH = Mathf.Clamp(vp.Y - CardVerticalAllowance, CardMinHeight, CardMaxHeight); // 250 while the bottom telemetry row stood; it was removed at the owner's word (2026-11-15)
+    float cardH = Mathf.Clamp(vp.Y - CardVerticalAllowance, CardMinHeight,
+      CardMaxHeight); // 250 while the bottom telemetry row stood; it was removed at the owner's word (2026-11-15)
     var cs = new Vector2(cardW, cardH);
     this._cardT.CustomMinimumSize = cs;
     this._cardM.CustomMinimumSize = cs;

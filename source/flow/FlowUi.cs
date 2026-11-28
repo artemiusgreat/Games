@@ -467,8 +467,10 @@ public static class FlowUi
         float r2 = u * u + v * v;
         if (r2 > 1f) { img.SetPixel(i, j, Transparent); continue; }
         float nz = Mathf.Sqrt(1f - r2);
-        float n = TerrainMath.FbmSin(u * PlanetContinentScale + seed * PlanetContinentSeedX, v * PlanetContinentScale - seed * PlanetContinentSeedZ, PlanetContinentOctaves);
-        float detail = TerrainMath.FbmSin(u * PlanetDetailScale - seed * PlanetDetailSeedX, v * PlanetDetailScale + seed * PlanetDetailSeedZ, PlanetDetailOctaves);
+        float n = TerrainMath.FbmSin(u * PlanetContinentScale + seed * PlanetContinentSeedX, v * PlanetContinentScale - seed * PlanetContinentSeedZ,
+          PlanetContinentOctaves);
+        float detail = TerrainMath.FbmSin(u * PlanetDetailScale - seed * PlanetDetailSeedX, v * PlanetDetailScale + seed * PlanetDetailSeedZ,
+          PlanetDetailOctaves);
         Color col = n > PlanetLandThreshold
             ? p.LandColor.Lerp(p.PolarColor, Mathf.Clamp((detail - PlanetPolarBlendBase) * PlanetPolarBlendGain, 0f, PlanetPolarBlendMax))
             : p.BaseColor.Lerp(p.LandColor, Mathf.Clamp((n - PlanetBaseBlendBase) * PlanetBaseBlendGain, 0f, PlanetBaseBlendMax));
@@ -701,7 +703,8 @@ public static class FlowUi
     var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
     root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     var arc = new AspectRatioContainer { Ratio = 1f, StretchMode = AspectRatioContainer.StretchModeEnum.Fit };
-    arc.AnchorLeft = LoadingArtAnchorLeft; arc.AnchorTop = LoadingArtAnchorTop; arc.AnchorRight = LoadingArtAnchorRight; arc.AnchorBottom = LoadingArtAnchorBottom;
+    arc.AnchorLeft = LoadingArtAnchorLeft; arc.AnchorTop = LoadingArtAnchorTop;
+    arc.AnchorRight = LoadingArtAnchorRight; arc.AnchorBottom = LoadingArtAnchorBottom;
     arc.OffsetLeft = 0f; arc.OffsetTop = 0f; arc.OffsetRight = 0f; arc.OffsetBottom = 0f;
     arc.MouseFilter = Control.MouseFilterEnum.Ignore;
     root.AddChild(arc);

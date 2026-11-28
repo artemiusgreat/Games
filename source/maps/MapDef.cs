@@ -103,7 +103,8 @@ public abstract class MapDef
     // near the center so the mesa keeps its clean plateau.
     if (missionFront)
     {
-      hills += TerrainMath.Fbm(x / MacroFieldScale + 7f, z / MacroFieldScale - 3f, MacroOctaves, Main.NoiseSeed) * MacroAmplitude * TerrainMath.Smooth(MacroFadeStart, MacroFadeEnd, r);
+      hills += TerrainMath.Fbm(x / MacroFieldScale + 7f, z / MacroFieldScale - 3f, MacroOctaves,
+        Main.NoiseSeed) * MacroAmplitude * TerrainMath.Smooth(MacroFadeStart, MacroFadeEnd, r);
     }
     // Craggy ridge line through the NW quadrant.
     float dRidge = TerrainMath.DistToSegment(x, z, RidgeStart.X, RidgeStart.Y, RidgeEnd.X, RidgeEnd.Y);
@@ -116,7 +117,8 @@ public abstract class MapDef
     float sq = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
     float half = Main.TerrainSize / 2f;
     float m = TerrainMath.Smooth(half - RingInsetFar, half - RingInsetNear, sq);
-    float mtn = m * (MountainBaseHeight + MountainVarHeight * (TerrainMath.Fbm(x / MountainFieldScale - 9f, z / MountainFieldScale + 23f, MountainOctaves, Main.NoiseSeed) * 0.5f + 0.5f));
+    float mtn = m * (MountainBaseHeight
+      + MountainVarHeight * (TerrainMath.Fbm(x / MountainFieldScale - 9f, z / MountainFieldScale + 23f, MountainOctaves, Main.NoiseSeed) * 0.5f + 0.5f));
     // Forest arenas read as woodland, not a mountain range
     // (owner, 2026-11-14: Hyle "looks more like mountains"):
     // the relief set runs at half strength there, so slopes

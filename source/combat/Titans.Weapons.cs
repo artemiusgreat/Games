@@ -330,7 +330,8 @@ public partial class Titans
         this.SpawnFlash(hit.Point, anyPpc ? PpcImpactColor : LaserImpactColor, LaserImpactFlashSize, LaserImpactFlashLife);
         this.SpawnSparks(hit.Point, anyPpc ? PpcSparkColor : LaserSparkColor, LaserImpactSparkCount, LaserImpactSparkSpeed); // electric breaker spray
         this.SpawnImpactLight(hit.Point, anyPpc ? PpcLightColor : LaserLightColor, LaserImpactLightEnergy, LaserImpactLightRange, LaserImpactLightLife);
-        this.SpawnBurst(hit.Point, SparkParticleMat, LaserImpactBurstCount, LaserImpactBurstLife, LaserImpactBurstVelMin, LaserImpactBurstVelMax, new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
+        this.SpawnBurst(hit.Point, SparkParticleMat, LaserImpactBurstCount, LaserImpactBurstLife, LaserImpactBurstVelMin, LaserImpactBurstVelMax,
+          new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
       }
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       if (hit.Target == Roles.Enemy)
@@ -830,7 +831,8 @@ public partial class Titans
       this.SpawnExplosionFx(hit.Point); // rockets: mini-explosion
       this.SpawnFlash(hit.Point, SplashFlashColor, RocketImpactFlashSize, RocketImpactFlashLife);
       this.SpawnImpactLight(hit.Point, RocketColor, SplashLightIntensity, RocketImpactLightRange, RocketImpactLightLife);
-      this.SpawnBurst(hit.Point, FireParticleMat, RocketImpactBurstCount, RocketImpactBurstLife, RocketImpactBurstVelMin, RocketImpactBurstVelMax, new Vector3(0f, RocketImpactBurstGravityY, 0f), RocketImpactBurstMeshRadius, RocketImpactBurstScaleMin, RocketImpactBurstScaleMax);
+      this.SpawnBurst(hit.Point, FireParticleMat, RocketImpactBurstCount, RocketImpactBurstLife, RocketImpactBurstVelMin, RocketImpactBurstVelMax,
+        new Vector3(0f, RocketImpactBurstGravityY, 0f), RocketImpactBurstMeshRadius, RocketImpactBurstScaleMin, RocketImpactBurstScaleMax);
       this.ExplodeSplash(hit, p);
       if (hit.Target == Roles.Prop)
       {
@@ -842,7 +844,8 @@ public partial class Titans
     this.SpawnFlash(hit.Point, CannonImpactColor, CannonImpactFlashSize, CannonImpactFlashLife);
     this.SpawnSparks(hit.Point, CannonSparkColor, CannonImpactSparkCount, CannonImpactSparkSpeed);
     this._fxSparkBursts--; // cannon impact sparks are not a laser burst
-    this.SpawnBurst(hit.Point, FireParticleMat, CannonImpactBurstCount, CannonImpactBurstLife, CannonImpactBurstVelMin, CannonImpactBurstVelMax, new Vector3(0f, CannonImpactBurstGravityY, 0f), CannonImpactBurstMeshRadius, CannonImpactBurstScaleMin, CannonImpactBurstScaleMax);
+    this.SpawnBurst(hit.Point, FireParticleMat, CannonImpactBurstCount, CannonImpactBurstLife, CannonImpactBurstVelMin, CannonImpactBurstVelMax,
+      new Vector3(0f, CannonImpactBurstGravityY, 0f), CannonImpactBurstMeshRadius, CannonImpactBurstScaleMin, CannonImpactBurstScaleMax);
     this.SpawnImpactLight(hit.Point, CannonLightColor, CannonImpactLightEnergy, CannonImpactLightRange, CannonImpactLightLife);
     if (hit.Target == Roles.Prop)
     {
@@ -931,7 +934,8 @@ public partial class Titans
       }
     }
     float hp = isPlayer ? this._hpPlayer : isFoe ? this._foe.Hp : isAlly ? ally.Hp : this._hpEnemy;
-    Dbg.Print($"WPN DMG target={(isPlayer ? Roles.Player : isFoe ? Roles.Foe : isAlly ? ally.Role : Roles.Enemy)} dmg={dmg:F1} zone={hit.Zone} part={partId} poolDmg={poolDmg:F1} hp={hp:F1} src={source}");
+    Dbg.Print($"WPN DMG target={(isPlayer ? Roles.Player : isFoe ? Roles.Foe : isAlly ? ally.Role : Roles.Enemy)} dmg={dmg:F1} zone={hit.Zone} part={partId}"
+      + $" poolDmg={poolDmg:F1} hp={hp:F1} src={source}");
     // Detection (owner, 2026-11-25): being HIT by the
     // player alerts a defender at any distance - it knows
     // it is under attack and engages, sight or no sight.

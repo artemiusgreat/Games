@@ -31,8 +31,10 @@ public partial class RiderWalker : Node3D
     public float StepLift { get; set; }
     public float Accel { get; set; }
     public float CollisionRadius { get; set; }
-    public bool FlipKneePole { get; set; } // plantigrade chassis (Hector): mirror the rest-pose knee pole so the knee bends FORWARD, human-style (owner round 22)
-    public bool SagittalKneePole { get; set; } // purify the rest pole to the sagittal plane, same side (Apollo: the rest pole's inward lateral part X-ed the legs)
+    // plantigrade chassis (Hector): mirror the rest-pose knee pole so the knee bends FORWARD, human-style (owner round 22)
+    public bool FlipKneePole { get; set; }
+    // purify the rest pole to the sagittal plane, same side (Apollo: the rest pole's inward lateral part X-ed the legs)
+    public bool SagittalKneePole { get; set; }
   }
 
   private sealed class Leg
@@ -156,7 +158,8 @@ public partial class RiderWalker : Node3D
   private float _jumpH, _jumpVel;
   private float _groundY; // gait-followed root height; the jump arc rides on top unsmoothed
   public bool JumpJets { get; set; } // thrusters fitted AND chassis capable (set by the duel from spec+loadout)
-  public float JumpCharge { get; set; } = 1f; // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning (~5s), even mid-air (owner round 22)
+  // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning (~5s), even mid-air (owner round 22)
+  public float JumpCharge { get; set; } = 1f;
   public float JumpHeight => this._jumpH;
   public bool Airborne => this._jumpH > AirborneHeightEpsilon;
 
@@ -921,7 +924,9 @@ public partial class RiderWalker : Node3D
     }
     if (!this._thrustHeld && this.JumpCharge < 1f)
     {
-      this.JumpCharge = Mathf.Min(1f, this.JumpCharge + h / ThrustRechargeSeconds); // recharge is gated on the KEY, not on thrust: it starts the moment SPACE is released - ground or air (owner round 22) - and a held key on empty tanks stays dead instead of sputtering
+      // recharge is gated on the KEY, not on thrust: it starts the moment SPACE is released - ground or air (owner round 22) - and a held key on empty tanks
+      // stays dead instead of sputtering
+      this.JumpCharge = Mathf.Min(1f, this.JumpCharge + h / ThrustRechargeSeconds);
     }
 
     this._yawRate = Mathf.Abs(WrapAngle(this._legsYaw - this._prevYaw)) / h;
@@ -987,7 +992,8 @@ public partial class RiderWalker : Node3D
       // StepThreshold made the trail speed-independent).
       // The 0.65 floor keeps crawl and turn-in-place steps
       // from shrinking to shuffles.
-      float threshold = settling ? SettleStepThreshold : Mathf.Min(Mathf.Max(TrailFloor, this._speed * this._cfg.StepTime * 0.5f), Mathf.Max(this._strideBudgetW, TrailFloor));
+      float threshold = settling ? SettleStepThreshold : Mathf.Min(Mathf.Max(TrailFloor, this._speed * this._cfg.StepTime * 0.5f),
+        Mathf.Max(this._strideBudgetW, TrailFloor));
       Leg best = null; float bestLag = threshold;
       foreach (var leg in new[] { this._legL, this._legR })
       {
@@ -1086,7 +1092,8 @@ public partial class RiderWalker : Node3D
     // rider climbed to 'outer space' and hovered there
     // until a step re-planted a foot on real ground).
     float yT = this._freezeLegs
-        ? this.GroundHere(this._rootPos.X, this._rootPos.Z) + 0.5f * (this._legL.AnkleAboveSoleW + this._legR.AnkleAboveSoleW) + this._hipRiseW - this._hipAboveHolderW + this._bob
+        ? this.GroundHere(this._rootPos.X,
+          this._rootPos.Z) + 0.5f * (this._legL.AnkleAboveSoleW + this._legR.AnkleAboveSoleW) + this._hipRiseW - this._hipAboveHolderW + this._bob
         : this.DesiredRootY();
     // Knocked down: the hips drop to rest height (body on the ground).
     if (this._fallAmt > FallAmountEpsilon)

@@ -173,7 +173,11 @@ public partial class Titans
         if (pos.Y <= groundY)
         {
           c.Node.GlobalPosition = new Vector3(pos.X, groundY, pos.Z);
-          if (c.Vel.Y < -ChunkBounceMinSpeed) { c.Vel.Y = -c.Vel.Y * ChunkRestitution; c.Vel.X *= ChunkBounceFriction; c.Vel.Z *= ChunkBounceFriction; c.AngSpeed *= ChunkBounceAngDamp; }
+          if (c.Vel.Y < -ChunkBounceMinSpeed)
+          {
+            c.Vel = new Vector3(c.Vel.X * ChunkBounceFriction, -c.Vel.Y * ChunkRestitution, c.Vel.Z * ChunkBounceFriction);
+            c.AngSpeed *= ChunkBounceAngDamp;
+          }
           else { c.Settled = true; c.Vel = Vector3.Zero; c.AngSpeed = 0f; }
         }
       }
@@ -436,9 +440,12 @@ public partial class Titans
     var trunkMat = new StandardMaterial3D { AlbedoColor = TrunkColor, Roughness = TrunkRoughness };
     var leafMats = new[]
     {
-            new StandardMaterial3D { AlbedoColor = new Color(CrownColorA.R + tint * CrownTintWeightA, CrownColorA.G, CrownColorA.B), Roughness = CrownRoughness },
-            new StandardMaterial3D { AlbedoColor = new Color(CrownColorB.R + tint * CrownTintWeightB, CrownColorB.G, CrownColorB.B), Roughness = CrownRoughness },
-            new StandardMaterial3D { AlbedoColor = new Color(CrownColorC.R + tint * CrownTintWeightC, CrownColorC.G, CrownColorC.B), Roughness = CrownRoughness }
+            new StandardMaterial3D { AlbedoColor = new Color(CrownColorA.R + tint * CrownTintWeightA, CrownColorA.G, CrownColorA.B),
+              Roughness = CrownRoughness },
+            new StandardMaterial3D { AlbedoColor = new Color(CrownColorB.R + tint * CrownTintWeightB, CrownColorB.G, CrownColorB.B),
+              Roughness = CrownRoughness },
+            new StandardMaterial3D { AlbedoColor = new Color(CrownColorC.R + tint * CrownTintWeightC, CrownColorC.G, CrownColorC.B),
+              Roughness = CrownRoughness }
         };
     float totalH;
     if (this._photo || WorldConfig.Photoreal)
@@ -1051,7 +1058,8 @@ public partial class Titans
     this.SpawnImpactLight(top, TreeLightColor, TreeLightEnergy, TreeLightRange, TreeLightLife);
     this.PlaySfx(this._sfxTree, d.Center, 0f);
     this.SpawnChunks(top, SplinterCount, SplinterSizeMin, SplinterSizeMax, SplinterMat, SplinterUpMin, SplinterUpMax);
-    this.SpawnBurst(top, FireParticleMat, TreeFireCount, TreeFireLifetime, TreeFireVelMin, TreeFireVelMax, FireBurstGravity, TreeFireMeshRadius, TreeFireScaleMin, TreeFireScaleMax);
+    this.SpawnBurst(top, FireParticleMat, TreeFireCount, TreeFireLifetime, TreeFireVelMin, TreeFireVelMax, FireBurstGravity, TreeFireMeshRadius,
+      TreeFireScaleMin, TreeFireScaleMax);
     this.SpawnBurnEmitter(d.Center + Vector3.Up * TreeBurnEmitterHeight, TreeBurnSeconds);
     for (int i = 0; i < TreePuffCount; i++)
     {

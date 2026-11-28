@@ -135,7 +135,8 @@ public partial class Titans
     {
       var h = new HBoxContainer();
       h.AddThemeConstantOverride("separation", PanelHeaderSeparation);
-      h.AddChild(new IconMark { Kind = icon, Accent = accent, CustomMinimumSize = new Vector2(HeaderIconSize, HeaderIconSize), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+      h.AddChild(new IconMark { Kind = icon, Accent = accent, CustomMinimumSize = new Vector2(HeaderIconSize, HeaderIconSize),
+        SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
       if (t.Length > 0) // an empty title means icon only (the radar panel, owner, 2026-11-27)
       {
         var l = MakeLabel(HeaderFontSize, HeaderTextColor);
@@ -158,7 +159,8 @@ public partial class Titans
     }
 
     // -- Left: own rider integrity + per-part status grid.
-    var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) }; // the shared dashboard width (owner: all panels match the target block)
+    // the shared dashboard width (owner: all panels match the target block)
+    var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
     this._panelHealth.AddChild(leftBox);
     leftBox.AddChild(PanelHeader("STATUS", IconKind.Status, HudCyan));
@@ -334,14 +336,16 @@ public partial class Titans
     // Death banner.
     this._banner = MakeLabel(BannerFontSize, Colors.White);
     this._banner.SetAnchorsPreset(Control.LayoutPreset.Center);
-    this._banner.OffsetLeft = -BannerHalfWidth; this._banner.OffsetTop = BannerTop; this._banner.OffsetRight = BannerHalfWidth; this._banner.OffsetBottom = BannerBottom;
+    this._banner.OffsetLeft = -BannerHalfWidth; this._banner.OffsetTop = BannerTop;
+    this._banner.OffsetRight = BannerHalfWidth; this._banner.OffsetBottom = BannerBottom;
     this._banner.HorizontalAlignment = HorizontalAlignment.Center;
     this._banner.Visible = false;
     layer.AddChild(this._banner);
     this._bannerSub = MakeLabel(BannerSubFontSize, BannerSubTextColor);
     this._bannerSub.Text = "press R to reset";
     this._bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
-    this._bannerSub.OffsetLeft = -BannerHalfWidth; this._bannerSub.OffsetTop = BannerSubTop; this._bannerSub.OffsetRight = BannerHalfWidth; this._bannerSub.OffsetBottom = BannerSubBottom;
+    this._bannerSub.OffsetLeft = -BannerHalfWidth; this._bannerSub.OffsetTop = BannerSubTop;
+    this._bannerSub.OffsetRight = BannerHalfWidth; this._bannerSub.OffsetBottom = BannerSubBottom;
     this._bannerSub.HorizontalAlignment = HorizontalAlignment.Center;
     this._bannerSub.Visible = false;
     layer.AddChild(this._bannerSub);
@@ -743,7 +747,8 @@ public partial class Titans
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
       // Some transparency (owner): the game ghosts
       // through the panel; buttons stay solid.
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColor, BorderColor = PopupBorderColor, BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColor, BorderColor = PopupBorderColor, BorderWidthLeft = PopupBorderWidth,
+        BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
       root.AddChild(panel);
 
       var v = new VBoxContainer();
@@ -897,7 +902,8 @@ public partial class Titans
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor, BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
       this._root.AddChild(panel);
 
       var v = new VBoxContainer();
@@ -1163,7 +1169,8 @@ public partial class Titans
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor, BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
       this._root.AddChild(panel);
 
       var v = new VBoxContainer();
@@ -1434,9 +1441,12 @@ public partial class Titans
     { this._targetFrame.Show = false; this._targetFrame.QueueRedraw(); return; }
     float pad = TargetFramePad;
     this._targetFrame.Box = new Rect2(
-            Mathf.Clamp(minX - pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin), Mathf.Clamp(minY - pad, TargetFrameTopMargin, vp.Y - TargetFrameScreenMargin),
-            Mathf.Clamp(maxX + pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin) - Mathf.Clamp(minX - pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin),
-            Mathf.Clamp(maxY + pad, TargetFrameScreenMargin, vp.Y - TargetFrameScreenMargin) - Mathf.Clamp(minY - pad, TargetFrameTopMargin, vp.Y - TargetFrameScreenMargin));
+            Mathf.Clamp(minX - pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin), Mathf.Clamp(minY - pad, TargetFrameTopMargin,
+              vp.Y - TargetFrameScreenMargin),
+            Mathf.Clamp(maxX + pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin) - Mathf.Clamp(minX - pad, TargetFrameScreenMargin,
+              vp.X - TargetFrameScreenMargin),
+            Mathf.Clamp(maxY + pad, TargetFrameScreenMargin, vp.Y - TargetFrameScreenMargin) - Mathf.Clamp(minY - pad, TargetFrameTopMargin,
+              vp.Y - TargetFrameScreenMargin));
     this._targetFrame.Show = true;
     this._targetFrame.QueueRedraw();
   }

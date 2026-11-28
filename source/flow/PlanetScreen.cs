@@ -110,7 +110,8 @@ public partial class PlanetScreen : Control
     var descMonitor = FlowUi.Monitor(descScroll);
     descMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
     sv.AddChild(descMonitor);
-    sv.AddChild(FlowUi.MakeLabel("Select a planet with the selector, or click its node on the star chart.", FlowUi.SubTextFontSize, FlowUi.Dim, HorizontalAlignment.Left, wrap: true));
+    sv.AddChild(FlowUi.MakeLabel("Select a planet with the selector, or click its node on the star chart.", FlowUi.SubTextFontSize, FlowUi.Dim,
+      HorizontalAlignment.Left, wrap: true));
 
     var mapPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = MapPanelStretchRatio };
     // Frame only, no fill: the screen's photograph is the

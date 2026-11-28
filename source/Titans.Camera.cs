@@ -198,7 +198,8 @@ public partial class Titans
     after?.Invoke();
     if (this._phase == DuelPhase.Captures && tag == CaptureTags.Rider)
     {
-      Dbg.Print($"DUEL DONE playerSteps={this._player.Steps} enemySteps={this._enemy.Steps} enemyMaxSlide={this._enemy.MaxSlide:F4} playerMaxSlide={this._player.MaxSlide:F4}");
+      Dbg.Print($"DUEL DONE playerSteps={this._player.Steps} enemySteps={this._enemy.Steps} enemyMaxSlide={this._enemy.MaxSlide:F4}"
+        + $" playerMaxSlide={this._player.MaxSlide:F4}");
       // One frame from the interactive chase camera (the player's
       // actual view) before quitting - framing proof for cam changes.
       this.QueueCapture(DuelChaseCapture, CaptureTags.Chase, CamMode.Chase);
@@ -230,7 +231,8 @@ public partial class Titans
       var pad = Main.SpawnPads[0];
       float gy = Main.HeightAt(pad.X, pad.Y);
       this._cam.GlobalPosition = new Vector3(pad.X + MissionVistaOffsetX, gy + MissionVistaHeight, pad.Y + MissionVistaOffsetZ);
-      this._cam.LookAt(new Vector3(MissionVistaLookX, Main.HeightAt(MissionVistaLookX, MissionVistaLookZ) + MissionVistaLookHeight, MissionVistaLookZ), Vector3.Up);
+      this._cam.LookAt(new Vector3(MissionVistaLookX, Main.HeightAt(MissionVistaLookX, MissionVistaLookZ) + MissionVistaLookHeight, MissionVistaLookZ),
+        Vector3.Up);
     }
     else if (this._camMode == CamMode.SlopeVista)
     {

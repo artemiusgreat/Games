@@ -444,11 +444,14 @@ public partial class Titans
   {
     this._hit.Riders.RemoveAll(m => m.Id == Roles.Player || m.Id == Roles.Enemy || m.Id == Roles.Foe
             || (m.Id != null && m.Id.StartsWith(Roles.AllyPrefix, System.StringComparison.Ordinal)));
-    this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Player, Root = () => this._player.RootPos, Radius = this._playerSpec.Radius, Height = this._playerSpec.Height });
-    this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Enemy, Root = () => this._enemy.RootPos, Radius = this._enemySpec.Radius, Height = this._enemySpec.Height });
+    this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Player, Root = () => this._player.RootPos, Radius = this._playerSpec.Radius,
+      Height = this._playerSpec.Height });
+    this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Enemy, Root = () => this._enemy.RootPos, Radius = this._enemySpec.Radius,
+      Height = this._enemySpec.Height });
     if (this._foe?.Walker != null)
     {
-      this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Foe, Root = () => this._foe.Walker.RootPos, Radius = this._foe.Spec.Radius, Height = this._foe.Spec.Height });
+      this._hit.Riders.Add(new HitModel.RiderCap { Id = Roles.Foe, Root = () => this._foe.Walker.RootPos, Radius = this._foe.Spec.Radius,
+        Height = this._foe.Spec.Height });
     }
 
     foreach (var a in this._allies)
@@ -696,7 +699,8 @@ public partial class Titans
     var eb = SlotOf(this._enemySpec, WeaponSlotType.Ballistic);
     this._enemyBallisticSlot = eb;
     this._defEnemyBallistic = eb == null ? null : this._enemyLoadout.FirstDef(eb.Value);
-    Dbg.Print($"LAB loadout energy={this._defEnergy?.Id} ballistic={this._defBallistic?.Id} podL={this._defPodL?.Id} podR={this._defPodR?.Id} total={this._loadout.TotalWeaponWeight:F0}t");
+    Dbg.Print($"LAB loadout energy={this._defEnergy?.Id} ballistic={this._defBallistic?.Id} podL={this._defPodL?.Id} podR={this._defPodR?.Id}"
+      + $" total={this._loadout.TotalWeaponWeight:F0}t");
   }
 
   private static WeaponDef Slowest(System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> guns)

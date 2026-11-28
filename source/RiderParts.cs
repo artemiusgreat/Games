@@ -208,7 +208,8 @@ public sealed class RiderParts
     }
     foreach (var part in this._parts.Values)
     {
-      string line = $"{this._riderId} PART {part.Id} hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[";
+      string line = $"{this._riderId} PART {part.Id}"
+        + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[";
       foreach (var rec in part.Meshes)
       {
         line += $"{rec.Mi.Name}:{rec.BoneName} ";
@@ -1419,7 +1420,8 @@ public sealed class RiderParts
       float disp = cBefore.DistanceTo(cAfter);
       if (disp > WreckAuditMaxDisp)
       {
-        Dbg.Print($"BRK WRECKAUDIT {this._riderId} {part.Id} mesh={rec.Mi.Name} disp={disp:F2}u bone={rec.BoneName} origLocalOrigin={rec.OrigLocal.Origin} aabbC={pivot}");
+        Dbg.Print($"BRK WRECKAUDIT {this._riderId} {part.Id} mesh={rec.Mi.Name} disp={disp:F2}u bone={rec.BoneName} origLocalOrigin={rec.OrigLocal.Origin}"
+          + $" aabbC={pivot}");
       }
 
       rec.Mi.Transform = rec.OrigLocal * d;
@@ -1521,7 +1523,8 @@ public sealed class RiderParts
     {
       var box = WorldAabb(d.Node);
       var low = LowestCorner(box);
-      Dbg.Print($"DEBRISDUMP {tag} {this._riderId} part={d.Part.Id} settled={d.Settled} pos={d.Node.GlobalPosition} aabbMinY={box.Position.Y:F2} lowCornerY={low.Y:F2} groundAtLow={Main.HeightAt(low.X, low.Z):F2} groundAtCenter={Main.HeightAt(box.GetCenter().X, box.GetCenter().Z):F2}");
+      Dbg.Print($"DEBRISDUMP {tag} {this._riderId} part={d.Part.Id} settled={d.Settled} pos={d.Node.GlobalPosition} aabbMinY={box.Position.Y:F2}"
+        + $" lowCornerY={low.Y:F2} groundAtLow={Main.HeightAt(low.X, low.Z):F2} groundAtCenter={Main.HeightAt(box.GetCenter().X, box.GetCenter().Z):F2}");
     }
     if (this._debris.Count == 0)
     {
