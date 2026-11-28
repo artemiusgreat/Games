@@ -219,7 +219,6 @@ public partial class Titans
     if (lk6 != this._enemy)
     { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
     this.FireLrmSalvo(this._lrmAim, lk6);
-    return;
   }
 
   private void LrmStage(LrmCase c)

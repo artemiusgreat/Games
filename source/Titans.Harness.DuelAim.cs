@@ -160,6 +160,18 @@ public partial class Titans
   if (this._enemyDmgEvents > evAfterHit)
   { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); return; }
   // Beam length on a miss (owner, 2026-11-25,
+    this.AimBeamEndCheck();
+  // Rendered-pitch check next (steps 1-2): the AIM
+  // math above is property-based; these read the
+  // skeleton's actual facing after a StepWalker ran.
+  this._player.TorsoTwist = 0f;
+  this._player.TorsoPitch = RenderedPitchUp;
+  this._aimT0 = this._phaseT;
+  this._aimStep = AimStep.RenderedPitchUp;
+  }
+
+  private void AimBeamEndCheck()
+  {
   // physical beams): the beam runs its gun's
   // full range along its own line, PAST the
   // cursor's point - the round-20 rule that it
@@ -188,13 +200,6 @@ public partial class Titans
   this._player.TorsoTwist = 0f;
   Dbg.Print($"DUEL AIM PASS pitch aimY {aimDown.Y:F1} -> {aimUp.Y:F1}, twist dxz={dxz:F1}"
     + $", crosshair IS the convergence point: laser hits low, misses high; twist unclamped (full 360)");
-  // Rendered-pitch check next (steps 1-2): the AIM
-  // math above is property-based; these read the
-  // skeleton's actual facing after a StepWalker ran.
-  this._player.TorsoTwist = 0f;
-  this._player.TorsoPitch = RenderedPitchUp;
-  this._aimT0 = this._phaseT;
-  this._aimStep = AimStep.RenderedPitchUp;
   }
 
   private void AimRenderedPitchUp()
