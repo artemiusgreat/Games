@@ -73,6 +73,79 @@ public partial class Titans
       this.GetViewport().SetInputAsHandled();
       return;
     }
+    this.InputTargetKeys(@event);
+    this.InputUiKeys(@event);
+  }
+
+  // Round 7: the mouse owns the torso's WORLD bearing. A/D turns
+  // the legs underneath; each frame the twist is re-derived so the
+  // torso (and the camera riding it) stays where the mouse put it
+  // instead of being dragged around by leg rotation - the two
+  // inputs no longer fight over the same yaw. The walker's clamp
+  // still bounds the twist, and reading the clamped value back
+  // re-anchors the bearing so the mouse never winds up against
+  // the stop.
+  private void MaintainTorsoWorldYaw()
+  {
+    this._player.TorsoTwist = RiderWalker.WrapAngle(this._torsoWorldYaw - this._playerYaw);
+    this._torsoWorldYaw = this._playerYaw + this._player.TorsoTwist;
+  }
+
+  private void UpdatePlayerInput(float delta)
+  {
+    this.PollCapsLock();
+    this.ApplyPlayerInput(delta,
+            Input.IsPhysicalKeyPressed(Key.W), Input.IsPhysicalKeyPressed(Key.S),
+            Input.IsPhysicalKeyPressed(Key.A), Input.IsPhysicalKeyPressed(Key.D),
+            Input.IsPhysicalKeyPressed(Key.Shift));
+    this._player.SetThrust(Input.IsPhysicalKeyPressed(Key.Space)); // thrusters: hold SPACE to fly (fitted riders only)
+  }
+
+  // The player's drive, with the keys passed in so the duel harness
+  // can exercise the REAL input path. Leg damage does NOT gate this:
+  // the round-1 "a lost leg immobilizes" rule was retired - a wrecked
+  // leg only throttles the walker (SpeedFactor: limp 0.55 / crawl
+  // 0.25) and turns slower by the same factor. (The retired gate
+  // survived here after the walker-side rework and left the player
+  // permanently stuck the moment a leg was wrecked: no forward, no
+  // reverse, no turn - the owner's playtest report.)
+  private void ApplyPlayerInput(float delta, bool w, bool s, bool a, bool d, bool shift)
+  {
+    float f = this._player.SpeedFactor;
+    if (a)
+    {
+      this._playerYaw += TurnRate * f * delta;
+    }
+
+    if (d)
+    {
+      this._playerYaw -= TurnRate * f * delta;
+    }
+    // Run mode (RunFactor x walk speed): SHIFT held, or
+    // Caps Lock on (owner round 6); W only - reverse
+    // stays at walk pace.
+    this._running = (shift || this._capsLockOn) && w;
+    float spd = 0f;
+    if (w)
+    {
+      spd = this._playerSpec.MaxSpeed * (this._running ? RunFactor : 1f);
+    }
+
+    if (w && this._player.Thrusting)
+    {
+      spd += ThrusterForwardBonus; // jets burning + forward key: the thrusters push the rider forward too (owner)
+    }
+    else if (s)
+    {
+      spd = -this._playerSpec.MaxSpeed * ReverseSpeedFactor;
+    }
+
+    this._player.SetDrive(this._playerYaw, spd);
+  }
+
+
+  private void InputTargetKeys(InputEvent @event)
+  {
     if (@event is InputEventKey tk && tk.Pressed && !tk.Echo && tk.Keycode == Key.Tab)
     {
       // The TAB family (owner; the two modifier forms
@@ -192,6 +265,10 @@ public partial class Titans
         this._weaponSel = (this._weaponSel + d + this._groups.Count) % this._groups.Count;
       }
     }
+  }
+
+  private void InputUiKeys(InputEvent @event)
+  {
     if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
     {
       if (Input.MouseMode != Input.MouseModeEnum.Captured)
@@ -268,71 +345,4 @@ public partial class Titans
       this._player.TorsoPitch = this._player.AimPitchWide;
     }
   }
-
-  // Round 7: the mouse owns the torso's WORLD bearing. A/D turns
-  // the legs underneath; each frame the twist is re-derived so the
-  // torso (and the camera riding it) stays where the mouse put it
-  // instead of being dragged around by leg rotation - the two
-  // inputs no longer fight over the same yaw. The walker's clamp
-  // still bounds the twist, and reading the clamped value back
-  // re-anchors the bearing so the mouse never winds up against
-  // the stop.
-  private void MaintainTorsoWorldYaw()
-  {
-    this._player.TorsoTwist = RiderWalker.WrapAngle(this._torsoWorldYaw - this._playerYaw);
-    this._torsoWorldYaw = this._playerYaw + this._player.TorsoTwist;
   }
-
-  private void UpdatePlayerInput(float delta)
-  {
-    this.PollCapsLock();
-    this.ApplyPlayerInput(delta,
-            Input.IsPhysicalKeyPressed(Key.W), Input.IsPhysicalKeyPressed(Key.S),
-            Input.IsPhysicalKeyPressed(Key.A), Input.IsPhysicalKeyPressed(Key.D),
-            Input.IsPhysicalKeyPressed(Key.Shift));
-    this._player.SetThrust(Input.IsPhysicalKeyPressed(Key.Space)); // thrusters: hold SPACE to fly (fitted riders only)
-  }
-
-  // The player's drive, with the keys passed in so the duel harness
-  // can exercise the REAL input path. Leg damage does NOT gate this:
-  // the round-1 "a lost leg immobilizes" rule was retired - a wrecked
-  // leg only throttles the walker (SpeedFactor: limp 0.55 / crawl
-  // 0.25) and turns slower by the same factor. (The retired gate
-  // survived here after the walker-side rework and left the player
-  // permanently stuck the moment a leg was wrecked: no forward, no
-  // reverse, no turn - the owner's playtest report.)
-  private void ApplyPlayerInput(float delta, bool w, bool s, bool a, bool d, bool shift)
-  {
-    float f = this._player.SpeedFactor;
-    if (a)
-    {
-      this._playerYaw += TurnRate * f * delta;
-    }
-
-    if (d)
-    {
-      this._playerYaw -= TurnRate * f * delta;
-    }
-    // Run mode (RunFactor x walk speed): SHIFT held, or
-    // Caps Lock on (owner round 6); W only - reverse
-    // stays at walk pace.
-    this._running = (shift || this._capsLockOn) && w;
-    float spd = 0f;
-    if (w)
-    {
-      spd = this._playerSpec.MaxSpeed * (this._running ? RunFactor : 1f);
-    }
-
-    if (w && this._player.Thrusting)
-    {
-      spd += ThrusterForwardBonus; // jets burning + forward key: the thrusters push the rider forward too (owner)
-    }
-    else if (s)
-    {
-      spd = -this._playerSpec.MaxSpeed * ReverseSpeedFactor;
-    }
-
-    this._player.SetDrive(this._playerYaw, spd);
-  }
-
-}
