@@ -98,6 +98,49 @@ public partial class RiderLab : Control
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
+    var catBox = this.BuildSidebarFrame(mid);
+    this.BuildWeaponsPage(catBox);
+    this.BuildEquipmentPage(catBox);
+    this.BuildPaperdollSection(mid);
+    this.BuildBottomBar(root);
+  }
+
+  // Sentence case for display (owner, 2026-11-14): spec
+  // names are stored all-caps ('PROMETHEUS'); everywhere
+  // except the lab title they read 'Prometheus'.
+
+  // The weapon TILE (owner): the small square icon is the drag
+  // handle and the click target - the row's text is inert.
+  private sealed partial class DragTile : Control
+  {
+    public WeaponId Weapon;
+    public RiderLab Lab;
+    public override Variant _GetDragData(Vector2 atPosition)
+    {
+      var w = WeaponCatalog.ById(this.Weapon);
+      var preview = new PanelContainer();
+      var sb = new StyleBoxFlat { BgColor = DragPreviewBackground, ContentMarginLeft = DragPreviewMarginX, ContentMarginRight = DragPreviewMarginX,
+        ContentMarginTop = DragPreviewMarginY, ContentMarginBottom = DragPreviewMarginY };
+      sb.SetCornerRadiusAll(DragPreviewCornerRadius);
+      preview.AddThemeStyleboxOverride("panel", sb);
+      var pl = new Label { Text = Abbrev(w) };
+      pl.AddThemeFontSizeOverride("font_size", DragPreviewFontSize);
+      pl.AddThemeColorOverride("font_color", DragPreviewText);
+      preview.AddChild(pl);
+      this.SetDragPreview(preview);
+      return this.Weapon.ToString();
+    }
+    public override void _GuiInput(InputEvent e)
+    {
+      if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+      { UiSfx.Play(); this.Lab?.SelectWeapon(this.Weapon); }
+    }
+  }
+
+}
+
+  private VBoxContainer BuildSidebarFrame(HBoxContainer mid)
+  {
     // -- Catalog (left) --
     // The catalog column is FIXED (400 since the rows went
     // two-line): left to content it creeps, the rows stretch
@@ -161,6 +204,11 @@ public partial class RiderLab : Control
     this._tabName.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     this._tabName.HorizontalAlignment = HorizontalAlignment.Center;
     catBox.AddChild(tabSlider);
+    return catBox;
+  }
+
+  private void BuildWeaponsPage(VBoxContainer catBox)
+  {
     // The catalog scrolls (owner): the full list outgrows the
     // screen height once tiles made the rows taller.
     var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -236,6 +284,10 @@ public partial class RiderLab : Control
     }
 
     this._pageWeapons = scroll;
+  }
+
+  private void BuildEquipmentPage(VBoxContainer catBox)
+  {
     // -- Equipment page (owner, 2026-11-14): the same row
     // format as the weapons catalog; the jets toggle lives
     // here now instead of a bottom-bar button.
@@ -297,6 +349,10 @@ public partial class RiderLab : Control
     equipBox.AddChild(jhb);
     this.ShowLabTab(LabTab.Weapons);
 
+  }
+
+  private void BuildPaperdollSection(HBoxContainer mid)
+  {
     // -- Hardpoints (right): MW4-style paperdoll over the rider --
     var paperdoll = new PaperdollArea();
     this._paperdoll = paperdoll;
@@ -374,6 +430,10 @@ public partial class RiderLab : Control
     }
     paperdoll.Layout();
 
+  }
+
+  private void BuildBottomBar(VBoxContainer root)
+  {
     // -- Bottom bar (owner, 2026-11-14): Weapons and Speed
     // stacked on the left with no parenthetical; Strip all
     // is removed; Deploy sits on the right with the rider
@@ -448,37 +508,4 @@ public partial class RiderLab : Control
 
     this.Refresh();
   }
-
-  // Sentence case for display (owner, 2026-11-14): spec
-  // names are stored all-caps ('PROMETHEUS'); everywhere
-  // except the lab title they read 'Prometheus'.
-
-  // The weapon TILE (owner): the small square icon is the drag
-  // handle and the click target - the row's text is inert.
-  private sealed partial class DragTile : Control
-  {
-    public WeaponId Weapon;
-    public RiderLab Lab;
-    public override Variant _GetDragData(Vector2 atPosition)
-    {
-      var w = WeaponCatalog.ById(this.Weapon);
-      var preview = new PanelContainer();
-      var sb = new StyleBoxFlat { BgColor = DragPreviewBackground, ContentMarginLeft = DragPreviewMarginX, ContentMarginRight = DragPreviewMarginX,
-        ContentMarginTop = DragPreviewMarginY, ContentMarginBottom = DragPreviewMarginY };
-      sb.SetCornerRadiusAll(DragPreviewCornerRadius);
-      preview.AddThemeStyleboxOverride("panel", sb);
-      var pl = new Label { Text = Abbrev(w) };
-      pl.AddThemeFontSizeOverride("font_size", DragPreviewFontSize);
-      pl.AddThemeColorOverride("font_color", DragPreviewText);
-      preview.AddChild(pl);
-      this.SetDragPreview(preview);
-      return this.Weapon.ToString();
-    }
-    public override void _GuiInput(InputEvent e)
-    {
-      if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-      { UiSfx.Play(); this.Lab?.SelectWeapon(this.Weapon); }
-    }
   }
-
-}
