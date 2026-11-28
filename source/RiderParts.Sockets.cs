@@ -92,18 +92,7 @@ public sealed partial class RiderParts
   {
     var pv = podArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
     if (pv.Length == 0) { Dbg.Print($"{this._riderId} SOCKET skip: empty pod slice"); return; }
-    var podC = Vector3.Zero;
-    foreach (var p in pv)
-    {
-      podC += p;
-    }
-
-    podC /= pv.Length;
-    float podR = 0f;
-    foreach (var p in pv)
-    {
-      podR = Mathf.Max(podR, (p - podC).Length());
-    }
+    var (podC, podR) = PodCentroidAndRadius(pv);
 
     // Rim = the boundary loop of each slice that belongs to
     // THIS wound: walk each slice's boundary edges into
@@ -223,6 +212,23 @@ public sealed partial class RiderParts
     this.BuildSocketFan(coreMesh, rim, podC);
   }
 
+  private static (Vector3 C, float R) PodCentroidAndRadius(Vector3[] pv)
+  {
+  var podC = Vector3.Zero;
+  foreach (var p in pv)
+  {
+    podC += p;
+  }
+
+  podC /= pv.Length;
+  float podR = 0f;
+  foreach (var p in pv)
+  {
+    podR = Mathf.Max(podR, (p - podC).Length());
+  }
+    return (podC, podR);
+  }
+
   private static void SelectMatingRim(System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> coreLoops,
       System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> podLoops,
       Godot.Collections.Array coreArr, Godot.Collections.Array podArr, Vector3 podC,
@@ -293,7 +299,6 @@ public sealed partial class RiderParts
       dedup.Add(r);
     }
   }
-  rim = dedup;
     return dedup;
   }
 
