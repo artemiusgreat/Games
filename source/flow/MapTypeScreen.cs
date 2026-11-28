@@ -284,7 +284,7 @@ public partial class MapTypeScreen : Control
     };
     v.AddChild(rule);
 
-    this.CardBody(v, artPath, desc, action, featured, go);
+    return this.CardBody(v, artPath, desc, action, featured, go, card);
   }
 
   private static void SetIgnoreMouse(Control c)
@@ -299,7 +299,7 @@ public partial class MapTypeScreen : Control
     }
   }
 
-  private void CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, System.Action go)
+  private Button CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, System.Action go, Button card)
   {
     // Illustration (inset from the card's rounded frame).
     var art = new TextureRect
@@ -375,7 +375,6 @@ public partial class MapTypeScreen : Control
     // the whole subtree passes input through to the button.
     SetIgnoreMouse(card);
     return card;
-  }
   }
 
 // A panel face with ROUNDED corners (owner, 2026-11-23:
