@@ -376,6 +376,7 @@ public partial class MapTypeScreen : Control
     SetIgnoreMouse(card);
     return card;
   }
+}
 
 // A panel face with ROUNDED corners (owner, 2026-11-23:
 // 'make all corners round on the 1st screen' - the
