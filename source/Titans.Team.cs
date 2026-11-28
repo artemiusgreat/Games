@@ -130,11 +130,13 @@ public partial class Titans
 
   // Which team a walker fights for: the driven rider is
   // team 0 in both modes.
-  private int TeamOf(RiderWalker w) =>
-      w == this._player ? 0
-      : w == this._enemy ? this._enemyTeam
-      : this._foe != null && w == this._foe.Walker ? this._foeTeam
-      : this.AllyOf(w)?.Team ?? -1;
+  private int TeamOf(RiderWalker w)
+  {
+    if (w == this._player) { return 0; }
+    if (w == this._enemy) { return this._enemyTeam; }
+    if (this._foe != null && w == this._foe.Walker) { return this._foeTeam; }
+    return this.AllyOf(w)?.Team ?? -1;
+  }
 
   // One opposing rider for targeting purposes (the Tab
   // cycle, the HUD's active-enemy bar, the allies' target

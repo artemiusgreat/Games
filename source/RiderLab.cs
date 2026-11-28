@@ -235,10 +235,10 @@ public partial class RiderLab : Control
       return cached;
     }
 
-    var accent = w.Beam == BeamKind.Ppc ? PpcAccent
-            : w.Type == WeaponSlotType.Energy ? EnergyAccent
-            : w.Type == WeaponSlotType.Ballistic ? BallisticAccent
-            : MissileAccent;
+    var accent = MissileAccent;
+    if (w.Beam == BeamKind.Ppc) { accent = PpcAccent; }
+    else if (w.Type == WeaponSlotType.Energy) { accent = EnergyAccent; }
+    else if (w.Type == WeaponSlotType.Ballistic) { accent = BallisticAccent; }
     var img = Image.CreateEmpty(IconSize, IconSize, false, Image.Format.Rgba8);
     img.Fill(IconBackground);
     var border = accent * IconShadeFactor; border.A = 1f;
@@ -652,7 +652,8 @@ public partial class RiderLab : Control
           var group = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
           foreach (var (pid, p) in placed)
           {
-            if ((this._side.TryGetValue(pid, out var sd) ? sd : (p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1)) == side)
+            int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : (p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1);
+            if (panelSide == side)
             {
               group.Add((pid, p));
             }
@@ -1433,9 +1434,13 @@ public partial class RiderLab : Control
     return box;
   }
 
-  private static string StatsLine(WeaponDef d, bool full) => d.Type == WeaponSlotType.Missile
-      ? $"{d.Weight:F0}t · {d.Damage} dmg ×{d.Rockets} · cd {d.Cooldown:0.00}s{(full ? $" · rng {Units.Km(d.Range)}" : "")}"
-      : $"{d.Weight:F0}t · dmg {d.Damage:F0} · cd {d.Cooldown:0.00}s{(full ? $" · rng {Units.Km(d.Range)}" : "")}";
+  private static string StatsLine(WeaponDef d, bool full)
+  {
+    var rangePart = full ? $" · rng {Units.Km(d.Range)}" : "";
+    return d.Type == WeaponSlotType.Missile
+      ? $"{d.Weight:F0}t · {d.Damage} dmg ×{d.Rockets} · cd {d.Cooldown:0.00}s{rangePart}"
+      : $"{d.Weight:F0}t · dmg {d.Damage:F0} · cd {d.Cooldown:0.00}s{rangePart}";
+  }
 
   private static string Metrics(WeaponDef d) => StatsLine(d, full: false);
 
@@ -1471,8 +1476,10 @@ public partial class RiderLab : Control
     {
       this._jetsTileBtn.Disabled = !this.Spec.JumpCapable;
       this._jetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : JetsDisabledTint;
-      this._jetsLine.Text = !this.Spec.JumpCapable ? "This chassis cannot fit thrusters"
-                : this.Loadout.JumpJets ? "Fitted - hold Space in the duel to fly" : "Not fitted";
+      var jetsText = "Not fitted";
+      if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot fit thrusters"; }
+      else if (this.Loadout.JumpJets) { jetsText = "Fitted - hold Space in the duel to fly"; }
+      this._jetsLine.Text = jetsText;
     }
     foreach (var (id, panel) in this._slots)
     {

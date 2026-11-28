@@ -1048,8 +1048,9 @@ public partial class Titans
           {
             var lkTry = this.AimLockWalker();
             if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
+            var lockName = lkTry == this._enemy ? "ENEMY" : lkTry == null ? "none" : "other";
             Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
-              + $"lock={(lkTry == this._enemy ? "ENEMY" : lkTry == null ? "none" : "other")}");
+              + $"lock={lockName}");
           }
         }
         if (lk6 != this._enemy)
@@ -1081,8 +1082,9 @@ public partial class Titans
         }
         this.TorsoAimPoint();
         lk6 = this.AimLockWalker();
+        var lockName = lk6 == this._enemy ? "ENEMY" : lk6 == null ? "none" : "other";
         Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
-          + $"lock={(lk6 == this._enemy ? "ENEMY" : lk6 == null ? "none" : "other")}");
+          + $"lock={lockName}");
         if (lk6 != this._enemy)
         { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
         this.FireLrmSalvo(this._lrmAim, lk6);
@@ -2035,7 +2037,9 @@ public partial class Titans
       this._pointStage = idx;
       float r = this.ActivePointRanges[idx];
       this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, r), r), 0f); // yaw 0 faces -Z (the mesa) directly - no staging turn to pollute the early samples
-      float foeZ = this._pointClose ? PointFoeCloseZ : (this._pointCenter ? 0f : PointFoeOffsetZ);
+      float foeZ = PointFoeOffsetZ;
+      if (this._pointClose) { foeZ = PointFoeCloseZ; }
+      else if (this._pointCenter) { foeZ = 0f; }
       this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, foeZ), foeZ), 0f);
       this._player.SetDrive(0f, 0f);
       this._player.TorsoTwist = 0f;
@@ -2158,8 +2162,10 @@ public partial class Titans
         + $") feet=({feet.X:F0},{feet.Y:F0}) headIn={headIn} feetIn={feetIn} camPos={this._cam.GlobalPosition}");
       if (this._boomStage == BoomStage.Flats)
       {
-        string cap = Mathf.Abs(this._boomPitch + BoomShotCapPitch) < BoomShotCapTolerance ? "down" : Mathf.Abs(this._boomPitch) < BoomShotCapTolerance
-          ? "level" : Mathf.Abs(this._boomPitch - BoomShotCapPitch) < BoomShotCapTolerance ? "up" : null;
+        string cap = null;
+        if (Mathf.Abs(this._boomPitch + BoomShotCapPitch) < BoomShotCapTolerance) { cap = "down"; }
+        else if (Mathf.Abs(this._boomPitch) < BoomShotCapTolerance) { cap = "level"; }
+        else if (Mathf.Abs(this._boomPitch - BoomShotCapPitch) < BoomShotCapTolerance) { cap = "up"; }
         if (cap != null)
         {
           this.QueueCapture($"{ProofDir}boom_{cap}.png", $"{CaptureTags.Boom}{cap}", CamMode.Chase);
@@ -2337,8 +2343,9 @@ public partial class Titans
     if (this._lagStage == LagStage.TreeRun && this._lagT > LagTreeVerdictSeconds)
     {
       this._lagStage = LagStage.TreeVerdict;
+      var lagTreeVerdict = this._lagTree.State != DestrState.Intact ? "STOMPED at the staged distance" : "still standing";
       Dbg.Print(this._lagTree != null
-          ? $"LAGCHECK TREE state={this._lagTree.State} {(this._lagTree.State != DestrState.Intact ? "STOMPED at the staged distance" : "still standing")}"
+          ? $"LAGCHECK TREE state={this._lagTree.State} {lagTreeVerdict}"
           : "LAGCHECK TREE skipped");
       Dbg.Print("LAGCHECK DONE");
       this.GetTree().Quit();

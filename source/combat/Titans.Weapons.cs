@@ -408,9 +408,10 @@ public partial class Titans
       // then land on the crosshair at any range instead
       // of crossing the sight line at 220u and sailing
       // over far targets.
+      var fallbackDir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
       var dir = this._aimParallel
           ? (this._cam.GlobalPosition + this._aimDir * this._farConverge - muzzle).Normalized()
-          : toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
+          : fallbackDir;
       // Shell speed lives on the weapon def (WeaponDef.cs:
       // MuzzleSpeed) - one place to tune it for every
       // cannon, player and AI alike. Ballistic shells fly
@@ -577,11 +578,14 @@ public partial class Titans
 
   // Is this walker still in the fight? (For the LRM
   // lock's tracking closure.)
-  private bool WalkerAlive(RiderWalker w) =>
-      w == this._player ? !this._playerDead
-      : w == this._enemy ? !this._enemyDead
-      : this._foe != null && w == this._foe.Walker ? !this._foe.Dead
-      : this.AllyOf(w) is { } a ? !a.Dead : false;
+  private bool WalkerAlive(RiderWalker w)
+  {
+    if (w == this._player) { return !this._playerDead; }
+    if (w == this._enemy) { return !this._enemyDead; }
+    if (this._foe != null && w == this._foe.Walker) { return !this._foe.Dead; }
+    if (this.AllyOf(w) is { } a) { return !a.Dead; }
+    return false;
+  }
 
   // The rider under the reticle right now, if it is an
   // ENEMY - the LRM lock candidate (owner, 2026-11-25).
@@ -613,9 +617,10 @@ public partial class Titans
 
   private RiderWalker LockWalkerForRole(string role)
   {
-    RiderWalker w = role == Roles.Enemy ? this._enemy
-        : role == Roles.Foe && this._foe != null ? this._foe.Walker
-        : this.AllyByRole(role)?.Walker;
+    RiderWalker w = null;
+    if (role == Roles.Enemy) { w = this._enemy; }
+    else if (role == Roles.Foe && this._foe != null) { w = this._foe.Walker; }
+    else { w = this.AllyByRole(role)?.Walker; }
     return w != null && this.TeamOf(w) > 0 ? w : null;
   }
 
@@ -748,10 +753,11 @@ public partial class Titans
 
   private void ExplodeSplash(HitModel.Result hit, Projectile p)
   {
-    RiderWalker direct = hit.Target == Roles.Player ? this._player
-        : hit.Target == Roles.Foe && this._foe != null ? this._foe.Walker
-        : hit.Target == Roles.Enemy ? this._enemy
-        : this.AllyByRole(hit.Target)?.Walker;
+    RiderWalker direct = null;
+    if (hit.Target == Roles.Player) { direct = this._player; }
+    else if (hit.Target == Roles.Foe && this._foe != null) { direct = this._foe.Walker; }
+    else if (hit.Target == Roles.Enemy) { direct = this._enemy; }
+    else { direct = this.AllyByRole(hit.Target)?.Walker; }
     if (direct != null)
     {
       this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, p.WeaponWeight, HitKinds.Rocket);
@@ -877,12 +883,19 @@ public partial class Titans
     bool isFoe = this._foe != null && target == this._foe.Walker;
     var ally = isPlayer || isFoe ? null : this.AllyOf(target);
     bool isAlly = ally != null;
-    if (isPlayer ? this._playerDead : isFoe ? this._foe.Dead : isAlly ? ally.Dead : this._enemyDead)
+    bool targetDead = this._enemyDead;
+    if (isPlayer) { targetDead = this._playerDead; }
+    else if (isFoe) { targetDead = this._foe.Dead; }
+    else if (isAlly) { targetDead = ally.Dead; }
+    if (targetDead)
     {
       return;
     }
 
-    var parts = isPlayer ? this._partsPlayer : isFoe ? this._foe.Parts : isAlly ? ally.Parts : this._partsEnemy;
+    var parts = this._partsEnemy;
+    if (isPlayer) { parts = this._partsPlayer; }
+    else if (isFoe) { parts = this._foe.Parts; }
+    else if (isAlly) { parts = ally.Parts; }
     // Damage routing (owner, 2026-11-03): EVERY hit burns the
     // main pool, whatever part it lands on - arms, legs, head,
     // pods all count. Parts additionally take their own damage
@@ -897,8 +910,14 @@ public partial class Titans
         : parts.AttributePoint(hit.Point);
     if (isPlayer) { this._playerDmgEvents++; this._playerDmgTotal += dmg; }
     else if (!isFoe) { this._enemyDmgEvents++; this._enemyDmgTotal += dmg; }
-    float poolNow = isPlayer ? this._hpPlayer : isFoe ? this._foe.Hp : isAlly ? ally.Hp : this._hpEnemy;
-    float poolMax = isPlayer ? this._playerSpec.MaxHp : isFoe ? this._foe.Spec.MaxHp : isAlly ? ally.Spec.MaxHp : this._enemySpec.MaxHp;
+    float poolNow = this._hpEnemy;
+    if (isPlayer) { poolNow = this._hpPlayer; }
+    else if (isFoe) { poolNow = this._foe.Hp; }
+    else if (isAlly) { poolNow = ally.Hp; }
+    float poolMax = this._enemySpec.MaxHp;
+    if (isPlayer) { poolMax = this._playerSpec.MaxHp; }
+    else if (isFoe) { poolMax = this._foe.Spec.MaxHp; }
+    else if (isAlly) { poolMax = ally.Spec.MaxHp; }
     // Arm-break gate (owner, 2026-11-12; PartRules):
     // while the pool after this hit is still above the
     // gate, arm damage is capped so the arm keeps 1 HP -
@@ -933,8 +952,15 @@ public partial class Titans
         this._hpEnemy = Mathf.Max(this._hpEnemy - poolDmg, 0f);
       }
     }
-    float hp = isPlayer ? this._hpPlayer : isFoe ? this._foe.Hp : isAlly ? ally.Hp : this._hpEnemy;
-    Dbg.Print($"WPN DMG target={(isPlayer ? Roles.Player : isFoe ? Roles.Foe : isAlly ? ally.Role : Roles.Enemy)} dmg={dmg:F1} zone={hit.Zone} part={partId}"
+    float hp = this._hpEnemy;
+    if (isPlayer) { hp = this._hpPlayer; }
+    else if (isFoe) { hp = this._foe.Hp; }
+    else if (isAlly) { hp = ally.Hp; }
+    var targetRole = Roles.Enemy;
+    if (isPlayer) { targetRole = Roles.Player; }
+    else if (isFoe) { targetRole = Roles.Foe; }
+    else if (isAlly) { targetRole = ally.Role; }
+    Dbg.Print($"WPN DMG target={targetRole} dmg={dmg:F1} zone={hit.Zone} part={partId}"
       + $" poolDmg={poolDmg:F1} hp={hp:F1} src={source}");
     // Detection (owner, 2026-11-25): being HIT by the
     // player alerts a defender at any distance - it knows

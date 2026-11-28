@@ -401,7 +401,9 @@ public partial class CutPanel : Control
 
   public override void _Draw()
   {
-    var fill = this.Pressed ? this.FillPressed : this.Hover ? this.FillHover : this.FillNormal;
+    var fill = this.FillNormal;
+    if (this.Pressed) { fill = this.FillPressed; }
+    else if (this.Hover) { fill = this.FillHover; }
     var border = this.Hover || this.Focused ? this.BorderHover : this.BorderNormal;
     var sb = new StyleBoxFlat
     {

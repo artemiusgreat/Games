@@ -155,7 +155,9 @@ public partial class Titans
     var f = new Vector3(-Mathf.Sin(this._playerYaw), 0f, -Mathf.Cos(this._playerYaw)); // leader forward
     var r = new Vector3(-f.Z, 0f, f.X);                                       // leader right
     int idx = this._allies.IndexOf(a);
-    float side = idx == 0 ? -FormationSideOffset : idx == 1 ? FormationSideOffset : 0f;
+    float side = 0f;
+    if (idx == 0) { side = -FormationSideOffset; }
+    else if (idx == 1) { side = FormationSideOffset; }
     float back = idx == 2 ? FormationBackOffsetRear : FormationBackOffset;
     return this._player.RootPos + r * side - f * back;
   }

@@ -968,10 +968,12 @@ public partial class Titans
         var ink = PopupInkColor;
         var dim = PopupMutedTextColor;
         Color border = m.Leader ? gold : steel;
-        Color nameCol = m.Dead ? dim : m.Leader ? gold : ink;
-        string state = m.Dead ? "Destroyed"
-            : m.Leader ? $"Leader · HP {pct}"
-            : $"Take command · HP {pct}";
+        Color nameCol = ink;
+        if (m.Dead) { nameCol = dim; }
+        else if (m.Leader) { nameCol = gold; }
+        string state = $"Take command · HP {pct}";
+        if (m.Dead) { state = "Destroyed"; }
+        else if (m.Leader) { state = $"Leader · HP {pct}"; }
         var b = new Button { CustomMinimumSize = new Vector2(0, RowHeight) };
         StyleBoxFlat S(Color bgc, Color bdc)
         {
@@ -979,9 +981,9 @@ public partial class Titans
           sb.SetBorderWidthAll(PopupBorderWidth);
           return sb;
         }
-        var bg = m.Leader ? LeaderRowFace
-            : m.Dead ? DeadRowFace
-            : PopupFaceColor;
+        var bg = PopupFaceColor;
+        if (m.Leader) { bg = LeaderRowFace; }
+        else if (m.Dead) { bg = DeadRowFace; }
         if (m.Dead || m.Leader)
         {
           b.Disabled = true;
@@ -1641,9 +1643,10 @@ public partial class Titans
       var fg = cell.Bar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (fg != null)
       {
-        fg.BgColor = part.Destroyed ? CdDead
-                    : frac < PartLowHealthFraction ? PartWarningFillColor
-                    : PartFillColor;
+        var fillColor = PartFillColor;
+        if (part.Destroyed) { fillColor = CdDead; }
+        else if (frac < PartLowHealthFraction) { fillColor = PartWarningFillColor; }
+        fg.BgColor = fillColor;
       }
 
       cell.Lab.AddThemeColorOverride("font_color",

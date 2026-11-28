@@ -663,11 +663,14 @@ public partial class Titans
     int missileIdx = 0;
     foreach (var slot in this._playerSpec.Slots)
     {
-      var path = slot.Type == WeaponSlotType.Energy ? FirePath.Energy
-          : slot.Type == WeaponSlotType.Ballistic ? FirePath.Cannon
-          : missileIdx++ == 0 ? FirePath.PodL : FirePath.PodR; // missile slots in order: left pod, right pod
-      var bucket = path == FirePath.Energy ? this._gunsEnergy : path == FirePath.Cannon ? this._gunsBallistic
-          : path == FirePath.PodL ? this._podGunsL : this._podGunsR;
+      var path = FirePath.PodR;
+      if (slot.Type == WeaponSlotType.Energy) { path = FirePath.Energy; }
+      else if (slot.Type == WeaponSlotType.Ballistic) { path = FirePath.Cannon; }
+      else if (missileIdx++ == 0) { path = FirePath.PodL; } // missile slots in order: left pod, right pod
+      var bucket = this._podGunsR;
+      if (path == FirePath.Energy) { bucket = this._gunsEnergy; }
+      else if (path == FirePath.Cannon) { bucket = this._gunsBallistic; }
+      else if (path == FirePath.PodL) { bucket = this._podGunsL; }
       var fitted = this._loadout.WeaponsIn(slot.Id);
       for (int fi = 0; fi < fitted.Count; fi++)
       {

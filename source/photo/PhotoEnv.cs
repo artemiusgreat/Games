@@ -510,8 +510,8 @@ void fragment() {
     // No scanned pine exists at usable size (Poly Haven's are
     // 0.5-0.9 GB photogrammetry), so the third island tree
     // stands in for the pine variety in this probe.
-    string id = variety == 1 ? "island_tree_03"
-        : (rng.RandiRange(0, 1) == 0 ? "island_tree_01" : "island_tree_02");
+    string id = rng.RandiRange(0, 1) == 0 ? "island_tree_01" : "island_tree_02";
+    if (variety == 1) { id = "island_tree_03"; }
     float targetH = variety == 1 ? PineStandInHeight : IslandTreeHeight;
     var inst = Scene(id).Instantiate<Node3D>();
     var box = LocalAabb(inst);

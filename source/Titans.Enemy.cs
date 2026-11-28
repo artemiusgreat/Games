@@ -240,35 +240,45 @@ public partial class Titans
     return best == null ? (null, Vector3.Zero, "") : (best, this.VelOf(best), this.TagOf(best));
   }
 
-  private bool IsDead(RiderWalker w) =>
-      w == this._player ? this._playerDead
-      : this._foe != null && w == this._foe.Walker ? this._foe.Dead
-      : this.AllyOf(w) is { } da ? da.Dead
-      : this._enemyDead;
+  private bool IsDead(RiderWalker w)
+  {
+    if (w == this._player) { return this._playerDead; }
+    if (this._foe != null && w == this._foe.Walker) { return this._foe.Dead; }
+    if (this.AllyOf(w) is { } da) { return da.Dead; }
+    return this._enemyDead;
+  }
 
-  private Vector3 VelOf(RiderWalker w) =>
-      w == this._player ? this._playerVel
-      : this._foe != null && w == this._foe.Walker ? this._foe.Vel
-      : this.AllyOf(w) is { } va ? va.Vel
-      : this._enemyVel;
+  private Vector3 VelOf(RiderWalker w)
+  {
+    if (w == this._player) { return this._playerVel; }
+    if (this._foe != null && w == this._foe.Walker) { return this._foe.Vel; }
+    if (this.AllyOf(w) is { } va) { return va.Vel; }
+    return this._enemyVel;
+  }
 
-  private string TagOf(RiderWalker w) =>
-      w == this._player ? Roles.Player
-      : this._foe != null && w == this._foe.Walker ? Roles.Foe
-      : this.AllyOf(w) is { } ta ? ta.Role
-      : Roles.Enemy;
+  private string TagOf(RiderWalker w)
+  {
+    if (w == this._player) { return Roles.Player; }
+    if (this._foe != null && w == this._foe.Walker) { return Roles.Foe; }
+    if (this.AllyOf(w) is { } ta) { return ta.Role; }
+    return Roles.Enemy;
+  }
 
-  private RiderWalker WalkerOf(RiderParts parts) =>
-      parts == this._partsPlayer ? this._player
-      : this._foe != null && parts == this._foe.Parts ? this._foe.Walker
-      : this.AllyOfParts(parts) is { } wa ? wa.Walker
-      : this._enemy;
+  private RiderWalker WalkerOf(RiderParts parts)
+  {
+    if (parts == this._partsPlayer) { return this._player; }
+    if (this._foe != null && parts == this._foe.Parts) { return this._foe.Walker; }
+    if (this.AllyOfParts(parts) is { } wa) { return wa.Walker; }
+    return this._enemy;
+  }
 
-  private RiderParts PartsOf(RiderWalker w) =>
-      w == this._player ? this._partsPlayer
-      : this._foe != null && w == this._foe.Walker ? this._foe.Parts
-      : this.AllyOf(w) is { } pa ? pa.Parts
-      : this._partsEnemy;
+  private RiderParts PartsOf(RiderWalker w)
+  {
+    if (w == this._player) { return this._partsPlayer; }
+    if (this._foe != null && w == this._foe.Walker) { return this._foe.Parts; }
+    if (this.AllyOf(w) is { } pa) { return pa.Parts; }
+    return this._partsEnemy;
+  }
 
   private void UpdateEnemyAI(float delta)
   {

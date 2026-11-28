@@ -148,11 +148,11 @@ public partial class Main : Node3D
     // be removed everywhere').
     bool desert = WorldConfig.Biome == WorldConfig.BiomeKind.Desert;
     bool city = WorldConfig.Biome == WorldConfig.BiomeKind.City;
-    var col = desert
-        ? DesertGroundLow.Lerp(DesertGroundHigh, patch)
-        : city
-            ? CityGroundLow.Lerp(CityGroundHigh, patch)
-            : ForestGroundLow.Lerp(ForestGroundHigh, patch);
+    var groundLow = ForestGroundLow;
+    var groundHigh = ForestGroundHigh;
+    if (desert) { groundLow = DesertGroundLow; groundHigh = DesertGroundHigh; }
+    else if (city) { groundLow = CityGroundLow; groundHigh = CityGroundHigh; }
+    var col = groundLow.Lerp(groundHigh, patch);
     if (!desert && !city)
     {
       col = col.Lerp(DryPatchColor, Mathf.Clamp((patch - DryPatchThreshold) * DryPatchGain, 0f, DryPatchMax)); // dry patches
@@ -161,9 +161,9 @@ public partial class Main : Node3D
     float l = GrainLightBase + GrainLightAmp * grain;
     col = new Color(col.R * l, col.G * l, col.B * l);
     float dirtW = TerrainMath.Smooth(DirtSlopeStart, DirtSlopeEnd, slope + (grain - 0.5f) * DirtGrainWobble);
-    var dirtC = desert ? DesertDirtColor
-        : city ? CityDirtColor
-        : ForestDirtColor;
+    var dirtC = ForestDirtColor;
+    if (desert) { dirtC = DesertDirtColor; }
+    else if (city) { dirtC = CityDirtColor; }
     col = col.Lerp(dirtC, dirtW * DirtBlend);
     float rockW = TerrainMath.Smooth(RockSlopeStart, RockSlopeEnd, slope + (grain - 0.5f) * RockGrainWobble);
     var rock = RockBaseColor;
@@ -177,9 +177,9 @@ public partial class Main : Node3D
     {
       float rw = 1f - TerrainMath.Smooth(RoadShoulderStart, RoadPaintDistance, roadD);
       float al = AsphaltLightBase + AsphaltLightAmp * grain;
-      var asphaltBase = desert ? DesertAsphaltColor
-          : city ? CityAsphaltColor
-          : ForestAsphaltColor;
+      var asphaltBase = ForestAsphaltColor;
+      if (desert) { asphaltBase = DesertAsphaltColor; }
+      else if (city) { asphaltBase = CityAsphaltColor; }
       var asphalt = new Color(asphaltBase.R * al, asphaltBase.G * al, asphaltBase.B * al);
       if (roadD > RoadEdgeStart && roadD < RoadEdgeEnd)
       {

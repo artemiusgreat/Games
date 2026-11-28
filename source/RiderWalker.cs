@@ -981,7 +981,8 @@ public partial class RiderWalker : Node3D
     this._cohBlockT = cohBlocked ? this._cohBlockT + h : 0f;
     this._rootPos += vel * h;
 
-    var stepping = this._legL.StepT >= 0f ? this._legL : this._legR.StepT >= 0f ? this._legR : null;
+    var stepping = this._legR.StepT >= 0f ? this._legR : null;
+    if (this._legL.StepT >= 0f) { stepping = this._legL; }
     if (stepping == null && this._fallT < 0f && !this._freezeLegs)
     {
       bool settling = Mathf.Abs(this._targetSpeed) < MinDriveSpeed && Mathf.Abs(this._speed) < SettleSpeedThreshold && this._yawRate < SettleYawRateThreshold;

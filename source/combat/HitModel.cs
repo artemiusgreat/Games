@@ -122,9 +122,11 @@ public sealed class HitModel
         best.Hit = true; best.T = t; best.Target = m.Id;
         float y = from.Y + dir.Y * t;
         best.ZoneFrac = Mathf.Clamp((y - baseY) / m.Height, 0f, 1f);
-        best.Zone = best.ZoneFrac < LegsZoneTop ? HitZone.Legs : best.ZoneFrac < TorsoZoneTop ? HitZone.Torso : HitZone.Head;
-        best.Part = boxPart != PartId.None ? boxPart : (this.PartResolver != null
-            ? this.PartResolver(m.Id, from + dir * t) : PartId.None);
+        best.Zone = HitZone.Head;
+        if (best.ZoneFrac < LegsZoneTop) { best.Zone = HitZone.Legs; }
+        else if (best.ZoneFrac < TorsoZoneTop) { best.Zone = HitZone.Torso; }
+        best.Part = boxPart;
+        if (boxPart == PartId.None && this.PartResolver != null) { best.Part = this.PartResolver(m.Id, from + dir * t); }
       }
     }
     if (best.Hit)

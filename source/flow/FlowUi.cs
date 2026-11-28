@@ -537,16 +537,16 @@ public static class FlowUi
   public static ImageTexture ArenaTexture(int size = ArenaTextureSize, int biome = 1)
   {
     var img = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-    var grass = biome == 0 ? DesertGrass
-        : biome == 2 ? CityGrass
-        : ForestGrass;
-    var dry = biome == 0 ? DesertDry
-        : biome == 2 ? CityDry
-        : ForestDry;
+    var grass = ForestGrass;
+    if (biome == 0) { grass = DesertGrass; }
+    else if (biome == 2) { grass = CityGrass; }
+    var dry = ForestDry;
+    if (biome == 0) { dry = DesertDry; }
+    else if (biome == 2) { dry = CityDry; }
     var rock = biome == 2 ? CityRock : ArenaRock;
-    var mesaTop = biome == 0 ? DesertMesaTop
-        : biome == 2 ? CityMesaTop
-        : ForestMesaTop;
+    var mesaTop = ForestMesaTop;
+    if (biome == 0) { mesaTop = DesertMesaTop; }
+    else if (biome == 2) { mesaTop = CityMesaTop; }
     float half = size / 2f;
     var pads = new[]
     {

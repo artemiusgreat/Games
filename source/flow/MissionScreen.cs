@@ -343,8 +343,10 @@ public partial class MissionScreen : Control
       tx.AddThemeConstantOverride("separation", OfferTextSeparation);
       h.AddChild(tx);
       bool doneRow = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
-      var patron = FlowUi.NavHeading(mm.Patron, OfferTitleFontSize,
-          doneRow ? FlowUi.Dim : mi == FlowMain.MissionIndex ? FlowUi.Gold : FlowUi.Ink);
+      var patronColor = FlowUi.Ink;
+      if (doneRow) { patronColor = FlowUi.Dim; }
+      else if (mi == FlowMain.MissionIndex) { patronColor = FlowUi.Gold; }
+      var patron = FlowUi.NavHeading(mm.Patron, OfferTitleFontSize, patronColor);
       patron.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(patron);
       var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", FlowUi.SmallTextFontSize, doneRow ? FlowUi.Dim : FlowUi.Ink, HorizontalAlignment.Left, wrap: true);
@@ -356,7 +358,10 @@ public partial class MissionScreen : Control
       tx.AddChild(meta);
       bool isSigned = signed == mm;
       bool isDone = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
-      var b = FlowUi.MakeButton(isDone ? "Completed" : isSigned ? "Signed" : "Accept", FlowUi.BodyTextFontSize);
+      var acceptLabel = "Accept";
+      if (isDone) { acceptLabel = "Completed"; }
+      else if (isSigned) { acceptLabel = "Signed"; }
+      var b = FlowUi.MakeButton(acceptLabel, FlowUi.BodyTextFontSize);
       b.CustomMinimumSize = new Vector2(AcceptButtonWidth, 0f);
       b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
       b.Disabled = isSigned || isDone;

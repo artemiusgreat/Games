@@ -466,7 +466,9 @@ public partial class Titans
       HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
     if (jolt > 0f)
     {
-      RiderWalker shooter = source == Roles.Player ? this._player : source == Roles.Enemy ? this._enemy : null;
+      RiderWalker shooter = null;
+      if (source == Roles.Player) { shooter = this._player; }
+      else if (source == Roles.Enemy) { shooter = this._enemy; }
       if (shooter != null && shooter != target)
       {
         var push = target.RootPos - shooter.RootPos;

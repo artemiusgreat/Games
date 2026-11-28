@@ -453,11 +453,9 @@ public sealed class RiderParts
     // uses - instead of querying the skeleton with -1,
     // which logged an engine error per mesh and left the
     // volume in identity space.
-    var inv = rec.Bone >= 0
-        ? this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse()
-        : rec.BindIndex >= 0 && rec.OrigSkin != null
-            ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-            : Transform3D.Identity;
+    var inv = Transform3D.Identity;
+    if (rec.Bone >= 0) { inv = this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse(); }
+    else if (rec.BindIndex >= 0 && rec.OrigSkin != null) { inv = rec.OrigSkin.GetBindPose(rec.BindIndex); }
     Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
     Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);
     for (int i = 0; i < 8; i++)
