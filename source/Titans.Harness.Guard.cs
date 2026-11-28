@@ -107,13 +107,7 @@ public partial class Titans
     }
     else if (this._gpPhase == GuardPhase.BlockedStage && this._gpT > GpBlockedSeconds)
     {
-      Dbg.Print($"GUARDPROBE los-blocked engaged={this._gpGuard2.Engaged} "
-        + $"target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect False/none)");
-      var hit = new HitModel.Result { Hit = true, T = 1f, Point = this._gpGuard2.Walker.RootPos + Vector3.Up * GpChestHeight, Target = this._gpGuard2.Role,
-        Zone = HitZone.Torso, ZoneFrac = GpAlertZoneFrac, Part = PartId.None };
-      this.ApplyDamage(this._gpGuard2.Walker, GpAlertDamage, hit, Roles.Player, "cannon");
-      Dbg.Print($"GUARDPROBE alert-applied alerted={this._gpGuard2.Alerted} (expect True)");
-      this._gpPhase = GuardPhase.AlertCheck; this._gpT = 0f;
+      this.GuardBlockedStage();
     }
     else if (this._gpPhase == GuardPhase.AlertCheck && this._gpT > GpAlertSeconds)
     {
@@ -122,6 +116,25 @@ public partial class Titans
       Dbg.Print("GUARDPROBE DONE");
       this.GetTree().Quit(0);
     }
+  }
+
+  private void GuardBlockedStage()
+  {
+    Dbg.Print($"GUARDPROBE los-blocked engaged={this._gpGuard2.Engaged} "
+      + $"target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect False/none)");
+    var hit = new HitModel.Result
+    {
+      Hit = true,
+      T = 1f,
+      Point = this._gpGuard2.Walker.RootPos + Vector3.Up * GpChestHeight,
+      Target = this._gpGuard2.Role,
+      Zone = HitZone.Torso,
+      ZoneFrac = GpAlertZoneFrac,
+      Part = PartId.None
+    };
+    this.ApplyDamage(this._gpGuard2.Walker, GpAlertDamage, hit, Roles.Player, "cannon");
+    Dbg.Print($"GUARDPROBE alert-applied alerted={this._gpGuard2.Alerted} (expect True)");
+    this._gpPhase = GuardPhase.AlertCheck; this._gpT = 0f;
   }
 
   private void UpdateDebrisProbe(float dt)

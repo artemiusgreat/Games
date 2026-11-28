@@ -228,7 +228,7 @@ public partial class Titans : Node3D
     // settled showroom framing, never mid-sweep.
     if (this._labLoad != null)
     {
-      this._labLoad.Visible = this._photo && this._warmPose < WarmPose.Done;
+      this.ProcessLabCover();
     }
 
     if (this._labLoad != null && this._labLoad.Visible)
@@ -263,34 +263,7 @@ public partial class Titans : Node3D
       this._warmPoseFrames++;
       ulong warmEl = Time.GetTicksMsec() - this._warmStart;
       var wc = this._player.RootPos + Vector3.Up * LabCamCenterHeight;
-      // The poses ride on the player's position (owner:
-      // "riders are not visible in the lab"): framed on
-      // the arena origin, in a mission world they stared
-      // at empty terrain 620u from the rider for the
-      // whole sweep, and the lab read as broken. The
-      // rider is in frame at every pose now.
-      var pp = this._player.RootPos;
-      switch (this._warmPose)
-      {
-        case WarmPose.Overhead:
-          this._cam.GlobalPosition = pp + WarmOverheadOffset;
-          this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
-          break;
-        case WarmPose.Ground:
-          var low = pp + WarmGroundOffset;
-          low.Y = Main.HeightAt(low.X, low.Z) + WarmGroundEyeHeight;
-          this._cam.GlobalPosition = low;
-          this._cam.LookAt(pp + Vector3.Up * WarmGroundLookHeight, Vector3.Up);
-          break;
-        case WarmPose.Vista:
-          this._cam.GlobalPosition = pp + WarmVistaOffset;
-          this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
-          break;
-        default:
-          this._cam.GlobalPosition = wc + WarmLabOffset;
-          this._cam.LookAt(wc, Vector3.Up);
-          break;
-      }
+      this.ProcessLabWarmPose(wc);
       this._labLight.GlobalRotation = this._cam.GlobalRotation;
       if (!this._warmFx && this._warmPose >= WarmPose.Ground)
       {
@@ -301,10 +274,18 @@ public partial class Titans : Node3D
         this.SpawnImpactLight(under, new Color(1f, 0.6f, 0.3f), 3f, 12f, 0.4f);
         Dbg.Print("PHOTO warmup: camera sweep + underground FX burst");
       }
-      ulong sliceEnd = this._warmPose switch { WarmPose.Overhead => WarmOverheadSliceEndMs, WarmPose.Ground => WarmGroundSliceEndMs,
-        WarmPose.Vista => WarmVistaSliceEndMs, _ => WarmLabSliceEndMs };
-      if (warmEl > sliceEnd && this._warmPoseFrames >= WarmMinFramesPerPose) { this._warmPose = (WarmPose)((int)this._warmPose
-        + 1); this._warmPoseFrames = 0; }
+      ulong sliceEnd = this._warmPose switch
+      {
+        WarmPose.Overhead => WarmOverheadSliceEndMs,
+        WarmPose.Ground => WarmGroundSliceEndMs,
+        WarmPose.Vista => WarmVistaSliceEndMs,
+        _ => WarmLabSliceEndMs
+      };
+      if (warmEl > sliceEnd && this._warmPoseFrames >= WarmMinFramesPerPose)
+      {
+        this._warmPose = (WarmPose)((int)this._warmPose
+        + 1); this._warmPoseFrames = 0;
+      }
       return;
     }
     float labK = this._playerSpec.Height / ReferenceChassisHeight; // showroom framing scales with the chassis, like the chase cam
@@ -334,4 +315,41 @@ public partial class Titans : Node3D
     }
     this._labLight.GlobalRotation = this._cam.GlobalRotation;
   }
+
+
+  private void ProcessLabWarmPose(Vector3 wc)
+  {
+    // The poses ride on the player's position (owner:
+    // "riders are not visible in the lab"): framed on
+    // the arena origin, in a mission world they stared
+    // at empty terrain 620u from the rider for the
+    // whole sweep, and the lab read as broken. The
+    // rider is in frame at every pose now.
+    var pp = this._player.RootPos;
+    switch (this._warmPose)
+    {
+      case WarmPose.Overhead:
+        this._cam.GlobalPosition = pp + WarmOverheadOffset;
+        this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
+        break;
+      case WarmPose.Ground:
+        var low = pp + WarmGroundOffset;
+        low.Y = Main.HeightAt(low.X, low.Z) + WarmGroundEyeHeight;
+        this._cam.GlobalPosition = low;
+        this._cam.LookAt(pp + Vector3.Up * WarmGroundLookHeight, Vector3.Up);
+        break;
+      case WarmPose.Vista:
+        this._cam.GlobalPosition = pp + WarmVistaOffset;
+        this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
+        break;
+      default:
+        this._cam.GlobalPosition = wc + WarmLabOffset;
+        this._cam.LookAt(wc, Vector3.Up);
+        break;
+    }
   }
+  private void ProcessLabCover()
+  {
+    this._labLoad.Visible = this._photo && this._warmPose < WarmPose.Done;
+  }
+}
