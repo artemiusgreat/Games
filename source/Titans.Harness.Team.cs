@@ -57,62 +57,12 @@ public partial class Titans
 
     if (this._teamPhase == TeamPhase.Forming)
     {
-      foreach (var a in this._allies)
-      {
-        this._teamMinSep = Mathf.Min(this._teamMinSep, FlatDist(a.Walker.RootPos, this._player.RootPos));
-      }
-
-      if (this._teamT > TeamFormSeconds)
-      {
-        float drift = FlatDist(this._player.RootPos, this._teamPlayerHome);
-        float need = this._player.CollisionRadius + RiderBody.Gap - TeamSepSlack
-            + Mathf.Min(this._allies[0].Walker.CollisionRadius, this._allies[1].Walker.CollisionRadius);
-        float d0 = FlatDist(this._allies[0].Walker.RootPos, this._player.RootPos);
-        float d1 = FlatDist(this._allies[1].Walker.RootPos, this._player.RootPos);
-        Dbg.Print($"TEAMTEST form: drift={drift:F2} minSep={this._teamMinSep:F2} (need >= {need:F2}) allyDist={d0:F1}/{d1:F1}");
-        if (drift > TeamFormDriftMax) { this.TeamFail("a follower displaced the stationary leader"); return; }
-        if (this._teamMinSep < need) { this.TeamFail("a follower closed inside the universal separation"); return; }
-        if (d0 > TeamFormReachMax || d1 > TeamFormReachMax) { this.TeamFail("followers did not reach the formation"); return; }
-        Dbg.Print("TEAMTEST FORM PASS followers formed up without touching the leader");
-        // Re-stage the fight (the original staging).
-        var eBase = PadPos(Main.SpawnPads[1]);
-        var hBase = PadPos(Main.SpawnPads[0]);
-        var dir = hBase - eBase; dir.Y = 0; dir = dir.Normalized();
-        var pPos = eBase + dir * TeamFightPlayerOffset; pPos.Y = Main.HeightAt(pPos.X, pPos.Z);
-        float face = RiderWalker.YawOf(-dir);
-        this._player.Teleport(pPos, face);
-        this._playerYaw = face;
-        foreach (var a in this._allies)
-        {
-          var ap = eBase + dir * TeamFightAllyOffset + new Vector3(-dir.Z, 0, dir.X) * (a.Slot == 1 ? -TeamFightAllySide : TeamFightAllySide);
-          ap.Y = Main.HeightAt(ap.X, ap.Z);
-          a.Walker.Teleport(ap, face);
-          a.Yaw = face;
-          a.PrevRoot = a.Walker.RootPos;
-        }
-        this._teamAllyHome0 = this._allies[0].Walker.RootPos;
-        this._teamAllyHome1 = this._allies[1].Walker.RootPos;
-        this._teamPhase = TeamPhase.Fight;
-        this._teamT = 0f;
-      }
-      return;
+      this.TeamForming();
     }
 
     if (this._teamPhase == TeamPhase.Fight && this._teamT > TeamFightSeconds)
     {
-      float m0 = FlatDist(this._allies[0].Walker.RootPos, this._teamAllyHome0);
-      float m1 = FlatDist(this._allies[1].Walker.RootPos, this._teamAllyHome1);
-      Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this._allyShots} enemyShots={this._enemyShots} engaged={this._foe0Engaged}"
-        + $" hpE={this._hpEnemy:F0} hpF={(this._foe?.Hp ?? -1):F0} teamHp={this._hpPlayer:F0}/{this._allies[0].Hp:F0}/{this._allies[1].Hp:F0}");
-      if (m0 + m1 <= TeamFightMoveMin) { this.TeamFail("allies did not move to engage"); return; }
-      if (this._allyShots <= 0) { this.TeamFail("allies never fired"); return; }
-      if (!this._foe0Engaged) { this.TeamFail("defender never engaged the team"); return; }
-      Dbg.Print("TEAMTEST FIGHT PASS allies closed and fired; the defender engaged the team");
-      this.QueueCapture("/tmp/team_fight.png", CaptureTags.TeamFight, CamMode.Chase);
-      this.SetTeamOrder(TeamOrder.Hold);
-      this._teamHoldPos = this._allies[0].Walker.RootPos + this._allies[1].Walker.RootPos;
-      this._teamHoldShots = this._allyShots;
-      this._teamPhase = TeamPhase.Hold;
+      this.TeamFight();
     }
     else if (this._teamPhase == TeamPhase.Hold && this._teamT > TeamHoldSeconds)
     {
@@ -170,6 +120,66 @@ public partial class Titans
       Dbg.Print("TEAMTEST DONE");
       this.GetTree().Quit(0);
     }
+  }
+
+  private void TeamForming()
+  {
+    foreach (var a in this._allies)
+    {
+      this._teamMinSep = Mathf.Min(this._teamMinSep, FlatDist(a.Walker.RootPos, this._player.RootPos));
+    }
+
+    if (this._teamT > TeamFormSeconds)
+    {
+      float drift = FlatDist(this._player.RootPos, this._teamPlayerHome);
+      float need = this._player.CollisionRadius + RiderBody.Gap - TeamSepSlack
+          + Mathf.Min(this._allies[0].Walker.CollisionRadius, this._allies[1].Walker.CollisionRadius);
+      float d0 = FlatDist(this._allies[0].Walker.RootPos, this._player.RootPos);
+      float d1 = FlatDist(this._allies[1].Walker.RootPos, this._player.RootPos);
+      Dbg.Print($"TEAMTEST form: drift={drift:F2} minSep={this._teamMinSep:F2} (need >= {need:F2}) allyDist={d0:F1}/{d1:F1}");
+      if (drift > TeamFormDriftMax) { this.TeamFail("a follower displaced the stationary leader"); return; }
+      if (this._teamMinSep < need) { this.TeamFail("a follower closed inside the universal separation"); return; }
+      if (d0 > TeamFormReachMax || d1 > TeamFormReachMax) { this.TeamFail("followers did not reach the formation"); return; }
+      Dbg.Print("TEAMTEST FORM PASS followers formed up without touching the leader");
+      // Re-stage the fight (the original staging).
+      var eBase = PadPos(Main.SpawnPads[1]);
+      var hBase = PadPos(Main.SpawnPads[0]);
+      var dir = hBase - eBase; dir.Y = 0; dir = dir.Normalized();
+      var pPos = eBase + dir * TeamFightPlayerOffset; pPos.Y = Main.HeightAt(pPos.X, pPos.Z);
+      float face = RiderWalker.YawOf(-dir);
+      this._player.Teleport(pPos, face);
+      this._playerYaw = face;
+      foreach (var a in this._allies)
+      {
+        var ap = eBase + dir * TeamFightAllyOffset + new Vector3(-dir.Z, 0, dir.X) * (a.Slot == 1 ? -TeamFightAllySide : TeamFightAllySide);
+        ap.Y = Main.HeightAt(ap.X, ap.Z);
+        a.Walker.Teleport(ap, face);
+        a.Yaw = face;
+        a.PrevRoot = a.Walker.RootPos;
+      }
+      this._teamAllyHome0 = this._allies[0].Walker.RootPos;
+      this._teamAllyHome1 = this._allies[1].Walker.RootPos;
+      this._teamPhase = TeamPhase.Fight;
+      this._teamT = 0f;
+    }
+    return;
+  }
+
+  private void TeamFight()
+  {
+    float m0 = FlatDist(this._allies[0].Walker.RootPos, this._teamAllyHome0);
+    float m1 = FlatDist(this._allies[1].Walker.RootPos, this._teamAllyHome1);
+    Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this._allyShots} enemyShots={this._enemyShots} engaged={this._foe0Engaged}"
+      + $" hpE={this._hpEnemy:F0} hpF={(this._foe?.Hp ?? -1):F0} teamHp={this._hpPlayer:F0}/{this._allies[0].Hp:F0}/{this._allies[1].Hp:F0}");
+    if (m0 + m1 <= TeamFightMoveMin) { this.TeamFail("allies did not move to engage"); return; }
+    if (this._allyShots <= 0) { this.TeamFail("allies never fired"); return; }
+    if (!this._foe0Engaged) { this.TeamFail("defender never engaged the team"); return; }
+    Dbg.Print("TEAMTEST FIGHT PASS allies closed and fired; the defender engaged the team");
+    this.QueueCapture("/tmp/team_fight.png", CaptureTags.TeamFight, CamMode.Chase);
+    this.SetTeamOrder(TeamOrder.Hold);
+    this._teamHoldPos = this._allies[0].Walker.RootPos + this._allies[1].Walker.RootPos;
+    this._teamHoldShots = this._allyShots;
+    this._teamPhase = TeamPhase.Hold;
   }
 
 

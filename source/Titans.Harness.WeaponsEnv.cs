@@ -240,48 +240,7 @@ public partial class Titans
     // first setup where a pitch hunt finds a far
     // TERRAIN convergence - the same search a player
     // does when he turns toward a slope. Round 27:
-    // the hunt band extends to -0.60 - the old
-    // free-reticle ray descended by parallax inside
-    // the old band, while the center axis is level
-    // at pitch 0, so far slopes are met lower.
-    this._enemy.Teleport(new Vector3(WFarHillParkX, Main.HeightAt(WFarHillParkX, WFarHillParkZ), WFarHillParkZ), Mathf.Pi);
-    Vector3 convH = Vector3.Zero; bool onHill = false;
-    var hillPads = WFarHillPads;
-    foreach (var pad in hillPads)
-    {
-      if (onHill)
-      {
-        break;
-      }
-
-      this._player.Teleport(new Vector3(pad.X, Main.HeightAt(pad.X, pad.Y), pad.Y), 0f);
-      this._playerVel = Vector3.Zero; this._prevPlayerRoot = this._player.RootPos;
-      for (int k = 0; k < 16 && !onHill; k++)
-      {
-        float a = k * Mathf.Tau / WFarHillRingSteps;
-        // Teleport applies the yaw NOW; SetDrive
-        // would only take effect on the next
-        // walker step - the first search swept one
-        // lane sixteen times (measured: no far
-        // convergence anywhere, because every
-        // 'facing' was still yaw 0).
-        this._player.Teleport(new Vector3(pad.X, Main.HeightAt(pad.X, pad.Y), pad.Y), a);
-        this._playerYaw = a;
-        this._player.TorsoTwist = 0f;
-        this.UpdateCamera(0f);
-        for (float pp = WFarHillPitchStart; pp >= WFarHillPitchEnd; pp -= WFarHillPitchStep)
-        {
-          this._player.TorsoPitch = pp;
-          convH = this.TorsoAimPoint();
-          if (this._aimTarget == Roles.Terrain && convH.DistanceTo(this._player.RootPos) > WFarHillMinDistance) { onHill = true; break; }
-        }
-      }
-    }
-    if (!onHill) { this.WFail("no pad/facing puts the cursor on a far hillside"); return; }
-    Dbg.Print($"ENVTEST FAR-HILL PASS cursor converges on the hillside at {convH.DistanceTo(this._player.RootPos):F0}u with a clear line");
-    Dbg.Print("WPNTEST DONE");
-    this.GetTree().Quit(0);
-  }
+    this.WpnFarHillHunt();
 
 
   private void WpnReturnFire(float dt)
@@ -348,3 +307,49 @@ public partial class Titans
   }
 
 }
+
+  private void WpnFarHillHunt()
+  {
+    // the hunt band extends to -0.60 - the old
+    // free-reticle ray descended by parallax inside
+    // the old band, while the center axis is level
+    // at pitch 0, so far slopes are met lower.
+    this._enemy.Teleport(new Vector3(WFarHillParkX, Main.HeightAt(WFarHillParkX, WFarHillParkZ), WFarHillParkZ), Mathf.Pi);
+    Vector3 convH = Vector3.Zero; bool onHill = false;
+    var hillPads = WFarHillPads;
+    foreach (var pad in hillPads)
+    {
+      if (onHill)
+      {
+        break;
+      }
+
+      this._player.Teleport(new Vector3(pad.X, Main.HeightAt(pad.X, pad.Y), pad.Y), 0f);
+      this._playerVel = Vector3.Zero; this._prevPlayerRoot = this._player.RootPos;
+      for (int k = 0; k < 16 && !onHill; k++)
+      {
+        float a = k * Mathf.Tau / WFarHillRingSteps;
+        // Teleport applies the yaw NOW; SetDrive
+        // would only take effect on the next
+        // walker step - the first search swept one
+        // lane sixteen times (measured: no far
+        // convergence anywhere, because every
+        // 'facing' was still yaw 0).
+        this._player.Teleport(new Vector3(pad.X, Main.HeightAt(pad.X, pad.Y), pad.Y), a);
+        this._playerYaw = a;
+        this._player.TorsoTwist = 0f;
+        this.UpdateCamera(0f);
+        for (float pp = WFarHillPitchStart; pp >= WFarHillPitchEnd; pp -= WFarHillPitchStep)
+        {
+          this._player.TorsoPitch = pp;
+          convH = this.TorsoAimPoint();
+          if (this._aimTarget == Roles.Terrain && convH.DistanceTo(this._player.RootPos) > WFarHillMinDistance) { onHill = true; break; }
+        }
+      }
+    }
+    if (!onHill) { this.WFail("no pad/facing puts the cursor on a far hillside"); return; }
+    Dbg.Print($"ENVTEST FAR-HILL PASS cursor converges on the hillside at {convH.DistanceTo(this._player.RootPos):F0}u with a clear line");
+    Dbg.Print("WPNTEST DONE");
+    this.GetTree().Quit(0);
+  }
+  }

@@ -275,47 +275,7 @@ public partial class Titans
     }
     else if (this._bsPhase == BeamPhase.LaserFrameAndLongStage && this._bsT > BsFrameSeconds)
     {
-      this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_laser.png");
-      // Long-range stage (owner's repro, 2026-11-25):
-      // the enemy 500u out, past the 220u convergence
-      // cast - the state where the physical beams used
-      // to cross at 220u and straddle him.
-      // Run with --mission-test --beam-shot: the
-      // mission world (bound 915) is the only one with
-      // room for a 500u sightline - the arena's 115u
-      // bound clamp drags a staged rider back inside.
-      // Babylon's hills block most bearings, so scan
-      // for a bearing whose chest-to-chest line clears
-      // the terrain along its whole length.
-      var stageDir = Vector3.Zero;
-      var far = Vector3.Zero;
-      var origin = this._player.RootPos + Vector3.Up * (this._player.Height * LockTrackHeightFraction);
-      for (int k = 0; k < BsScanBearings && stageDir == Vector3.Zero; k++)
-      {
-        var d = RiderWalker.HeadingVec(k / (float)BsScanBearings * Mathf.Tau);
-        var fp = this._player.RootPos + d * BsLongDistance;
-        var dest = new Vector3(fp.X, Main.HeightAt(fp.X, fp.Z) + this._enemy.Height * LockTrackHeightFraction, fp.Z);
-        bool clear = true;
-        for (int s = 1; s < BsScanSteps && clear; s++)
-        {
-          var p = origin.Lerp(dest, s / (float)BsScanSteps);
-          if (p.Y < Main.HeightAt(p.X, p.Z) + BsClearance)
-          {
-            clear = false;
-          }
-        }
-        if (clear) { stageDir = d; far = fp; }
-      }
-      if (stageDir == Vector3.Zero)
-      {
-        Dbg.Print("BEAMSHOT LONG no clear 500u sightline from spawn");
-        this._bsPhase = BeamPhase.LongFrame; this._bsT = 0;
-        return;
-      }
-      this._player.Teleport(this._player.RootPos, RiderWalker.YawOf(stageDir));
-      far.Y = Main.HeightAt(far.X, far.Z);
-      this._enemy.Teleport(far, RiderWalker.YawOf(-stageDir));
-      this._bsPhase = BeamPhase.LongFire; this._bsT = 0;
+      this.BeamLaserFrame();
     }
     else if (this._bsPhase == BeamPhase.LongFire && this._bsT > BsLongFireSeconds)
     {
@@ -346,6 +306,51 @@ public partial class Titans
       Dbg.Print("BEAMSHOT DONE");
       this.GetTree().Quit(0);
     }
+  }
+
+  private void BeamLaserFrame()
+  {
+    this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_laser.png");
+    // Long-range stage (owner's repro, 2026-11-25):
+    // the enemy 500u out, past the 220u convergence
+    // cast - the state where the physical beams used
+    // to cross at 220u and straddle him.
+    // Run with --mission-test --beam-shot: the
+    // mission world (bound 915) is the only one with
+    // room for a 500u sightline - the arena's 115u
+    // bound clamp drags a staged rider back inside.
+    // Babylon's hills block most bearings, so scan
+    // for a bearing whose chest-to-chest line clears
+    // the terrain along its whole length.
+    var stageDir = Vector3.Zero;
+    var far = Vector3.Zero;
+    var origin = this._player.RootPos + Vector3.Up * (this._player.Height * LockTrackHeightFraction);
+    for (int k = 0; k < BsScanBearings && stageDir == Vector3.Zero; k++)
+    {
+      var d = RiderWalker.HeadingVec(k / (float)BsScanBearings * Mathf.Tau);
+      var fp = this._player.RootPos + d * BsLongDistance;
+      var dest = new Vector3(fp.X, Main.HeightAt(fp.X, fp.Z) + this._enemy.Height * LockTrackHeightFraction, fp.Z);
+      bool clear = true;
+      for (int s = 1; s < BsScanSteps && clear; s++)
+      {
+        var p = origin.Lerp(dest, s / (float)BsScanSteps);
+        if (p.Y < Main.HeightAt(p.X, p.Z) + BsClearance)
+        {
+          clear = false;
+        }
+      }
+      if (clear) { stageDir = d; far = fp; }
+    }
+    if (stageDir == Vector3.Zero)
+    {
+      Dbg.Print("BEAMSHOT LONG no clear 500u sightline from spawn");
+      this._bsPhase = BeamPhase.LongFrame; this._bsT = 0;
+      return;
+    }
+    this._player.Teleport(this._player.RootPos, RiderWalker.YawOf(stageDir));
+    far.Y = Main.HeightAt(far.X, far.Z);
+    this._enemy.Teleport(far, RiderWalker.YawOf(-stageDir));
+    this._bsPhase = BeamPhase.LongFire; this._bsT = 0;
   }
 
   private void UpdateControlsShot(float dt)
