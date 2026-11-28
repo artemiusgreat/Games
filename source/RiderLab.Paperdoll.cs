@@ -96,96 +96,7 @@ public partial class RiderLab : Control
       [PartId.Gun] = new Vector2(0.44f, 0.55f),
     };
 
-    private int MaxSideCount()
-    {
-      int l = 0, r = 0;
-      foreach (var (id, _) in this._panels)
-      {
-        if (this._live.ContainsKey(id))
-        {
-          if ((this._side.TryGetValue(id, out var sd) ? sd : 0) == 0)
-          {
-            l++;
-          }
-          else
-          {
-            r++;
-          }
-        }
-      }
 
-      int maxSide = Mathf.Max(1, Mathf.Max(l, r));
-      return maxSide;
-    }
-
-    private void RelaxPanelOverlaps(System.Collections.Generic.List<(PartId Id, Control Panel)> placed)
-    {
-      var livePanels = new System.Collections.Generic.List<Control>();
-      foreach (var (_, p) in placed)
-      {
-        livePanels.Add(p);
-      }
-
-      for (int pass = 0; pass < SeparationPasses; pass++)
-      {
-        bool moved = false;
-        for (int i = 0; i < livePanels.Count; i++)
-        {
-          for (int j = i + 1; j < livePanels.Count; j++)
-          {
-            var a = livePanels[i]; var b = livePanels[j];
-            float ox = Mathf.Min(a.Position.X + a.Size.X, b.Position.X + b.Size.X)
-                     - Mathf.Max(a.Position.X, b.Position.X) + PairSeparationPadding;
-            if (ox <= 0f)
-            {
-              continue;
-            }
-
-            float oy = Mathf.Min(a.Position.Y + a.Size.Y, b.Position.Y + b.Size.Y)
-                                     - Mathf.Max(a.Position.Y, b.Position.Y) + PairSeparationPadding;
-            if (oy <= 0f)
-            {
-              continue;
-            }
-
-            moved = true;
-            if (ox < oy)
-            {
-              float push = ox * 0.5f;
-              if (a.Position.X + a.Size.X * 0.5f <= b.Position.X + b.Size.X * 0.5f)
-              {
-                a.Position = new Vector2(Mathf.Max(a.Position.X - push, -HorizontalOvershoot), a.Position.Y);
-                b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
-              }
-              else
-              {
-                a.Position = new Vector2(Mathf.Min(a.Position.X + push, this.Size.X - a.Size.X + HorizontalOvershoot), a.Position.Y);
-                b.Position = new Vector2(Mathf.Max(b.Position.X - push, -HorizontalOvershoot), b.Position.Y);
-              }
-            }
-            else
-            {
-              float push = oy * 0.5f;
-              if (a.Position.Y + a.Size.Y * 0.5f <= b.Position.Y + b.Size.Y * 0.5f)
-              {
-                a.Position = new Vector2(a.Position.X, Mathf.Max(a.Position.Y - push, -VerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Min(b.Position.Y + push, this.Size.Y - b.Size.Y + VerticalOvershoot));
-              }
-              else
-              {
-                a.Position = new Vector2(a.Position.X, Mathf.Min(a.Position.Y + push, this.Size.Y - a.Size.Y + VerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Max(b.Position.Y - push, -VerticalOvershoot));
-              }
-            }
-          }
-        }
-
-        if (!moved)
-        {
-          break;
-        }
-      }
-    }
 
     public void Layout()
     {
@@ -237,221 +148,229 @@ public partial class RiderLab : Control
       // a panel always lands on its dot's own side; a short
       // relaxation pass then separates any overlaps
       // vertically. Lines stay short and uncrossed.
-      if (this._live.Count > 0)
+      this.PlaceAlongBody();
+      this.QueueRedraw();
+    }
+
+    private void PlaceAlongBody()
+    {
+    {
+      // The body's center first: panel sides and the
+      // stacking order are read off the dots relative
+      // to it (round 29), and the fixed panel height
+      // below needs the side counts.
+      Vector2 center;
+      var bc = this.CenterProj?.Invoke();
+      if (bc.HasValue)
       {
-        // The body's center first: panel sides and the
-        // stacking order are read off the dots relative
-        // to it (round 29), and the fixed panel height
-        // below needs the side counts.
-        Vector2 center;
-        var bc = this.CenterProj?.Invoke();
-        if (bc.HasValue)
+        center = bc.Value - this.GetGlobalPosition();
+      }
+      else if (this._live.TryGetValue(PartId.Torso, out var tc))
+      {
+        center = tc;
+      }
+      else
+      {
+        center = Vector2.Zero;
+        foreach (var v in this._live.Values)
         {
-          center = bc.Value - this.GetGlobalPosition();
+          center += v;
         }
-        else if (this._live.TryGetValue(PartId.Torso, out var tc))
+
+        center /= this._live.Count;
+      }
+      foreach (var (id, _) in this._panels)
+      {
+        if (this._live.TryGetValue(id, out var an0))
         {
-          center = tc;
+          this._side[id] = an0.X >= center.X ? 1 : 0;
+          this._anchorY[id] = an0.Y;
         }
-        else
+      }
+      // Fixed panel height (owner, round 30): every
+      // live panel gets the SAME height - the header
+      // plus a scroll viewport of two weapon rows,
+      // dropping to one row when a side's stack would
+      // not otherwise fit the area. Width still pins
+      // to content (unpinned Sizes drift well past
+      // their minimums - 227-321px tall against
+      // 133-180 minimums measured in round 28 - and
+      // the packing math goes phantom). Layout runs
+      // every frame, so the pin holds.
+    int maxSide = this.MaxSideCount();
+      float avail = Mathf.Max(MinLivePanelAreaHeight, (this.Size.Y - (maxSide - 1) * StackGap) / maxSide);
+      int rowsVisible = avail >= TwoRowPanelHeight ? 2 : 1;
+      float scrollH = rowsVisible * PaperdollRowPitch + (rowsVisible - 1) * PaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
+      float panelH = rowsVisible == 2 ? TwoRowPanelHeight : Mathf.Min(OneRowPanelHeight, avail);
+      if (rowsVisible == 1 && panelH < OneRowPanelHeight)
+      {
+        scrollH = Mathf.Max(MinScrollHeight, panelH - OneRowPanelOverhead);
+      }
+
+      foreach (var (id, panel) in this._panels)
+      {
+        if (this._live.ContainsKey(id))
         {
-          center = Vector2.Zero;
-          foreach (var v in this._live.Values)
+          float capW = Mathf.Max(MinPanelWidth, this.Size.X * 0.5f - PanelWidthMargin);
+          float needW = panel.GetCombinedMinimumSize().X;
+          if (panel is SlotPanel spn)
           {
-            center += v;
+            needW = Mathf.Max(needW, spn.NeedW);
           }
 
-          center /= this._live.Count;
-        }
-        foreach (var (id, _) in this._panels)
-        {
-          if (this._live.TryGetValue(id, out var an0))
+          panel.Size = new Vector2(Mathf.Min(needW, capW), panelH);
+          if (panel is SlotPanel sp && sp.Scroll != null)
           {
-            this._side[id] = an0.X >= center.X ? 1 : 0;
-            this._anchorY[id] = an0.Y;
-          }
-        }
-        // Fixed panel height (owner, round 30): every
-        // live panel gets the SAME height - the header
-        // plus a scroll viewport of two weapon rows,
-        // dropping to one row when a side's stack would
-        // not otherwise fit the area. Width still pins
-        // to content (unpinned Sizes drift well past
-        // their minimums - 227-321px tall against
-        // 133-180 minimums measured in round 28 - and
-        // the packing math goes phantom). Layout runs
-        // every frame, so the pin holds.
-      int maxSide = this.MaxSideCount();
-        float avail = Mathf.Max(MinLivePanelAreaHeight, (this.Size.Y - (maxSide - 1) * StackGap) / maxSide);
-        int rowsVisible = avail >= TwoRowPanelHeight ? 2 : 1;
-        float scrollH = rowsVisible * PaperdollRowPitch + (rowsVisible - 1) * PaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
-        float panelH = rowsVisible == 2 ? TwoRowPanelHeight : Mathf.Min(OneRowPanelHeight, avail);
-        if (rowsVisible == 1 && panelH < OneRowPanelHeight)
-        {
-          scrollH = Mathf.Max(MinScrollHeight, panelH - OneRowPanelOverhead);
-        }
-
-        foreach (var (id, panel) in this._panels)
-        {
-          if (this._live.ContainsKey(id))
-          {
-            float capW = Mathf.Max(MinPanelWidth, this.Size.X * 0.5f - PanelWidthMargin);
-            float needW = panel.GetCombinedMinimumSize().X;
-            if (panel is SlotPanel spn)
-            {
-              needW = Mathf.Max(needW, spn.NeedW);
-            }
-
-            panel.Size = new Vector2(Mathf.Min(needW, capW), panelH);
-            if (panel is SlotPanel sp && sp.Scroll != null)
-            {
-              sp.Scroll.CustomMinimumSize = new Vector2(0f, scrollH);
-            }
-          }
-        }
-
-        foreach (var (id, panel) in this._panels)
-        {
-          if (!this._live.TryGetValue(id, out var an))
-          {
-            continue;
-          }
-
-          var dir = an - center;
-          if (dir.Length() < NearCenterDistance)
-          {
-            // The dot sits (almost) at the center -
-            // the chest: push it out along its
-            // fractional fallback direction instead.
-            dir = Anchors.TryGetValue(id, out var fr)
-                ? fr - FallbackBodyCenter
-                : FallbackOutwardDirection;
-            if (dir.LengthSquared() < FallbackDirectionLengthSquared)
-            {
-              dir = FallbackOutwardDirection;
-            }
-          }
-          dir = dir.Normalized();
-          float tx = Mathf.Abs(dir.X) > DirectionComponentEpsilon
-              ? (panel.Size.X * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.X) : float.MaxValue;
-          float ty = Mathf.Abs(dir.Y) > DirectionComponentEpsilon
-              ? (panel.Size.Y * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.Y) : float.MaxValue;
-          var c = an + dir * Mathf.Min(tx, ty);
-          c = new Vector2(
-              Mathf.Clamp(c.X, panel.Size.X * 0.5f, Mathf.Max(panel.Size.X * 0.5f, this.Size.X - panel.Size.X * 0.5f)),
-              Mathf.Clamp(c.Y, panel.Size.Y * 0.5f, Mathf.Max(panel.Size.Y * 0.5f, this.Size.Y - panel.Size.Y * 0.5f)));
-          panel.Position = c - panel.Size * 0.5f;
-        }
-        // Stacking (round 30): per dot-side, in
-        // dot-height order, the panels form one
-        // contiguous stack with an 8px gap, anchored at
-        // the first dot's height and clamped to fit the
-        // area. Heights are fixed (above) and the
-        // stack's total fits by construction, so overlap
-        // is impossible at any window size - the sweeps
-        // this replaces could only separate panels when
-        // their content heights happened to fit, and
-        // Hector's five tall panels did not (owner's
-        // screenshot: the missile panel drawn over the
-        // energy panel's third row). X stays wherever
-        // the radial placement put it: panels keep
-        // hugging their own side of the silhouette;
-        // this step owns only Y.
-        var placed = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
-        foreach (var (id, panel) in this._panels)
-        {
-          if (this._live.ContainsKey(id))
-          {
-            placed.Add((id, panel));
-          }
-        }
-
-        var yOf = new System.Collections.Generic.Dictionary<Control, float>();
-        foreach (var (pid, p) in placed)
-        {
-          yOf[p] = this._anchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
-        }
-
-        var groups = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<(PartId Id, Control Panel)>>();
-        foreach (var side in new[] { 0, 1 })
-        {
-          var group = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
-          foreach (var (pid, p) in placed)
-          {
-            int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;
-            int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
-            if (panelSide == side)
-            {
-              group.Add((pid, p));
-            }
-          }
-
-          group.Sort((a, b) => yOf[a.Panel].CompareTo(yOf[b.Panel]));
-          groups[side] = group;
-          if (group.Count == 0)
-          {
-            continue;
-          }
-
-          float total = group.Count * panelH + (group.Count - 1) * StackGap;
-          float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
-          for (int i = 0; i < group.Count; i++)
-          {
-            var pp = group[i].Panel;
-            pp.Position = new Vector2(pp.Position.X, startY + i * (panelH + StackGap));
-          }
-        }
-        // Level-pair spread: at the same stack level the
-        // two sides' panels can still overlap in X when
-        // the area is narrower than the two panels side
-        // by side (215 + 215 in a 376px area) - the
-        // radial placement already gives the geometric
-        // minimum overlap, but the graze lands on the
-        // panels' content. Push the pair apart by the
-        // overlap, half each way; the panels may spill a
-        // little past the area's sides (it does not clip
-        // its children) rather than cover each other's
-        // text. Wide windows never trigger this (the
-        // pairs sit farther apart than their widths).
-        // Final pairwise separation (owner, 2026-11-18):
-        // the per-side stacks and the level-pair spread
-        // leave one case open - panels on OPPOSITE sides
-        // at DIFFERENT stack levels whose radial X put
-        // them on a collision course mid-frame (Hector's
-        // chest gun and chest energy panels, anchors a
-        // few cm apart on the model, overlapping as the
-        // rider orbits). A few relaxation passes over
-        // every live pair, pushing along the axis of
-        // least penetration, close that case without
-        // disturbing the stacks when nothing collides.
-        this.RelaxPanelOverlaps(placed);
-        if (groups.TryGetValue(0, out var gL) && groups.TryGetValue(1, out var gR))
-        {
-          int levels = Mathf.Min(gL.Count, gR.Count);
-          for (int i = 0; i < levels; i++)
-          {
-            var a = gL[i].Panel; var b = gR[i].Panel;
-            float aC = a.Position.X + a.Size.X * 0.5f;
-            float bC = b.Position.X + b.Size.X * 0.5f;
-            if (bC < aC)
-            {
-              (a, b) = (b, a);
-            }
-
-            float need = (a.Size.X + b.Size.X) * 0.5f + LevelPairGap; // + a clear 12px gap: merely touching reads as overlapping
-            float dist = (b.Position.X + b.Size.X * 0.5f) - (a.Position.X + a.Size.X * 0.5f);
-            if (dist >= need)
-            {
-              continue;
-            }
-
-            float push = (need - dist) * 0.5f;
-            a.Position = new Vector2(Mathf.Max(a.Position.X - push, -HorizontalOvershoot), a.Position.Y);
-            b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
+            sp.Scroll.CustomMinimumSize = new Vector2(0f, scrollH);
           }
         }
       }
-      this.QueueRedraw();
+
+      foreach (var (id, panel) in this._panels)
+      {
+        if (!this._live.TryGetValue(id, out var an))
+        {
+          continue;
+        }
+
+        var dir = an - center;
+        if (dir.Length() < NearCenterDistance)
+        {
+          // The dot sits (almost) at the center -
+          // the chest: push it out along its
+          // fractional fallback direction instead.
+          dir = Anchors.TryGetValue(id, out var fr)
+              ? fr - FallbackBodyCenter
+              : FallbackOutwardDirection;
+          if (dir.LengthSquared() < FallbackDirectionLengthSquared)
+          {
+            dir = FallbackOutwardDirection;
+          }
+        }
+        dir = dir.Normalized();
+        float tx = Mathf.Abs(dir.X) > DirectionComponentEpsilon
+            ? (panel.Size.X * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.X) : float.MaxValue;
+        float ty = Mathf.Abs(dir.Y) > DirectionComponentEpsilon
+            ? (panel.Size.Y * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.Y) : float.MaxValue;
+        var c = an + dir * Mathf.Min(tx, ty);
+        c = new Vector2(
+            Mathf.Clamp(c.X, panel.Size.X * 0.5f, Mathf.Max(panel.Size.X * 0.5f, this.Size.X - panel.Size.X * 0.5f)),
+            Mathf.Clamp(c.Y, panel.Size.Y * 0.5f, Mathf.Max(panel.Size.Y * 0.5f, this.Size.Y - panel.Size.Y * 0.5f)));
+        panel.Position = c - panel.Size * 0.5f;
+      }
+    this.StackPlacedPanels(panelH);
+    }
+
+    private void StackPlacedPanels(float panelH)
+    {
+      // Stacking (round 30): per dot-side, in
+      // dot-height order, the panels form one
+      // contiguous stack with an 8px gap, anchored at
+      // the first dot's height and clamped to fit the
+      // area. Heights are fixed (above) and the
+      // stack's total fits by construction, so overlap
+      // is impossible at any window size - the sweeps
+      // this replaces could only separate panels when
+      // their content heights happened to fit, and
+      // Hector's five tall panels did not (owner's
+      // screenshot: the missile panel drawn over the
+      // energy panel's third row). X stays wherever
+      // the radial placement put it: panels keep
+      // hugging their own side of the silhouette;
+      // this step owns only Y.
+      var placed = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
+      foreach (var (id, panel) in this._panels)
+      {
+        if (this._live.ContainsKey(id))
+        {
+          placed.Add((id, panel));
+        }
+      }
+
+      var yOf = new System.Collections.Generic.Dictionary<Control, float>();
+      foreach (var (pid, p) in placed)
+      {
+        yOf[p] = this._anchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
+      }
+
+      var groups = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<(PartId Id, Control Panel)>>();
+      foreach (var side in new[] { 0, 1 })
+      {
+        var group = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
+        foreach (var (pid, p) in placed)
+        {
+          int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;
+          int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
+          if (panelSide == side)
+          {
+            group.Add((pid, p));
+          }
+        }
+
+        group.Sort((a, b) => yOf[a.Panel].CompareTo(yOf[b.Panel]));
+        groups[side] = group;
+        if (group.Count == 0)
+        {
+          continue;
+        }
+
+        float total = group.Count * panelH + (group.Count - 1) * StackGap;
+        float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
+        for (int i = 0; i < group.Count; i++)
+        {
+          var pp = group[i].Panel;
+          pp.Position = new Vector2(pp.Position.X, startY + i * (panelH + StackGap));
+        }
+      }
+      // Level-pair spread: at the same stack level the
+      // two sides' panels can still overlap in X when
+      // the area is narrower than the two panels side
+      // by side (215 + 215 in a 376px area) - the
+      // radial placement already gives the geometric
+      // minimum overlap, but the graze lands on the
+      // panels' content. Push the pair apart by the
+      // overlap, half each way; the panels may spill a
+      // little past the area's sides (it does not clip
+      // its children) rather than cover each other's
+      // text. Wide windows never trigger this (the
+      // pairs sit farther apart than their widths).
+      // Final pairwise separation (owner, 2026-11-18):
+      // the per-side stacks and the level-pair spread
+      // leave one case open - panels on OPPOSITE sides
+      // at DIFFERENT stack levels whose radial X put
+      // them on a collision course mid-frame (Hector's
+      // chest gun and chest energy panels, anchors a
+      // few cm apart on the model, overlapping as the
+      // rider orbits). A few relaxation passes over
+      // every live pair, pushing along the axis of
+      // least penetration, close that case without
+      // disturbing the stacks when nothing collides.
+      this.RelaxPanelOverlaps(placed);
+      if (groups.TryGetValue(0, out var gL) && groups.TryGetValue(1, out var gR))
+      {
+        int levels = Mathf.Min(gL.Count, gR.Count);
+        for (int i = 0; i < levels; i++)
+        {
+          var a = gL[i].Panel; var b = gR[i].Panel;
+          float aC = a.Position.X + a.Size.X * 0.5f;
+          float bC = b.Position.X + b.Size.X * 0.5f;
+          if (bC < aC)
+          {
+            (a, b) = (b, a);
+          }
+
+          float need = (a.Size.X + b.Size.X) * 0.5f + LevelPairGap; // + a clear 12px gap: merely touching reads as overlapping
+          float dist = (b.Position.X + b.Size.X * 0.5f) - (a.Position.X + a.Size.X * 0.5f);
+          if (dist >= need)
+          {
+            continue;
+          }
+
+          float push = (need - dist) * 0.5f;
+          a.Position = new Vector2(Mathf.Max(a.Position.X - push, -HorizontalOvershoot), a.Position.Y);
+          b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
+        }
+      }
     }
 
     public override void _Draw()
