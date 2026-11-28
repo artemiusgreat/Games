@@ -162,7 +162,6 @@ public partial class Titans
       this._teamPhase = TeamPhase.Fight;
       this._teamT = 0f;
     }
-    return;
   }
 
   private void TeamFight()
