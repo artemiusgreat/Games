@@ -66,11 +66,11 @@ public partial class Titans
     // The second foe's own readout is retired - one target only.
     this._lblFoeHp.Visible = false;
     this._barFoe.Visible = false;
-    this.UpdateWeaponRowsHud(grpDead);
+    this.UpdateWeaponRowsHud();
     this.UpdateThrusterRow();
     this.UpdatePartCells();
     this.UpdateRangeReadout(tgt, tgtRange);
-    this.UpdateRadarAndStatus();
+    this.UpdateRadarAndStatus(grpDead);
   }
 
   private void SetHudPanelsVisible(bool v)
@@ -226,7 +226,7 @@ public partial class Titans
     }
   }
 
-  private void UpdateWeaponRowsHud(bool[] grpDead)
+  private void UpdateWeaponRowsHud()
   {
     // Per-weapon rows (owner, MW4-style): group number,
     // name, and the weapon's OWN cooldown bar; a destroyed
@@ -375,7 +375,7 @@ public partial class Titans
 
   }
 
-  private void UpdateRadarAndStatus()
+  private void UpdateRadarAndStatus(bool[] grpDead)
   {
     if (this._radar != null)
     {
