@@ -119,93 +119,7 @@ public sealed class RiderParts
       byName.Keys.CopyTo(all, 0);
       this.AddPart(PartId.Torso, "TORSO", 0f, byName, all);
     }
-    // Safety net: EVERY mesh must belong to a part. A mesh
-    // no layout claimed never detaches - it stays skinned to
-    // the dead rider's skeleton and floats at the death
-    // position while every real part lies on the ground
-    // (owner report, 2026-11-17). Attach any leftover to the
-    // part whose claimed meshes sit nearest to it.
-    {
-      var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();
-      var partCenters = new System.Collections.Generic.Dictionary<PartId, Vector3>();
-      foreach (var part in this._parts.Values)
-      {
-        var acc = Vector3.Zero; int n = 0;
-        foreach (var rec in part.Meshes)
-        {
-          claimed.Add(rec.Mi);
-          acc += rec.Mi.GetAabb().GetCenter(); n++;
-        }
-        if (n > 0)
-        {
-          partCenters[part.Id] = acc / n;
-        }
-      }
-      foreach (var kv in byName)
-      {
-        if (claimed.Contains(kv.Value))
-        {
-          continue;
-        }
-        // Prefer the part the mesh's own bone belongs to
-        // (a fragment bound to an elbow should fall with
-        // the arm, wherever its centre sits); nearest
-        // centre is the fallback.
-        Part best = null;
-        this.DominantBone(kv.Value, out string bn, out int _);
-        PartId? want = null;
-        if (bn == Bones.Head)
-        {
-          want = PartId.Head;
-        }
-        else if (bn == Bones.Torso || bn == Bones.Pelvis)
-        {
-          want = PartId.Torso;
-        }
-        else if (bn == Bones.ShoulderL || bn == Bones.ElbowL)
-        {
-          want = PartId.ArmL;
-        }
-        else if (bn == Bones.ShoulderR || bn == Bones.ElbowR)
-        {
-          want = PartId.ArmR;
-        }
-        else if (bn == Bones.HipL || bn == Bones.KneeL || bn == Bones.AnkleL)
-        {
-          want = PartId.LegL;
-        }
-        else if (bn == Bones.HipR || bn == Bones.KneeR || bn == Bones.AnkleR)
-        {
-          want = PartId.LegR;
-        }
-
-        if (want != null)
-        {
-          this._parts.TryGetValue(want.Value, out best);
-        }
-
-        if (best == null)
-        {
-          var c = kv.Value.GetAabb().GetCenter();
-          float bd = float.MaxValue;
-          foreach (var part in this._parts.Values)
-          {
-            if (!partCenters.TryGetValue(part.Id, out var pc))
-            {
-              continue;
-            }
-
-            float d = c.DistanceSquaredTo(pc);
-            if (d < bd) { bd = d; best = part; }
-          }
-        }
-        if (best != null)
-        {
-          Dbg.Err($"PARTS {this._riderId}: mesh '{kv.Key}' claimed by no layout - attached to {best.Id} by the safety net");
-          this.AttachMesh(best, kv.Value);
-        }
-      }
-    }
+    this.AttachLeftoverMeshes();
     foreach (var part in this._parts.Values)
     {
       var line = new System.Text.StringBuilder($"{this._riderId} PART {part.Id}"
@@ -255,6 +169,95 @@ public sealed class RiderParts
             rec.Mi.SetSurfaceOverrideMaterial(si, dup);
           }
         }
+      }
+    }
+  }
+
+      // Safety net: EVERY mesh must belong to a part. A mesh
+      // no layout claimed never detaches - it stays skinned to
+      // the dead rider's skeleton and floats at the death
+      // position while every real part lies on the ground
+      // (owner report, 2026-11-17). Attach any leftover to the
+      // part whose claimed meshes sit nearest to it.
+  private void AttachLeftoverMeshes()
+  {
+    var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();
+    var partCenters = new System.Collections.Generic.Dictionary<PartId, Vector3>();
+    foreach (var part in this._parts.Values)
+    {
+      var acc = Vector3.Zero; int n = 0;
+      foreach (var rec in part.Meshes)
+      {
+        claimed.Add(rec.Mi);
+        acc += rec.Mi.GetAabb().GetCenter(); n++;
+      }
+      if (n > 0)
+      {
+        partCenters[part.Id] = acc / n;
+      }
+    }
+    foreach (var kv in byName)
+    {
+      if (claimed.Contains(kv.Value))
+      {
+        continue;
+      }
+      // Prefer the part the mesh's own bone belongs to
+      // (a fragment bound to an elbow should fall with
+      // the arm, wherever its centre sits); nearest
+      // centre is the fallback.
+      Part best = null;
+      this.DominantBone(kv.Value, out string bn, out int _);
+      PartId? want = null;
+      if (bn == Bones.Head)
+      {
+        want = PartId.Head;
+      }
+      else if (bn == Bones.Torso || bn == Bones.Pelvis)
+      {
+        want = PartId.Torso;
+      }
+      else if (bn == Bones.ShoulderL || bn == Bones.ElbowL)
+      {
+        want = PartId.ArmL;
+      }
+      else if (bn == Bones.ShoulderR || bn == Bones.ElbowR)
+      {
+        want = PartId.ArmR;
+      }
+      else if (bn == Bones.HipL || bn == Bones.KneeL || bn == Bones.AnkleL)
+      {
+        want = PartId.LegL;
+      }
+      else if (bn == Bones.HipR || bn == Bones.KneeR || bn == Bones.AnkleR)
+      {
+        want = PartId.LegR;
+      }
+
+      if (want != null)
+      {
+        this._parts.TryGetValue(want.Value, out best);
+      }
+
+      if (best == null)
+      {
+        var c = kv.Value.GetAabb().GetCenter();
+        float bd = float.MaxValue;
+        foreach (var part in this._parts.Values)
+        {
+          if (!partCenters.TryGetValue(part.Id, out var pc))
+          {
+            continue;
+          }
+
+          float d = c.DistanceSquaredTo(pc);
+          if (d < bd) { bd = d; best = part; }
+        }
+      }
+      if (best != null)
+      {
+        Dbg.Err($"PARTS {this._riderId}: mesh '{kv.Key}' claimed by no layout - attached to {best.Id} by the safety net");
+        this.AttachMesh(best, kv.Value);
       }
     }
   }
