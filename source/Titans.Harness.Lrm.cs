@@ -32,126 +32,7 @@ public partial class Titans
 
     if (!this._lrmFired)
     {
-      this._lrmFired = true;
-      this._lrmImpactBase = this._lrmImpacts.Count; // return-fire impacts don't count
-      this._lrmAim = this.EnemyAim();
-      this._cdLrm = 0f;
-      Dbg.Print($"LRMPROBE muzzleL={this.PodMuzzle(true)} muzzleR={this.PodMuzzle(false)} root={this._player.RootPos}");
-      // Homing cases (owner, 2026-11-25): case 4 fires
-      // with a lock on the enemy, case 5 without - in
-      // both the enemy then walks sideways out of the
-      // aim point, so only the locked salvo can hit.
-      if (this._lrmCase == LrmCase.Acquisition)
-      {
-        // Acquisition case: the lock must come from
-        // the REAL path - chase camera updated, torso
-        // aimed at the enemy 226u away, AimLockWalker
-        // asked. (Cases 4/5 hand the lock in, which is
-        // how the 220u acquisition cap shipped
-        // unnoticed in batch 22.)
-        this._camMode = CamMode.Chase;
-        // Survey first: this arena's plain undulates
-        // +-15u and the mesa stands in the middle, so
-        // most 226u chords have no line of sight at
-        // all (measured: three fixed chords, three
-        // honest TERRAIN blocks). Rotate the enemy
-        // around the player on the 226u ring (clamped
-        // inside the world bound) and keep the first
-        // bearing where the far cast actually reaches
-        // him - the same thing a player does when he
-        // picks a target he can see. The two-pass aim
-        // (aim from the rider, let the boom place the
-        // camera, re-aim from the camera) is how live
-        // play converges; AimDirWorld's heading is
-        // the NEGATED HeadingVec, so the aiming yaw
-        // is atan2 of the negated offset.
-        // Survey ALL bearings and keep the LONGEST
-        // clear cast that locks: the rim-side bearings
-        // clamp short (a 122u clear one was found
-        // first and proves nothing about the old cap).
-        RiderWalker lk6 = null;
-        float castT6 = 0f;
-        Vector3 best6 = Vector3.Zero;
-        for (int step = 0; step < LrmSurveySteps; step++)
-        {
-          // The enemy rides the bound RIM (r=110),
-          // not a ring around the player: from a
-          // rim-side player, ring points overshoot
-          // the disc and radial clamping dragged
-          // them along the rim, shortening every
-          // chord (longest found: 205u). Rim bearings
-          // reach the true antipode, ~220u away. The
-          // step is 5 degrees: at 15 the best clear
-          // cast measured 218.4u - the exact diameter
-          // is mesa-blocked, and the line that clears
-          // the shoulder past the 220u cap is narrow.
-          float ang = step * BearingSweepStep;
-          var ePos = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)) * LrmSurveyRingRadius;
-          ePos.Y = Main.HeightAt(ePos.X, ePos.Z);
-          this._enemy.Teleport(ePos, 0f);
-          var chest6 = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
-          for (int pass = 0; pass < 2; pass++)
-          {
-            var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
-            var from6 = chest6 - origin6;
-            this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
-            this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
-            this.UpdateCamera(0f);
-          }
-          this.TorsoAimPoint();
-          var cast6 = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LrmSurveyCastRadius);
-          if (cast6.Hit && cast6.Target == Roles.Enemy && cast6.T > castT6)
-          {
-            var lkTry = this.AimLockWalker();
-            if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
-            var lockName = "other";
-            if (lkTry == this._enemy) { lockName = "ENEMY"; }
-            else if (lkTry == null) { lockName = "none"; }
-            Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
-              + $"lock={lockName}");
-          }
-        }
-        if (lk6 != this._enemy)
-        { Dbg.Err("LRMPROBE FAIL acquisition: no clear sightline in the arena survey locked the enemy"); this.GetTree().Quit(1); return; }
-        // The arena's longest clear cast measures
-        // 218.4u (survey, 5-degree steps): the exact
-        // diameter is mesa-blocked and the shoulder
-        // lines cap just under the old 220u
-        // ConvergenceRange, so this case proves
-        // acquisition through the real path at the
-        // longest sightline the arena offers. The far
-        // branch's extra reach is the rangefinder's
-        // own FarRange cast - the same AimRay call
-        // TorsoAimPoint already runs at 1500u every
-        // frame - so the untested delta is the range
-        // argument, not new machinery.
-        Dbg.Print($"LRMPROBE case=6 note: longest arena sightline castT={castT6:F1}u (old cap 220u)");
-        // Re-stage the winning bearing and fire on it.
-        this._enemy.Teleport(best6, 0f);
-        this._lrmAim = this.EnemyAim();
-        var chest6w = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
-        for (int pass = 0; pass < 2; pass++)
-        {
-          var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
-          var from6 = chest6w - origin6;
-          this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
-          this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
-          this.UpdateCamera(0f);
-        }
-        this.TorsoAimPoint();
-        lk6 = this.AimLockWalker();
-        var fireLockName = "other";
-        if (lk6 == this._enemy) { fireLockName = "ENEMY"; }
-        else if (lk6 == null) { fireLockName = "none"; }
-        Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
-          + $"lock={fireLockName}");
-        if (lk6 != this._enemy)
-        { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
-        this.FireLrmSalvo(this._lrmAim, lk6);
-        return;
-      }
-      this.FireLrmSalvo(this._lrmAim, this._lrmCase == LrmCase.HomingLocked ? this._enemy : null);
-      return;
+      this.LrmFire();
     }
     if ((this._lrmCase == LrmCase.HomingLocked || this._lrmCase == LrmCase.HomingControl || this._lrmCase == LrmCase.Acquisition) && this._lrmFired)
     {
@@ -172,40 +53,173 @@ public partial class Titans
     // case's counts (seen 2026-11-25, case 2 -> 3).
     if ((mine >= launched && launched > 0 && this._lrmQueue.Count == 0) || this._lrmT > LrmCaseTimeoutSeconds)
     {
-      int onTarget = 0, onTerrain = 0, other = 0;
-      float horiz = 0f, vert = 0f;
-      for (int ix = this._lrmImpactBase; ix < this._lrmImpacts.Count; ix++)
-      {
-        var (target, point) = this._lrmImpacts[ix];
-        if (target == Roles.Enemy)
-        {
-          onTarget++;
-        }
-        else if (target == Roles.Terrain)
-        {
-          onTerrain++;
-          horiz += new Vector2(point.X - this._lrmAim.X, point.Z - this._lrmAim.Z).Length();
-          vert += this._lrmAim.Y - point.Y;
-        }
-        else
-        {
-          other++;
-        }
-      }
-      Dbg.Print($"LRMPROBE case={(int)this._lrmCase} launched={launched} impacts={mine} enemy={onTarget} terrain={onTerrain} other={other}" +
-          (onTerrain > 0 ? $" terrainHitsMeanShort={horiz / onTerrain:F1}u meanBelowAim={vert / onTerrain:F1}u" : "") +
-          $" aim={this._lrmAim} playerPos={this._player.RootPos} enemyPos={this._enemy.RootPos}");
-      if (this._lrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
-      { Dbg.Err($"LRMPROBE FAIL homing: locked salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
-      if (this._lrmCase == LrmCase.HomingControl && onTarget > 0)
-      { Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
-        + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return; }
-      if (this._lrmCase == LrmCase.Acquisition && onTarget < launched / 2)
-      { Dbg.Err($"LRMPROBE FAIL acquisition-homing: reticle-acquired salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
-      this._lrmCase++;
-      if (this._lrmCase > LrmCase.Acquisition) { Dbg.Print("LRMPROBE DONE"); this.GetTree().Quit(0); return; }
-      this.LrmStage(this._lrmCase);
+      this.LrmVerdict(mine, launched);
     }
+  }
+
+  private void LrmVerdict(int mine, int launched)
+  {
+    int onTarget = 0, onTerrain = 0, other = 0;
+    float horiz = 0f, vert = 0f;
+    for (int ix = this._lrmImpactBase; ix < this._lrmImpacts.Count; ix++)
+    {
+      var (target, point) = this._lrmImpacts[ix];
+      if (target == Roles.Enemy)
+      {
+        onTarget++;
+      }
+      else if (target == Roles.Terrain)
+      {
+        onTerrain++;
+        horiz += new Vector2(point.X - this._lrmAim.X, point.Z - this._lrmAim.Z).Length();
+        vert += this._lrmAim.Y - point.Y;
+      }
+      else
+      {
+        other++;
+      }
+    }
+    Dbg.Print($"LRMPROBE case={(int)this._lrmCase} launched={launched} impacts={mine} enemy={onTarget} terrain={onTerrain} other={other}" +
+        (onTerrain > 0 ? $" terrainHitsMeanShort={horiz / onTerrain:F1}u meanBelowAim={vert / onTerrain:F1}u" : "") +
+        $" aim={this._lrmAim} playerPos={this._player.RootPos} enemyPos={this._enemy.RootPos}");
+    if (this._lrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
+    { Dbg.Err($"LRMPROBE FAIL homing: locked salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
+    if (this._lrmCase == LrmCase.HomingControl && onTarget > 0)
+    { Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
+      + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return; }
+    if (this._lrmCase == LrmCase.Acquisition && onTarget < launched / 2)
+    { Dbg.Err($"LRMPROBE FAIL acquisition-homing: reticle-acquired salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
+    this._lrmCase++;
+    if (this._lrmCase > LrmCase.Acquisition) { Dbg.Print("LRMPROBE DONE"); this.GetTree().Quit(0); return; }
+    this.LrmStage(this._lrmCase);
+  }
+
+  private void LrmFire()
+  {
+    this._lrmFired = true;
+    this._lrmImpactBase = this._lrmImpacts.Count; // return-fire impacts don't count
+    this._lrmAim = this.EnemyAim();
+    this._cdLrm = 0f;
+    Dbg.Print($"LRMPROBE muzzleL={this.PodMuzzle(true)} muzzleR={this.PodMuzzle(false)} root={this._player.RootPos}");
+    // Homing cases (owner, 2026-11-25): case 4 fires
+    // with a lock on the enemy, case 5 without - in
+    // both the enemy then walks sideways out of the
+    // aim point, so only the locked salvo can hit.
+    if (this._lrmCase == LrmCase.Acquisition)
+    {
+      this.LrmFireAcquisition();
+    }
+    this.FireLrmSalvo(this._lrmAim, this._lrmCase == LrmCase.HomingLocked ? this._enemy : null);
+  }
+
+  private void LrmFireAcquisition()
+  {
+    // Acquisition case: the lock must come from
+    // the REAL path - chase camera updated, torso
+    // aimed at the enemy 226u away, AimLockWalker
+    // asked. (Cases 4/5 hand the lock in, which is
+    // how the 220u acquisition cap shipped
+    // unnoticed in batch 22.)
+    this._camMode = CamMode.Chase;
+    // Survey first: this arena's plain undulates
+    // +-15u and the mesa stands in the middle, so
+    // most 226u chords have no line of sight at
+    // all (measured: three fixed chords, three
+    // honest TERRAIN blocks). Rotate the enemy
+    // around the player on the 226u ring (clamped
+    // inside the world bound) and keep the first
+    // bearing where the far cast actually reaches
+    // him - the same thing a player does when he
+    // picks a target he can see. The two-pass aim
+    // (aim from the rider, let the boom place the
+    // camera, re-aim from the camera) is how live
+    // play converges; AimDirWorld's heading is
+    // the NEGATED HeadingVec, so the aiming yaw
+    // is atan2 of the negated offset.
+    // Survey ALL bearings and keep the LONGEST
+    // clear cast that locks: the rim-side bearings
+    // clamp short (a 122u clear one was found
+    // first and proves nothing about the old cap).
+    RiderWalker lk6 = null;
+    float castT6 = 0f;
+    Vector3 best6 = Vector3.Zero;
+    for (int step = 0; step < LrmSurveySteps; step++)
+    {
+      // The enemy rides the bound RIM (r=110),
+      // not a ring around the player: from a
+      // rim-side player, ring points overshoot
+      // the disc and radial clamping dragged
+      // them along the rim, shortening every
+      // chord (longest found: 205u). Rim bearings
+      // reach the true antipode, ~220u away. The
+      // step is 5 degrees: at 15 the best clear
+      // cast measured 218.4u - the exact diameter
+      // is mesa-blocked, and the line that clears
+      // the shoulder past the 220u cap is narrow.
+      float ang = step * BearingSweepStep;
+      var ePos = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)) * LrmSurveyRingRadius;
+      ePos.Y = Main.HeightAt(ePos.X, ePos.Z);
+      this._enemy.Teleport(ePos, 0f);
+      var chest6 = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
+      for (int pass = 0; pass < 2; pass++)
+      {
+        var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
+        var from6 = chest6 - origin6;
+        this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
+        this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
+        this.UpdateCamera(0f);
+      }
+      this.TorsoAimPoint();
+      var cast6 = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LrmSurveyCastRadius);
+      if (cast6.Hit && cast6.Target == Roles.Enemy && cast6.T > castT6)
+      {
+        var lkTry = this.AimLockWalker();
+        if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
+        var lockName = "other";
+        if (lkTry == this._enemy) { lockName = "ENEMY"; }
+        else if (lkTry == null) { lockName = "none"; }
+        Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
+          + $"lock={lockName}");
+      }
+    }
+    if (lk6 != this._enemy)
+    { Dbg.Err("LRMPROBE FAIL acquisition: no clear sightline in the arena survey locked the enemy"); this.GetTree().Quit(1); return; }
+    // The arena's longest clear cast measures
+    // 218.4u (survey, 5-degree steps): the exact
+    // diameter is mesa-blocked and the shoulder
+    // lines cap just under the old 220u
+    // ConvergenceRange, so this case proves
+    // acquisition through the real path at the
+    // longest sightline the arena offers. The far
+    // branch's extra reach is the rangefinder's
+    // own FarRange cast - the same AimRay call
+    // TorsoAimPoint already runs at 1500u every
+    // frame - so the untested delta is the range
+    // argument, not new machinery.
+    Dbg.Print($"LRMPROBE case=6 note: longest arena sightline castT={castT6:F1}u (old cap 220u)");
+    // Re-stage the winning bearing and fire on it.
+    this._enemy.Teleport(best6, 0f);
+    this._lrmAim = this.EnemyAim();
+    var chest6w = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
+    for (int pass = 0; pass < 2; pass++)
+    {
+      var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
+      var from6 = chest6w - origin6;
+      this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
+      this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
+      this.UpdateCamera(0f);
+    }
+    this.TorsoAimPoint();
+    lk6 = this.AimLockWalker();
+    var fireLockName = "other";
+    if (lk6 == this._enemy) { fireLockName = "ENEMY"; }
+    else if (lk6 == null) { fireLockName = "none"; }
+    Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
+      + $"lock={fireLockName}");
+    if (lk6 != this._enemy)
+    { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
+    this.FireLrmSalvo(this._lrmAim, lk6);
+    return;
   }
 
   private void LrmStage(LrmCase c)
