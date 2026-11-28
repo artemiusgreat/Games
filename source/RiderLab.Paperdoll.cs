@@ -154,7 +154,6 @@ public partial class RiderLab : Control
 
     private void PlaceAlongBody()
     {
-    {
       // The body's center first: panel sides and the
       // stacking order are read off the dots relative
       // to it (round 29), and the fixed panel height
