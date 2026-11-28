@@ -803,7 +803,7 @@ public partial class Titans : Node3D
       PhotoEnv.Tune(duelEnv, sun);
     }
 
-    this.ApplyMapSky(duelEnv, sun);
+    ApplyMapSky(duelEnv, sun);
     this.AddChild(new WorldEnvironment { Environment = duelEnv });
 
     // Staged build (owner, 2026-11-14: 'ripple effect is
