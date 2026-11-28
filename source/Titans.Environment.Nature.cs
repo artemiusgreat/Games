@@ -472,4 +472,4 @@ public partial class Titans
   // scanned hero clumps are ~0.1u fragments and stay as the
   // photo scene's only grass.
 
-  }
+}

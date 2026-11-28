@@ -54,8 +54,15 @@ public partial class Titans
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
       // Some transparency (owner): the game ghosts
       // through the panel; buttons stay solid.
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColor, BorderColor = PopupBorderColor, BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+      {
+        BgColor = PopupPanelColor,
+        BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth,
+        BorderWidthRight = PopupBorderWidth,
+        BorderWidthTop = PopupBorderWidth,
+        BorderWidthBottom = PopupBorderWidth
+      });
       root.AddChild(panel);
 
       var v = new VBoxContainer();
@@ -209,8 +216,15 @@ public partial class Titans
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor,
-        BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+      {
+        BgColor = PopupPanelColorDense,
+        BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth,
+        BorderWidthRight = PopupBorderWidth,
+        BorderWidthTop = PopupBorderWidth,
+        BorderWidthBottom = PopupBorderWidth
+      });
       this._root.AddChild(panel);
 
       var v = new VBoxContainer();

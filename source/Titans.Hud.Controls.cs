@@ -98,8 +98,15 @@ public partial class Titans
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
-      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = PopupPanelColorDense, BorderColor = PopupBorderColor,
-        BorderWidthLeft = PopupBorderWidth, BorderWidthRight = PopupBorderWidth, BorderWidthTop = PopupBorderWidth, BorderWidthBottom = PopupBorderWidth });
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+      {
+        BgColor = PopupPanelColorDense,
+        BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth,
+        BorderWidthRight = PopupBorderWidth,
+        BorderWidthTop = PopupBorderWidth,
+        BorderWidthBottom = PopupBorderWidth
+      });
       this._root.AddChild(panel);
 
       var v = new VBoxContainer();
@@ -117,7 +124,7 @@ public partial class Titans
       var gold = PopupGoldColor;
       var ink = PopupInkColor;
 
-    this.BuildControlsList(v, gold, ink);
+      this.BuildControlsList(v, gold, ink);
     }
 
     public void Open()
@@ -153,104 +160,104 @@ public partial class Titans
     }
     private void BuildControlsList(VBoxContainer v, Color gold, Color ink)
     {
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        v.AddChild(scroll);
-        var list = new VBoxContainer();
-        list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        list.AddThemeConstantOverride("separation", ListSeparation);
-        scroll.AddChild(list);
+      var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+      scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+      scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+      v.AddChild(scroll);
+      var list = new VBoxContainer();
+      list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+      list.AddThemeConstantOverride("separation", ListSeparation);
+      scroll.AddChild(list);
 
-        bool firstSection = true;
-        foreach (var (secTitle, items) in Sections)
+      bool firstSection = true;
+      foreach (var (secTitle, items) in Sections)
+      {
+        if (!firstSection)
         {
-          if (!firstSection)
-          {
-            // Air between sections (owner, 2026-11-23:
-            // the hairline that stood here is removed -
-            // separators now live between the ROWS).
-            list.AddChild(new Control { CustomMinimumSize = new Vector2(0, SectionSpacerHeight) });
-          }
-          firstSection = false;
-          // The subtitle wears a band (owner): body-size
-          // text on a padded, semi-transparent panel
-          // with a semi-transparent border. The band is
-          // inset from the right edge and gets extra air
-          // below it (owner, 2026-11-23).
-          var headBand = new PanelContainer();
-          var hsb = new StyleBoxFlat
-          {
-            BgColor = BandBackground,
-            BorderColor = BandBorder,
-            ContentMarginLeft = BandMarginX,
-            ContentMarginTop = BandMarginY,
-            ContentMarginRight = BandMarginX,
-            ContentMarginBottom = BandMarginY
-          };
-          hsb.SetBorderWidthAll(PopupBorderWidth);
-          headBand.AddThemeStyleboxOverride("panel", hsb);
-          var head = new Label { Text = secTitle };
-          head.AddThemeFontSizeOverride("font_size", ControlsFontSize);
-          head.AddThemeColorOverride("font_color", gold);
-          headBand.AddChild(head);
-          var bandWrap = new MarginContainer();
-          bandWrap.AddThemeConstantOverride("margin_right", BandMarginRight);
-          bandWrap.AddChild(headBand);
-          list.AddChild(bandWrap);
-          list.AddChild(new Control { CustomMinimumSize = new Vector2(0, BandSpacerHeight) });
-          bool firstRow = true;
-          foreach (var (what, key) in items)
-          {
-            if (!firstRow)
-            {
-              // A hairline between rows inside the
-              // section (owner, 2026-11-23).
-              var rsep = new ColorRect { Color = RowSeparatorColor, CustomMinimumSize = new Vector2(0, RowSeparatorHeight) };
-              rsep.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-              list.AddChild(rsep);
-            }
-            firstRow = false;
-            var h = new HBoxContainer();
-            h.AddThemeConstantOverride("separation", RowSeparation);
-            var bullet = new Label { Text = "\u2022", CustomMinimumSize = new Vector2(BulletWidth, 0) };
-            bullet.AddThemeFontSizeOverride("font_size", ControlsFontSize);
-            bullet.AddThemeColorOverride("font_color", gold);
-            h.AddChild(bullet);
-            var w = new Label { Text = what, HorizontalAlignment = HorizontalAlignment.Left };
-            w.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            w.AddThemeFontSizeOverride("font_size", ControlsFontSize);
-            w.AddThemeColorOverride("font_color", ink);
-            h.AddChild(w);
-            var k = new Label { Text = key, CustomMinimumSize = new Vector2(KeyColumnWidth, 0) };
-            k.AddThemeFontSizeOverride("font_size", ControlsFontSize);
-            k.AddThemeColorOverride("font_color", gold);
-            h.AddChild(k);
-            list.AddChild(h);
-          }
+          // Air between sections (owner, 2026-11-23:
+          // the hairline that stood here is removed -
+          // separators now live between the ROWS).
+          list.AddChild(new Control { CustomMinimumSize = new Vector2(0, SectionSpacerHeight) });
         }
+        firstSection = false;
+        // The subtitle wears a band (owner): body-size
+        // text on a padded, semi-transparent panel
+        // with a semi-transparent border. The band is
+        // inset from the right edge and gets extra air
+        // below it (owner, 2026-11-23).
+        var headBand = new PanelContainer();
+        var hsb = new StyleBoxFlat
+        {
+          BgColor = BandBackground,
+          BorderColor = BandBorder,
+          ContentMarginLeft = BandMarginX,
+          ContentMarginTop = BandMarginY,
+          ContentMarginRight = BandMarginX,
+          ContentMarginBottom = BandMarginY
+        };
+        hsb.SetBorderWidthAll(PopupBorderWidth);
+        headBand.AddThemeStyleboxOverride("panel", hsb);
+        var head = new Label { Text = secTitle };
+        head.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+        head.AddThemeColorOverride("font_color", gold);
+        headBand.AddChild(head);
+        var bandWrap = new MarginContainer();
+        bandWrap.AddThemeConstantOverride("margin_right", BandMarginRight);
+        bandWrap.AddChild(headBand);
+        list.AddChild(bandWrap);
+        list.AddChild(new Control { CustomMinimumSize = new Vector2(0, BandSpacerHeight) });
+        bool firstRow = true;
+        foreach (var (what, key) in items)
+        {
+          if (!firstRow)
+          {
+            // A hairline between rows inside the
+            // section (owner, 2026-11-23).
+            var rsep = new ColorRect { Color = RowSeparatorColor, CustomMinimumSize = new Vector2(0, RowSeparatorHeight) };
+            rsep.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            list.AddChild(rsep);
+          }
+          firstRow = false;
+          var h = new HBoxContainer();
+          h.AddThemeConstantOverride("separation", RowSeparation);
+          var bullet = new Label { Text = "\u2022", CustomMinimumSize = new Vector2(BulletWidth, 0) };
+          bullet.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          bullet.AddThemeColorOverride("font_color", gold);
+          h.AddChild(bullet);
+          var w = new Label { Text = what, HorizontalAlignment = HorizontalAlignment.Left };
+          w.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+          w.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          w.AddThemeColorOverride("font_color", ink);
+          h.AddChild(w);
+          var k = new Label { Text = key, CustomMinimumSize = new Vector2(KeyColumnWidth, 0) };
+          k.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          k.AddThemeColorOverride("font_color", gold);
+          h.AddChild(k);
+          list.AddChild(h);
+        }
+      }
 
-        // Extra air above the button and the deeper bottom
-        // inset (owner): Resume gets room at the bottom.
-        v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
-        var resume = new Button { Text = "Resume", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
-        resume.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        var sb = new StyleBoxFlat { BgColor = PopupFaceColor, BorderColor = PopupSteelColor };
-        sb.SetBorderWidthAll(PopupBorderWidth);
-        resume.AddThemeStyleboxOverride("normal", sb);
-        resume.AddThemeStyleboxOverride("hover", sb);
-        resume.AddThemeStyleboxOverride("pressed", sb);
-        resume.AddThemeStyleboxOverride("focus", sb);
-        resume.AddThemeColorOverride("font_color", ink);
-        resume.Pressed += () => this.Visible = false;
-        v.AddChild(resume);
+      // Extra air above the button and the deeper bottom
+      // inset (owner): Resume gets room at the bottom.
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
+      var resume = new Button { Text = "Resume", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
+      resume.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+      var sb = new StyleBoxFlat { BgColor = PopupFaceColor, BorderColor = PopupSteelColor };
+      sb.SetBorderWidthAll(PopupBorderWidth);
+      resume.AddThemeStyleboxOverride("normal", sb);
+      resume.AddThemeStyleboxOverride("hover", sb);
+      resume.AddThemeStyleboxOverride("pressed", sb);
+      resume.AddThemeStyleboxOverride("focus", sb);
+      resume.AddThemeColorOverride("font_color", ink);
+      resume.Pressed += () => this.Visible = false;
+      v.AddChild(resume);
 
-        // The white corner brackets, same as the exit and
-        // team popups (owner).
-        var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
-        frame.SetAnchorsPreset(LayoutPreset.FullRect);
-        frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
-        this._root.AddChild(frame);
+      // The white corner brackets, same as the exit and
+      // team popups (owner).
+      var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
+      frame.SetAnchorsPreset(LayoutPreset.FullRect);
+      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      this._root.AddChild(frame);
     }
 
   }

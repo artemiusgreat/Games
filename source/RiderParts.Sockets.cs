@@ -216,18 +216,18 @@ public sealed partial class RiderParts
 
   private static (Vector3 C, float R) PodCentroidAndRadius(Vector3[] pv)
   {
-  var podC = Vector3.Zero;
-  foreach (var p in pv)
-  {
-    podC += p;
-  }
+    var podC = Vector3.Zero;
+    foreach (var p in pv)
+    {
+      podC += p;
+    }
 
-  podC /= pv.Length;
-  float podR = 0f;
-  foreach (var p in pv)
-  {
-    podR = Mathf.Max(podR, (p - podC).Length());
-  }
+    podC /= pv.Length;
+    float podR = 0f;
+    foreach (var p in pv)
+    {
+      podR = Mathf.Max(podR, (p - podC).Length());
+    }
     return (podC, podR);
   }
 
@@ -236,185 +236,185 @@ public sealed partial class RiderParts
       Godot.Collections.Array coreArr, Godot.Collections.Array podArr, Vector3 podC,
       System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim)
   {
-  (List<int> Comp, Vector3 Cen) coreBest = (null, Vector3.Zero), podBest = (null, Vector3.Zero);
-  float pairD = float.MaxValue;
-  foreach (var cl in coreLoops)
-  {
-    if (cl.Comp.Count < 8)
+    (List<int> Comp, Vector3 Cen) coreBest = (null, Vector3.Zero), podBest = (null, Vector3.Zero);
+    float pairD = float.MaxValue;
+    foreach (var cl in coreLoops)
     {
-      continue;
-    }
-
-    foreach (var pl in podLoops)
-    {
-      if (pl.Comp.Count < 8)
+      if (cl.Comp.Count < 8)
       {
         continue;
       }
 
-      float d = (cl.Cen - pl.Cen).Length();
-      if (d < pairD) { pairD = d; coreBest = cl; podBest = pl; }
+      foreach (var pl in podLoops)
+      {
+        if (pl.Comp.Count < 8)
+        {
+          continue;
+        }
+
+        float d = (cl.Cen - pl.Cen).Length();
+        if (d < pairD) { pairD = d; coreBest = cl; podBest = pl; }
+      }
     }
-  }
-  if (coreBest.Comp == null)
-  {
-    // No sane pair - fall back to each slice's loop
-    // nearest the pod centre.
-    float bd = float.MaxValue;
-    foreach (var cl in coreLoops) { float d = (cl.Cen - podC).Length(); if (d < bd) { bd = d; coreBest = cl; } }
-    bd = float.MaxValue;
-    foreach (var pl in podLoops) { float d = (pl.Cen - podC).Length(); if (d < bd) { bd = d; podBest = pl; } }
-  }
-  if (coreBest.Comp != null)
-  {
-    var vs = coreArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-    foreach (int vi in coreBest.Comp)
+    if (coreBest.Comp == null)
     {
-      rim.Add((vs[vi], coreArr, vi, vs.Length));
+      // No sane pair - fall back to each slice's loop
+      // nearest the pod centre.
+      float bd = float.MaxValue;
+      foreach (var cl in coreLoops) { float d = (cl.Cen - podC).Length(); if (d < bd) { bd = d; coreBest = cl; } }
+      bd = float.MaxValue;
+      foreach (var pl in podLoops) { float d = (pl.Cen - podC).Length(); if (d < bd) { bd = d; podBest = pl; } }
     }
-  }
-  if (podBest.Comp != null)
-  {
-    var vs = podArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-    foreach (int vi in podBest.Comp)
+    if (coreBest.Comp != null)
     {
-      rim.Add((vs[vi], podArr, vi, vs.Length));
+      var vs = coreArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+      foreach (int vi in coreBest.Comp)
+      {
+        rim.Add((vs[vi], coreArr, vi, vs.Length));
+      }
     }
-  }
+    if (podBest.Comp != null)
+    {
+      var vs = podArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+      foreach (int vi in podBest.Comp)
+      {
+        rim.Add((vs[vi], podArr, vi, vs.Length));
+      }
+    }
   }
 
   private static System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> DedupRim(
       System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, float podR)
   {
-  float dd = podR * RimDedupFraction;
-  var dedup = new List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)>();
-  foreach (var r in rim)
-  {
-    bool dup = false;
-    foreach (var q in dedup)
+    float dd = podR * RimDedupFraction;
+    var dedup = new List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)>();
+    foreach (var r in rim)
     {
-      if (q.Pos.DistanceSquaredTo(r.Pos) < dd * dd) { dup = true; break; }
-    }
+      bool dup = false;
+      foreach (var q in dedup)
+      {
+        if (q.Pos.DistanceSquaredTo(r.Pos) < dd * dd) { dup = true; break; }
+      }
 
-    if (!dup)
-    {
-      dedup.Add(r);
+      if (!dup)
+      {
+        dedup.Add(r);
+      }
     }
-  }
     return dedup;
   }
 
   private void BuildSocketFan(ArrayMesh coreMesh,
       System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, Vector3 podC)
   {
-  var cen = Vector3.Zero;
-  foreach (var r in rim)
-  {
-    cen += r.Pos;
-  }
-
-  cen /= rim.Count;
-  var axis = podC - cen;
-  if (axis.Length() < SocketAxisEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate axis"); return; }
-  axis = axis.Normalized();
-  var u = (Mathf.Abs(axis.Y) < SocketUpDotMax ? Vector3.Up : Vector3.Right).Cross(axis).Normalized();
-  var w = axis.Cross(u);
-  rim.Sort((a, b) =>
-  {
-    var pa = a.Pos - cen; var pb = b.Pos - cen;
-    return Mathf.Atan2(pa.Dot(w), pa.Dot(u)).CompareTo(Mathf.Atan2(pb.Dot(w), pb.Dot(u)));
-  });
-
-  int n = rim.Count;
-  var verts = new Vector3[n + 1];
-  for (int i = 0; i < n; i++)
-  {
-    verts[i] = rim[i].Pos;
-  }
-
-  verts[n] = cen;
-  // Normal from the fan's total area vector (robust when
-  // individual fan triangles are slivers); zero-area
-  // triangles are dropped from the index list.
-  var area = Vector3.Zero;
-  for (int i = 0; i < n; i++)
-  {
-    area += (verts[i] - cen).Cross(verts[(i + 1) % n] - cen);
-  }
-
-  if (area.Length() < SocketFanEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate fan"); return; }
-  var nrm = area.Normalized();
-  bool flip = nrm.Dot(axis) < 0f;
-  if (flip)
-  {
-    nrm = -nrm;
-  }
-
-  var idxL = new List<int>();
-  for (int i = 0; i < n; i++)
-  {
-    int j = (i + 1) % n;
-    var cr = (verts[i] - cen).Cross(verts[j] - cen);
-    if (cr.Length() < SocketTriEpsilon)
+    var cen = Vector3.Zero;
+    foreach (var r in rim)
     {
-      continue;
+      cen += r.Pos;
     }
 
-    idxL.Add(n);
-    if (flip) { idxL.Add(j); idxL.Add(i); } else { idxL.Add(i); idxL.Add(j); }
-  }
-  if (idxL.Count < MinFanIndices) { Dbg.Print($"{this._riderId} SOCKET skip: all fan tris degenerate"); return; }
-  var idx = idxL.ToArray();
-  var nrms = new Vector3[n + 1];
-  for (int i = 0; i <= n; i++)
-  {
-    nrms[i] = nrm;
-  }
+    cen /= rim.Count;
+    var axis = podC - cen;
+    if (axis.Length() < SocketAxisEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate axis"); return; }
+    axis = axis.Normalized();
+    var u = (Mathf.Abs(axis.Y) < SocketUpDotMax ? Vector3.Up : Vector3.Right).Cross(axis).Normalized();
+    var w = axis.Cross(u);
+    rim.Sort((a, b) =>
+    {
+      var pa = a.Pos - cen; var pb = b.Pos - cen;
+      return Mathf.Atan2(pa.Dot(w), pa.Dot(u)).CompareTo(Mathf.Atan2(pb.Dot(w), pb.Dot(u)));
+    });
 
-  var arr = new Godot.Collections.Array();
-  arr.Resize((int)Mesh.ArrayType.Max);
-  arr[(int)Mesh.ArrayType.Vertex] = verts;
-  arr[(int)Mesh.ArrayType.Normal] = nrms;
-  arr[(int)Mesh.ArrayType.Index] = idx;
-  // Skin each fan vert with its own source vert's bone chunk;
-  // the centroid takes the first rim vert's.
-  foreach (int slot in new[] { (int)Mesh.ArrayType.Bones, (int)Mesh.ArrayType.Weights })
-  {
-    var o = new float[(n + 1) * 8];
-    bool any = false;
+    int n = rim.Count;
+    var verts = new Vector3[n + 1];
+    for (int i = 0; i < n; i++)
+    {
+      verts[i] = rim[i].Pos;
+    }
+
+    verts[n] = cen;
+    // Normal from the fan's total area vector (robust when
+    // individual fan triangles are slivers); zero-area
+    // triangles are dropped from the index list.
+    var area = Vector3.Zero;
+    for (int i = 0; i < n; i++)
+    {
+      area += (verts[i] - cen).Cross(verts[(i + 1) % n] - cen);
+    }
+
+    if (area.Length() < SocketFanEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate fan"); return; }
+    var nrm = area.Normalized();
+    bool flip = nrm.Dot(axis) < 0f;
+    if (flip)
+    {
+      nrm = -nrm;
+    }
+
+    var idxL = new List<int>();
+    for (int i = 0; i < n; i++)
+    {
+      int j = (i + 1) % n;
+      var cr = (verts[i] - cen).Cross(verts[j] - cen);
+      if (cr.Length() < SocketTriEpsilon)
+      {
+        continue;
+      }
+
+      idxL.Add(n);
+      if (flip) { idxL.Add(j); idxL.Add(i); } else { idxL.Add(i); idxL.Add(j); }
+    }
+    if (idxL.Count < MinFanIndices) { Dbg.Print($"{this._riderId} SOCKET skip: all fan tris degenerate"); return; }
+    var idx = idxL.ToArray();
+    var nrms = new Vector3[n + 1];
     for (int i = 0; i <= n; i++)
     {
-      var src = i < n ? rim[i] : rim[0];
-      var sv = src.Arr[slot];
-      if (sv.VariantType != Variant.Type.PackedFloat32Array)
-      {
-        continue;
-      }
-
-      var sf = sv.AsFloat32Array();
-      int per = sf.Length / src.VertCount;
-      if (per <= 0 || per > 8)
-      {
-        continue;
-      }
-
-      for (int k = 0; k < per; k++)
-      {
-        o[i * 8 + k] = sf[src.Src * per + k];
-      }
-
-      any = true;
+      nrms[i] = nrm;
     }
-    if (any)
+
+    var arr = new Godot.Collections.Array();
+    arr.Resize((int)Mesh.ArrayType.Max);
+    arr[(int)Mesh.ArrayType.Vertex] = verts;
+    arr[(int)Mesh.ArrayType.Normal] = nrms;
+    arr[(int)Mesh.ArrayType.Index] = idx;
+    // Skin each fan vert with its own source vert's bone chunk;
+    // the centroid takes the first rim vert's.
+    foreach (int slot in new[] { (int)Mesh.ArrayType.Bones, (int)Mesh.ArrayType.Weights })
     {
-      arr[slot] = o;
+      var o = new float[(n + 1) * 8];
+      bool any = false;
+      for (int i = 0; i <= n; i++)
+      {
+        var src = i < n ? rim[i] : rim[0];
+        var sv = src.Arr[slot];
+        if (sv.VariantType != Variant.Type.PackedFloat32Array)
+        {
+          continue;
+        }
+
+        var sf = sv.AsFloat32Array();
+        int per = sf.Length / src.VertCount;
+        if (per <= 0 || per > 8)
+        {
+          continue;
+        }
+
+        for (int k = 0; k < per; k++)
+        {
+          o[i * 8 + k] = sf[src.Src * per + k];
+        }
+
+        any = true;
+      }
+      if (any)
+      {
+        arr[slot] = o;
+      }
     }
-  }
-  var socketMat = SocketMaterial();
-  int si = coreMesh.GetSurfaceCount();
-  coreMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-  coreMesh.SurfaceSetMaterial(si, socketMat);
-  Dbg.Print($"{this._riderId} SOCKET plug verts={n}");
+    var socketMat = SocketMaterial();
+    int si = coreMesh.GetSurfaceCount();
+    coreMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+    coreMesh.SurfaceSetMaterial(si, socketMat);
+    Dbg.Print($"{this._riderId} SOCKET plug verts={n}");
   }
 
 

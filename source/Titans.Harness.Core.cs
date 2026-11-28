@@ -39,12 +39,18 @@ public partial class Titans
     switch (this._standTestStage)
     {
       case StandTestStage.FirstSwap:
-        if (this._standTestFrames > StandFirstSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id,
-          RiderSpecs.AvailableRiders[0].Id); this._standTestStage = StandTestStage.SecondSwap; }
+        if (this._standTestFrames > StandFirstSwapFrame)
+        {
+          this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id,
+          RiderSpecs.AvailableRiders[0].Id); this._standTestStage = StandTestStage.SecondSwap;
+        }
         break;
       case StandTestStage.SecondSwap:
-        if (this._standTestFrames > StandSecondSwapFrame) { this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id,
-          RiderSpecs.AvailableRiders[1].Id); this._standTestStage = StandTestStage.Deploy; }
+        if (this._standTestFrames > StandSecondSwapFrame)
+        {
+          this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id,
+          RiderSpecs.AvailableRiders[1].Id); this._standTestStage = StandTestStage.Deploy;
+        }
         break;
       case StandTestStage.Deploy:
         if (this._standTestFrames > StandDeployFrame)

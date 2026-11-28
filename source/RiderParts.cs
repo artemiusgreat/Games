@@ -173,12 +173,12 @@ public sealed partial class RiderParts
     }
   }
 
-      // Safety net: EVERY mesh must belong to a part. A mesh
-      // no layout claimed never detaches - it stays skinned to
-      // the dead rider's skeleton and floats at the death
-      // position while every real part lies on the ground
-      // (owner report, 2026-11-17). Attach any leftover to the
-      // part whose claimed meshes sit nearest to it.
+  // Safety net: EVERY mesh must belong to a part. A mesh
+  // no layout claimed never detaches - it stays skinned to
+  // the dead rider's skeleton and floats at the death
+  // position while every real part lies on the ground
+  // (owner report, 2026-11-17). Attach any leftover to the
+  // part whose claimed meshes sit nearest to it.
   private void AttachLeftoverMeshes(System.Collections.Generic.Dictionary<string, MeshInstance3D> byName)
   {
     var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();

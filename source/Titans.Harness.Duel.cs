@@ -195,8 +195,10 @@ public partial class Titans
           || !Mathf.IsZeroApprox(this._hpEnemy - RiderSpecs.AvailableRiders[0].MaxHp)
           || this._defBallistic?.Id != WeaponId.HeavyCannon
           || !this._partsEnemy.Alive(PartId.PodL))
-      { Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id}"
-        + $")"); this.GetTree().Quit(1); return; }
+      {
+        Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id}"
+        + $")"); this.GetTree().Quit(1); return;
+      }
       this._selStage = SelectionStage.HoldingSwap; this._selHoldT = 0f;
       Dbg.Print("LABTEST SELECTION swapped to Hector player; holding across live frames (HUD must survive a pod-less chassis)");
     }
@@ -354,10 +356,10 @@ public partial class Titans
 
   private void DuelPlayerLimp(float delta)
   {
-                             // through the real input path (ApplyPlayerInput):
-                             // forward, reverse and turning must all still answer
-                             // at limp throttle. Regression for the retired
-                             // legsOk gate that left the player permanently stuck.
+    // through the real input path (ApplyPlayerInput):
+    // forward, reverse and turning must all still answer
+    // at limp throttle. Regression for the retired
+    // legsOk gate that left the player permanently stuck.
     this._enemy.SetDrive(Mathf.Pi, 0f);
     if (this._phaseT > PlayerLimpTimeoutSeconds) { Dbg.Err("DUEL FAIL: playerlimp phase timeout"); this.GetTree().Quit(1); }
     if (this._pLimpStep == PlayerLimpStep.Wreck && this._phaseT > LimpWreckGateSeconds)

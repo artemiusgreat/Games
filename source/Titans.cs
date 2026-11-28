@@ -413,59 +413,59 @@ public partial class Titans : Node3D
 
   private void EstimateVelocities(float dt)
   {
-      if (dt > 0f)
+    if (dt > 0f)
+    {
+      var v = (this._player.RootPos - this._prevPlayerRoot) / dt;
+      if (v.Length() > VelEstimateCap)
       {
-        var v = (this._player.RootPos - this._prevPlayerRoot) / dt;
-        if (v.Length() > VelEstimateCap)
-        {
-          v = v.Normalized() * VelEstimateCap; // teleports are not velocity
-        }
-
-        this._playerVel = this._playerVel.Lerp(v, VelEstimateBlend);
-        this._prevPlayerRoot = this._player.RootPos;
+        v = v.Normalized() * VelEstimateCap; // teleports are not velocity
       }
-      if (dt > 0f)
+
+      this._playerVel = this._playerVel.Lerp(v, VelEstimateBlend);
+      this._prevPlayerRoot = this._player.RootPos;
+    }
+    if (dt > 0f)
+    {
+      if (this.TickReady(this._enemy))
       {
-        if (this.TickReady(this._enemy))
+        var ev = (this._enemy.RootPos - this._prevEnemyRoot) / this.TickDt(this._enemy, dt);
+        if (ev.Length() > VelEstimateCap)
         {
-          var ev = (this._enemy.RootPos - this._prevEnemyRoot) / this.TickDt(this._enemy, dt);
-          if (ev.Length() > VelEstimateCap)
-          {
-            ev = ev.Normalized() * VelEstimateCap;
-          }
-
-          this._enemyVel = this._enemyVel.Lerp(ev, VelEstimateBlend);
-          this._prevEnemyRoot = this._enemy.RootPos;
+          ev = ev.Normalized() * VelEstimateCap;
         }
-        if (this._foe != null && this.TickReady(this._foe.Walker))
-        {
-          var fv = (this._foe.Walker.RootPos - this._foe.PrevRoot) / this.TickDt(this._foe.Walker, dt);
-          if (fv.Length() > VelEstimateCap)
-          {
-            fv = fv.Normalized() * VelEstimateCap;
-          }
 
-          this._foe.Vel = this._foe.Vel.Lerp(fv, VelEstimateBlend);
-          this._foe.PrevRoot = this._foe.Walker.RootPos;
-        }
-        foreach (var a in this._allies)
-        {
-          if (!this.TickReady(a.Walker))
-          {
-            continue;
-          }
-
-          var av = (a.Walker.RootPos - a.PrevRoot) / this.TickDt(a.Walker, dt);
-          if (av.Length() > VelEstimateCap)
-          {
-            av = av.Normalized() * VelEstimateCap;
-          }
-
-          a.Vel = a.Vel.Lerp(av, VelEstimateBlend);
-          a.PrevRoot = a.Walker.RootPos;
-        }
+        this._enemyVel = this._enemyVel.Lerp(ev, VelEstimateBlend);
+        this._prevEnemyRoot = this._enemy.RootPos;
       }
-      this.UpdateCombat(dt);
+      if (this._foe != null && this.TickReady(this._foe.Walker))
+      {
+        var fv = (this._foe.Walker.RootPos - this._foe.PrevRoot) / this.TickDt(this._foe.Walker, dt);
+        if (fv.Length() > VelEstimateCap)
+        {
+          fv = fv.Normalized() * VelEstimateCap;
+        }
+
+        this._foe.Vel = this._foe.Vel.Lerp(fv, VelEstimateBlend);
+        this._foe.PrevRoot = this._foe.Walker.RootPos;
+      }
+      foreach (var a in this._allies)
+      {
+        if (!this.TickReady(a.Walker))
+        {
+          continue;
+        }
+
+        var av = (a.Walker.RootPos - a.PrevRoot) / this.TickDt(a.Walker, dt);
+        if (av.Length() > VelEstimateCap)
+        {
+          av = av.Normalized() * VelEstimateCap;
+        }
+
+        a.Vel = a.Vel.Lerp(av, VelEstimateBlend);
+        a.PrevRoot = a.Walker.RootPos;
+      }
+    }
+    this.UpdateCombat(dt);
   }
 
 

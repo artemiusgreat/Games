@@ -317,10 +317,10 @@ public partial class Titans : Node3D
           pArg = true;
         }
 
-      if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal))
-      {
-        eArg = true;
-      }
+        if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal))
+        {
+          eArg = true;
+        }
 
       }
       if (!pArg)

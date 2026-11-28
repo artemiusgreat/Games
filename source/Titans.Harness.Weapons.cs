@@ -177,14 +177,14 @@ public partial class Titans
 
   private void WpnAutocannon()
   {
-                                // (terrain step): on the old sine terrain the shells
-                                // dropped ~0.6u in flight and landed on the pelvis/
-                                // thigh junction, so leg_L absorbed the 52. On the
-                                // heightfield the two stand heights are near-equal,
-                                // the shells arrive higher and land mid-torso: the
-                                // pool takes the 52 (304 -> 252) and leg_L stays
-                                // untouched. Events/total are the invariant; the
-                                // routing follows the terrain, as documented before.
+    // (terrain step): on the old sine terrain the shells
+    // dropped ~0.6u in flight and landed on the pelvis/
+    // thigh junction, so leg_L absorbed the 52. On the
+    // heightfield the two stand heights are near-equal,
+    // the shells arrive higher and land mid-torso: the
+    // pool takes the 52 (304 -> 252) and leg_L stays
+    // untouched. Events/total are the invariant; the
+    // routing follows the terrain, as documented before.
     if ((this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds)
         || (this._wShotsFired == 1 && this._wPhaseT > WAcSecondShotSeconds)) { this.FireAutocannon(this.EnemyAim()); this._wShotsFired++; }
     else if (this._wShotsFired == 2 && this._wPhaseT > WAcVerdictSeconds)

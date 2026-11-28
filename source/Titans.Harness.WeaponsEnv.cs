@@ -246,16 +246,16 @@ public partial class Titans
 
   private void WpnReturnFire(float dt)
   {
-                                // The player reverses every 0.9s at full speed. At the
-                                // original 50 u/s shell the 0.9s flight let a reversal
-                                // land inside the lead window - strafing genuinely
-                                // dodged. Since 2026-10-29 enemy shells fly at the unified cannon speed
-                                // (owner: Hector matches the player's cannon changes,
-                                // symmetric rules), flight is ~0.3s, the strafe
-                                // displaces ~1.2u - inside the target's own radius -
-                                // so return fire is RELIABLE now, by design. The
-                                // owner flagged this as provisional: if Hector feels
-                                // unfair in his visual test, the speed reverts.
+    // The player reverses every 0.9s at full speed. At the
+    // original 50 u/s shell the 0.9s flight let a reversal
+    // land inside the lead window - strafing genuinely
+    // dodged. Since 2026-10-29 enemy shells fly at the unified cannon speed
+    // (owner: Hector matches the player's cannon changes,
+    // symmetric rules), flight is ~0.3s, the strafe
+    // displaces ~1.2u - inside the target's own radius -
+    // so return fire is RELIABLE now, by design. The
+    // owner flagged this as provisional: if Hector feels
+    // unfair in his visual test, the speed reverts.
     this._wStrafeT += dt;
     if (this._player.IsKnockedDown)
     {
@@ -352,4 +352,4 @@ public partial class Titans
     Dbg.Print("WPNTEST DONE");
     this.GetTree().Quit(0);
   }
-  }
+}

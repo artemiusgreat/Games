@@ -69,7 +69,7 @@ public partial class MissionScreen : Control
     Box(root, new Vector3(0f, 2.6f, -4.2f), new Vector3(16f, 5.2f, 0.3f), wallMat);          // back wall
     Box(root, new Vector3(-5.6f, 2.6f, 0f), new Vector3(0.3f, 5.2f, 12f), wallMat);          // left wall
     Box(root, new Vector3(0f, 4.4f, 0f), new Vector3(16f, 0.3f, 14f), wallMat);              // ceiling
-                                                                                       // Bar counter + glowing front strip + top slab.
+                                                                                             // Bar counter + glowing front strip + top slab.
     Box(root, new Vector3(0.7f, 0.55f, -2.5f), new Vector3(6.4f, 1.1f, 0.9f), woodMat);
     Box(root, new Vector3(0.7f, 1.14f, -2.5f), new Vector3(6.8f, 0.08f, 1.15f), brassMat);
     Box(root, new Vector3(0.7f, 0.72f, -2.02f), new Vector3(6.4f, 0.10f, 0.04f),
@@ -126,7 +126,7 @@ public partial class MissionScreen : Control
     EmissionEnergyMultiplier = emis
   };
 
-private static void Box(Node3D root, Vector3 pos, Vector3 size, Material m)
+  private static void Box(Node3D root, Vector3 pos, Vector3 size, Material m)
   {
     var mi = new MeshInstance3D
     {

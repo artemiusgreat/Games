@@ -120,8 +120,8 @@ public partial class Titans
 
   private void TerrainRun()
   {
-                         // Speed is judged on the steady-state segment (after the
-                         // 4.2 u/s^2 acceleration ramp), not the whole window.
+    // Speed is judged on the steady-state segment (after the
+    // 4.2 u/s^2 acceleration ramp), not the whole window.
     this._player.SetDrive(0f, this._playerSpec.MaxSpeed * RunFactor);
     this._enemy.SetDrive(this._enemy.LegsYaw, 0f);
     // Steady segment starts once the rider is actually at

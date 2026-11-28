@@ -119,8 +119,14 @@ public partial class RiderLab : Control
     {
       var w = WeaponCatalog.ById(this.Weapon);
       var preview = new PanelContainer();
-      var sb = new StyleBoxFlat { BgColor = DragPreviewBackground, ContentMarginLeft = DragPreviewMarginX, ContentMarginRight = DragPreviewMarginX,
-        ContentMarginTop = DragPreviewMarginY, ContentMarginBottom = DragPreviewMarginY };
+      var sb = new StyleBoxFlat
+      {
+        BgColor = DragPreviewBackground,
+        ContentMarginLeft = DragPreviewMarginX,
+        ContentMarginRight = DragPreviewMarginX,
+        ContentMarginTop = DragPreviewMarginY,
+        ContentMarginBottom = DragPreviewMarginY
+      };
       sb.SetCornerRadiusAll(DragPreviewCornerRadius);
       preview.AddThemeStyleboxOverride("panel", sb);
       var pl = new Label { Text = Abbrev(w) };
@@ -142,4 +148,4 @@ public partial class RiderLab : Control
 
 
 
-  }
+}

@@ -85,8 +85,10 @@ public partial class Titans
     if (this._lrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
     { Dbg.Err($"LRMPROBE FAIL homing: locked salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
     if (this._lrmCase == LrmCase.HomingControl && onTarget > 0)
-    { Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
-      + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return; }
+    {
+      Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
+      + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return;
+    }
     if (this._lrmCase == LrmCase.Acquisition && onTarget < launched / 2)
     { Dbg.Err($"LRMPROBE FAIL acquisition-homing: reticle-acquired salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
     this._lrmCase++;
@@ -236,7 +238,7 @@ public partial class Titans
       LrmCase.HomingLocked => (LrmFlatPlayerPos, LrmHomingEnemyPos),  // homing: locked, target walks off (76u, flat line east of the mesa)
       LrmCase.HomingControl => (LrmFlatPlayerPos, LrmHomingEnemyPos),  // homing control: unlocked, same walk
       LrmCase.Acquisition => (LrmAcquisitionPlayerPos, LrmAcquisitionEnemyPos),
-        // acquisition: lock via the REAL reticle path at 226u (past the old 220u cap; the arena's 115u world bound forbids a longer chord), target walks off
+      // acquisition: lock via the REAL reticle path at 226u (past the old 220u cap; the arena's 115u world bound forbids a longer chord), target walks off
       _ => (LrmMesaPlayerPos, LrmLongEnemyPos),    // long, 110u (past the 75u solve cap)
     };
     this._player.Teleport(pp, Mathf.Pi);

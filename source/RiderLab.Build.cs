@@ -194,8 +194,13 @@ public partial class RiderLab : Control
     thSb.SetBorderWidthAll(ThinBorderWidth);
     thSb.SetCornerRadiusAll(0);
     thFrame.AddThemeStyleboxOverride("panel", thSb);
-    var thLabel = new Label { Text = "TH", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-      MouseFilter = MouseFilterEnum.Ignore };
+    var thLabel = new Label
+    {
+      Text = "TH",
+      HorizontalAlignment = HorizontalAlignment.Center,
+      VerticalAlignment = VerticalAlignment.Center,
+      MouseFilter = MouseFilterEnum.Ignore
+    };
     thLabel.AddThemeFontSizeOverride("font_size", TileFrameFontSize);
     thLabel.AddThemeColorOverride("font_color", TextBright);
     thFrame.AddChild(thLabel);

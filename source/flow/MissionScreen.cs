@@ -398,8 +398,13 @@ public partial class MissionScreen : Control
       root.AddChild(label);
       var ring = new MeshInstance3D
       {
-        Mesh = new TorusMesh { InnerRadius = PatronRingInnerRadius, OuterRadius = PatronRingOuterRadius, Rings = PatronRingSegments,
-          RingSegments = PatronRingSegmentSides },
+        Mesh = new TorusMesh
+        {
+          InnerRadius = PatronRingInnerRadius,
+          OuterRadius = PatronRingOuterRadius,
+          Rings = PatronRingSegments,
+          RingSegments = PatronRingSegmentSides
+        },
         Position = new Vector3(hp.X, PatronRingHeight, hp.Z),
         Visible = false
       };

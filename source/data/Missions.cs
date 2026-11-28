@@ -31,8 +31,8 @@ public sealed class MissionDef
   public string Briefing { get; set; } // two or three sentences
   public string Patron { get; set; } // who offers it in the bar
   public string Pitch { get; set; } // the patron's one-line offer
-                              // The ground the contract is fought on (owner: predefined
-                              // per contract, never a player choice).
+                                    // The ground the contract is fought on (owner: predefined
+                                    // per contract, never a player choice).
   public WorldConfig.BiomeKind Biome { get; set; }
   // The building kit the contract's city is built from
   // (owner: one of the supplied city-map archives, converted

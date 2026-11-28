@@ -300,8 +300,12 @@ public partial class Titans
       {
         if (!this._thrusterPlayers.TryGetValue(w, out var p))
         {
-          p = new AudioStreamPlayer3D { Stream = this._sfxThruster, MaxDistance = ThrusterMaxDistance,
-            VolumeDb = ThrusterVolumeDb };  // owner, 2026-11-17: thrusters sit under the fight, not over it
+          p = new AudioStreamPlayer3D
+          {
+            Stream = this._sfxThruster,
+            MaxDistance = ThrusterMaxDistance,
+            VolumeDb = ThrusterVolumeDb
+          };  // owner, 2026-11-17: thrusters sit under the fight, not over it
           this.AddChild(p);
           this._thrusterPlayers[w] = p;
         }

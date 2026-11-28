@@ -477,4 +477,4 @@ public partial class Titans
     this._bannerSub.Visible = false;
     layer.AddChild(this._bannerSub);
   }
-  }
+}

@@ -162,11 +162,17 @@ public partial class Titans
     // salvos never merge.
     if (kind == "rocket")
     {
-      if (this._simT - this._lastRocketHitSfxT > RocketHitSfxThrottleSeconds) { this._lastRocketHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
-        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
+      if (this._simT - this._lastRocketHitSfxT > RocketHitSfxThrottleSeconds)
+      {
+        this._lastRocketHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
+        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}");
+      }
     }
-    else if (this._simT - this._lastHitSfxT > HitSfxThrottleSeconds) { this._lastHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
-      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}"); }
+    else if (this._simT - this._lastHitSfxT > HitSfxThrottleSeconds)
+    {
+      this._lastHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
+      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}");
+    }
     if (jolt > 0f)
     {
       RiderWalker shooter = null;

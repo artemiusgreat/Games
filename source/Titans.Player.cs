@@ -234,36 +234,7 @@ public partial class Titans
           return;
         }
       }
-      // Weapon selection (owner's groups): keys 1-6 pick
-      // the group by its lab number, the wheel cycles the
-      // groups that exist.
-      if (@event is InputEventKey sk && sk.Pressed && !sk.Echo)
-      {
-        int num = sk.Keycode switch
-        {
-          Key.Key1 => 1,
-          Key.Key2 => 2,
-          Key.Key3 => 3,
-          Key.Key4 => 4,
-          Key.Key5 => 5,
-          Key.Key6 => 6,
-          _ => 0
-        };
-        if (num > 0)
-        {
-          int gi = this._groups.FindIndex(g => g.Num == num);
-          if (gi >= 0)
-          {
-            this._weaponSel = gi;
-          }
-        }
-      }
-      else if (@event is InputEventMouseButton wb && wb.Pressed && this._groups.Count > 0 &&
-               (wb.ButtonIndex == MouseButton.WheelUp || wb.ButtonIndex == MouseButton.WheelDown))
-      {
-        int d = wb.ButtonIndex == MouseButton.WheelDown ? 1 : -1;
-        this._weaponSel = (this._weaponSel + d + this._groups.Count) % this._groups.Count;
-      }
+      this.InputWeaponSelect(@event);
     }
   }
 
@@ -345,4 +316,38 @@ public partial class Titans
       this._player.TorsoPitch = this._player.AimPitchWide;
     }
   }
+
+  private void InputWeaponSelect(InputEvent @event)
+  {
+    // Weapon selection (owner's groups): keys 1-6 pick
+    // the group by its lab number, the wheel cycles the
+    // groups that exist.
+    if (@event is InputEventKey sk && sk.Pressed && !sk.Echo)
+    {
+      int num = sk.Keycode switch
+      {
+        Key.Key1 => 1,
+        Key.Key2 => 2,
+        Key.Key3 => 3,
+        Key.Key4 => 4,
+        Key.Key5 => 5,
+        Key.Key6 => 6,
+        _ => 0
+      };
+      if (num > 0)
+      {
+        int gi = this._groups.FindIndex(g => g.Num == num);
+        if (gi >= 0)
+        {
+          this._weaponSel = gi;
+        }
+      }
+    }
+    else if (@event is InputEventMouseButton wb && wb.Pressed && this._groups.Count > 0 &&
+             (wb.ButtonIndex == MouseButton.WheelUp || wb.ButtonIndex == MouseButton.WheelDown))
+    {
+      int d = wb.ButtonIndex == MouseButton.WheelDown ? 1 : -1;
+      this._weaponSel = (this._weaponSel + d + this._groups.Count) % this._groups.Count;
+    }
   }
+}

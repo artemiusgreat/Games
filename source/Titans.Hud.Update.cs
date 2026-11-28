@@ -490,4 +490,4 @@ public partial class Titans
     }
     this.FitCornerPanels();
   }
-  }
+}

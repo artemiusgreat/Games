@@ -236,8 +236,13 @@ public partial class Titans
   {
     var h = new HBoxContainer();
     h.AddThemeConstantOverride("separation", PanelHeaderSeparation);
-    h.AddChild(new IconMark { Kind = icon, Accent = accent, CustomMinimumSize = new Vector2(HeaderIconSize, HeaderIconSize),
-      SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+    h.AddChild(new IconMark
+    {
+      Kind = icon,
+      Accent = accent,
+      CustomMinimumSize = new Vector2(HeaderIconSize, HeaderIconSize),
+      SizeFlagsVertical = Control.SizeFlags.ShrinkCenter
+    });
     if (t.Length > 0) // an empty title means icon only (the radar panel, owner, 2026-11-27)
     {
       var l = MakeLabel(HeaderFontSize, HeaderTextColor);

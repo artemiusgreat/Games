@@ -298,11 +298,16 @@ public partial class RiderLab : Control
     root.CustomMinimumSize = new Vector2(size, size);
     // else the row stretches the tile and the bottom-anchored abbreviation falls outside the icon (owner's closeup)
     root.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-                                                     // ExpandMode IgnoreSize is load-bearing: KeepSize makes
-                                                     // the TextureRect's minimum size the texture's 48px, which
-                                                     // inflates the whole tile past the row (measured live).
-    var tex = new TextureRect { Texture = Icon(w), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
+    // ExpandMode IgnoreSize is load-bearing: KeepSize makes
+    // the TextureRect's minimum size the texture's 48px, which
+    // inflates the whole tile past the row (measured live).
+    var tex = new TextureRect
+    {
+      Texture = Icon(w),
+      StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+      MouseFilter = MouseFilterEnum.Ignore
+    };
     tex.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     root.AddChild(tex);
     // Backdrop strip behind the abbreviation (owner): a real
@@ -313,8 +318,13 @@ public partial class RiderLab : Control
     strip.OffsetTop = -(size >= LargeTileThreshold ? TileStripLargeHeight : TileStripSmallHeight) - TileStripInset;
     strip.OffsetBottom = -TileStripInset;
     root.AddChild(strip);
-    var ab = new Label { Text = Abbrev(w), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-      MouseFilter = MouseFilterEnum.Ignore };
+    var ab = new Label
+    {
+      Text = Abbrev(w),
+      HorizontalAlignment = HorizontalAlignment.Center,
+      VerticalAlignment = VerticalAlignment.Center,
+      MouseFilter = MouseFilterEnum.Ignore
+    };
     ab.AddThemeFontSizeOverride("font_size", size >= LargeTileThreshold ? TileAbbrevLargeFontSize : TileAbbrevSmallFontSize);
     ab.AddThemeColorOverride("font_color", TextBright);
     ab.AddThemeColorOverride("font_shadow_color", TileShadow);

@@ -95,8 +95,10 @@ public partial class Titans
     else if (this._teamPhase == TeamPhase.PassCheck)
     {
       if (this._leaderSlot != this._teamWantSlot || this._playerSpec.Id != this._teamWantSpec)
-      { this.TeamFail($"command pass wrong: leaderSlot={this._leaderSlot} spec={this._playerSpec.Id}, wanted {this._teamWantSlot}/{this._teamWantSpec}"
-        + $""); return; }
+      {
+        this.TeamFail($"command pass wrong: leaderSlot={this._leaderSlot} spec={this._playerSpec.Id}, wanted {this._teamWantSlot}/{this._teamWantSpec}"
+        + $""); return;
+      }
       if (this._playerDead) { this.TeamFail("the new leader is still flagged dead"); return; }
       Dbg.Print($"TEAMTEST PASS PASS command passed to slot {this._leaderSlot} ({this._playerSpec.Id})");
       this._teamDialog?.Open(this.TeamRows());

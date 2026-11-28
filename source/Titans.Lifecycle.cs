@@ -93,7 +93,7 @@ public partial class Titans : Node3D
       this.StepAmbient((float)delta);
       this.ResolveCollisions();
       this.StompCheck();
-    this.EstimateVelocities(dt);
+      this.EstimateVelocities(dt);
       this.UpdateDroop(dt);
       this._partsPlayer.StepDebris(dt);
       this._partsEnemy.StepDebris(dt);

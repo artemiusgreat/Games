@@ -12,8 +12,8 @@ public partial class Titans
 
   private void BreakLeg()
   {
-                       // rider limps at the 0.55 factor with the wrecked leg
-                       // still stepping (round 7: no rigid drag)
+    // rider limps at the 0.55 factor with the wrecked leg
+    // still stepping (round 7: no rigid drag)
     this._player.SetDrive(0f, 0f);
     if (this._bStep == BreakStep.First)
     {

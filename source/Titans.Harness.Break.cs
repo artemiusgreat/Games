@@ -141,7 +141,7 @@ public partial class Titans
 
   private void BreakPod()
   {
-                       // settles, then stays behind while the rider walks away
+    // settles, then stays behind while the rider walks away
     this._player.SetDrive(0f, this._bStep >= BreakStep.Fourth ? BrkWalkDriveSpeed : 0f);
     this._enemy.SetDrive(Mathf.Pi, 0f);
     if (this._bStep == BreakStep.First && this._bPhaseT > BPodFirstHitSeconds)

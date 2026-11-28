@@ -196,7 +196,7 @@ public partial class RiderLab : Control
       // 133-180 minimums measured in round 28 - and
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
-    int maxSide = this.MaxSideCount();
+      int maxSide = this.MaxSideCount();
       float avail = Mathf.Max(MinLivePanelAreaHeight, (this.Size.Y - (maxSide - 1) * StackGap) / maxSide);
       int rowsVisible = avail >= TwoRowPanelHeight ? 2 : 1;
       float scrollH = rowsVisible * PaperdollRowPitch + (rowsVisible - 1) * PaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
@@ -257,7 +257,7 @@ public partial class RiderLab : Control
             Mathf.Clamp(c.Y, panel.Size.Y * 0.5f, Mathf.Max(panel.Size.Y * 0.5f, this.Size.Y - panel.Size.Y * 0.5f)));
         panel.Position = c - panel.Size * 0.5f;
       }
-    this.StackPlacedPanels(panelH);
+      this.StackPlacedPanels(panelH);
     }
 
     private void StackPlacedPanels(float panelH)

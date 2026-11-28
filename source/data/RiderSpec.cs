@@ -32,13 +32,13 @@ public sealed class RiderSpec
   public float StepLift { get; set; }
   public float Accel { get; set; }
   public float BaseSpeed { get; set; } // chassis walk speed before the weight-class factor.
-                              // 50/9 u/s (owner, 2026-11-14): chosen so the class
-                              // walks read round in kmh - Light 26, Medium 20,
-                              // Heavy 15 (x3 run: 78 / 60 / 45).
-                              // Weight-class speed (owner, 2026-11-06): a MEDIUM rider moves at
-                              // the chassis' defined speed, a LIGHT rider faster, a HEAVY rider
-                              // slower. MaxSpeed is the effective walk speed every movement
-                              // reader uses; class thresholds match ClassLabel.
+                                       // 50/9 u/s (owner, 2026-11-14): chosen so the class
+                                       // walks read round in kmh - Light 26, Medium 20,
+                                       // Heavy 15 (x3 run: 78 / 60 / 45).
+                                       // Weight-class speed (owner, 2026-11-06): a MEDIUM rider moves at
+                                       // the chassis' defined speed, a LIGHT rider faster, a HEAVY rider
+                                       // slower. MaxSpeed is the effective walk speed every movement
+                                       // reader uses; class thresholds match ClassLabel.
   public float ClassSpeedFactor => this.Tonnage < 40f ? 1.30f : this.Tonnage < 60f ? 1.00f : 0.75f;
   public float MaxSpeed => this.BaseSpeed * this.ClassSpeedFactor;
   public bool FlipKneePole { get; set; } // plantigrade: knees bend forward
