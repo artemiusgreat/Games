@@ -111,25 +111,30 @@ public partial class Titans
     }
     else if (this._rgPhase == RangePhase.TrackShell)
     {
-      // The shared step removes a dead shell the same frame
-      // it dies, so track the last live along-axis reading
-      // and judge the burnout from it.
-      bool gone = this._rgShell == null || this._rgShell.Dead || !this._shots.Contains(this._rgShell);
-      if (!gone)
-      {
-        this._rgLastAlong = (this._rgShell.GlobalPosition - this._rgOrigin).Dot(this._rgDir);
-        if (this._rgT > RgTrackTimeoutSeconds) { Dbg.Err("RANGE FAIL D: timeout"); this.GetTree().Quit(1); }
-      }
-      else
-      {
-        Dbg.Print($"RANGE D: shell end along={this._rgLastAlong:F0}u (autocannon range 600)");
-        if (this._rgLastAlong < RgBurnoutMinAlong
-          || this._rgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
-        Dbg.Print("RANGE TEST DONE");
-        this.GetTree().Quit(0);
-      }
+      this.RangeTrackShell();
     }
     if (this._rgT > RgPhaseTimeoutSeconds && this._rgPhase < RangePhase.TrackShell) { Dbg.Err("RANGE FAIL: phase timeout"); this.GetTree().Quit(1); }
+  }
+
+  private void RangeTrackShell()
+  {
+    // The shared step removes a dead shell the same frame
+    // it dies, so track the last live along-axis reading
+    // and judge the burnout from it.
+    bool gone = this._rgShell == null || this._rgShell.Dead || !this._shots.Contains(this._rgShell);
+    if (!gone)
+    {
+      this._rgLastAlong = (this._rgShell.GlobalPosition - this._rgOrigin).Dot(this._rgDir);
+      if (this._rgT > RgTrackTimeoutSeconds) { Dbg.Err("RANGE FAIL D: timeout"); this.GetTree().Quit(1); }
+    }
+    else
+    {
+      Dbg.Print($"RANGE D: shell end along={this._rgLastAlong:F0}u (autocannon range 600)");
+      if (this._rgLastAlong < RgBurnoutMinAlong
+        || this._rgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
+      Dbg.Print("RANGE TEST DONE");
+      this.GetTree().Quit(0);
+    }
   }
 
   private void UpdateLongshotTest(float dt)
