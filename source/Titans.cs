@@ -35,7 +35,7 @@ public partial class Titans : Node3D
   // Mission fronts: beyond engagement range the AI MARCHES at full
   // chassis speed toward its target instead of creeping at the
   // tactical cap - a 1000u approach at 2.2 u/s would take 8 minutes.
-  private float PaceFor(RiderSpec spec, float distToTarget) =>
+  private static float PaceFor(RiderSpec spec, float distToTarget) =>
       WorldConfig.IsMission && distToTarget > MarchRange ? spec.MaxSpeed
       : Mathf.Min(spec.MaxSpeed, EnemyMaxSpeed);
   private const float MarchRange = 130f; // mission approach distance past which the AI marches at full chassis speed (see PaceFor)
@@ -638,7 +638,7 @@ public partial class Titans : Node3D
         || OS.HasEnvironment("AOT_VERBOSE");
     if (this._bracketTest)
     {
-      this.SeedBracketTest();
+      SeedBracketTest();
     }
     // Story team (owner, teams stage): the player rider is
     // the roster's currently edited slot - its spec and
@@ -981,7 +981,7 @@ public partial class Titans : Node3D
     Dbg.Print($"DUEL ready test={this._test} weaponsTest={this._weaponsTest} breakTest={this._breakTest} terrainTest={this._terrainTest}");
     if (this._terrainTest)
     {
-      this.TerrainSelfCheck();
+      TerrainSelfCheck();
     }
 
     if (this._weaponsTest)
@@ -1219,12 +1219,12 @@ public partial class Titans : Node3D
     }
     if (!this._test && !this._terrainTest && !this._photoTest && ((!this._weaponsTest && !this._breakTest) || this._enemyMayFire))
     {
-      this.UpdateEnemyGunnery(dt);
+      this.UpdateEnemyGunnery();
     }
 
     if (this._foe != null && !this._test && !this._terrainTest && !this._photoTest && !this._weaponsTest && !this._breakTest)
     {
-      this.UpdateFoeGunnery(dt);
+      this.UpdateFoeGunnery();
     }
   }
 
@@ -1822,7 +1822,7 @@ public partial class Titans : Node3D
     this.UpdateCamera(this._frozen ? 0f : dt);
     if (this._pendingPath != null && !this._capturing)
     {
-      this.DoCapture();
+      _ = this.DoCapture();
     }
   }
 }

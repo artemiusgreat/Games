@@ -25,8 +25,8 @@ public partial class PlanetScreen : Control
   private static Texture2D _bgTex;
   private static Texture2D BgTex => _bgTex ??= GD.Load<Texture2D>(Paths.UniverseBackground);
 
-  private bool IsMission => WorldConfig.IsMission;
-  private PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
+  private static bool IsMission => WorldConfig.IsMission;
+  private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
 
   public override void _Ready()
   {
@@ -70,7 +70,7 @@ public partial class PlanetScreen : Control
     var next = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
     next.Pressed += () =>
     {
-      if (this.IsMission)
+      if (IsMission)
       {
         this.Flow.GoMissions();
       }
@@ -127,7 +127,7 @@ public partial class PlanetScreen : Control
     this._map.OnSelect = i =>
         {
           FlowMain.PlanetIndex = i;
-          if (this.IsMission)
+          if (IsMission)
           {
             FlowMain.MissionIndex = StoryProgress.FirstUnlocked(i);
           }
@@ -144,7 +144,7 @@ public partial class PlanetScreen : Control
   {
     int n = MissionCatalog.Planets.Count;
     FlowMain.PlanetIndex = (FlowMain.PlanetIndex + d + n) % n;
-    if (this.IsMission)
+    if (IsMission)
     {
       FlowMain.MissionIndex = StoryProgress.FirstUnlocked(FlowMain.PlanetIndex);
     }
@@ -154,7 +154,7 @@ public partial class PlanetScreen : Control
 
   private void Refresh()
   {
-    var p = this.Planet;
+    var p = Planet;
     if (this._nameLabel != null)
     {
       this._nameLabel.Text = p.Name;

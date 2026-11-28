@@ -15,7 +15,6 @@ public partial class Titans
   // named constants, rounded per the rounding rule): the
   // speed staged walkers drive at, and the limp phase's
   // measurement window in seconds.
-  private const float StagingDriveSpeed = 3f;
   private const float FlatsTrioPlayerZ = 85f; // the flats trio's player mark (was the boom probe's photo mark)
   private const string ProofDir = "res://proof/"; // every harness capture writes under here
   private const float LimpMeasureSeconds = 3f;
@@ -279,10 +278,11 @@ public partial class Titans
           // weapons up to its cap - cumulative tonnage is
           // the limit, not one weapon per slot.
           var multi = new LoadoutState();
-          if (multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser) != null
-              || multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser) != null
-              || multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser) != null
-              || multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser) == null)
+          var fit1 = multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser);
+          var fit2 = multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser);
+          var fit3 = multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser);
+          var fit4 = multi.TryAssign(spec, PartId.ArmL, WeaponCatalog.MediumLaser);
+          if (fit1 != null || fit2 != null || fit3 != null || fit4 == null)
           { Dbg.Err("DUEL FAIL: multi-fit cumulative arm cap wrong (3x ML = 9t fits the 10t arm, 4x = 12t must refuse)"); this.GetTree().Quit(1); return; }
           if (multi.TryAssign(spec, PartId.PodL, WeaponCatalog.Lrm) != null
               || multi.TryAssign(spec, PartId.PodL, WeaponCatalog.Srm) != null)
@@ -308,7 +308,8 @@ public partial class Titans
           // and equipped defs all follow the spec.
           this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
           if (this._playerSpec.Id != RiderSpecs.AvailableRiders[1].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[0].Id
-              || this._hpPlayer != RiderSpecs.AvailableRiders[1].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[0].MaxHp
+              || !Mathf.IsZeroApprox(this._hpPlayer - RiderSpecs.AvailableRiders[1].MaxHp)
+              || !Mathf.IsZeroApprox(this._hpEnemy - RiderSpecs.AvailableRiders[0].MaxHp)
               || this._defBallistic?.Id != WeaponId.HeavyCannon
               || !this._partsEnemy.Alive(PartId.PodL))
           { Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id}"
@@ -331,8 +332,9 @@ public partial class Titans
           {
             this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id);
             if (this._playerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[1].Id
-                || this._hpPlayer != RiderSpecs.AvailableRiders[0].MaxHp || this._hpEnemy != RiderSpecs.AvailableRiders[1].MaxHp
-                  || this._defEnergy?.Id != WeaponId.LargeLaser)
+                || !Mathf.IsZeroApprox(this._hpPlayer - RiderSpecs.AvailableRiders[0].MaxHp)
+                || !Mathf.IsZeroApprox(this._hpEnemy - RiderSpecs.AvailableRiders[1].MaxHp)
+                || this._defEnergy?.Id != WeaponId.LargeLaser)
             { Dbg.Err("DUEL FAIL: rider selection restore wrong"); this.GetTree().Quit(1); return; }
             this._selStage = SelectionStage.Restored;
             Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults "
@@ -1048,7 +1050,9 @@ public partial class Titans
           {
             var lkTry = this.AimLockWalker();
             if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
-            var lockName = lkTry == this._enemy ? "ENEMY" : lkTry == null ? "none" : "other";
+            var lockName = "other";
+            if (lkTry == this._enemy) { lockName = "ENEMY"; }
+            else if (lkTry == null) { lockName = "none"; }
             Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
               + $"lock={lockName}");
           }
@@ -1082,9 +1086,11 @@ public partial class Titans
         }
         this.TorsoAimPoint();
         lk6 = this.AimLockWalker();
-        var lockName = lk6 == this._enemy ? "ENEMY" : lk6 == null ? "none" : "other";
+        var fireLockName = "other";
+        if (lk6 == this._enemy) { fireLockName = "ENEMY"; }
+        else if (lk6 == null) { fireLockName = "none"; }
         Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
-          + $"lock={lockName}");
+          + $"lock={fireLockName}");
         if (lk6 != this._enemy)
         { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
         this.FireLrmSalvo(this._lrmAim, lk6);
@@ -1380,11 +1386,11 @@ public partial class Titans
     var h = RiderWalker.HeadingVec(this._player.LegsYaw);
     var right = new Vector3(-h.Z, 0f, h.X);
     var off = this._player.BoneWorldPos(Bones.Torso) - root;
-    string muzzles = "";
+    var muzzles = new System.Text.StringBuilder();
     foreach (var g in this._gunsEnergy)
     {
-      var mo = this.MuzzleForSlot(g.Slot, false) - root;
-      muzzles += $" {g.Slot}:lat{mo.Dot(right):F2}";
+      var mo = this.MuzzleForSlot(g.Slot) - root;
+      muzzles.Append(System.Globalization.CultureInfo.InvariantCulture, $" {g.Slot}:lat{mo.Dot(right):F2}");
     }
     Dbg.Print($"BONEPROBE {spec.Id}: torso local lat={off.Dot(right):F2} fwd={off.Dot(h):F2} h={off.Y:F2} | energy muzzles:{muzzles}");
   }
@@ -1562,7 +1568,7 @@ public partial class Titans
       // and the rider slid off it. Score each candidate
       // by the WEAKEST slope in its +-24u neighbourhood -
       // the winner is steep everywhere around it.
-      float SlopeAt(float x, float z)
+      static float SlopeAt(float x, float z)
       {
         float gx = (Main.HeightAt(x + StoneSlopeProbeOffset, z) - Main.HeightAt(x - StoneSlopeProbeOffset, z)) / (2f * StoneSlopeProbeOffset);
         float gz = (Main.HeightAt(x, z + StoneSlopeProbeOffset) - Main.HeightAt(x, z - StoneSlopeProbeOffset)) / (2f * StoneSlopeProbeOffset);
@@ -1671,7 +1677,6 @@ public partial class Titans
   private const float GpLosStepSize = 6f;
   private const float GpLosClearance = 0.75f;
   private const float GpAlertDamage = 5f;
-  private const float GpAlertHitDistance = 10f;
   private GuardPhase _gpPhase;
   private double _gpT;
   private Ally _gpGuard, _gpMate, _gpGuard2;
@@ -1769,7 +1774,7 @@ public partial class Titans
       this._gpGuard2.Engaged = false; this._gpGuard2.Alerted = false;
       this._player.Teleport(spot, 0f);
       Dbg.Print($"GUARDPROBE los-stage guard2={this._gpGuard2.Role} spot={spot} dist={this._gpGuard2.Walker.RootPos.DistanceTo(spot):F0}"
-        + $" losClear={this.HasLineOfSight(this._gpGuard2.Walker, this._player)}");
+        + $" losClear={HasLineOfSight(this._gpGuard2.Walker, this._player)}");
       this._gpPhase = GuardPhase.BlockedStage; this._gpT = 0f;
     }
     else if (this._gpPhase == GuardPhase.BlockedStage && this._gpT > GpBlockedSeconds)
@@ -1778,7 +1783,7 @@ public partial class Titans
         + $"target={(this._gpGuard2.TargetW != null ? this.TagOf(this._gpGuard2.TargetW) : "none")} (expect False/none)");
       var hit = new HitModel.Result { Hit = true, T = 1f, Point = this._gpGuard2.Walker.RootPos + Vector3.Up * GpChestHeight, Target = this._gpGuard2.Role,
         Zone = HitZone.Torso, ZoneFrac = GpAlertZoneFrac, Part = PartId.None };
-      this.ApplyDamage(this._gpGuard2.Walker, GpAlertDamage, hit, Roles.Player, GpAlertHitDistance, "cannon");
+      this.ApplyDamage(this._gpGuard2.Walker, GpAlertDamage, hit, Roles.Player, "cannon");
       Dbg.Print($"GUARDPROBE alert-applied alerted={this._gpGuard2.Alerted} (expect True)");
       this._gpPhase = GuardPhase.AlertCheck; this._gpT = 0f;
     }
@@ -2617,8 +2622,8 @@ public partial class Titans
     {
       this._deployStaged = true;
       if (this._allies.Count != 0) { this.DeployFail($"expected a solo deploy start, got {this._allies.Count} allies"); return; }
-      this.AddStoryMember();
-      this.AddStoryMember();
+      AddStoryMember();
+      AddStoryMember();
       if (TeamRoster.Story.Count != 3) { this.DeployFail($"lab Add path should give 3 roster members, got {TeamRoster.Story.Count}"); return; }
       this.RebuildAlliesForDeploy();
       if (this._allies.Count != 2) { this.DeployFail($"deploy rebuild fielded {this._allies.Count} allies, expected 2"); return; }
@@ -2673,7 +2678,7 @@ public partial class Titans
   // The seeded bracket, by AvailableRiders index: team 1 = [0] (driven) + [4],
   // team 2 = [1] (enemy seat) + [2] (foe seat),
   // team 3 = [3] (hostile NPC record).
-  private void SeedBracketTest()
+  private static void SeedBracketTest()
   {
     TeamRoster.Tourney.Clear();
     TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[0]), TeamRoster.Make(RiderSpecs.AvailableRiders[4]) });
@@ -3079,8 +3084,8 @@ public partial class Titans
           this._wShotsFired++;
           this.QueueCapture(ProofDir + "weapons_laser.png", CaptureTags.WLaser, CamMode.WpnSide);
         }
-        else if (this._wShotsFired == 1 && this._wPhaseT > WLaserSecondShotSeconds) { this.FireLaser(this.EnemyAim()); this._wShotsFired++; }
-        else if (this._wShotsFired == 2 && this._wPhaseT > WLaserThirdShotSeconds) { this.FireLaser(this.EnemyAim()); this._wShotsFired++; }
+        else if ((this._wShotsFired == 1 && this._wPhaseT > WLaserSecondShotSeconds)
+            || (this._wShotsFired == 2 && this._wPhaseT > WLaserThirdShotSeconds)) { this.FireLaser(this.EnemyAim()); this._wShotsFired++; }
         else if (this._wShotsFired == 3 && this._wPhaseT > WLaserVerdictSeconds)
         {
           if (this._enemyDmgEvents != 3 || Mathf.Abs(this._enemyDmgTotal - WLaserExpectedDamage) > WTolerance)
@@ -3110,8 +3115,8 @@ public partial class Titans
                                     // pool takes the 52 (304 -> 252) and leg_L stays
                                     // untouched. Events/total are the invariant; the
                                     // routing follows the terrain, as documented before.
-        if (this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds) { this.FireAutocannon(this.EnemyAim()); this._wShotsFired++; }
-        else if (this._wShotsFired == 1 && this._wPhaseT > WAcSecondShotSeconds) { this.FireAutocannon(this.EnemyAim()); this._wShotsFired++; }
+        if ((this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds)
+            || (this._wShotsFired == 1 && this._wPhaseT > WAcSecondShotSeconds)) { this.FireAutocannon(this.EnemyAim()); this._wShotsFired++; }
         else if (this._wShotsFired == 2 && this._wPhaseT > WAcVerdictSeconds)
         {
           if (this._enemyDmgEvents != 2 || Mathf.Abs(this._enemyDmgTotal - WAcExpectedDamage) > WTolerance)
@@ -3285,7 +3290,7 @@ public partial class Titans
           // Death comes only from the HP pool now (owner):
           // wrecked legs limp, they never kill - so a dead
           // Hector must show hp == 0 exactly.
-          if (this._hpEnemy != 0f)
+          if (!Mathf.IsZeroApprox(this._hpEnemy - 0f))
           { this.WFail($"dead hector hp={this._hpEnemy:F1} (want pool kill, hp 0)"); return; }
           if (!this._enemy.Halted) { this.WFail("dead hector walker not halted"); return; }
           // No centre banner for a destruction (owner,
@@ -3331,7 +3336,9 @@ public partial class Titans
         if (this._wShotsFired == 1 && this._wPhaseT > WDeathResetSeconds)
         {
           this.ResetDuel();
-          if (this._hpPlayer != this._playerSpec.MaxHp || this._hpEnemy != this._enemySpec.MaxHp || this._playerDead || this._enemyDead || this._banner.Visible)
+          if (!Mathf.IsZeroApprox(this._hpPlayer - this._playerSpec.MaxHp)
+              || !Mathf.IsZeroApprox(this._hpEnemy - this._enemySpec.MaxHp)
+              || this._playerDead || this._enemyDead || this._banner.Visible)
           {
             this.WFail($"reset state wrong hp={this._hpPlayer}/{this._hpEnemy} dead={this._playerDead}/{this._enemyDead} banner={this._banner.Visible}");
           }
@@ -3522,7 +3529,7 @@ public partial class Titans
                   continue;
                 }
 
-                var mz = this.MuzzleForSlot(g.Slot, false);
+                var mz = this.MuzzleForSlot(g.Slot);
                 var toC = conv - mz;
                 if (toC.Length() < MinAimDirLength)
                 {
@@ -3715,7 +3722,7 @@ public partial class Titans
   // on the part's own largest-volume center - a point guaranteed to
   // sit inside the part). Same precedent as the weapons test's crafted
   // player-death hit.
-  private void CraftHit(RiderWalker target, PartId partId, float dmg, float weaponWeight = 0f)
+  private void CraftHit(RiderWalker target, PartId partId, float dmg)
   {
     var parts = target == this._player ? this._partsPlayer : this._partsEnemy;
     var hit = new HitModel.Result
@@ -3725,7 +3732,7 @@ public partial class Titans
       Zone = HitZone.Torso,
       Point = parts.PartAimPoint(partId)
     };
-    this.ApplyDamage(target, dmg, hit, target == this._player ? Roles.Enemy : Roles.Player, weaponWeight);
+    this.ApplyDamage(target, dmg, hit, target == this._player ? Roles.Enemy : Roles.Player);
   }
 
   // Craft via a real HitModel ray: needed for the TW head, whose
@@ -4397,9 +4404,9 @@ public partial class Titans
           this.BSetup(TestMarkPlayer, TestMarkEnemy);
           // 36t of autocannon impacts - far past every retired
           // knockdown threshold. Legs intact.
-          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage, WeaponCatalog.Autocannon.Weight);
-          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage, WeaponCatalog.Autocannon.Weight);
-          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage, WeaponCatalog.Autocannon.Weight);
+          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage);
+          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage);
+          this.CraftHit(this._enemy, PartId.Torso, BTorsoHitDamage);
           this.BStep(BreakStep.Second);
         }
         else if (this._bStep == BreakStep.Second && this.BStepT > BLegRuleSettleSeconds)
@@ -4453,7 +4460,7 @@ public partial class Titans
   private const float TtArenaScanExtent = 36f; // the arena grade scan covers the playable core out to this radius
   private const float TtArenaScanStep = 1.5f;  // ... on this grid pitch
 
-  private void TerrainSelfCheck()
+  private static void TerrainSelfCheck()
   {
     // HeightAt at every grid node must reproduce the stored grid
     // height exactly (bilinear weights are 1/0 at nodes).
@@ -4516,7 +4523,7 @@ public partial class Titans
   private const float SlopeRingStep = 2f;
   private const int SlopeRingSteps = 48;
 
-  private bool FindSlopeSpot(out Vector3 spot, out float uphillYaw)
+  private static bool FindSlopeSpot(out Vector3 spot, out float uphillYaw)
   {
     spot = Vector3.Zero; uphillYaw = 0f;
     float bestG = SlopeMinGrade;
@@ -4533,7 +4540,7 @@ public partial class Titans
           continue;
         }
 
-        if (!this.ScatterFree(p, SlopeClearance))
+        if (!ScatterFree(p, SlopeClearance))
         {
           continue;
         }
@@ -4883,9 +4890,8 @@ public partial class Titans
     // (~2.2s), coast/fall the rest.
     float ct = this._fzT % FreezeCycleSeconds;
     int cyc = (int)(this._fzT / FreezeCycleSeconds);
-    if (ct < FreezeWalkSeconds) { this._player.SetDrive(1f, 0f); this._player.SetThrust(false); }
-    else if (ct < FreezeBurnEndSeconds) { this._player.SetDrive(1f, 0f); this._player.SetThrust(true); }
-    else { this._player.SetDrive(1f, 0f); this._player.SetThrust(false); }
+    this._player.SetDrive(1f, 0f);
+    this._player.SetThrust(ct >= FreezeWalkSeconds && ct < FreezeBurnEndSeconds);
     bool air = this._player.Airborne;
     if (air && !this._fzWasAir && cyc == 0 && this._fzSteps0 < 0)
     {
@@ -4978,10 +4984,10 @@ public partial class Titans
       if (this._mDumpT > MDumpIntervalSeconds)
       {
         this._mDumpT = 0f;
-        this.AuditPatrol("ENEMY", this._enemy, this._partsEnemy);
+        AuditPatrol("ENEMY", this._enemy, this._partsEnemy);
         if (this._foe != null)
         {
-          this.AuditPatrol("FOE", this._foe.Walker, this._foe.Parts);
+          AuditPatrol("FOE", this._foe.Walker, this._foe.Parts);
         }
       }
       this._mMaxDisp = Mathf.Max(this._mMaxDisp, this._enemy.RootPos.DistanceTo(this._mEnemyStart));
@@ -5031,7 +5037,7 @@ public partial class Titans
     if (this._mPhaseT > MTimeoutSeconds && this._mPhase != MissionPhase.CapturesPending) { Dbg.Err("MISSION FAIL: timeout"); this.GetTree().Quit(1); }
   }
 
-  private void AuditPatrol(string tag, RiderWalker w, RiderParts parts)
+  private static void AuditPatrol(string tag, RiderWalker w, RiderParts parts)
   {
     var joints = w.DebugLegJoints();
     var fwdW = RiderWalker.HeadingVec(w.LegsYaw);
@@ -5111,7 +5117,7 @@ public partial class Titans
                     this.QueueCapture(ProofDir + "env_detail_tree.png", CaptureTags.TDetT, CamMode.DetailTree, () =>
                     this.QueueCapture(ProofDir + "terrain_vista.png", CaptureTags.TVista, CamMode.Vista, () =>
                     {
-                      if (!this.FindSlopeSpot(out var spot, out float yaw))
+                      if (!FindSlopeSpot(out var spot, out float yaw))
                       {
                         this.TFail("no slope spot found in the arena");
                         return;

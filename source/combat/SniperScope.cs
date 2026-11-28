@@ -99,7 +99,7 @@ public partial class SniperScope : Control
         float a = Mathf.Pi - Mathf.Tau * (i / (float)ArcSegments);
         this._backdrop[n++] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
       }
-      this._backdrop[n++] = new Vector2(0f, c.Y);
+      this._backdrop[n] = new Vector2(0f, c.Y);
       this.DrawColoredPolygon(this._backdrop, Backdrop);
     }
     else

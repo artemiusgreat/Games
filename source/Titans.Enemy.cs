@@ -80,7 +80,7 @@ public partial class Titans
     if (near == null) { engaged = false; return false; }
     if (alerted) { engaged = true; return true; }
     float dp = self.RootPos.DistanceTo(near.RootPos);
-    if (!engaged && dp < DetectRange && this.HasLineOfSight(self, near))
+    if (!engaged && dp < DetectRange && HasLineOfSight(self, near))
     {
       engaged = true;
     }
@@ -97,7 +97,7 @@ public partial class Titans
   // every few units - a crest between them blocks the
   // view even at close range (owner's screenshot, 2026-
   // 11-25: hidden behind the hilltop, already hunted).
-  private bool HasLineOfSight(RiderWalker a, RiderWalker b)
+  private static bool HasLineOfSight(RiderWalker a, RiderWalker b)
   {
     var pa = a.RootPos + Vector3.Up * LosChestHeight;
     var pb = b.RootPos + Vector3.Up * LosChestHeight;
@@ -122,34 +122,30 @@ public partial class Titans
   // at point blank (owner, 2026-11-22). Re-pick any other
   // fitted cannon on a living part; only a rider with no live
   // cannon mount at all is truly disarmed.
-  private bool PickBallistic(RiderSpec spec, LoadoutState load, RiderParts parts, out PartId? slot, out WeaponDef def)
+  private static bool PickBallistic(RiderSpec spec, LoadoutState load, RiderParts parts, out PartId? slot, out WeaponDef def)
   {
     slot = null; def = null;
-    for (int n = 0; ; n++)
+    int n = 0;
+    while (SlotOf(spec, WeaponSlotType.Ballistic, n) is { } s)
     {
-      var s = SlotOf(spec, WeaponSlotType.Ballistic, n);
-      if (s == null)
-      {
-        break;
-      }
-
-      var id = load.WeaponIn(s.Value);
+      var id = load.WeaponIn(s);
       var w = id == null ? null : WeaponCatalog.ById(id.Value);
-      if (w != null && parts.Alive(s.Value)) { slot = s; def = w; return true; }
+      if (w != null && parts.Alive(s)) { slot = s; def = w; return true; }
+      n++;
     }
     return false;
   }
 
-  private bool EnsureBallistic(Ally a)
+  private static bool EnsureBallistic(Ally a)
   {
-    if (this.PickBallistic(a.Spec, a.Loadout, a.Parts, out var s, out var w)) { a.BallisticSlot = s; a.DefBallistic = w; return true; }
+    if (PickBallistic(a.Spec, a.Loadout, a.Parts, out var s, out var w)) { a.BallisticSlot = s; a.DefBallistic = w; return true; }
     a.DefBallistic = null;
     return false;
   }
 
-  private bool EnsureBallistic(Foe f)
+  private static bool EnsureBallistic(Foe f)
   {
-    if (this.PickBallistic(f.Spec, f.Loadout, f.Parts, out var s, out var w)) { f.BallisticSlot = s; f.DefBallistic = w; return true; }
+    if (PickBallistic(f.Spec, f.Loadout, f.Parts, out var s, out var w)) { f.BallisticSlot = s; f.DefBallistic = w; return true; }
     f.DefBallistic = null;
     return false;
   }
@@ -187,7 +183,7 @@ public partial class Titans
     }
 
     w.SetDrive(yaw, spd);
-    this.TrackTorso(w, parts, yaw, yawTo, delta);
+    TrackTorso(w, parts, yaw, yawTo, delta);
     w.TorsoPitch = 0f;
   }
 
@@ -292,15 +288,15 @@ public partial class Titans
         return;
       }
       this._foe0TargetW = this.NearestTeamWalker(this._enemy.RootPos) ?? this._player;
-      this.UpdateFoeMovement(this._enemy, this._partsEnemy,
-          this.PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(this._foe0TargetW.RootPos)),
+      UpdateFoeMovement(this._enemy, this._partsEnemy,
+          PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(this._foe0TargetW.RootPos)),
                 ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, this._foe0TargetW, delta);
       return;
     }
     var (target, _, _) = this.PickTarget(this._enemy, this._foe0TargetW, ref this._foe0ThinkT, delta);
     this._foe0TargetW = target;
-    float pace0 = target != null ? this.PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
-    this.UpdateFoeMovement(this._enemy, this._partsEnemy, pace0,
+    float pace0 = target != null ? PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
+    UpdateFoeMovement(this._enemy, this._partsEnemy, pace0,
             ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, target, delta);
   }
 
@@ -317,16 +313,16 @@ public partial class Titans
         return;
       }
       this._foeTargetW = this.NearestTeamWalker(this._foe.Walker.RootPos) ?? this._player;
-      this.UpdateFoeMovement(this._foe.Walker, this._foe.Parts,
-                this.PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(this._foeTargetW.RootPos)),
+      UpdateFoeMovement(this._foe.Walker, this._foe.Parts,
+                PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(this._foeTargetW.RootPos)),
                 ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, this._foeTargetW, delta);
       return;
     }
     var (target, _, _) = this.PickTarget(this._foe.Walker, this._foeTargetW, ref this._foe.ThinkT, delta);
     this._foeTargetW = target;
-    float pace = target != null ? this.PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(target.RootPos))
+    float pace = target != null ? PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(target.RootPos))
         : Mathf.Min(this._foe.Spec.MaxSpeed, EnemyMaxSpeed);
-    this.UpdateFoeMovement(this._foe.Walker, this._foe.Parts, pace,
+    UpdateFoeMovement(this._foe.Walker, this._foe.Parts, pace,
             ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, target, delta);
   }
 
@@ -339,7 +335,7 @@ public partial class Titans
   // once it is gone). A downed foe has a leg gone, so it limps -
   // the walker's SpeedFactor throttles its drive - and keeps
   // playing.
-  private void UpdateFoeMovement(RiderWalker w, RiderParts parts, float pace,
+  private static void UpdateFoeMovement(RiderWalker w, RiderParts parts, float pace,
       ref float yaw, ref float orbitDir, ref float orbitTimer,
       RiderWalker target, float delta)
   {
@@ -367,14 +363,14 @@ public partial class Titans
     float maxTurn = NpcTurnRate * delta;
     yaw += Mathf.Clamp(dy, -maxTurn, maxTurn);
     w.SetDrive(yaw, spd);
-    this.TrackTorso(w, parts, yaw, yawTo, delta);
+    TrackTorso(w, parts, yaw, yawTo, delta);
     w.TorsoPitch = 0f;
   }
 
   // Torso tracking: snaps to the target bearing while the head
   // (sensor suite) lives; head destroyed, the twist closes at
   // 0.6 rad/s - a visible, measurable lag.
-  private void TrackTorso(RiderWalker w, RiderParts parts, float yaw, float yawTo, float dt)
+  private static void TrackTorso(RiderWalker w, RiderParts parts, float yaw, float yawTo, float dt)
   {
     float desiredTwist = RiderWalker.WrapAngle(yawTo - yaw);
     if (parts.Alive(PartId.Head))
@@ -393,9 +389,9 @@ public partial class Titans
   // Legacy entry for the break suite, which drives foe 0's
   // tracking directly to measure the head-loss lag.
   private void TrackEnemyTorso(float dt, float yawTo) =>
-      this.TrackTorso(this._enemy, this._partsEnemy, this._enemyYaw, yawTo, dt);
+      TrackTorso(this._enemy, this._partsEnemy, this._enemyYaw, yawTo, dt);
 
-  private void UpdateEnemyGunnery(float dt)
+  private void UpdateEnemyGunnery()
   {
     if (this._enemyDead)
     {
@@ -443,7 +439,7 @@ public partial class Titans
             });
   }
 
-  private void UpdateFoeGunnery(float dt)
+  private void UpdateFoeGunnery()
   {
     if (this._foe.Dead || this._foe.Cd > 0f)
     {
@@ -455,7 +451,7 @@ public partial class Titans
       return;
     }
 
-    if (!this.EnsureBallistic(this._foe))
+    if (!EnsureBallistic(this._foe))
     {
       return;
     }
@@ -499,7 +495,7 @@ public partial class Titans
       return; // the mount is gone with its part
     }
 
-    var muzzle = this.MuzzleFor(w, slot ?? PartId.ArmR);
+    var muzzle = MuzzleFor(w, slot ?? PartId.ArmR);
     var tp = target.RootPos + Vector3.Up * GunneryAimHeight;
     float dist = muzzle.DistanceTo(tp);
     if (dist > NpcGunneryRange)

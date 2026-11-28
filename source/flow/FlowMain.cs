@@ -425,7 +425,7 @@ public partial class FlowMain : Node3D
     }
 
     FromFlow = true;
-    this.EnterLabScene();
+    _ = this.EnterLabScene();
   }
 
   // The duel scene takes seconds to build (terrain, textures,
@@ -433,7 +433,7 @@ public partial class FlowMain : Node3D
   // overlay, let it paint, then load the scene on a thread and
   // swap when it is ready - the overlay's last frame stays up
   // through the brief instantiation hitch.
-  private async void EnterLabScene()
+  private async System.Threading.Tasks.Task EnterLabScene()
   {
     if (this._loading)
     {

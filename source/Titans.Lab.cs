@@ -614,7 +614,7 @@ public partial class Titans
   // screen (owner, 2026-11-15); this stays as the roster
   // operation the deploy test drives to prove lab-era
   // roster changes still take the field at deploy.
-  private void AddStoryMember()
+  private static void AddStoryMember()
   {
     if (TeamRoster.Story.Count >= StoryRosterMaxMembers)
     {

@@ -131,7 +131,7 @@ public partial class Titans
     // Panel header in the owner's example style: a line-icon
     // badge, the panel name in pale caps, and a hairline in
     // the panel's accent under it.
-    HBoxContainer PanelHeader(string t, IconKind icon, Color accent)
+    static HBoxContainer PanelHeader(string t, IconKind icon, Color accent)
     {
       var h = new HBoxContainer();
       h.AddThemeConstantOverride("separation", PanelHeaderSeparation);
@@ -146,7 +146,7 @@ public partial class Titans
       }
       return h;
     }
-    Control PanelDivider(Color accent)
+    static Control PanelDivider(Color accent)
     {
       // Extra air above and below the hairline (owner,
       // 2026-11-22): the title row and the body should
@@ -620,7 +620,6 @@ public partial class Titans
           this.DrawLine(c + new Vector2(CheckGlyphLeftX, CheckGlyphLeftY), c + new Vector2(CheckGlyphMidX, CheckGlyphMidY), col, CheckGlyphLineWidth, true);
           this.DrawLine(c + new Vector2(CheckGlyphMidX, CheckGlyphMidY), c + new Vector2(GlyphHalfWidth, -CheckTipRise), col, CheckGlyphLineWidth, true);
           break;
-        case IconKind.Target:
         default: // target: inner ring, dot, four ticks
           this.DrawArc(c, TargetGlyphRingRadius, 0, Mathf.Tau, 20, col, GlyphLineWidth, true);
           this.DrawCircle(c, TargetGlyphDotRadius, col);
@@ -796,7 +795,7 @@ public partial class Titans
       // Lifted to a slate that reads against both.
       var bg = dark ? ButtonDarkFace : ButtonLightFace;
       var fg = dark ? Colors.White : ButtonDarkText;
-      StyleBoxFlat S(Color c) => new() { BgColor = c };
+      static StyleBoxFlat S(Color c) => new() { BgColor = c };
       b.AddThemeStyleboxOverride("normal", S(bg));
       b.AddThemeStyleboxOverride("hover", S(dark ? ButtonDarkHover : Colors.White));
       b.AddThemeStyleboxOverride("pressed", S(dark ? ButtonDarkPressed : ButtonLightPressed));
@@ -975,7 +974,7 @@ public partial class Titans
         if (m.Dead) { state = "Destroyed"; }
         else if (m.Leader) { state = $"Leader · HP {pct}"; }
         var b = new Button { CustomMinimumSize = new Vector2(0, RowHeight) };
-        StyleBoxFlat S(Color bgc, Color bdc)
+        static StyleBoxFlat S(Color bgc, Color bdc)
         {
           var sb = new StyleBoxFlat { BgColor = bgc, BorderColor = bdc };
           sb.SetBorderWidthAll(PopupBorderWidth);

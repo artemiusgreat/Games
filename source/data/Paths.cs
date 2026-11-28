@@ -9,6 +9,8 @@ public static class Paths
 {
   // Scenes
   public const string FlowScene = "res://flow/Flow.tscn";
+  public const string StoryProgressSave = "user://story_progress.cfg";
+  public const string StoryCompletedSave = "user://story_completed.cfg";
   public const string DuelScene = "res://Duel.tscn";
 
   // Fonts

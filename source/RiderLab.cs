@@ -518,7 +518,7 @@ public partial class RiderLab : Control
 
           center /= this._live.Count;
         }
-        foreach (var (id, panel) in this._panels)
+        foreach (var (id, _) in this._panels)
         {
           if (this._live.TryGetValue(id, out var an0))
           {
@@ -652,7 +652,8 @@ public partial class RiderLab : Control
           var group = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
           foreach (var (pid, p) in placed)
           {
-            int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : (p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1);
+            int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;
+            int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
             if (panelSide == side)
             {
               group.Add((pid, p));
@@ -699,7 +700,7 @@ public partial class RiderLab : Control
         // disturbing the stacks when nothing collides.
         {
           var livePanels = new System.Collections.Generic.List<Control>();
-          foreach (var (pid, p) in placed)
+          foreach (var (_, p) in placed)
           {
             livePanels.Add(p);
           }

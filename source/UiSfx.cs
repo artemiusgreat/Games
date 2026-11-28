@@ -39,16 +39,21 @@ public partial class UiSfx : Node
       sfx._pool[i] = p;
     }
     _current = sfx;
-    root.GetTree().NodeAdded += sfx.OnNodeAdded;
+    root.GetTree().NodeAdded += OnNodeAdded;
     sfx.WireDeep(root);
+  }
+
+  private static void ReleaseCurrent(UiSfx s)
+  {
+    if (_current == s)
+    {
+      _current = null;
+    }
   }
 
   public override void _ExitTree()
   {
-    if (_current == this)
-    {
-      _current = null;
-    }
+    ReleaseCurrent(this);
   }
 
   public static void Play()
@@ -64,11 +69,11 @@ public partial class UiSfx : Node
     p.Play();
   }
 
-  private void OnNodeAdded(Node node)
+  private static void OnNodeAdded(Node node)
   {
     if (node is BaseButton b)
     {
-      this.Wire(b);
+      Wire(b);
     }
   }
 
@@ -76,7 +81,7 @@ public partial class UiSfx : Node
   {
     if (node is BaseButton b)
     {
-      this.Wire(b);
+      Wire(b);
     }
 
     foreach (var child in node.GetChildren())
@@ -85,7 +90,7 @@ public partial class UiSfx : Node
     }
   }
 
-  private void Wire(BaseButton b)
+  private static void Wire(BaseButton b)
   {
     if (b.HasMeta("uisfx"))
     {

@@ -15,22 +15,22 @@ public partial class Titans
   // Muzzle hardpoints: forearm weapons sit on the elbow bones
   // (the Hand_* parts are bound there), pushed forward along
   // the torso facing so the shot clears the arm.
-  private Vector3 ElbowMuzzle(RiderWalker w, bool left)
+  private static Vector3 ElbowMuzzle(RiderWalker w, bool left)
   {
     var bone = w.BoneWorldPos(left ? Bones.ElbowL : Bones.ElbowR);
     return bone + RiderWalker.HeadingVec(w.TorsoYawWorld) * ElbowMuzzleForward;
   }
 
-  private Vector3 PlayerMuzzle(bool left) => this.ElbowMuzzle(this._player, left);
+  private Vector3 PlayerMuzzle(bool left) => ElbowMuzzle(this._player, left);
 
   // Where a fitted weapon fires from, by hardpoint: the waist
   // gun slot shoots from the waist gun, a chest mount from the
   // upper torso, arm slots from their elbows.
-  private Vector3 MuzzleFor(RiderWalker w, PartId slot)
+  private static Vector3 MuzzleFor(RiderWalker w, PartId slot)
   {
     if (slot == PartId.Gun)
     {
-      return this.TorsoGunMuzzle(w);
+      return TorsoGunMuzzle(w);
     }
 
     if (slot == PartId.Torso)
@@ -38,14 +38,14 @@ public partial class Titans
       var t = w.BoneWorldPos(Bones.Torso);
       return t + Vector3.Up * TorsoMuzzleUp + RiderWalker.HeadingVec(w.TorsoYawWorld) * TorsoMuzzleForward;
     }
-    return this.ElbowMuzzle(w, slot != PartId.ArmR);
+    return ElbowMuzzle(w, slot != PartId.ArmR);
   }
 
   // Torso gun (the Hector's waist gun): torso bone origin plus a
   // right/up/forward offset in the torso frame. Used by whichever
   // seat pilots an Hector - its shells leave from the waist gun,
   // not the fist.
-  private Vector3 TorsoGunMuzzle(RiderWalker w)
+  private static Vector3 TorsoGunMuzzle(RiderWalker w)
   {
     var torso = w.BoneWorldPos(Bones.Torso);
     var fwd = RiderWalker.HeadingVec(w.TorsoYawWorld);
@@ -53,7 +53,7 @@ public partial class Titans
     return torso + right * GunMuzzleRight + fwd * GunMuzzleForward + Vector3.Up * GunMuzzleUp;
   }
 
-  private Vector3 EnemyMuzzle() => this.MuzzleFor(this._enemy, this._enemyBallisticSlot ?? PartId.ArmR);
+  private Vector3 EnemyMuzzle() => MuzzleFor(this._enemy, this._enemyBallisticSlot ?? PartId.ArmR);
 
   // Beam glow pass: the soft halo beam is this many times
   // wider than the core beam (owner, 2026-11-25: named
@@ -282,7 +282,7 @@ public partial class Titans
     bool anyHit = false;
     for (int i = 0; i < fired.Count; i++)
     {
-      var mz = this.MuzzleForSlot(fired[i].Slot, false);
+      var mz = this.MuzzleForSlot(fired[i].Slot);
       bool ppc = fired[i].Def.Beam == BeamKind.Ppc;
       var toAim = aimPoint - mz;
       var dir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
@@ -336,19 +336,19 @@ public partial class Titans
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       if (hit.Target == Roles.Enemy)
       {
-        this.ApplyDamage(this._enemy, fired[i].Def.Damage, hit, Roles.Player, fired[i].Def.Weight, HitKinds.Laser);
+        this.ApplyDamage(this._enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
       }
       else if (hit.Target == Roles.Foe && this._foe != null)
       {
-        this.ApplyDamage(this._foe.Walker, fired[i].Def.Damage, hit, Roles.Player, fired[i].Def.Weight, HitKinds.Laser);
+        this.ApplyDamage(this._foe.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
       }
       else if (this.AllyByRole(hit.Target) is { } la)
       {
-        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, fired[i].Def.Weight, HitKinds.Laser);
+        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
       }
       else if (hit.Target == Roles.Prop)
       {
-        this.DamageProp(hit.Point, fired[i].Def.Damage, LaserHitThickness); // laser attribution reaches as far as its hit thickness
+        this.DamageProp(hit.Point, LaserHitThickness); // laser attribution reaches as far as its hit thickness
       }
     }
     if (!anyHit)
@@ -365,7 +365,6 @@ public partial class Titans
   // line - the owner's screenshot. Capping the solution range
   // keeps every weapon's launch angle proportional to where the
   // pointer actually is. Real duel ranges are 15-60u: unaffected.
-  private const float ConvergeMax = 75f;
 
   private void FireAutocannon(Vector3 aimPoint)
   {
@@ -398,7 +397,7 @@ public partial class Titans
     // parallax. (Rockets were the mortar case - LaunchRocket.)
     foreach (var (slot, def) in fired)
     {
-      var muzzle = this.MuzzleForSlot(slot, true);
+      var muzzle = this.MuzzleForSlot(slot);
       var toAim = aimPoint - muzzle;
       // Converge on the aim point when the crosshair has
       // one within reach. When it rests beyond the cast
@@ -760,7 +759,7 @@ public partial class Titans
     else { direct = this.AllyByRole(hit.Target)?.Walker; }
     if (direct != null)
     {
-      this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, p.WeaponWeight, HitKinds.Rocket);
+      this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, HitKinds.Rocket);
     }
 
     var roster = new System.Collections.Generic.List<(RiderWalker, string)> { (this._player, Roles.Player), (this._enemy, Roles.Enemy) };
@@ -787,7 +786,7 @@ public partial class Titans
         var splashHit = hit;
         splashHit.Target = id;
         splashHit.Zone = HitZone.Splash;
-        this.ApplyDamage(w, p.Damage * (1f - d / p.SplashRadius), splashHit, p.OwnerId, p.WeaponWeight, HitKinds.Rocket);
+        this.ApplyDamage(w, p.Damage * (1f - d / p.SplashRadius), splashHit, p.OwnerId, HitKinds.Rocket);
       }
     }
   }
@@ -804,7 +803,7 @@ public partial class Titans
       OwnerId = owner,
       WeaponWeight = weaponWeight
     };
-    var vis = rocket ? WeaponFx.MakeRocket() : (Node3D)WeaponFx.MakeTracer();
+    var vis = rocket ? WeaponFx.MakeRocket() : WeaponFx.MakeTracer();
     vis.Scale = Vector3.One * ProjectileScale; // owner: projectiles slightly larger, one scale for both kinds (2026-11-25)
     p.AddChild(vis);
     this.AddChild(p);
@@ -842,7 +841,7 @@ public partial class Titans
       this.ExplodeSplash(hit, p);
       if (hit.Target == Roles.Prop)
       {
-        this.DamageProp(hit.Point, p.Damage);
+        this.DamageProp(hit.Point);
       }
 
       return;
@@ -855,29 +854,29 @@ public partial class Titans
     this.SpawnImpactLight(hit.Point, CannonLightColor, CannonImpactLightEnergy, CannonImpactLightRange, CannonImpactLightLife);
     if (hit.Target == Roles.Prop)
     {
-      this.DamageProp(hit.Point, p.Damage);
+      this.DamageProp(hit.Point);
     }
 
     string kind = p.WeaponWeight >= HeavyKindWeight ? HitKinds.Cannon : HitKinds.Mg;
     if (hit.Target == Roles.Player)
     {
-      this.ApplyDamage(this._player, p.Damage, hit, p.OwnerId, p.WeaponWeight, kind);
+      this.ApplyDamage(this._player, p.Damage, hit, p.OwnerId, kind);
     }
     else if (hit.Target == Roles.Enemy)
     {
-      this.ApplyDamage(this._enemy, p.Damage, hit, p.OwnerId, p.WeaponWeight, kind);
+      this.ApplyDamage(this._enemy, p.Damage, hit, p.OwnerId, kind);
     }
     else if (hit.Target == Roles.Foe && this._foe != null)
     {
-      this.ApplyDamage(this._foe.Walker, p.Damage, hit, p.OwnerId, p.WeaponWeight, kind);
+      this.ApplyDamage(this._foe.Walker, p.Damage, hit, p.OwnerId, kind);
     }
     else if (this.AllyByRole(hit.Target) is { } pa)
     {
-      this.ApplyDamage(pa.Walker, p.Damage, hit, p.OwnerId, p.WeaponWeight, kind);
+      this.ApplyDamage(pa.Walker, p.Damage, hit, p.OwnerId, kind);
     }
   }
 
-  private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, float weaponWeight = 0f, string kind = "")
+  private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, string kind = "")
   {
     bool isPlayer = target == this._player;
     bool isFoe = this._foe != null && target == this._foe.Walker;
@@ -981,7 +980,7 @@ public partial class Titans
       }
     }
     this.OnDamaged(target, dmg, hit.Point, source, kind);
-    if (hp <= 0f) { this.Die(target); return; }
+    if (hp <= 0f) { this.Die(target); }
     // Knockdown (owner's rule, current): weapon impacts NEVER topple
     // a rider, however heavy. A rider falls only when it loses a leg
     // (see SyncLegConsequences), and then it stays down.
@@ -1001,7 +1000,6 @@ public partial class Titans
 
     this.SpawnFlash(center, BreakFlashColor, BreakFlashSize, BreakFlashLife);
     this.SpawnFlash(center, BreakFlashHotColor, BreakHotFlashSize, BreakHotFlashLife);
-    var part = parts.GetPart(partId);
     this.ApplyPartConsequences(parts, partId);
   }
 
@@ -1029,18 +1027,6 @@ public partial class Titans
     }
   }
 
-  private bool AnyGunAlive(System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> guns)
-  {
-    foreach (var g in guns)
-    {
-      if (this._partsPlayer.Alive(g.Slot))
-      {
-        return true;
-      }
-    }
-
-    return false;
-  }
 
   private bool WeaponAlive(int sel)
   {
@@ -1143,7 +1129,7 @@ public partial class Titans
     }
   }
 
-  private Vector3 MuzzleForSlot(PartId slot, bool ballistic) => this.MuzzleFor(this._player, slot);
+  private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this._player, slot);
 
   // When the selected weapon is destroyed, fall to the next live one.
   private void AutoSwitchWeapon()

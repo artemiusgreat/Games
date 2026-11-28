@@ -149,8 +149,8 @@ public partial class MissionScreen : Control
   private const float PatronBodyHeightOffset = 0.78f; // body centre over the holder origin
   private const float PatronHeadHeightOffset = 1.68f;
 
-  private PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
-  private MissionDef Mission => this.Planet.Missions[FlowMain.MissionIndex];
+  private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
+  private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];
 
   public override void _Ready()
   {
@@ -177,7 +177,7 @@ public partial class MissionScreen : Control
     menu.AddChild(back);
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
     var signed = WorldConfig.SelectedMission;
-    if (signed != null && signed.Planet == this.Planet)
+    if (signed != null && signed.Planet == Planet)
     {
       var toLab = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
       toLab.Pressed += () => this.Flow.GoStoryTeam();
@@ -231,12 +231,12 @@ public partial class MissionScreen : Control
     mid.AddChild(barPanel);
     this.BuildDiorama(barPanel);
 
-    this.ClampToUnlocked();
+    ClampToUnlocked();
     this.Refresh();
     this.CallDeferred("Refresh");
   }
 
-  private void ClampToUnlocked()
+  private static void ClampToUnlocked()
   {
     if (!StoryProgress.IsUnlocked(FlowMain.PlanetIndex, FlowMain.MissionIndex))
     {
@@ -278,7 +278,7 @@ public partial class MissionScreen : Control
       return;
     }
     FlowMain.MissionIndex = missionIdx;
-    WorldConfig.SelectedMission = this.Planet.Missions[missionIdx];
+    WorldConfig.SelectedMission = Planet.Missions[missionIdx];
     // The team for the contract is formed on the next
     // screen (owner, 2026-11-15); the lab follows it.
     this.Flow.GoStoryTeam();
@@ -307,15 +307,15 @@ public partial class MissionScreen : Control
       return;
     }
 
-    this.ClampToUnlocked();
-    var m = this.Mission;
+    ClampToUnlocked();
+    var m = Mission;
     this._selName.Text = m.Name;
     this._briefBody.Text =
             $"Mission: {m.Name}\nType: {m.Type}\nTerrain: {m.Biome}\nEmployer: {m.Employer}\n" +
             $"Payment: {m.Payment:N0} credits\nThreat: {FlowUi.ThreatPips(m.Threat)}\n\n" +
             $"{m.Site} - {m.Briefing}";
     var signed = WorldConfig.SelectedMission;
-    this._status.Text = signed != null && signed.Planet == this.Planet
+    this._status.Text = signed != null && signed.Planet == Planet
             ? $"Mission signed: {signed.Name}. Accepting another replaces it."
             : "Click a patron in the bar, or a contract below - Accept signs and deploys.";
 
@@ -326,7 +326,7 @@ public partial class MissionScreen : Control
 
     foreach (int mi in StoryProgress.UnlockedList(FlowMain.PlanetIndex))
     {
-      var mm = this.Planet.Missions[mi];
+      var mm = Planet.Missions[mi];
       int idx = mi;
       var row = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
       row.AddThemeStyleboxOverride("panel", FlowUi.Panel(
@@ -383,7 +383,7 @@ public partial class MissionScreen : Control
       var (label, ring, _) = this._patronUi[s];
       if (s < un.Count)
       {
-        var mm = this.Planet.Missions[un[s]];
+        var mm = Planet.Missions[un[s]];
         bool sel = un[s] == FlowMain.MissionIndex;
         label.Text = mm.Patron;
         label.Modulate = sel ? FlowUi.Gold : FlowUi.Ink;
@@ -445,7 +445,7 @@ public partial class MissionScreen : Control
 
     var root = new Node3D();
     sv.AddChild(root);
-    StandardMaterial3D Mat(Color c, float rough = DioramaDefaultRoughness, float emis = 0f) => new StandardMaterial3D
+    static StandardMaterial3D Mat(Color c, float rough = DioramaDefaultRoughness, float emis = 0f) => new StandardMaterial3D
     {
       AlbedoColor = c,
       Roughness = rough,
@@ -453,7 +453,7 @@ public partial class MissionScreen : Control
       Emission = c,
       EmissionEnergyMultiplier = emis
     };
-    MeshInstance3D Box(Vector3 pos, Vector3 size, Material m)
+    void Box(Vector3 pos, Vector3 size, Material m)
     {
       var mi = new MeshInstance3D
       {
@@ -461,7 +461,7 @@ public partial class MissionScreen : Control
         MaterialOverride = m,
         Position = pos
       };
-      root.AddChild(mi); return mi;
+      root.AddChild(mi);
     }
     var floorMat = Mat(FloorColor, FloorRoughness);
     var wallMat = Mat(WallColor, WallRoughness);
@@ -535,9 +535,9 @@ public partial class MissionScreen : Control
     };
     var holoMat = new StandardMaterial3D
     {
-      AlbedoTexture = FlowUi.PlanetTexture(this.Planet, HoloTextureSize, HoloTextureSeed),
+      AlbedoTexture = FlowUi.PlanetTexture(Planet, HoloTextureSize, HoloTextureSeed),
       EmissionEnabled = true,
-      EmissionTexture = FlowUi.PlanetTexture(this.Planet, HoloTextureSize, HoloTextureSeed),
+      EmissionTexture = FlowUi.PlanetTexture(Planet, HoloTextureSize, HoloTextureSeed),
       Emission = HoloEmissionColor,
       EmissionEnergyMultiplier = HoloEmissionEnergy,
       ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded

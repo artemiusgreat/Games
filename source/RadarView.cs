@@ -132,7 +132,7 @@ public partial class RadarView : Control
     }
 
     float span = Mathf.Max(hi - lo, 1f);
-    float cellW = Main.TerrainSize / N;
+    float cellW = Main.TerrainSize / (float)N;
     var light = new Vector3(-0.55f, 0.75f, -0.35f).Normalized();
     var img = Image.CreateEmpty(N, N, false, Image.Format.Rgb8);
     var deep = HeightDeepColor;

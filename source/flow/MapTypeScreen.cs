@@ -84,9 +84,8 @@ public partial class MapTypeScreen : Control
   private static readonly Color BarFeaturedBorder = new(0.98f, 0.82f, 0.42f, 1f);
   private static readonly Color BarFeaturedText = new(0.09f, 0.07f, 0.02f);
 
-  private static FontFile _cinzelBold, _cinzel, _sans, _sansSemi;
+  private static FontFile _cinzelBold, _sans, _sansSemi;
   private static FontFile CinzelBold => _cinzelBold ??= GD.Load<FontFile>(Paths.CinzelBold);
-  private static FontFile Cinzel => _cinzel ??= GD.Load<FontFile>(Paths.CinzelRegular);
   private static FontFile Sans => _sans ??= GD.Load<FontFile>(Paths.OpenSansRegular);
   private static FontFile SansSemi => _sansSemi ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
 

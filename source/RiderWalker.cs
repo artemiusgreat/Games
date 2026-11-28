@@ -234,17 +234,20 @@ public partial class RiderWalker : Node3D
     get
     {
       float s = float.MinValue;
+      bool anyPlanted = false;
       if (this._legL.Planted)
       {
         s = Mathf.Max(s, this._legL.SoleTarget.Y);
+        anyPlanted = true;
       }
 
       if (this._legR.Planted)
       {
         s = Mathf.Max(s, this._legR.SoleTarget.Y);
+        anyPlanted = true;
       }
 
-      if (s == float.MinValue)
+      if (!anyPlanted)
       {
         s = this._rootPos.Y - AirborneSoleDrop;
       }
@@ -261,7 +264,7 @@ public partial class RiderWalker : Node3D
   // Foot ground: the terrain (owner, 2026-11-27: roofs and
   // decks are gone with the buildings - nothing else is
   // walkable).
-  private float GroundHere(float x, float z) => Main.HeightAt(x, z);
+  private static float GroundHere(float x, float z) => Main.HeightAt(x, z);
   public float LegsYaw => this._legsYaw;
   public float CollisionRadius => this._cfg.CollisionRadius;
   public float Height => this._cfg.TargetHeight;
@@ -273,13 +276,9 @@ public partial class RiderWalker : Node3D
   public Basis LastPlantBasis { get; set; } = Basis.Identity;
   public float MaxSlide => this._maxSlide;
 
-  private float _torsoTwist;
   private float _torsoPitch;
-  public float TorsoTwist
-  {
-    get => this._torsoTwist;
-    set => this._torsoTwist = value; // unclamped (owner, 2026-10-29): full 360° torso rotation
-  }
+  // Unclamped (owner, 2026-10-29): full 360° torso rotation.
+  public float TorsoTwist { get; set; }
   public float TorsoPitch
   {
     get => this._torsoPitch;
@@ -292,7 +291,7 @@ public partial class RiderWalker : Node3D
   // wider range (Titans owns the live value; NaN there means
   // "follow TorsoPitch", which is what every harness phase sets).
   public float AimPitchWide { get; set; } = float.NaN;
-  public float TorsoYawWorld => this._legsYaw + this._torsoTwist;
+  public float TorsoYawWorld => this._legsYaw + this.TorsoTwist;
 
   // Combat state set by the owner: a halted walker keeps its last solved
   // pose (feet stay planted) and only the torso droop still animates.
@@ -445,7 +444,7 @@ public partial class RiderWalker : Node3D
     Dbg.Print($"{cfg.Label} skeleton bones={names.Length}: {string.Join(",", names)}");
 
     this._torsoBone = this._skel.FindBone(Bones.Torso);
-    this.InitLegs(spawnPos);
+    this.InitLegs();
     if (this._legL.Hip < 0 || this._legR.Hip < 0) { Dbg.Err($"{cfg.Label} FAIL: leg bones not found"); return; }
 
     this._legsYaw = legsYaw;
@@ -458,7 +457,7 @@ public partial class RiderWalker : Node3D
     Dbg.Print($"{cfg.Label} walker ready at {spawnPos} yaw={legsYaw:F2}");
   }
 
-  private void InitLegs(Vector3 spawnPos)
+  private void InitLegs()
   {
     var holderG = this.GlobalTransform;
     var skelG = this._skel.GlobalTransform;
@@ -582,7 +581,7 @@ public partial class RiderWalker : Node3D
     leg.AnkleAboveSoleW = ankW.Y - groundY;
     var hipLocal = holderG.AffineInverse() * (skelG * leg.Hrest);
     leg.HomeLocal = new Vector2(hipLocal.X, hipLocal.Z);
-    leg.SoleTarget = new Vector3(soleW.X, this.GroundHere(soleW.X, soleW.Z), soleW.Z);
+    leg.SoleTarget = new Vector3(soleW.X, GroundHere(soleW.X, soleW.Z), soleW.Z);
     leg.PlantBasisW = FootBasisAt(leg.SoleTarget, 0f);
     leg.CurBasisW = leg.PlantBasisW;
     leg.SolvedSoleWorld = leg.SoleTarget;
@@ -649,7 +648,7 @@ public partial class RiderWalker : Node3D
       leg.StepT = -1f;
       leg.Planted = true;
       var home = this.HomeSlot(leg, pos);
-      leg.SoleTarget = new Vector3(home.X, this.GroundHere(home.X, home.Z), home.Z);
+      leg.SoleTarget = new Vector3(home.X, GroundHere(home.X, home.Z), home.Z);
       leg.PlantBasisW = FootBasisAt(leg.SoleTarget, legsYaw);
       leg.CurBasisW = leg.PlantBasisW;
       leg.HasPrev = false;
@@ -795,7 +794,7 @@ public partial class RiderWalker : Node3D
     var predRoot = this._rootPos + vel * predT;
     var home = this.HomeSlot(leg, predRoot);
     leg.StepFrom = leg.SoleTarget;
-    leg.StepTo = new Vector3(home.X, this.GroundHere(home.X, home.Z), home.Z);
+    leg.StepTo = new Vector3(home.X, GroundHere(home.X, home.Z), home.Z);
     if (this.FootClamp != null)
     {
       // Clamp the landing point out of obstacles, then
@@ -805,7 +804,7 @@ public partial class RiderWalker : Node3D
       var ct = this.FootClamp(leg.StepTo);
       if (Mathf.Abs(ct.X - leg.StepTo.X) > FootClampEpsilon || Mathf.Abs(ct.Z - leg.StepTo.Z) > FootClampEpsilon)
       {
-        leg.StepTo = new Vector3(ct.X, this.GroundHere(ct.X, ct.Z), ct.Z);
+        leg.StepTo = new Vector3(ct.X, GroundHere(ct.X, ct.Z), ct.Z);
       }
     }
     // Swing endpoints in the FACING frame (owner: leg motion
@@ -1034,7 +1033,7 @@ public partial class RiderWalker : Node3D
           continue;
         }
 
-        float g = this.GroundHere(leg.SoleTarget.X, leg.SoleTarget.Z);
+        float g = GroundHere(leg.SoleTarget.X, leg.SoleTarget.Z);
         float diff = g - leg.SoleTarget.Y;
         if (diff > GroundCarryEpsilon || diff < -GroundCarryEpsilon && diff > -GroundCarryDropMax)
         {
@@ -1093,7 +1092,7 @@ public partial class RiderWalker : Node3D
     // rider climbed to 'outer space' and hovered there
     // until a step re-planted a foot on real ground).
     float yT = this._freezeLegs
-        ? this.GroundHere(this._rootPos.X,
+        ? GroundHere(this._rootPos.X,
           this._rootPos.Z) + 0.5f * (this._legL.AnkleAboveSoleW + this._legR.AnkleAboveSoleW) + this._hipRiseW - this._hipAboveHolderW + this._bob
         : this.DesiredRootY();
     // Knocked down: the hips drop to rest height (body on the ground).
@@ -1201,7 +1200,7 @@ public partial class RiderWalker : Node3D
     // the torso UP (-18/+27 deg working range) and the death
     // droop still slumps it nose-down, up to ~49 deg.
     var f = this._rootBasis.Orthonormalized()
-            * Basis.Identity.Rotated(Vector3.Up, this._torsoTwist)
+            * Basis.Identity.Rotated(Vector3.Up, this.TorsoTwist)
             * Basis.Identity.Rotated(Vector3.Right, Mathf.Clamp(this.Droop - this._torsoPitch, TorsoRenderPitchMin, TorsoRenderPitchMax))
             * Basis.Identity.Rotated(Vector3.Up, Mathf.Pi);
     var basisSk = this._skelGlobal.Basis.Orthonormalized().Transposed() * (f * this._torsoM0);

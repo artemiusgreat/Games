@@ -208,22 +208,22 @@ public sealed class RiderParts
     }
     foreach (var part in this._parts.Values)
     {
-      string line = $"{this._riderId} PART {part.Id}"
-        + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[";
+      var line = new System.Text.StringBuilder($"{this._riderId} PART {part.Id}"
+        + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[");
       foreach (var rec in part.Meshes)
       {
-        line += $"{rec.Mi.Name}:{rec.BoneName} ";
+        line.Append(System.Globalization.CultureInfo.InvariantCulture, $"{rec.Mi.Name}:{rec.BoneName} ");
         part.Volumes.Add(this.MakeVolume(rec));
       }
-      Dbg.Print(line + "]");
+      Dbg.Print(line.ToString() + "]");
     }
-    string centers = $"{this._riderId} PARTCENTERS root={this._walker.RootPos}";
+    var centers = new System.Text.StringBuilder($"{this._riderId} PARTCENTERS root={this._walker.RootPos}");
     foreach (var part in this._parts.Values)
     {
-      centers += $" {part.Id}={this.PartCenterWorld(part.Id)}";
+      centers.Append(System.Globalization.CultureInfo.InvariantCulture, $" {part.Id}={this.PartCenterWorld(part.Id)}");
     }
 
-    Dbg.Print(centers);
+    Dbg.Print(centers.ToString());
 
     if (this.DoubleSidedMaterials)
     {
@@ -703,6 +703,20 @@ public sealed class RiderParts
   private const float ConformDropEpsilon = 0.001f; // re-seat drops at or below this are skipped
   private static StandardMaterial3D _socketMat;
 
+  private static StandardMaterial3D SocketMaterial()
+  {
+    _socketMat ??= new StandardMaterial3D
+    {
+      AlbedoColor = SocketPlateColor,
+      Roughness = SocketPlateRoughness,
+      Metallic = SocketPlateMetallic,
+      // The plate is read at glancing angles from either
+      // side of the wound - never let it cull away.
+      CullMode = BaseMaterial3D.CullModeEnum.Disabled
+    };
+    return _socketMat;
+  }
+
   // Cap the wound a carved pod leaves in the core piece. The cut
   // classifies triangles by centroid, so the core's boundary and
   // the chunk's boundary are two different polylines a triangle
@@ -1007,18 +1021,10 @@ public sealed class RiderParts
         arr[slot] = o;
       }
     }
-    _socketMat ??= new StandardMaterial3D
-    {
-      AlbedoColor = SocketPlateColor,
-      Roughness = SocketPlateRoughness,
-      Metallic = SocketPlateMetallic,
-      // The plate is read at glancing angles from either
-      // side of the wound - never let it cull away.
-      CullMode = BaseMaterial3D.CullModeEnum.Disabled
-    };
+    var socketMat = SocketMaterial();
     int si = coreMesh.GetSurfaceCount();
     coreMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-    coreMesh.SurfaceSetMaterial(si, _socketMat);
+    coreMesh.SurfaceSetMaterial(si, socketMat);
     Dbg.Print($"{this._riderId} SOCKET plug verts={n}");
   }
 
@@ -1427,7 +1433,7 @@ public sealed class RiderParts
     }
   }
 
-  private void UnWreck(Part part)
+  private static void UnWreck(Part part)
   {
     if (!part.Wrecked)
     {
@@ -1458,7 +1464,7 @@ public sealed class RiderParts
 
       if (part.Wrecked)
       {
-        this.UnWreck(part); // debris piece starts clean
+        UnWreck(part); // debris piece starts clean
       }
 
       part.Hp = 0f;
@@ -1586,7 +1592,7 @@ public sealed class RiderParts
         }
         else
         {
-          this.ConformDebrisToSlope(d);
+          ConformDebrisToSlope(d);
           d.Settled = true;
           d.Vel = Vector3.Zero;
           d.AngSpeed = 0f;
@@ -1742,7 +1748,7 @@ public sealed class RiderParts
     {
       if (part.Wrecked)
       {
-        this.UnWreck(part);
+        UnWreck(part);
       }
 
       part.Hp = part.MaxHp;
@@ -1776,7 +1782,7 @@ public sealed class RiderParts
   // terrain normal, then re-seat it: lift out of any corner
   // penetration, drop the lowest corner back onto its own
   // ground. Gentle ground keeps the original rest untouched.
-  private void ConformDebrisToSlope(Debris d)
+  private static void ConformDebrisToSlope(Debris d)
   {
     var box = WorldAabb(d.Node);
     var centre = box.GetCenter();

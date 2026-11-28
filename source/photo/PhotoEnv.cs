@@ -49,8 +49,6 @@ public static class PhotoEnv
   private const float AdjustmentContrastValue = 1.08f, AdjustmentSaturationValue = 1.05f;
   private const float SunShadowOpacity = 0.55f;
   private const float MissionShadowDistance = 900f, ArenaShadowDistance = 520f;
-  private const float WallTileSize = 3.5f, RoofTileSize = 3f;   // UV tiling divisors for the wall/roof sets
-  private const float WallNormalScale = 0.9f, RoofNormalScale = 0.7f;
   private const float PineStandInHeight = 7.6f, IslandTreeHeight = 5.9f;
   private const int BackdropTreeCount = 44;
   private const int HeroClumpCap = 320;

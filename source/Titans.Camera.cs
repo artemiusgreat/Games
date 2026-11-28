@@ -111,11 +111,8 @@ public partial class Titans
     public const string SlopeClose = "slopeClose";
     public const string Stride = "stride";
     public const string Main = "main";
-    public const string Twist = "twist";
-    public const string Prop = "prop";
     public const string Rider = "rider";
     public const string Aim = "aim";
-    public const string Stone = "stone";
     public const string Debris = "debris";
     public const string Boom = "boom";
     public const string FlipMid = "flipmid";
@@ -179,7 +176,7 @@ public partial class Titans
     }
   }
 
-  private async void DoCapture()
+  private async System.Threading.Tasks.Task DoCapture()
   {
     this._capturing = true;
     this._frozen = true;

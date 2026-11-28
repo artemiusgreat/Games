@@ -45,8 +45,8 @@ public partial class Titans
     public Vector3 PrevRoot;
     public Vector3 Vel;
     public float DroopT;
-    public Vector3 SpawnPos;
-    public float SpawnYaw;
+    public Vector3 SpawnPosition;
+    public float SpawnHeading;
     // Ascent guard duty (owner, 2026-11-20): a hostile
     // record (Team 1) that patrols its own site and engages
     // only inside the guard ranges - not a roster member.
@@ -327,8 +327,8 @@ public partial class Titans
       Slot = slot,
       Team = team,
       Yaw = yaw,
-      SpawnPos = pos,
-      SpawnYaw = yaw
+      SpawnPosition = pos,
+      SpawnHeading = yaw
     };
     a.Walker = this.BuildRider(spec, nodeName, pos, yaw);
     a.Parts = new RiderParts(a.Walker, spec.Id);
@@ -569,8 +569,8 @@ public partial class Titans
       PrevRoot = this._player.RootPos,
       Vel = this._playerVel,
       DroopT = this._playerDroopT,
-      SpawnPos = PadPos(Main.SpawnPads[0]),
-      SpawnYaw = SpawnYaw(Main.SpawnPads[0]),
+      SpawnPosition = PadPos(Main.SpawnPads[0]),
+      SpawnHeading = SpawnYaw(Main.SpawnPads[0]),
       BallisticSlot = eb,
       DefBallistic = eb == null ? null : this._loadout.FirstDef(eb.Value)
     };
@@ -636,8 +636,8 @@ public partial class Titans
       a.Walker.SetDarkened(false);
       if (live)
       {
-        a.Walker.Teleport(a.SpawnPos, a.SpawnYaw);
-        a.Yaw = a.SpawnYaw;
+        a.Walker.Teleport(a.SpawnPosition, a.SpawnHeading);
+        a.Yaw = a.SpawnHeading;
         a.Walker.TorsoTwist = 0f;
         a.PrevRoot = a.Walker.RootPos;
         a.Vel = Vector3.Zero;

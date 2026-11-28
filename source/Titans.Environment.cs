@@ -53,14 +53,10 @@ public partial class Titans
   }
   private readonly System.Collections.Generic.List<EnvChunk> _envChunks = new();
   private int _envFxEvents; // destruction-FX firings (harness-visible)
-  private static readonly StandardMaterial3D RubbleMat = new StandardMaterial3D
-  { AlbedoColor = RubbleColor, Roughness = RubbleRoughness };
-  private static readonly StandardMaterial3D SplinterMat = new StandardMaterial3D
-  { AlbedoColor = SplinterColor, Roughness = SplinterRoughness };
-  private static readonly Color RubbleColor = new(0.32f, 0.30f, 0.27f);
-  private const float RubbleRoughness = 0.95f;
   private static readonly Color SplinterColor = new(0.23f, 0.16f, 0.09f);
   private const float SplinterRoughness = 1f;
+  private static readonly StandardMaterial3D SplinterMat = new StandardMaterial3D
+  { AlbedoColor = SplinterColor, Roughness = SplinterRoughness };
   // Environment chunk spawn recipe and physics (the
   // destruction debris of trees and buildings).
   private const float ChunkSquashMin = 0.5f, ChunkSquashMax = 0.9f;   // chunk height as a fraction of its size
@@ -76,7 +72,6 @@ public partial class Titans
   private const float ChunkBounceMinSpeed = 1.6f;
   private const float ChunkRestitution = 0.22f;
   private const float ChunkBounceFriction = 0.55f, ChunkBounceAngDamp = 0.45f;
-  private const float PropClearanceMargin = 2.0f; // placement keeps this much extra room around a prop
   private const float PitRiseMax = 4f;            // ground climbing more than this around a plot reads as a bowl
   private const float PitDropMax = 9f;            // ...and ground falling more than this reads as a cliff edge
                                                   // Procedural tree materials.
@@ -89,8 +84,6 @@ public partial class Titans
   private const float CrownRoughness = 0.9f;
   // Building factory materials: glass panes, detail
   // trim, plain walls/roofs and signs.
-  private const float WallRoughness = 0.92f;
-  private const float CityLitRatio = 0.34f, TownLitRatio = 0.16f; // lit-pane share by biome
 
   private void SpawnChunks(Vector3 center, int count, float sizeMin, float sizeMax,
       Material mat, float upMin, float upMax, float life = -1f)
@@ -295,7 +288,7 @@ public partial class Titans
         }
 
         float sc = ScatterTreeScaleBase + (float)rng.NextDouble() * ScatterTreeScaleRange;
-        if (!this.ScatterFree(p, TreeRadiusFactor * sc + ScatterTreeClearance))
+        if (!ScatterFree(p, TreeRadiusFactor * sc + ScatterTreeClearance))
         {
           continue;
         }
@@ -372,7 +365,6 @@ public partial class Titans
   // 2026-11-25: named constants for the bare values).
   private const float TrunkHeightLow = 3f;    // most varieties
   private const float TrunkHeightTall = 3.5f; // variety 1 (the pair is a range: round the range, not each number - owner)
-  private const float CollapseLightIntensity = 3f;
 
   // Scatter and city conventions shared by the mission
   // and arena passes (Stage B naming pass, 2026-11-27:
@@ -386,11 +378,6 @@ public partial class Titans
   private const float ScatterTreeScaleRange = 0.75f;
   private const float ScatterTreeGradeMax = 0.5f;
   private const float ScatterTreeHeightMax = 12.5f;
-  private const float CityGradeMax = 0.4f;
-  private const float BuildingSink = 2.4f;
-  private const float BuildingFloorStep = 2.9f;
-  private const float StepUpClearance = 1.5f;
-  private const float SlopeTopTolerance = 2.5f;
   private const float PineTotalHeight = 7.6f;
   private static readonly Color NightHazeColor = new(0.10f, 0.14f, 0.24f);
 
@@ -398,13 +385,13 @@ public partial class Titans
   // (naming pass, 2026-11-27: names only - every value is
   // EXACTLY what the bare literal was).
   private const float TerrainChunkStreamRadius = 1150f; // streamed unload distance for Ascent terrain chunks
-  private const float DesertTreeMul = 0.15f, DesertRockMul = 1.8f;   // biome scatter multipliers
+  private const float DesertTreeMul = 0.15f;   // biome scatter multipliers
   private const float CityTreeMul = 0.30f;
   private const float ForestTreeMul = 0.61f;
   private const float ScatterTreeMinRadius = 42f;  // mission scatter keeps this far from a zone centre
   private const float TreeRadiusFactor = 0.7f;     // trunk/hit radius as a fraction of tree scale
   private const float ScatterTreeClearance = 0.6f; // extra clear radius demanded around a scattered tree
-  private const int ScatterTreeBaseCount = 33, ScatterRockBaseCount = 25; // arena scatter counts before biome multipliers
+  private const int ScatterTreeBaseCount = 33; // arena scatter counts before biome multipliers
   private const float ScatterArenaTreeRadiusBase = 12f, ScatterArenaTreeRadiusRange = 68f;
   private const float TreeSeedWeightX = 131.7f, TreeSeedWeightZ = 57.3f, TreeSeedOffset = 9001f; // per-tree rng seed hash
   private const float PhotoTreeHeight = 5.9f;      // scanned-tree total height (non-pine varieties)
@@ -581,7 +568,7 @@ public partial class Titans
   // scanned hero clumps are ~0.1u fragments and stay as the
   // photo scene's only grass.
 
-  private bool ScatterFree(Vector2 p, float clearR)
+  private static bool ScatterFree(Vector2 p, float clearR)
   {
     // The lanes and pads (maps/Arena.cs) are TOURNAMENT test
     // choreography around the arena origin. In Mission mode
@@ -678,7 +665,7 @@ public partial class Titans
       float rad = ScatterArenaTreeRadiusBase + ScatterArenaTreeRadiusRange * Mathf.Sqrt((float)rng.NextDouble());
       var p = new Vector2(Mathf.Cos(ang) * rad, Mathf.Sin(ang) * rad);
       float sc = ScatterTreeScaleBase + (float)rng.NextDouble() * ScatterTreeScaleRange;
-      if (!this.ScatterFree(p, TreeRadiusFactor * sc + ScatterTreeClearance))
+      if (!ScatterFree(p, TreeRadiusFactor * sc + ScatterTreeClearance))
       {
         continue;
       }
@@ -756,7 +743,7 @@ public partial class Titans
     // each other, under the same universal separation.
     foreach (var w in this._fieldRiders)
     {
-      this.ResolveOne(w);
+      ResolveOne(w);
     }
 
     for (int i = 0; i < this._fieldRiders.Count; i++)
@@ -930,9 +917,8 @@ public partial class Titans
   // is the foot's
   // own clearance, much smaller than the body's: the
   // foot plants right at the wall base.
-  private const float FootPad = 0.5f;
 
-  private void ResolveOne(RiderWalker w)
+  private static void ResolveOne(RiderWalker w)
   {
     // Movement collision is the world bound alone (owner,
     // 2026-11-27: trees are stomped, never walls, and the
@@ -980,7 +966,7 @@ public partial class Titans
     return best;
   }
 
-  private void DamageProp(Vector3 point, float dmg, float extraReach = 0f)
+  private void DamageProp(Vector3 point, float extraReach = 0f)
   {
     var d = this.PropAt(point, extraReach);
     if (d == null)
@@ -988,7 +974,7 @@ public partial class Titans
       return;
     }
 
-    if (d.Kind == DestrKind.Tree) { this.DestroyTree(d, HitSmokeSeconds); return; }
+    if (d.Kind == DestrKind.Tree) { this.DestroyTree(d, HitSmokeSeconds); }
   }
 
   private void RemovePropColliders(Destructible d)
@@ -1129,7 +1115,7 @@ public partial class Titans
       var tm = new ShaderMaterial { Shader = tileShader };
       tm.SetShaderParameter("tile", tileTex);
       env.Sky = new Sky { SkyMaterial = tm };
-      this.TunePaintedSky(env, sun);
+      TunePaintedSky(env, sun);
       Dbg.Print($"SKY tiled sky applied: {tilePath}");
       return;
     }
@@ -1161,7 +1147,7 @@ public partial class Titans
     }
 
     env.Sky = new Sky { SkyMaterial = skyMat };
-    this.TunePaintedSky(env, sun);
+    TunePaintedSky(env, sun);
     Dbg.Print($"SKY map panorama applied: {path}");
     if (starsOn)
     {
@@ -1181,7 +1167,7 @@ public partial class Titans
   private const float PaintedSkyShadowOpacity = 0.55f;
   private static readonly Color MoonSunColor = new(0.62f, 0.72f, 1.0f);
 
-  private void TunePaintedSky(Environment env, DirectionalLight3D sun)
+  private static void TunePaintedSky(Environment env, DirectionalLight3D sun)
   {
     // Godot maps the panorama's center to +Z; the paintings
     // are composed to be looked AT, so turn the composition

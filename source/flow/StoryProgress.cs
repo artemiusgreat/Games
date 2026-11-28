@@ -14,8 +14,8 @@ namespace Titans;
 public static class StoryProgress
 {
   private const int MissionMaskBits = 31; // completed-mission bitmask width (mission indices 0..30)
-  private const string SavePath = "user://story_progress.cfg";
-  private const string DonePath = "user://story_completed.cfg";
+  private const string SavePath = Paths.StoryProgressSave;
+  private const string DonePath = Paths.StoryCompletedSave;
   private static int[] _counts; // per planet; null = not loaded
   private static int[] _done;   // per planet: bitmask of completed missions
 

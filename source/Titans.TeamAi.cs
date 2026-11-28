@@ -174,7 +174,7 @@ public partial class Titans
     float dy = RiderWalker.WrapAngle(yawTo - a.Yaw);
     float yaw = a.Yaw + Mathf.Clamp(dy, -NpcTurnRate * dt, NpcTurnRate * dt);
     a.Yaw = yaw;
-    float pace = this.PaceFor(a.Spec, dist);
+    float pace = PaceFor(a.Spec, dist);
     // Hold the universal separation (owner, 2026-11-15):
     // never steer into another rider's space, the leader's
     // above all - the formation stop radius alone let a
@@ -194,7 +194,7 @@ public partial class Titans
       }
     }
     w.SetDrive(yaw, pace);
-    this.TrackTorso(w, a.Parts, yaw, yawTo, dt);
+    TrackTorso(w, a.Parts, yaw, yawTo, dt);
     w.TorsoPitch = 0f;
   }
 
@@ -248,10 +248,10 @@ public partial class Titans
       if (tgt != null)
       {
         a.TargetW = tgt;
-        float pace = this.PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-        this.UpdateFoeMovement(a.Walker, a.Parts, pace,
+        float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
+        UpdateFoeMovement(a.Walker, a.Parts, pace,
                     ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-        if (a.Cd <= 0f && this.EnsureBallistic(a))
+        if (a.Cd <= 0f && EnsureBallistic(a))
         {
           this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                         a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
@@ -320,10 +320,10 @@ public partial class Titans
       }
 
       a.TargetW = tgt;
-      float pace = this.PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      this.UpdateFoeMovement(a.Walker, a.Parts, pace,
+      float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
+      UpdateFoeMovement(a.Walker, a.Parts, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if (a.Cd <= 0f && this.EnsureBallistic(a))
+      if (a.Cd <= 0f && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
@@ -358,10 +358,10 @@ public partial class Titans
       var (tgt, _, _) = this.PickTarget(a.Walker, a.TargetW, ref a.ThinkT, dt);
       a.TargetW = tgt;
       if (tgt == null) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
-      float pace = this.PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      this.UpdateFoeMovement(a.Walker, a.Parts, pace,
+      float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
+      UpdateFoeMovement(a.Walker, a.Parts, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if (a.Cd <= 0f && this.EnsureBallistic(a))
+      if (a.Cd <= 0f && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
