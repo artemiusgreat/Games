@@ -1,0 +1,256 @@
+using Godot;
+using System.Linq;
+using Titans.Definitions;
+
+namespace Titans;
+
+// Titans module: firing, projectiles, damage and part consequences.
+// (Aiming - the aim ray and reticle - lives in Combat/Titans.Aiming.cs;
+// this file is part of the Combat folder: everything that aims or shoots.)
+// Split from the single-file build (round 22 cleanup); the class
+// stays one partial class - see Titans.cs for the field block.
+public partial class Titans
+{
+
+  private void SpawnBeam(Vector3 a, Vector3 b, Color col, float width, float life)
+  {
+    // A point-blank hit (the muzzle inside the surface it
+    // struck) leaves no beam to draw: MakeBeam's orientation
+    // math throws on a zero-length direction, and the throw
+    // aborted the whole volley mid-loop (found by the
+    // weapons suite's far-target step, 2026-11-27). The
+    // impact FX still fire; only the beam quad is skipped.
+    if (a.DistanceSquaredTo(b) < BeamMinDrawLength * BeamMinDrawLength)
+    {
+      return;
+    }
+
+    this._beamsSpawned++;
+    var beam = WeaponFx.MakeBeam(a, b, col, width);
+    this.AddChild(beam);
+    this._fx.Add((beam, life, 0));
+    var glow = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
+    this.AddChild(glow);
+    this._fx.Add((glow, life, 0));
+  }
+
+  // Legacy type volleys (FireLaser / FireAutocannon /
+  // FireLrmSalvo) keep their signatures for the test
+  // harnesses; live play fires the player's lab groups
+  // through FireSelected, which runs the same volley bodies
+  // per group subset.
+  private void FireLaser(Vector3 aimPoint)
+  {
+    if (this._playerDead)
+    {
+      return;
+    }
+
+    var fired = this._gunsEnergy.FindAll(g => this._partsPlayer.Alive(g.Slot));
+    if (fired.Count == 0) { this.DenyWeapon(DenyKind.Laser); return; }
+    if (this._cdLaser > 0f)
+    {
+      return;
+    }
+
+    this._cdLaser = 0f; foreach (var g in fired)
+    {
+      this._cdLaser = Mathf.Max(this._cdLaser, g.Def.Cooldown);
+    }
+
+    this.FireLaserVolley(aimPoint, fired);
+  }
+
+  private void FireLaserVolley(Vector3 aimPoint, System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> fired)
+  {
+    // Physical beams (owner, 2026-11-25): every gun casts
+    // from its OWN muzzle along its line through the aim
+    // point and hits the first surface within its own
+    // range - the same honesty as a cannon shell. A sky
+    // aim sends the beam past the reticle point out to
+    // its range. This replaces the round-20 camera-truth
+    // model and everything that grew on it (the camera
+    // verdict, the test rescue, the centre-line
+    // obstruction pass, the per-beam clip): the owner
+    // accepted beams striking a crest the reticle clears
+    // in exchange for deleting that machinery. One cast
+    // per gun is the whole model now.
+    // Past the close cast, the converge point is the FAR
+    // point - the same rule shells and rockets apply
+    // (FireCannonVolley / FireSalvoVolley). Converging on
+    // the 220u point instead makes the beams cross there
+    // and diverge beyond it: at 500u+ the volley straddles
+    // the rider under the reticle and can only hit things
+    // behind him (owner's repro, 2026-11-25 - the beam
+    // rewrite dropped this rule; the other volleys kept
+    // it, which is why only energy weapons missed).
+    if (this._aimParallel)
+    {
+      aimPoint = this._cam.GlobalPosition + this._aimDir * this._farConverge;
+    }
+
+    bool anyPpc = false;
+    foreach (var g in fired)
+    {
+      if (g.Def.Beam == BeamKind.Ppc) { anyPpc = true; break; }
+    }
+
+    var fxPoints = new System.Collections.Generic.List<Vector3>();
+    bool anyHit = false;
+    for (int i = 0; i < fired.Count; i++)
+    {
+      var mz = this.MuzzleForSlot(fired[i].Slot);
+      bool ppc = fired[i].Def.Beam == BeamKind.Ppc;
+      var toAim = aimPoint - mz;
+      var dir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
+      var hit = this.AimRay(mz, dir, fired[i].Def.Range, LaserHitThickness);
+      var beamEnd = hit.Hit ? hit.Point : mz + dir * fired[i].Def.Range;
+      // Beam colours (owner, 2026-11-24; PPC reworked
+      // 2026-11-25): ALL lasers are yellow; the PPC is
+      // the same beam in white.
+      if (ppc)
+      {
+        this.SpawnBeam(mz, beamEnd, PpcBeamColor, BeamWidth, BeamLife);
+      }
+      else
+      {
+        this.SpawnBeam(mz, beamEnd, LaserBeamColor, BeamWidth, BeamLife);
+      }
+
+      if (i == 0)
+      {
+        this.PlaySfx(ppc ? this._sfxPpc : this._sfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
+      }
+
+      this.SpawnFlash(mz, ppc ? PpcBeamColor : LaserMuzzleColor, MuzzleFlashSize, MuzzleFlashLife);
+      if (!hit.Hit)
+      {
+        continue;
+      }
+
+      anyHit = true;
+      // Impact FX once per distinct hit point (a
+      // volley's guns converge, so most share one);
+      // damage is per gun, on its own hit. Impact tint
+      // follows the volley (owner, 2026-11-24):
+      // electric blue-white when a PPC is in it, warm
+      // yellow for a pure laser volley.
+      bool fresh = true;
+      foreach (var pt in fxPoints)
+      {
+        if (pt.DistanceTo(hit.Point) < ImpactFxMergeRadius) { fresh = false; break; }
+      }
+
+      if (fresh)
+      {
+        fxPoints.Add(hit.Point);
+        this.SpawnFlash(hit.Point, anyPpc ? PpcImpactColor : LaserImpactColor, LaserImpactFlashSize, LaserImpactFlashLife);
+        this.SpawnSparks(hit.Point, anyPpc ? PpcSparkColor : LaserSparkColor, LaserImpactSparkCount, LaserImpactSparkSpeed); // electric breaker spray
+        this.SpawnImpactLight(hit.Point, anyPpc ? PpcLightColor : LaserLightColor, LaserImpactLightEnergy, LaserImpactLightRange, LaserImpactLightLife);
+        this.SpawnBurst(hit.Point, SparkParticleMat, LaserImpactBurstCount, LaserImpactBurstLife, LaserImpactBurstVelMin, LaserImpactBurstVelMax,
+          new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
+      }
+      Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
+      if (hit.Target == Roles.Enemy)
+      {
+        this.ApplyDamage(this._enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+      }
+      else if (hit.Target == Roles.Foe && this._foe != null)
+      {
+        this.ApplyDamage(this._foe.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+      }
+      else if (this.AllyByRole(hit.Target) is { } la)
+      {
+        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+      }
+      else if (hit.Target == Roles.Prop)
+      {
+        this.DamageProp(hit.Point, LaserHitThickness); // laser attribution reaches as far as its hit thickness
+      }
+    }
+    if (!anyHit)
+    {
+      Dbg.Print("WPN LASER hit=none");
+    }
+  }
+
+  // Player projectiles converge at most this far (round 7). Aiming
+  // over a target puts the aim ray's hit on a hillside up to 200u
+  // out; solving ballistics for THAT point made rockets mortar
+  // almost vertically (their up-compensation grows with the solved
+  // range) while flat cannon shells still crossed the enemy on the
+  // line - the owner's screenshot. Capping the solution range
+  // keeps every weapon's launch angle proportional to where the
+  // pointer actually is. Real duel ranges are 15-60u: unaffected.
+
+  private void FireAutocannon(Vector3 aimPoint)
+  {
+    if (this._playerDead)
+    {
+      return;
+    }
+
+    var fired = this._gunsBallistic.FindAll(g => this._partsPlayer.Alive(g.Slot));
+    if (fired.Count == 0) { this.DenyWeapon(DenyKind.Autocannon); return; }
+    if (this._cdAc > 0f)
+    {
+      return;
+    }
+
+    this._cdAc = 0f; foreach (var g in fired)
+    {
+      this._cdAc = Mathf.Max(this._cdAc, g.Def.Cooldown);
+    }
+
+    this.FireCannonVolley(aimPoint, fired);
+  }
+
+  private void FireCannonVolley(Vector3 aimPoint, System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> fired)
+  {
+    // Every fitted cannon fires (multi-fit volley), each from
+    // its own hardpoint on the pointer line. No clamp needed:
+    // the cannon fires the line directly with no range
+    // compensation, so a far aim point changes nothing but
+    // parallax. (Rockets were the mortar case - LaunchRocket.)
+    foreach (var (slot, def) in fired)
+    {
+      var muzzle = this.MuzzleForSlot(slot);
+      var toAim = aimPoint - muzzle;
+      // Converge on the aim point when the crosshair has
+      // one within reach. When it rests beyond the cast
+      // (_aimParallel), converge on the point where it
+      // actually rests (the long cast's distance, 1500u
+      // for sky) instead of the 220u far point - shells
+      // then land on the crosshair at any range instead
+      // of crossing the sight line at 220u and sailing
+      // over far targets.
+      var fallbackDir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
+      var dir = this._aimParallel
+          ? (this._cam.GlobalPosition + this._aimDir * this._farConverge - muzzle).Normalized()
+          : fallbackDir;
+      // Shell speed lives on the weapon def (WeaponDef.cs:
+      // MuzzleSpeed) - one place to tune it for every
+      // cannon, player and AI alike. Ballistic shells fly
+      // STRAIGHT (owner): no gravity, no drop - the line
+      // the crosshair draws is the line the shell flies.
+      // (Rockets keep their solved arcs.)
+      (float spd, float grav) = (def.MuzzleSpeed, 0f);
+      var shell = this.SpawnProjectile(muzzle, dir * spd, grav, def.Damage, 0f, Roles.Player, rocket: false, weaponWeight: def.Weight);
+      shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
+      this.PlaySfx(this._sfxCannon, muzzle, def.SfxPitch, def.SfxRate);
+      this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);
+      Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
+    }
+  }
+
+  // LRM salvo: rockets staggered SalvoStagger apart, alternating ear pods.
+  // Each rocket is dumb ballistics: velocity solved to land on the aim
+  // point (up-compensated for gravity), seeded spread, 7 damage with
+  // 3.0u splash falloff on impact. A lost pod removes its 4 rockets;
+  // both pods gone = the LRM is offline.
+  // The salvo's staggered launch queue (0.07s between
+  // rockets): FireLrmSalvo fills it, the frame step drains it.
+  private readonly System.Collections.Generic.List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> _lrmQueue = new();
+
+
+}
