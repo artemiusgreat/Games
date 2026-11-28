@@ -166,7 +166,7 @@ public partial class Titans
       this._heroLight.GlobalPosition = this._player.RootPos + new Vector3(0f, HeroLightHeight, 0f);
     }
 
-    if (this.UpdateCaptureCamera() || this.UpdateVistaCamera())
+    if (this.UpdateCaptureCamera() || this.UpdateDetailCamera() || this.UpdateVistaCamera() || this.UpdateGroundCamera())
     {
       return;
     }

@@ -163,7 +163,12 @@ public partial class Titans
       return true;
     }
 
-    else if (this._camMode == CamMode.Gatesky)
+    return false;
+  }
+
+  private bool UpdateDetailCamera()
+  {
+    if (this._camMode == CamMode.Gatesky)
     {
       // Gate City sky check (owner: 'Saturn ring still
       // broken'): from the home base, pitched up at the
@@ -178,6 +183,7 @@ public partial class Titans
       this._cam.GlobalPosition = eye;
       this._cam.LookAt(eye + dirv * GateskyLookDistance + Vector3.Up * GateskyLookHeight, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.EnemyFront)
@@ -189,6 +195,7 @@ public partial class Titans
       this._cam.GlobalPosition = p + toPlayer * EnemyFrontDistance + EnemyFrontCamOffset;
       this._cam.LookAt(p + EnemyFrontLookOffset, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.EnemySide)
@@ -196,6 +203,7 @@ public partial class Titans
       var p = this._enemy.RootPos;
       this._cam.GlobalPosition = p + EnemySideCamOffset;
       this._cam.LookAt(p + EnemySideLookOffset, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -205,6 +213,7 @@ public partial class Titans
       this._cam.GlobalPosition = mid + WideCamOffset;
       this._cam.LookAt(mid + WideLookOffset, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.Twist)
@@ -213,6 +222,7 @@ public partial class Titans
       this._cam.GlobalPosition = p + TwistCamOffset;
       this._cam.LookAt(p + TwistLookOffset, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.Prop)
@@ -220,6 +230,7 @@ public partial class Titans
       var mid = (this._player.RootPos + PropSpotOffset) / 2f;
       this._cam.GlobalPosition = mid + PropCamOffset;
       this._cam.LookAt(mid + PropLookOffset, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -230,12 +241,14 @@ public partial class Titans
       this._cam.GlobalPosition = mid + new Vector3(WpnSideCamOffsetX, h, WpnSideCamOffsetZ);
       this._cam.LookAt(mid + WpnSideLookOffset, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.WpnBlocked)
     {
       this._cam.GlobalPosition = WpnBlockedCamPos;
       this._cam.LookAt(WpnBlockedLookPos, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -320,12 +333,18 @@ public partial class Titans
       return true;
     }
 
-    else if (this._camMode == CamMode.PhotoOver)
+    return false;
+  }
+
+  private bool UpdateGroundCamera()
+  {
+    if (this._camMode == CamMode.PhotoOver)
     {
       // Photoreal probe money shot: elevated over the arena,
       // both riders in frame, mountains behind.
       this._cam.GlobalPosition = PhotoOverCamPos;
       this._cam.LookAt(PhotoOverLookPos, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -335,12 +354,14 @@ public partial class Titans
       this._cam.GlobalPosition = new Vector3(PhotoTuftCamX, Main.HeightAt(PhotoTuftCamX, PhotoTuftCamZ) + PhotoTuftCamHeight, PhotoTuftCamZ);
       this._cam.LookAt(new Vector3(PhotoTuftLookX, Main.HeightAt(PhotoTuftLookX, PhotoTuftLookZ) + PhotoTuftLookHeight, PhotoTuftLookZ), Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.GrassClose)
     {
       this._cam.GlobalPosition = this._grassPos + GrassCloseCamOffset;
       this._cam.LookAt(this._grassPos + Vector3.Up * GrassCloseLookHeight, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -349,12 +370,14 @@ public partial class Titans
       this._cam.GlobalPosition = this._grassPos + GrassTopCamOffset;
       this._cam.LookAt(this._grassPos, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.GrassField)
     {
       this._cam.GlobalPosition = this._grassPos + GrassFieldCamOffset;
       this._cam.LookAt(this._grassPos, Vector3.Up);
+      return true;
       return true;
     }
 
@@ -366,6 +389,7 @@ public partial class Titans
       this._cam.GlobalPosition = tp;
       this._cam.LookAt(this._player.RootPos + Vector3.Up * PhotoGroundLookHeight, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.SlopeSide)
@@ -376,6 +400,7 @@ public partial class Titans
       this._cam.GlobalPosition = p - right * SlopeSideDistance + Vector3.Up * SlopeSideCamHeight;
       this._cam.LookAt(p + Vector3.Up * SlopeSideLookHeight, Vector3.Up);
       return true;
+      return true;
     }
 
     else if (this._camMode == CamMode.GroundDuel)
@@ -384,6 +409,7 @@ public partial class Titans
       var fwd = RiderWalker.HeadingVec(this._player.LegsYaw);
       this._cam.GlobalPosition = p - fwd * GroundDuelDistance + Vector3.Up * GroundDuelCamHeight;
       this._cam.LookAt(this._enemy.RootPos + Vector3.Up * GroundDuelLookHeight, Vector3.Up);
+      return true;
       return true;
     }
 
