@@ -284,7 +284,7 @@ public partial class MapTypeScreen : Control
     };
     v.AddChild(rule);
 
-    return this.CardBody(v, artPath, desc, action, featured, go, card);
+    return this.CardBody(v, artPath, desc, action, featured, card);
   }
 
   private static void SetIgnoreMouse(Control c)
@@ -299,7 +299,7 @@ public partial class MapTypeScreen : Control
     }
   }
 
-  private Button CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, System.Action go, Button card)
+  private Button CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, Button card)
   {
     // Illustration (inset from the card's rounded frame).
     var art = new TextureRect

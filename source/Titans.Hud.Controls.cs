@@ -117,6 +117,44 @@ public partial class Titans
       var gold = PopupGoldColor;
       var ink = PopupInkColor;
 
+    this.BuildControlsList(v);
+    }
+
+    public void Open()
+    {
+      this._openedAt = Time.GetTicksMsec();
+      // Fit the panel to the screen (owner): capped at
+      // the design size, never closer than 32px to the
+      // edges; the list scrolls when the cap bites.
+      var vs = this.GetViewportRect().Size;
+      this._root.CustomMinimumSize = new Vector2(
+                Mathf.Min(PanelMaxWidth, vs.X - ViewportMarginX),
+                Mathf.Min(PanelMaxHeight, vs.Y - ViewportMarginY));
+      this.Visible = true;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+      if (!this.Visible)
+      {
+        return;
+      }
+
+      if (Time.GetTicksMsec() - this._openedAt < OpeningKeyGuardMsec)
+      {
+        return; // the opening key
+      }
+
+      if (e is InputEventKey k && k.Pressed && !k.Echo && (k.Keycode == Key.Escape || k.Keycode == Key.F1))
+      {
+        this.Visible = false;
+        this.GetViewport().SetInputAsHandled();
+      }
+    }
+  }
+
+  private void BuildControlsList(VBoxContainer v)
+  {
       var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
       scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
       scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -215,39 +253,6 @@ public partial class Titans
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
       frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
       this._root.AddChild(frame);
-    }
-
-    public void Open()
-    {
-      this._openedAt = Time.GetTicksMsec();
-      // Fit the panel to the screen (owner): capped at
-      // the design size, never closer than 32px to the
-      // edges; the list scrolls when the cap bites.
-      var vs = this.GetViewportRect().Size;
-      this._root.CustomMinimumSize = new Vector2(
-                Mathf.Min(PanelMaxWidth, vs.X - ViewportMarginX),
-                Mathf.Min(PanelMaxHeight, vs.Y - ViewportMarginY));
-      this.Visible = true;
-    }
-
-    public override void _Input(InputEvent e)
-    {
-      if (!this.Visible)
-      {
-        return;
-      }
-
-      if (Time.GetTicksMsec() - this._openedAt < OpeningKeyGuardMsec)
-      {
-        return; // the opening key
-      }
-
-      if (e is InputEventKey k && k.Pressed && !k.Echo && (k.Keycode == Key.Escape || k.Keycode == Key.F1))
-      {
-        this.Visible = false;
-        this.GetViewport().SetInputAsHandled();
-      }
-    }
   }
 
 }
