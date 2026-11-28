@@ -117,7 +117,7 @@ public partial class Titans
       var gold = PopupGoldColor;
       var ink = PopupInkColor;
 
-    this.BuildControlsList(v);
+    this.BuildControlsList(v, gold, ink);
     }
 
     public void Open()
@@ -151,7 +151,7 @@ public partial class Titans
         this.GetViewport().SetInputAsHandled();
       }
     }
-    private void BuildControlsList(VBoxContainer v)
+    private void BuildControlsList(VBoxContainer v, Color gold, Color ink)
     {
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
