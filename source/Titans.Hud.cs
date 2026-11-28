@@ -100,36 +100,7 @@ public partial class Titans
     this.BuildHudDialogs(layer);
   }
 
-  // Panel header in the owner's example style: a line-icon
-  // badge, the panel name in pale caps, and a hairline in
-  // the panel's accent under it.
-  private static HBoxContainer PanelHeader(string t, IconKind icon, Color accent)
-  {
-    var h = new HBoxContainer();
-    h.AddThemeConstantOverride("separation", PanelHeaderSeparation);
-    h.AddChild(new IconMark { Kind = icon, Accent = accent, CustomMinimumSize = new Vector2(HeaderIconSize, HeaderIconSize),
-      SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
-    if (t.Length > 0) // an empty title means icon only (the radar panel, owner, 2026-11-27)
-    {
-      var l = MakeLabel(HeaderFontSize, HeaderTextColor);
-      l.Text = t;
-      l.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      h.AddChild(l);
-    }
-    return h;
-  }
 
-  private static MarginContainer PanelDivider(Color accent)
-  {
-    // Extra air above and below the hairline (owner,
-    // 2026-11-22): the title row and the body should
-    // not crowd the separator.
-    var m = new MarginContainer();
-    m.AddThemeConstantOverride("margin_top", PanelDividerMargin);
-    m.AddThemeConstantOverride("margin_bottom", PanelDividerMargin);
-    m.AddChild(new ColorRect { Color = new Color(accent, DividerAccentAlpha), CustomMinimumSize = new Vector2(0, DividerHeight) });
-    return m;
-  }
 
   // HUD accent colours for the panel chrome (owner's example,
   // 2026-11-22): cyan for own-side panels, red for the target.

@@ -110,95 +110,8 @@ public sealed partial class RiderParts
     // report 2026-11-24. Loop pairing + radii relative to
     // podR are scale-free.)
     var rim = new List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)>();
-    // Loops are traced on POSITION keys, not vertex indices:
-    // the kits carry split verts along the carve seam (same
-    // position, several indices), so an index graph shatters
-    // the rim into ~14-vert fragments - the fan then caps a
-    // fragment and leaves the rest of the wound open (the
-    // first loop-pairing build still read verts=14 in-game).
-    // Welding by position (quantum 0.2% of podR) restores
-    // the true loops; each key's first index stands as its
-    // representative for bone data.
-    List<(List<int> Comp, Vector3 Cen)> LoopsOf(Godot.Collections.Array arr, int[] idx)
-    {
-      var vs = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-      float q = Mathf.Max(podR * RimWeldFraction, RimWeldQuantumMin);
-      var keyOf = new (int, int, int)[vs.Length];
-      var repOf = new Dictionary<(int, int, int), int>();
-      for (int i = 0; i < vs.Length; i++)
-      {
-        var key = ((int)Mathf.Round(vs[i].X / q), (int)Mathf.Round(vs[i].Y / q), (int)Mathf.Round(vs[i].Z / q));
-        keyOf[i] = key;
-        if (!repOf.ContainsKey(key))
-        {
-          repOf[key] = i;
-        }
-      }
-      var use = new Dictionary<((int, int, int), (int, int, int)), int>();
-      for (int t = 0; t + 2 < idx.Length; t += 3)
-      {
-        for (int k = 0; k < 3; k++)
-        {
-          var a = keyOf[idx[t + k]]; var b = keyOf[idx[t + (k + 1) % 3]];
-          if (a.Equals(b))
-          {
-            continue;
-          }
-
-          var e = a.CompareTo(b) < 0 ? (a, b) : (b, a);
-          use[e] = use.TryGetValue(e, out int cnt) ? cnt + 1 : 1;
-        }
-      }
-
-      var adj = new Dictionary<(int, int, int), List<(int, int, int)>>();
-      foreach (var kv in use)
-      {
-        if (kv.Value != 1)
-        {
-          continue;
-        }
-
-        if (!adj.TryGetValue(kv.Key.Item1, out var l1))
-        {
-          adj[kv.Key.Item1] = l1 = new List<(int, int, int)>();
-        }
-
-        if (!adj.TryGetValue(kv.Key.Item2, out var l2))
-        {
-          adj[kv.Key.Item2] = l2 = new List<(int, int, int)>();
-        }
-
-        l1.Add(kv.Key.Item2);
-        l2.Add(kv.Key.Item1);
-      }
-      var loops = new List<(List<int>, Vector3)>();
-      var seen = new HashSet<(int, int, int)>();
-      foreach (var start in adj.Keys)
-      {
-        if (!seen.Add(start))
-        {
-          continue;
-        }
-
-        var comp = new List<int> { repOf[start] };
-        var stack = new Stack<(int, int, int)>();
-        stack.Push(start);
-        var cc = vs[repOf[start]];
-        while (stack.Count > 0)
-        {
-          var x = stack.Pop();
-          foreach (var y in adj[x])
-          {
-            if (seen.Add(y)) { comp.Add(repOf[y]); cc += vs[repOf[y]]; stack.Push(y); }
-          }
-        }
-        cc /= comp.Count;
-        loops.Add((comp, cc));
-      }
-      return loops;
-    }
-    var coreLoops = LoopsOf(coreArr, coreIdx);
-    var podLoops = LoopsOf(podArr, podIdx);
+    var coreLoops = LoopsOf(coreArr, coreIdx, podR);
+    var podLoops = LoopsOf(podArr, podIdx, podR);
     SelectMatingRim(coreLoops, podLoops, coreArr, podArr, podC, rim);
 
     if (rim.Count < 3) { Dbg.Print($"{this._riderId} SOCKET skip: rim {rim.Count} verts"); return; }
@@ -210,6 +123,95 @@ public sealed partial class RiderParts
     if (rim.Count < MinSocketRimPoints) { Dbg.Print($"{this._riderId} SOCKET skip: rim {rim.Count} after dedupe"); return; }
 
     this.BuildSocketFan(coreMesh, rim, podC);
+  }
+
+  // Loops are traced on POSITION keys, not vertex indices:
+  // the kits carry split verts along the carve seam (same
+  // position, several indices), so an index graph shatters
+  // the rim into ~14-vert fragments - the fan then caps a
+  // fragment and leaves the rest of the wound open (the
+  // first loop-pairing build still read verts=14 in-game).
+  // Welding by position (quantum 0.2% of podR) restores
+  // the true loops; each key's first index stands as its
+  // representative for bone data.
+  private static System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> LoopsOf(
+      Godot.Collections.Array arr, int[] idx, float podR)
+  {
+    var vs = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+    float q = Mathf.Max(podR * RimWeldFraction, RimWeldQuantumMin);
+    var keyOf = new (int, int, int)[vs.Length];
+    var repOf = new Dictionary<(int, int, int), int>();
+    for (int i = 0; i < vs.Length; i++)
+    {
+      var key = ((int)Mathf.Round(vs[i].X / q), (int)Mathf.Round(vs[i].Y / q), (int)Mathf.Round(vs[i].Z / q));
+      keyOf[i] = key;
+      if (!repOf.ContainsKey(key))
+      {
+        repOf[key] = i;
+      }
+    }
+    var use = new Dictionary<((int, int, int), (int, int, int)), int>();
+    for (int t = 0; t + 2 < idx.Length; t += 3)
+    {
+      for (int k = 0; k < 3; k++)
+      {
+        var a = keyOf[idx[t + k]]; var b = keyOf[idx[t + (k + 1) % 3]];
+        if (a.Equals(b))
+        {
+          continue;
+        }
+
+        var e = a.CompareTo(b) < 0 ? (a, b) : (b, a);
+        use[e] = use.TryGetValue(e, out int cnt) ? cnt + 1 : 1;
+      }
+    }
+
+    var adj = new Dictionary<(int, int, int), List<(int, int, int)>>();
+    foreach (var kv in use)
+    {
+      if (kv.Value != 1)
+      {
+        continue;
+      }
+
+      if (!adj.TryGetValue(kv.Key.Item1, out var l1))
+      {
+        adj[kv.Key.Item1] = l1 = new List<(int, int, int)>();
+      }
+
+      if (!adj.TryGetValue(kv.Key.Item2, out var l2))
+      {
+        adj[kv.Key.Item2] = l2 = new List<(int, int, int)>();
+      }
+
+      l1.Add(kv.Key.Item2);
+      l2.Add(kv.Key.Item1);
+    }
+    var loops = new List<(List<int>, Vector3)>();
+    var seen = new HashSet<(int, int, int)>();
+    foreach (var start in adj.Keys)
+    {
+      if (!seen.Add(start))
+      {
+        continue;
+      }
+
+      var comp = new List<int> { repOf[start] };
+      var stack = new Stack<(int, int, int)>();
+      stack.Push(start);
+      var cc = vs[repOf[start]];
+      while (stack.Count > 0)
+      {
+        var x = stack.Pop();
+        foreach (var y in adj[x])
+        {
+          if (seen.Add(y)) { comp.Add(repOf[y]); cc += vs[repOf[y]]; stack.Push(y); }
+        }
+      }
+      cc /= comp.Count;
+      loops.Add((comp, cc));
+    }
+    return loops;
   }
 
   private static (Vector3 C, float R) PodCentroidAndRadius(Vector3[] pv)
