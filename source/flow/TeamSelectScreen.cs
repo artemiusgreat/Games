@@ -254,11 +254,11 @@ public partial class TeamSelectScreen : Control
     TeamRoster.EnsureTourney();
     int sel = TeamRoster.TourneyTeam;
 
-    this.RefreshTeamRows();
+    this.RefreshTeamRows(sel);
     this.RefreshRiderRows(sel);
   }
 
-  private void RefreshTeamRows()
+  private void RefreshTeamRows(int sel)
   {
     // ---- teams: uniform rows, each with its own '−' ----
     foreach (var ch in this._teamRows.GetChildren())

@@ -284,6 +284,23 @@ public partial class MapTypeScreen : Control
     };
     v.AddChild(rule);
 
+    this.CardBody(v, artPath, desc, action, featured, go);
+
+  private static void SetIgnoreMouse(Control c)
+  {
+    foreach (var child in c.GetChildren())
+    {
+      if (child is Control cc)
+      {
+        cc.MouseFilter = MouseFilterEnum.Ignore;
+        SetIgnoreMouse(cc);
+      }
+    }
+  }
+}
+
+  private void CardBody(VBoxContainer v, string artPath, string desc, string action, bool featured, System.Action go)
+  {
     // Illustration (inset from the card's rounded frame).
     var art = new TextureRect
     {
@@ -359,19 +376,7 @@ public partial class MapTypeScreen : Control
     SetIgnoreMouse(card);
     return card;
   }
-
-  private static void SetIgnoreMouse(Control c)
-  {
-    foreach (var child in c.GetChildren())
-    {
-      if (child is Control cc)
-      {
-        cc.MouseFilter = MouseFilterEnum.Ignore;
-        SetIgnoreMouse(cc);
-      }
-    }
   }
-}
 
 // A panel face with ROUNDED corners (owner, 2026-11-23:
 // 'make all corners round on the 1st screen' - the
