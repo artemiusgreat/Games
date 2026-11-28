@@ -1,0 +1,219 @@
+using Godot;
+using System.Collections.Generic;
+using Titans.Definitions;
+
+namespace Titans;
+
+// RiderParts: per-rider breakable-part registry for the duel. Owns the part
+// model (which meshes belong to which part, per-part HP), per-mesh hit
+// volumes anchored to skeleton bones, and hit attribution.
+//
+// The per-rider part mapping itself (which meshes form which
+// part, the torso carve regions, per-part HP) lives one file
+// per rider under source/riders/, reached through the
+// RiderLayouts factory - this class is the shared machinery
+// the layouts drive.
+//
+// Volumes: each mesh contributes one box in its bone's frame, derived from
+// the mesh AABB at bind pose. A world point is transformed into each
+// bone's frame and the box signed-distance decides attribution, so the
+// volumes follow articulation (leg bends, torso twist) exactly. Attribution
+// always returns the nearest part (torso included), destroyed parts are
+// skipped once they break off.
+public sealed partial class RiderParts
+{
+
+  public bool Has(PartId id) => this._parts.ContainsKey(id);
+  public bool PartHasVolumes(PartId id) => this._parts.TryGetValue(id, out var p) && p.Volumes.Count > 0;
+  // Tolerant lookups: a chassis may simply not HAVE a part (the
+  // Hector has no missile pods). Absent reads as destroyed / 0 HP /
+  // null rather than throwing - a hard dictionary lookup here
+  // crashed every frame for an Hector player and froze the camera
+  // mid-duel (owner's report, 2026-10-30).
+  public Part GetPart(PartId id) => this._parts.TryGetValue(id, out var p) ? p : null;
+  public bool Alive(PartId id) => this._parts.TryGetValue(id, out var p) && !p.Destroyed;
+  public float HpOf(PartId id) => this._parts.TryGetValue(id, out var p) ? p.Hp : 0f;
+  public IEnumerable<Part> AllParts => this._parts.Values;
+
+  private static float BoxSdf(Vector3 p, Volume v)
+  {
+    var q = (p - v.CenterB).Abs() - v.HalfB;
+    float ox = Mathf.Max(q.X, 0f), oy = Mathf.Max(q.Y, 0f), oz = Mathf.Max(q.Z, 0f);
+    float outside = Mathf.Sqrt(ox * ox + oy * oy + oz * oz);
+    float inside = Mathf.Min(Mathf.Max(q.X, Mathf.Max(q.Y, q.Z)), 0f);
+    return outside + inside;
+  }
+
+  // Nearest part (by per-mesh bone-space box SDF) to a world point.
+  // Destroyed parts no longer exist on the rider and are skipped.
+  public PartId AttributePoint(Vector3 world)
+  {
+    PartId best = PartId.Torso;
+    float bestSd = float.MaxValue;
+    var skelInv = this._skel.GlobalTransform.AffineInverse();
+    var pSk = skelInv * world;
+    var poseInv = new Dictionary<int, Transform3D>();
+    foreach (var part in this._parts.Values)
+    {
+      if (part.Destroyed)
+      {
+        continue;
+      }
+
+      foreach (var vol in part.Volumes)
+      {
+        if (!poseInv.TryGetValue(vol.Bone, out var inv))
+        {
+          inv = this._skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
+          poseInv[vol.Bone] = inv;
+        }
+        float sd = BoxSdf(inv * pSk, vol);
+        if (sd < bestSd) { bestSd = sd; best = part.Id; }
+      }
+    }
+    return best;
+  }
+
+  // Ray vs the per-part bone-space boxes (slab test in each bone's
+  // frame; the affine map preserves the ray parameter). Returns the
+  // nearest (t, partId) or t < 0. Destroyed parts are gone and skipped.
+  // The TORSO is excluded on purpose: the rider capsule is its hit
+  // volume, and its core AABB is a wide slab that would otherwise
+  // shadow the shoulder/arm boxes behind its corners.
+  public (float T, PartId Part) RaycastParts(Vector3 origin, Vector3 dir, float maxDist)
+  {
+    float bestT = -1f;
+    PartId bestPart = PartId.None;
+    var skelInv = this._skel.GlobalTransform.AffineInverse();
+    var oSk = skelInv * origin;
+    var dSk = skelInv.Basis * dir;
+    var poseInv = new Dictionary<int, Transform3D>();
+    foreach (var part in this._parts.Values)
+    {
+      if (part.Destroyed || part.Id == PartId.Torso)
+      {
+        continue;
+      }
+
+      foreach (var vol in part.Volumes)
+      {
+        if (!poseInv.TryGetValue(vol.Bone, out var inv))
+        {
+          inv = this._skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
+          poseInv[vol.Bone] = inv;
+        }
+        float t = RayBox(inv * oSk, inv.Basis * dSk, vol);
+        if (t > RayMinT && t <= maxDist && (bestT < 0f || t < bestT))
+        {
+          bestT = t;
+          bestPart = part.Id;
+        }
+      }
+    }
+    return (bestT, bestPart);
+  }
+
+  private static float RayBox(Vector3 o, Vector3 d, Volume v)
+  {
+    float tmin = 0f, tmax = float.MaxValue;
+    for (int i = 0; i < 3; i++)
+    {
+      float lo = v.CenterB[i] - v.HalfB[i];
+      float hi = v.CenterB[i] + v.HalfB[i];
+      if (Mathf.Abs(d[i]) < RayParallelEpsilon)
+      {
+        if (o[i] < lo || o[i] > hi)
+        {
+          return -1f;
+        }
+      }
+      else
+      {
+        float t1 = (lo - o[i]) / d[i];
+        float t2 = (hi - o[i]) / d[i];
+        if (t1 > t2)
+        {
+          (t1, t2) = (t2, t1);
+        }
+
+        if (t1 > tmin)
+        {
+          tmin = t1;
+        }
+
+        if (t2 < tmax)
+        {
+          tmax = t2;
+        }
+
+        if (tmax < tmin)
+        {
+          return -1f;
+        }
+      }
+    }
+    return tmin;
+  }
+
+  // Aim point for tests and targeting: the world center of the part's
+  // LARGEST volume. The mean of all volume centers can land in empty
+  // space for multi-piece parts (head + a thin antenna spike), where
+  // attribution would rightly name a different part.
+  public Vector3 PartAimPoint(PartId partId)
+  {
+    var part = this._parts[partId];
+    Volume best = null;
+    float bestSize = -1f;
+    foreach (var vol in part.Volumes)
+    {
+      float s = vol.HalfB.X * vol.HalfB.Y * vol.HalfB.Z;
+      if (s > bestSize) { bestSize = s; best = vol; }
+    }
+    if (best == null)
+    {
+      return this._walker.RootPos;
+    }
+    // Volumes on skeleton-less binds (Bone -1, see
+    // MakeVolume) cannot be posed; their centre is the
+    // walker's root rather than an identity-pose guess.
+    if (best.Bone < 0)
+    {
+      return this._walker.RootPos;
+    }
+
+    return this._skel.GlobalTransform * (this._skel.GetBoneGlobalPose(best.Bone) * best.CenterB);
+  }
+
+  // World-space center of a part (mean of its volume centers).
+  public Vector3 PartCenterWorld(PartId partId)
+  {
+    var part = this._parts[partId];
+    if (part.Volumes.Count == 0)
+    {
+      return this._walker.RootPos;
+    }
+
+    var sum = Vector3.Zero;
+    var skelG = this._skel.GlobalTransform;
+    int n = 0;
+    foreach (var vol in part.Volumes)
+    {
+      // Skip skeleton-less binds (Bone -1): posing them
+      // logs an engine error and contributes an
+      // identity-space centre - worse than leaving the
+      // volume out of the mean.
+      if (vol.Bone < 0)
+      {
+        continue;
+      }
+
+      sum += skelG * (this._skel.GetBoneGlobalPose(vol.Bone) * vol.CenterB);
+      n++;
+    }
+    return n > 0 ? sum / n : this._walker.RootPos;
+  }
+
+  // ---------- damage / break-off / debris ----------
+
+
+}
