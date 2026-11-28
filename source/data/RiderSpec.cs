@@ -495,7 +495,7 @@ public static class RiderSpecs
         }
   };
 
-  public static readonly RiderSpec[] All = { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Apollo, Hades, Ares, Amadeus };
+  public static readonly RiderSpec[] AvailableRiders = { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Apollo, Hades, Ares, Amadeus };
 
   // The free-for-all's third rider is drawn from this
   // priority list: the first entry that is not already the
@@ -506,7 +506,7 @@ public static class RiderSpecs
 
   public static RiderSpec ById(RiderId id)
   {
-    foreach (var s in All)
+    foreach (var s in AvailableRiders)
     {
       if (s.Id == id)
       {

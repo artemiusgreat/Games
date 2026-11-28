@@ -471,7 +471,7 @@ public partial class Titans
       }
     }
 
-    foreach (var s in RiderSpecs.All)
+    foreach (var s in RiderSpecs.AvailableRiders)
     {
       if (s.Id != enemy.Id)
       {
@@ -620,15 +620,15 @@ public partial class Titans
 
     var last = TeamRoster.Story[TeamRoster.Story.Count - 1].Spec;
     int idx = 0;
-    for (int i = 0; i < RiderSpecs.All.Length; i++)
+    for (int i = 0; i < RiderSpecs.AvailableRiders.Length; i++)
     {
-      if (RiderSpecs.All[i].Id == last.Id)
+      if (RiderSpecs.AvailableRiders[i].Id == last.Id)
       {
         idx = i;
       }
     }
 
-    var spec = RiderSpecs.All[(idx + 1) % RiderSpecs.All.Length];
+    var spec = RiderSpecs.AvailableRiders[(idx + 1) % RiderSpecs.AvailableRiders.Length];
     TeamRoster.Story.Add(TeamRoster.Make(spec));
   }
 

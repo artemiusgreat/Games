@@ -451,7 +451,7 @@ public partial class Titans
       var home = new Vector3(centre.X, Main.HeightAt(centre.X, centre.Y), centre.Y);
       for (int k = 0; k < count; k++)
       {
-        var spec = RiderSpecs.All[(seed + k * 5 + 1) % RiderSpecs.All.Length];
+        var spec = RiderSpecs.AvailableRiders[(seed + k * 5 + 1) % RiderSpecs.AvailableRiders.Length];
         float ang = k * GuardRingStep + seed;
         var pos = home + new Vector3(Mathf.Sin(ang) * MusterRingRadius, 0f, Mathf.Cos(ang) * MusterRingRadius);
         pos.Y = Main.HeightAt(pos.X, pos.Z);

@@ -4,8 +4,8 @@ using Titans.Definitions;
 namespace Titans;
 
 // Titans: two-rider duel - a PLAYER rider vs an ENEMY rider, each
-// fielding a chassis chosen in the RiderLab (Enyo / Hector
-// are the two chassis in Data/RiderSpec.cs; code names the ROLES,
+// fielding a chassis chosen in the RiderLab (the chassis
+// live in Data/RiderSpec.cs; code names the ROLES,
 // the specs name the machines). W/S throttle along the legs
 // heading, A/D turn the legs, mouse twists/pitches the torso
 // (full 360), chase camera on the torso facing, crosshair.
@@ -181,11 +181,11 @@ public partial class Titans : Node3D
                           // RiderLab loadout (owner): the equipped weapon defs drive damage,
                           // cooldowns, salvo composition and knockdown weight. Defaults equal
                           // the original fixed fit, so every harness number is unchanged.
-  private LoadoutState _loadout = LoadoutState.DefaultFor(RiderSpecs.Enyo);
-  private LoadoutState _enemyLoadout = LoadoutState.DefaultFor(RiderSpecs.Hector);
+  private LoadoutState _loadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]);
+  private LoadoutState _enemyLoadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[1]);
 
   // Free-for-all (owner, 2026-10-31): the match fields TWO AI
-  // opponents - a Enyo and an Hector - and every rider
+  // opponents (the FfaPartnerPriority pair) - and every rider
   // fights every other; there are no teams. The legacy enemy
   // keeps its fields above; the foe is this record. The foe
   // is not built in the precision test modes (duel / weapons /
@@ -259,7 +259,7 @@ public partial class Titans : Node3D
   private RiderWalker _foe0TargetW; // foe 0's current AI target (re-picked on a think timer)
   private float _foe0ThinkT;
   // Which rider each side fields (round 22: chosen in the lab).
-  private RiderSpec _playerSpec = RiderSpecs.Enyo;
+  private RiderSpec _playerSpec = RiderSpecs.AvailableRiders[0];
   private RiderSpec _enemySpec = RiderSpecs.Hector;
   private WeaponDef _defEnergy, _defBallistic, _defPodL, _defPodR, _defEnemyBallistic;
   private PartId? _enemyBallisticSlot;
@@ -609,9 +609,9 @@ public partial class Titans : Node3D
         // (roster order) so the team lab can be captured.
         int nSeed = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-seed=".Length), System.Globalization.CultureInfo.InvariantCulture);
         TeamRoster.Story.Clear();
-        for (int si = 0; si < nSeed && si < RiderSpecs.All.Length; si++)
+        for (int si = 0; si < nSeed && si < RiderSpecs.AvailableRiders.Length; si++)
         {
-          TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.All[si]));
+          TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[si]));
         }
       }
       if (arg.StartsWith("--team-slot=", System.StringComparison.Ordinal))
@@ -1236,7 +1236,7 @@ public partial class Titans : Node3D
       // every frame and freezes the reticle/camera updates
       // downstream of it (found by this probe, 2026-11-01).
       this._pointSwapDone = true;
-      this.SetRiderSelection(RiderId.Hector, RiderId.Enyo);
+      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
       if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
       this._labOpen = false;
@@ -1281,7 +1281,7 @@ public partial class Titans : Node3D
     if (this._hectorCam && !this._hectorCamDone && this._player != null && this._player.IsReady)
     {
       this._hectorCamDone = true;
-      this.SetRiderSelection(RiderId.Hector, RiderId.Enyo);
+      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
       if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
       this._labOpen = false;

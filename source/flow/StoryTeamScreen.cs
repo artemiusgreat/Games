@@ -75,8 +75,8 @@ public partial class StoryTeamScreen : Control
 
   private static RiderSpec NextSpecAfter(RiderSpec spec)
   {
-    int i = Array.FindIndex(RiderSpecs.All, s => s.Id == spec.Id);
-    return RiderSpecs.All[(i + 1 + RiderSpecs.All.Length) % RiderSpecs.All.Length];
+    int i = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == spec.Id);
+    return RiderSpecs.AvailableRiders[(i + 1 + RiderSpecs.AvailableRiders.Length) % RiderSpecs.AvailableRiders.Length];
   }
 
   private void AddRider()
@@ -106,7 +106,7 @@ public partial class StoryTeamScreen : Control
   private void SetRider(int idx, int specIndex)
   {
     var team = TeamRoster.Story;
-    var spec = RiderSpecs.All[specIndex];
+    var spec = RiderSpecs.AvailableRiders[specIndex];
     if (team[idx].Spec.Id == spec.Id)
     {
       return;
@@ -153,11 +153,11 @@ public partial class StoryTeamScreen : Control
       row.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
       card.AddChild(row);
       // One line per rider: name, tonnage and class all
-      // live inside the selector - '< Enyo - 75T - Heavy >'.
+      // live inside the selector - '< Name - 75T - Heavy >'.
       var slider = FlowUi.SelectorRow(out var rname, FlowUi.RiderSelectorFontSize, step =>
       {
-        int cur = Array.FindIndex(RiderSpecs.All, s => s.Id == member.Spec.Id);
-        int n = RiderSpecs.All.Length;
+        int cur = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == member.Spec.Id);
+        int n = RiderSpecs.AvailableRiders.Length;
         this.SetRider(idx, ((cur + step) % n + n) % n);
       });
       slider.SizeFlagsHorizontal = SizeFlags.ExpandFill;

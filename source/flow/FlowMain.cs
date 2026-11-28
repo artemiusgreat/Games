@@ -148,7 +148,7 @@ public partial class FlowMain : Node3D
         // 2026-11-15 screenshot state).
         WorldConfig.Mode = WorldConfig.MapMode.Tournament;
         TeamRoster.Tourney.Clear();
-        TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Enyo), TeamRoster.Make(RiderSpecs.Hector) });
+        TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[0]), TeamRoster.Make(RiderSpecs.AvailableRiders[1]) });
         TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Demeter) });
         TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Prometheus) });
         TeamRoster.TourneyTeam = 2;

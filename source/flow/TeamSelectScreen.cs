@@ -135,8 +135,8 @@ public partial class TeamSelectScreen : Control
 
   private static RiderSpec NextSpecAfter(RiderSpec spec)
   {
-    int i = Array.FindIndex(RiderSpecs.All, s => s.Id == spec.Id);
-    return RiderSpecs.All[(i + 1 + RiderSpecs.All.Length) % RiderSpecs.All.Length];
+    int i = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == spec.Id);
+    return RiderSpecs.AvailableRiders[(i + 1 + RiderSpecs.AvailableRiders.Length) % RiderSpecs.AvailableRiders.Length];
   }
 
   private void AddTeam()
@@ -146,7 +146,7 @@ public partial class TeamSelectScreen : Control
       return;
     }
 
-    var spec = RiderSpecs.All[TeamRoster.Tourney.Count % RiderSpecs.All.Length];
+    var spec = RiderSpecs.AvailableRiders[TeamRoster.Tourney.Count % RiderSpecs.AvailableRiders.Length];
     TeamRoster.Tourney.Add(new System.Collections.Generic.List<TeamMember> { TeamRoster.Make(spec) });
     TeamRoster.TourneyTeam = TeamRoster.Tourney.Count - 1;
     this.Refresh();
@@ -205,7 +205,7 @@ public partial class TeamSelectScreen : Control
   private void SetRider(int idx, int specIndex)
   {
     var team = TeamRoster.Tourney[TeamRoster.TourneyTeam];
-    var spec = RiderSpecs.All[specIndex];
+    var spec = RiderSpecs.AvailableRiders[specIndex];
     if (team[idx].Spec.Id == spec.Id)
     {
       return;
@@ -230,7 +230,7 @@ public partial class TeamSelectScreen : Control
       int riders = this._rng.Next(1, 4);
       for (int r = 0; r < riders; r++)
       {
-        team.Add(TeamRoster.Make(RiderSpecs.All[this._rng.Next(RiderSpecs.All.Length)]));
+        team.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[this._rng.Next(RiderSpecs.AvailableRiders.Length)]));
       }
 
       TeamRoster.Tourney.Add(team);
@@ -363,11 +363,11 @@ public partial class TeamSelectScreen : Control
       card.AddChild(row);
       // One line per rider (owner, 2026-11-15): name,
       // tonnage and class all live inside the selector -
-      // '< Enyo - 75T - Heavy >'.
+      // '< Name - 75T - Heavy >'.
       var slider = FlowUi.SelectorRow(out var rname, FlowUi.RiderSelectorFontSize, step =>
       {
-        int cur = Array.FindIndex(RiderSpecs.All, s => s.Id == member.Spec.Id);
-        int n = RiderSpecs.All.Length;
+        int cur = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == member.Spec.Id);
+        int n = RiderSpecs.AvailableRiders.Length;
         this.SetRider(idx, ((cur + step) % n + n) % n);
       });
       slider.SizeFlagsHorizontal = SizeFlags.ExpandFill;

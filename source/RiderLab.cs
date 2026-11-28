@@ -20,7 +20,7 @@ public partial class RiderLab : Control
   // Changing one reports through OnSelectionChanged; the duel
   // rebuilds that side and recreates this lab against the new
   // player spec (slots, tonnage, jump capability all follow).
-  public RiderId PlayerSpecId = RiderId.Enyo;
+  public RiderId PlayerSpecId = RiderSpecs.AvailableRiders[0].Id;
   public RiderId EnemySpecId = RiderId.Hector;
   public Action OnSelectionChanged;
 
@@ -370,7 +370,7 @@ public partial class RiderLab : Control
     // 29: on a window resize a wide panel whose dot sits near
     // the body's midline had its center cross the middle, the
     // overlap sweep then grouped it with the WRONG side's
-    // stack and dragged it down it - Enyo's right missile
+    // stack and dragged it down it - the right missile
     // panel ended up flipped under the energy panel).
     private readonly System.Collections.Generic.Dictionary<PartId, int> _side = new();
     private readonly System.Collections.Generic.Dictionary<PartId, float> _anchorY = new();
@@ -1368,9 +1368,9 @@ public partial class RiderLab : Control
     int Index()
     {
       var id = playerSide ? this.PlayerSpecId : this.EnemySpecId;
-      for (int i = 0; i < RiderSpecs.All.Length; i++)
+      for (int i = 0; i < RiderSpecs.AvailableRiders.Length; i++)
       {
-        if (RiderSpecs.All[i].Id == id)
+        if (RiderSpecs.AvailableRiders[i].Id == id)
         {
           return i;
         }
@@ -1380,7 +1380,7 @@ public partial class RiderLab : Control
     }
     void Cycle(int d)
     {
-      var all = RiderSpecs.All;
+      var all = RiderSpecs.AvailableRiders;
       int i = (Index() + d + all.Length) % all.Length;
       if (playerSide)
       {
@@ -1409,7 +1409,7 @@ public partial class RiderLab : Control
 
       ab.AddThemeColorOverride("font_hover_color", SelectorArrowHover);
     }
-    name.Text = NameCase(RiderSpecs.All[Index()].Name);
+    name.Text = NameCase(RiderSpecs.AvailableRiders[Index()].Name);
     box.AddChild(prev);
     box.AddChild(name);
     box.AddChild(next);
