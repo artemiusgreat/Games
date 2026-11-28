@@ -21,7 +21,7 @@ public static class PrometheusParts
     // the same Torso mesh - the census puts it at
     // X 1.10..2.28, height 10.6..12.1 (610 verts, a
     // distinct block above the shoulder line; axis
-    // mapping cross-checked against Enyo's pod census),
+    // mapping cross-checked against the reference pod census),
     // so SplitTorso carves it as a real pod part.
     parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
     {

@@ -9,7 +9,7 @@ namespace Titans;
 // generalized: any heading (not just -Z), signed speed (reverse stepping),
 // turn-in-place stepping, torso twist/pitch aim on the torso bone, and bone
 // data derived per-model from the rest pose -- the knee pole comes from the
-// rest pose, so digitigrade (Enyo) and plantigrade (Hector) legs both
+// rest pose, so digitigrade and plantigrade legs both
 // work with no hardcoded bend direction.
 //
 // Drive model: every frame the owner calls SetDrive(legsYaw, targetSpeed)
@@ -540,7 +540,7 @@ public partial class RiderWalker : Node3D
     // a planted foot can sit at most sqrt(reach^2 - hipRise^2) of
     // horizontal offset from the hip before the leg is bone-straight
     // and the IK clamp leaves the sole hovering. Near-straight rigs
-    // (the Enyo-legged riders stand at 99% of reach in the sculpt)
+    // (the digitigrade-legged riders stand at 99% of reach in the sculpt)
     // blow this budget at run speed under the pendulum stride -
     // both feet at the extremes, neither touching (owner report,
     // 2026-11-16). The 0.97 keeps a whisker of bend in reserve.
@@ -779,7 +779,7 @@ public partial class RiderWalker : Node3D
     // shortens to 2*trail/speed but the swing still took the
     // full StepTime, so the support foot over-trailed ~2u
     // past the pendulum point at run (measured LEANPROBE:
-    // Amadeus -4.68 dynamic vs Enyo -3.04) and the rider
+    // the 90t chassis -4.68 dynamic vs the 75t digitigrade -3.04) and the rider
     // read as leaning forward. The swing now takes the
     // stance's duration when capped - cadence rises with
     // speed, like a runner's - restoring the symmetric
@@ -842,7 +842,7 @@ public partial class RiderWalker : Node3D
     // (The first cut re-projected ALL axes through the frame:
     // the forward prediction offset baked into the local
     // target kept advancing with the root, doubling the
-    // stride at run speed \u2014 the Enyo's legs spread
+    // stride at run speed \u2014 the digitigrade legs spread
     // enormously in run mode. Forward must stay world-anchored.)
     var pos = leg.StepFrom.Lerp(leg.StepTo, e);
     pos.Y += Mathf.Sin(Mathf.Pi * t) * this._cfg.StepLift;

@@ -737,7 +737,7 @@ public sealed class RiderParts
     // connected loops, then take the MATING pair - the core
     // loop and the pod loop whose centroids coincide (the
     // two rims of one wound sit on top of each other; the
-    // neck, the waist, Enyo's missile-tube rings and stray
+    // neck, the waist, the missile-tube rings and stray
     // 2-vert debris loops do not mate with anything).
     // (The old rule - every boundary vert within podR + 0.35
     // of the centre, deduped at an absolute 0.02 - was
