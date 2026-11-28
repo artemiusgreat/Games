@@ -4,7 +4,6 @@ namespace Titans.Definitions;
 // plus the weapon slots the RiderLab can fill. Slot weight capacity is
 // the rule that keeps a light rider from carrying a heavy rider's gun.
 
-
 public sealed class RiderSpec
 {
   public RiderId Id { get; set; }
@@ -237,12 +236,6 @@ public static partial class RiderSpecs
         }
   };
 
-
-
-
-
-
-
   // DEMETER (Dire Wolf / Daishi, 100t Heavy): owner kitbash -
   // his hand-split Daishi upper body on the Enyo leg rig.
   // Caps sum to 100t.
@@ -271,7 +264,6 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
         }
   };
-
 
   // THESEUS (Hauptmann HA1-O, 95t Heavy): owner kitbash -
   // his hand-split Hauptmann upper body on the Enyo leg rig.
@@ -343,7 +335,6 @@ public static partial class RiderSpecs
         }
   };
 
-
   // APOLLO (Tripo sculpt, 70t Heavy): the file's own Mixamo
   // skeleton again (owner uploads, 2026-11-16), islands bound
   // rigidly by surface-area majority with the arm corridor test
@@ -388,7 +379,6 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 15f },
         }
   };
-
 
   // HADES (Tripo sculpt, 75t Heavy): its own Mixamo skeleton,
   // same generic Tripo recipe. The sculpt: a heavy rotary
@@ -454,7 +444,6 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
         }
   };
-
 
   // AMADEUS (Tripo sculpt, 90t Heavy): the file came WITHOUT
   // a skeleton, so the rig is hand-authored from the sculpt's
