@@ -67,8 +67,8 @@ public sealed class RiderParts
     // Legs only: destroyed but still attached (darkened + deformed),
     // per the owner's rule that legs never fall off.
     public bool Wrecked { get; set; }
-    public readonly List<MeshRec> Meshes = new();
-    public readonly List<Volume> Volumes = new();
+    public List<MeshRec> Meshes { get; } = new();
+    public List<Volume> Volumes { get; } = new();
   }
 
   // Set by a rider's layout: the fused-miniature builds are

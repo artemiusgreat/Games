@@ -32,10 +32,10 @@ public partial class RadarView : Control
   // in SkyBlue. Refreshed by the HUD each
   // frame like the enemy references (walkers are rebuilt on
   // lab swaps and leader changes).
-  public readonly List<(RiderWalker W, bool Down)> Allies = new();
+  public List<(RiderWalker W, bool Down)> Allies { get; } = new();
   // Tournament bracket (Stage D3): opposing-team NPC riders
   // beyond the two seats, drawn as ordinary enemy contacts.
-  public readonly List<(RiderWalker W, bool Down)> Foes = new();
+  public List<(RiderWalker W, bool Down)> Foes { get; } = new();
 
   // Scope range in world units (owner, 2026-11-11 round 6:
   // 'radar seems broken, dot positions don't change' - at

@@ -79,8 +79,8 @@ public sealed class HitModel
     public float Height { get; set; }
   }
 
-  public readonly List<PropCyl> Props = new();
-  public readonly List<RiderCap> Riders = new();
+  public List<PropCyl> Props { get; } = new();
+  public List<RiderCap> Riders { get; } = new();
 
   // inflateProps widens PROP cylinders for this cast only (the
   // laser's hit thickness - the beam visual stays hair-thin).

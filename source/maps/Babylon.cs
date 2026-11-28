@@ -32,7 +32,9 @@ public static class Babylon
   // One village: centre, flatten radius, guard count.
   public readonly struct Site
   {
-    public readonly Vector2 C; public readonly float R; public readonly int Guards;
+    public Vector2 C { get; }
+    public float R { get; }
+    public int Guards { get; }
     public Site(float x, float z, float r, int guards) { this.C = new Vector2(x, z); this.R = r; this.Guards = guards; }
   }
 

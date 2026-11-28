@@ -8,77 +8,77 @@ namespace Titans.Definitions;
 // Pure data - the duel reads WorldConfig.SelectedMission.
 public sealed class PlanetDef
 {
-  public string System;       // "Union" - the country layer (owner, 2026-11-20 naming convention)
-  public string Name;         // "New York" - a state/province of the system
-  public string Subtitle;     // "Desert war world · Lyran Marches"
-  public string Intel;        // orbital-screen info column
-  public Vector2 MapPos;      // position on the universe map (0..1, y down)
-  public Color BaseColor;     // planet texture: deep ground
-  public Color LandColor;     // planet texture: continents
-  public Color PolarColor;    // planet texture: caps / highlands
-  public List<MissionDef> Missions = new();
+  public string System { get; set; } // "Union" - the country layer (owner, 2026-11-20 naming convention)
+  public string Name { get; set; } // "New York" - a state/province of the system
+  public string Subtitle { get; set; } // "Desert war world · Lyran Marches"
+  public string Intel { get; set; } // orbital-screen info column
+  public Vector2 MapPos { get; set; } // position on the universe map (0..1, y down)
+  public Color BaseColor { get; set; } // planet texture: deep ground
+  public Color LandColor { get; set; } // planet texture: continents
+  public Color PolarColor { get; set; } // planet texture: caps / highlands
+  public List<MissionDef> Missions { get; set; } = new();
 }
 
 public sealed class MissionDef
 {
-  public string Name;         // "Checkmate at Kestrel Flats"
-  public string Site;         // marker label on the planet disc
-  public Vector2 SitePos;     // disc-relative marker position (-1..1)
-  public string Type;         // "Base Assault"
-  public string Employer;     // "House Asterion"
-  public long Payment;        // credits
-  public int Threat;          // 1..5
-  public string Briefing;     // two or three sentences
-  public string Patron;       // who offers it in the bar
-  public string Pitch;        // the patron's one-line offer
+  public string Name { get; set; } // "Checkmate at Kestrel Flats"
+  public string Site { get; set; } // marker label on the planet disc
+  public Vector2 SitePos { get; set; } // disc-relative marker position (-1..1)
+  public string Type { get; set; } // "Base Assault"
+  public string Employer { get; set; } // "House Asterion"
+  public long Payment { get; set; } // credits
+  public int Threat { get; set; } // 1..5
+  public string Briefing { get; set; } // two or three sentences
+  public string Patron { get; set; } // who offers it in the bar
+  public string Pitch { get; set; } // the patron's one-line offer
                               // The ground the contract is fought on (owner: predefined
                               // per contract, never a player choice).
-  public WorldConfig.BiomeKind Biome;
+  public WorldConfig.BiomeKind Biome { get; set; }
   // The building kit the contract's city is built from
   // (owner: one of the supplied city-map archives, converted
   // to assets/citykits/kit<N>/). -1 = procedural buildings.
   // City contracts only.
-  public int CityKit = -1;
+  public int CityKit { get; set; } = -1;
   // A painted sky for the map (owner: supplied images, the
   // darker/colder ones) as a res:// path to an equirect
   // texture in assets/skies/. "" = the procedural sky.
-  public string SkyTex = "";
+  public string SkyTex { get; set; } = "";
   // A seamless sky TILE (owner, 2026-11-25) repeated over
   // the dome by the triplanar tiled-sky shader; when set
   // it takes precedence over SkyTex. "" = no tile.
-  public string SkyTile = "";
+  public string SkyTile { get; set; } = "";
   // Procedural star layer over the painted sky (owner:
   // hybrid sky - the photo carries the nebula, a sky shader
   // adds resolution-independent stars). Atlantis only.
-  public bool ProceduralStars;
+  public bool ProceduralStars { get; set; }
   // Flat maps (owner): the contract's world builds with no
   // height map at all - every street level. The Harbor Stacks.
-  public bool FlatTerrain;
+  public bool FlatTerrain { get; set; }
   // Snow-covered ground (owner): the map's ground matches
   // a snowy painted sky (Gate City under the ice panorama).
-  public bool SnowGround;
+  public bool SnowGround { get; set; }
   // Three terrace levels with ramps and lifts, plus an
   // island district on a bridge (owner: Harbor rebuild).
   // The map this contract is fought on (owner, 2026-11-27:
   // data for the MapFactory - Babylon is the valley-to-summit
   // world with village guard groups, maps/Babylon.cs).
-  public MapKind Map = MapKind.Standard;
+  public MapKind Map { get; set; } = MapKind.Standard;
   // Always on the offers list, regardless of story
   // progression (owner, 2026-11-20: Anabasis, so he can
   // test the new map without playing through to it).
-  public bool AlwaysAvailable;
+  public bool AlwaysAvailable { get; set; }
   // The photoreal treatment (owner, 2026-11-20): the
   // photo scene's splat terrain, scanned trees and
   // environment tune applied in the standard scene.
   // Consolidated on ONE contract - Babylon - so the
   // improvements are judged in a single place.
-  public bool Photoreal;
+  public bool Photoreal { get; set; }
   // Hills terrain (owner, 2026-11-22): the map's heightfield
   // comes from the grid baked out of his Maps-Hills OBJ
   // (assets/hills/) instead of the analytic valley - the
   // winter dressing (snow, galaxy sky) is unchanged.
-  public bool Hills;
-  public PlanetDef Planet;
+  public bool Hills { get; set; }
+  public PlanetDef Planet { get; set; }
 }
 
 public static class MissionCatalog

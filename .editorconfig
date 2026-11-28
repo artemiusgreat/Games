@@ -31,6 +31,28 @@ dotnet_diagnostic.S927.severity = none
 menees_analyzers.max_file_lines = 500
 dotnet_diagnostic.MEN008.severity = none
 
+# Sonar exclusion for definition files (mirrors the csproj
+# SonarQubeExclude for data/**, maps/**, riders/**). The
+# SonarQubeExclude item metadata is only honored by the
+# SonarScanner for .NET; a standalone analyzer build reads
+# these sections instead. Definition files override the
+# mechanical Sonar rules (owner ruling, 2026-11-28).
+
+[source/data/*.cs]
+dotnet_diagnostic.S1104.severity = none
+dotnet_diagnostic.S3358.severity = none
+dotnet_diagnostic.S3241.severity = none
+
+[source/maps/*.cs]
+dotnet_diagnostic.S1104.severity = none
+dotnet_diagnostic.S3358.severity = none
+dotnet_diagnostic.S3241.severity = none
+
+[source/riders/*.cs]
+dotnet_diagnostic.S1104.severity = none
+dotnet_diagnostic.S3358.severity = none
+dotnet_diagnostic.S3241.severity = none
+
 # --- Modern C# Style & Formatting ---
 csharp_style_namespace_declarations = file_scoped:error
 csharp_prefer_braces = true:error

@@ -40,7 +40,7 @@ public partial class UiSfx : Node
     }
     _current = sfx;
     root.GetTree().NodeAdded += OnNodeAdded;
-    sfx.WireDeep(root);
+    WireDeep(root);
   }
 
   private static void ReleaseCurrent(UiSfx s)
@@ -77,7 +77,7 @@ public partial class UiSfx : Node
     }
   }
 
-  private void WireDeep(Node node)
+  private static void WireDeep(Node node)
   {
     if (node is BaseButton b)
     {
@@ -86,7 +86,7 @@ public partial class UiSfx : Node
 
     foreach (var child in node.GetChildren())
     {
-      this.WireDeep(child);
+      WireDeep(child);
     }
   }
 

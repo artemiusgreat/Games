@@ -1099,7 +1099,7 @@ public partial class Titans
   // energy), sky-sourced ambient off the panorama itself, and
   // dark blue haze so the city sits IN the night instead of
   // under it. No SkyTex = the standing day setup, untouched.
-  private void ApplyMapSky(Environment env, DirectionalLight3D sun)
+  private static void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
     // Tiled sky (owner, 2026-11-25): Babylon trials his
     // seamless star tile - the triplanar tiled-sky shader

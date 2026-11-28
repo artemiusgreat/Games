@@ -6,37 +6,40 @@ namespace Titans.Definitions;
 
 public sealed class SlotDef
 {
-  public PartId Id;           // matches the breakable-parts id
-  public string Display;
-  public WeaponSlotType Type;
-  public float MaxWeight;     // tons
+  public PartId Id { get; set; } // matches the breakable-parts id
+  public string Display { get; set; }
+  public WeaponSlotType Type { get; set; }
+  public float MaxWeight { get; set; } // tons
 }
 
 public sealed class RiderSpec
 {
-  public RiderId Id;
-  public string Name;
+  public RiderId Id { get; set; }
+  public string Name { get; set; }
   // House affiliation (owner, 2026-11-23): five houses -
   // Ravens, Scorpions, Hounds, Shadows, Dragons. Assigned
   // randomly for now; the categorization (and the rider
   // renames that follow from it) comes later at his word.
-  public string House;
-  public float Tonnage;
+  public string House { get; set; }
+  public float Tonnage { get; set; }
   // Weight class for the lab label (owner, 2026-11-01):
   // Light under 40t, Medium under 60t, Heavy from 60t.
   public string ClassLabel => this.Tonnage < 40f ? "LIGHT" : this.Tonnage < 60f ? "MEDIUM" : "HEAVY";
-  public bool JumpCapable; // chassis can mount jump jets (thrusters)
-  public SlotDef[] Slots;
+  public bool JumpCapable { get; set; } // chassis can mount jump jets (thrusters)
+  public SlotDef[] Slots { get; set; }
 
   // Chassis data the duel builds the walker from (round 22: the
   // lab lets each side pick its rider, so everything model-bound
   // lives here, not in the duel's construction code).
-  public string ModelPath;
-  public float MaxHp;         // main pool
-  public float Height;        // hit-capsule height
-  public float Radius;        // collision / hit capsule radius
-  public float StepTime, StepThreshold, StepLift, Accel;
-  public float BaseSpeed;     // chassis walk speed before the weight-class factor.
+  public string ModelPath { get; set; }
+  public float MaxHp { get; set; } // main pool
+  public float Height { get; set; } // hit-capsule height
+  public float Radius { get; set; } // collision / hit capsule radius
+  public float StepTime { get; set; }
+  public float StepThreshold { get; set; }
+  public float StepLift { get; set; }
+  public float Accel { get; set; }
+  public float BaseSpeed { get; set; } // chassis walk speed before the weight-class factor.
                               // 50/9 u/s (owner, 2026-11-14): chosen so the class
                               // walks read round in kmh - Light 26, Medium 20,
                               // Heavy 15 (x3 run: 78 / 60 / 45).
@@ -46,8 +49,8 @@ public sealed class RiderSpec
                               // reader uses; class thresholds match ClassLabel.
   public float ClassSpeedFactor => this.Tonnage < 40f ? 1.30f : this.Tonnage < 60f ? 1.00f : 0.75f;
   public float MaxSpeed => this.BaseSpeed * this.ClassSpeedFactor;
-  public bool FlipKneePole;   // plantigrade: knees bend forward
-  public bool SagittalKneePole; // legs track in the sagittal plane only: the rest pole's lateral part is dropped, its side kept
+  public bool FlipKneePole { get; set; } // plantigrade: knees bend forward
+  public bool SagittalKneePole { get; set; } // legs track in the sagittal plane only: the rest pole's lateral part is dropped, its side kept
 
   public SlotDef Slot(PartId id)
   {
@@ -617,7 +620,7 @@ public sealed class LoadoutState
   // 3-slot Hector fielded less than the 4-slot Enyo despite
   // the bigger budget - slot count beat tonnage). The tonnage is
   // the real limit now, exactly like the MW4 lab.
-  public readonly System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<WeaponId>> Equipped = new();
+  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<WeaponId>> Equipped { get; } = new();
 
   // Firing groups (owner): every fitted weapon belongs to a
   // group the PLAYER picks in the lab (the G-button on each
@@ -626,7 +629,7 @@ public sealed class LoadoutState
   // Equipped (same slot, same index). A weapon fitted without
   // an explicit pick takes the type default, which reproduces
   // the old type grouping (energy 1, ballistic 2, missile 3).
-  public readonly System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<int>> GroupMap = new();
+  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<int>> GroupMap { get; } = new();
   public const int MaxGroup = 6;
 
   public static int DefaultGroupFor(WeaponDef def) =>
@@ -669,7 +672,7 @@ public sealed class LoadoutState
 
   // Jump jets (thrusters) fitted. Only meaningful on a JumpCapable
   // chassis; the duel's effective rule is spec.JumpCapable && JumpJets.
-  public bool JumpJets;
+  public bool JumpJets { get; set; }
 
   public System.Collections.Generic.IReadOnlyList<WeaponId> WeaponsIn(PartId slotId) =>
       this.Equipped.TryGetValue(slotId, out var l) ? l : System.Array.Empty<WeaponId>();
