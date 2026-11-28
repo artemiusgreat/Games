@@ -473,4 +473,3 @@ public partial class Titans
   // photo scene's only grass.
 
   }
-}
