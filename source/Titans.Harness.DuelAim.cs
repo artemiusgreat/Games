@@ -122,6 +122,19 @@ public partial class Titans
   // The synthesis contract, tested through the REAL
   // weapon: cursor low on the Hector => the laser
   // HITS him; cursor raised above him => it MISSES
+    this.AimPitchSweep();
+    this.AimBeamEndCheck(aimDown, aimUp, dxz);
+  // Rendered-pitch check next (steps 1-2): the AIM
+  // math above is property-based; these read the
+  // skeleton's actual facing after a StepWalker ran.
+  this._player.TorsoTwist = 0f;
+  this._player.TorsoPitch = RenderedPitchUp;
+  this._aimT0 = this._phaseT;
+  this._aimStep = AimStep.RenderedPitchUp;
+  }
+
+  private void AimPitchSweep()
+  {
   // (the guns fire along their own lines through
   // the cursor's point, so the pointer and the
   // shots agree).
@@ -160,14 +173,6 @@ public partial class Titans
   if (this._enemyDmgEvents > evAfterHit)
   { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); return; }
   // Beam length on a miss (owner, 2026-11-25,
-    this.AimBeamEndCheck(aimDown, aimUp, dxz);
-  // Rendered-pitch check next (steps 1-2): the AIM
-  // math above is property-based; these read the
-  // skeleton's actual facing after a StepWalker ran.
-  this._player.TorsoTwist = 0f;
-  this._player.TorsoPitch = RenderedPitchUp;
-  this._aimT0 = this._phaseT;
-  this._aimStep = AimStep.RenderedPitchUp;
   }
 
   private void AimBeamEndCheck(Vector3 aimDown, Vector3 aimUp, float dxz)
