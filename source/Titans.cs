@@ -418,213 +418,15 @@ public partial class Titans : Node3D
 
   public override async void _Ready()
   {
-    UiSfx.Install(this); // UI clicks on the lab + every popup (owner, 2026-11-24)
-    foreach (var arg in OS.GetCmdlineUserArgs())
-    {
-      if (arg == "--duel-test")
-      {
-        this._test = true;
-      }
+    this.ParseArgsAndSelectScenario();
+    await this.BuildSkyAndTerrain();
+    await this.BuildDressingAndRiders();
+    this.BuildHudAndKickoff();
+  }
 
-      if (arg == "--mission")
-      {
-        WorldConfig.Mode = WorldConfig.MapMode.Mission; // must land before BuildTerrain below
-      }
-
-      if (arg == "--mission-test") { this._missionTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--mission-test" && EnvVars.Value(EnvVars.TerraTest) == "14")
-      {
-        this._freezeTest = true;
-      }
-
-      if (arg == "--longshot-test") { this._longshotTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--range-test") { this._rangeTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--weapons-test")
-      {
-        this._weaponsTest = true;
-      }
-
-      if (arg == "--breakable-test")
-      {
-        this._breakTest = true;
-      }
-
-      if (arg == "--terrain-test")
-      {
-        this._terrainTest = true;
-      }
-
-      if (arg == "--lab-shot")
-      {
-        this._labShot = true;
-      }
-
-      if (arg == "--stand-test")
-      {
-        this._standTest = true;
-      }
-
-      if (arg == "--splat-dump")
-      {
-        this._splatDump = true;
-      }
-
-      if (arg == "--slope-shot")
-      {
-        this._slopeShot = true;
-      }
-
-      if (arg == "--lab-tab=equip")
-      {
-        this._labEquipTab = true;
-      }
-
-      if (arg == "--photo")
-      {
-        this._photo = true;
-      }
-
-      if (arg == "--photo-test") { this._photo = true; this._photoTest = true; }
-      if (arg == "--grass-shot") { this._photo = true; this._grassShot = true; }
-      if (arg == "--boom-shot")
-      {
-        this._boomShot = true;
-      }
-
-      if (arg == "--flipbook-test")
-      {
-        this._flipbookTest = true;
-      }
-
-      if (arg == "--leave-shot")
-      {
-        this._leaveShot = true;
-      }
-
-      if (arg == "--lag-check")
-      {
-        this._lagCheck = true;
-      }
-
-      if (arg == "--gait-shot")
-      {
-        this._gaitShot = true;
-      }
-
-      if (arg == "--hector-cam")
-      {
-        this._hectorCam = true;
-      }
-
-      if (arg == "--multifit-shot")
-      {
-        this._multiShot = true;
-      }
-
-      if (arg == "--hector-lab")
-      {
-        this._hectorLab = true;
-      }
-
-      if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
-        out var lr))
-      {
-        this._labRiderId = lr;
-      }
-
-      if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
-        out var pr))
-      {
-        this._playerSpec = RiderSpecs.ById(pr);
-      }
-
-      if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
-        out var er))
-      {
-        this._enemySpec = RiderSpecs.ById(er);
-      }
-
-      if (arg == "--ffa-test")
-      {
-        this._ffaTest = true;
-      }
-
-      if (arg == "--team-test") { this._teamTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--bracket-test") { this._bracketTest = true; WorldConfig.Mode = WorldConfig.MapMode.Tournament; }
-      if (arg == "--deploy-test") { this._deployTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--lrm-probe")
-      {
-        this._lrmProbe = true;
-      }
-
-      if (arg == "--bone-probe")
-      {
-        this._boneProbe = true;
-      }
-
-      if (arg == "--ppc-probe") { this._ppcProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--debris-probe") { this._debrisProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--guard-probe") { this._guardProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--ff-probe") { this._ffProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--sfx-probe") { this._sfxProbe = true; }
-      if (arg == "--target-probe") { this._targetProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--feed-probe") { this._feedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--ambient-probe") { this._ambientProbe = true; }
-      if (arg == "--beam-shot") { this._beamShot = true; }
-      if (arg == "--bindings-probe") { this._bindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--stone-shot") { this._stoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-      if (arg == "--controls-shot") { this._controlsShot = true; }
-      if (arg == "--view-shot")
-      {
-        this._viewShot = true;
-      }
-
-      if (arg == "--point-test")
-      {
-        this._pointTest = true;
-      }
-
-      if (arg == "--point-hector")
-      {
-        this._pointHectorFirst = true;
-      }
-
-      if (arg == "--point-center")
-      {
-        this._pointCenter = true;
-      }
-
-      if (arg == "--point-walk")
-      {
-        this._pointWalk = true;
-      }
-
-      if (arg == "--point-close")
-      {
-        this._pointClose = true;
-      }
-
-      if (arg == "--brake-test")
-      {
-        this._brakeTest = true;
-      }
-
-      if (arg.StartsWith("--team-seed=", System.StringComparison.Ordinal))
-      {
-        // Harness: pre-form a Story team of N riders
-        // (roster order) so the team lab can be captured.
-        int nSeed = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-seed=".Length), System.Globalization.CultureInfo.InvariantCulture);
-        TeamRoster.Story.Clear();
-        for (int si = 0; si < nSeed && si < RiderSpecs.AvailableRiders.Length; si++)
-        {
-          TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[si]));
-        }
-      }
-      if (arg.StartsWith("--team-slot=", System.StringComparison.Ordinal))
-      {
-        TeamRoster.StorySlot = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-slot=".Length), System.Globalization.CultureInfo.InvariantCulture);
-      }
-    }
+  private void ParseArgsAndSelectScenario()
+  {
+    this.ParseTestFlags();
 
     // Diagnostics gate (owner, 2026-11-22): gameplay Dbg
     // lines print only in a test/shot mode or with
@@ -685,10 +487,6 @@ public partial class Titans : Node3D
           pArg = true;
         }
 
-        if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal))
-        {
-          eArg = true;
-        }
       }
       if (!pArg)
       {
@@ -717,6 +515,236 @@ public partial class Titans : Node3D
       }
       this._foeTeam = this._foeMemberTeam;
     }
+  }
+
+  private void ParseTestFlags()
+  {
+    UiSfx.Install(this); // UI clicks on the lab + every popup (owner, 2026-11-24)
+    foreach (var arg in OS.GetCmdlineUserArgs())
+    {
+      this.ParseTestArg(arg);
+      this.ParseScenarioArg(arg);
+    }
+  }
+
+  private void ParseTestArg(string arg)
+  {
+    if (arg == "--duel-test")
+    {
+      this._test = true;
+    }
+
+    if (arg == "--mission")
+    {
+      WorldConfig.Mode = WorldConfig.MapMode.Mission; // must land before BuildTerrain below
+    }
+
+    if (arg == "--mission-test") { this._missionTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--mission-test" && EnvVars.Value(EnvVars.TerraTest) == "14")
+    {
+      this._freezeTest = true;
+    }
+
+    if (arg == "--longshot-test") { this._longshotTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--range-test") { this._rangeTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--weapons-test")
+    {
+      this._weaponsTest = true;
+    }
+
+    if (arg == "--breakable-test")
+    {
+      this._breakTest = true;
+    }
+
+    if (arg == "--terrain-test")
+    {
+      this._terrainTest = true;
+    }
+
+    if (arg == "--lab-shot")
+    {
+      this._labShot = true;
+    }
+
+    if (arg == "--stand-test")
+    {
+      this._standTest = true;
+    }
+
+    if (arg == "--splat-dump")
+    {
+      this._splatDump = true;
+    }
+
+    if (arg == "--slope-shot")
+    {
+      this._slopeShot = true;
+    }
+
+    if (arg == "--lab-tab=equip")
+    {
+      this._labEquipTab = true;
+    }
+
+    if (arg == "--photo")
+    {
+      this._photo = true;
+    }
+
+    if (arg == "--photo-test") { this._photo = true; this._photoTest = true; }
+    if (arg == "--grass-shot") { this._photo = true; this._grassShot = true; }
+    if (arg == "--boom-shot")
+    {
+      this._boomShot = true;
+    }
+
+    if (arg == "--flipbook-test")
+    {
+      this._flipbookTest = true;
+    }
+
+    if (arg == "--leave-shot")
+    {
+      this._leaveShot = true;
+    }
+
+    if (arg == "--lag-check")
+    {
+      this._lagCheck = true;
+    }
+
+    if (arg == "--gait-shot")
+    {
+      this._gaitShot = true;
+    }
+
+    if (arg == "--hector-cam")
+    {
+      this._hectorCam = true;
+    }
+
+    if (arg == "--multifit-shot")
+    {
+      this._multiShot = true;
+    }
+
+    if (arg == "--hector-lab")
+    {
+      this._hectorLab = true;
+    }
+
+    if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
+      out var lr))
+    {
+      this._labRiderId = lr;
+    }
+
+    if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
+      out var pr))
+    {
+      this._playerSpec = RiderSpecs.ById(pr);
+    }
+
+    if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
+      out var er))
+    {
+      this._enemySpec = RiderSpecs.ById(er);
+    }
+
+  }
+
+  private void ParseScenarioArg(string arg)
+  {
+        if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal))
+        {
+          eArg = true;
+        }
+
+    if (arg == "--ffa-test")
+    {
+      this._ffaTest = true;
+    }
+
+    if (arg == "--team-test") { this._teamTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--bracket-test") { this._bracketTest = true; WorldConfig.Mode = WorldConfig.MapMode.Tournament; }
+    if (arg == "--deploy-test") { this._deployTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--lrm-probe")
+    {
+      this._lrmProbe = true;
+    }
+
+    if (arg == "--bone-probe")
+    {
+      this._boneProbe = true;
+    }
+
+    if (arg == "--ppc-probe") { this._ppcProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--debris-probe") { this._debrisProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--guard-probe") { this._guardProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--ff-probe") { this._ffProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--sfx-probe") { this._sfxProbe = true; }
+    if (arg == "--target-probe") { this._targetProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--feed-probe") { this._feedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--ambient-probe") { this._ambientProbe = true; }
+    if (arg == "--beam-shot") { this._beamShot = true; }
+    if (arg == "--bindings-probe") { this._bindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--stone-shot") { this._stoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--controls-shot") { this._controlsShot = true; }
+    if (arg == "--view-shot")
+    {
+      this._viewShot = true;
+    }
+
+    if (arg == "--point-test")
+    {
+      this._pointTest = true;
+    }
+
+    if (arg == "--point-hector")
+    {
+      this._pointHectorFirst = true;
+    }
+
+    if (arg == "--point-center")
+    {
+      this._pointCenter = true;
+    }
+
+    if (arg == "--point-walk")
+    {
+      this._pointWalk = true;
+    }
+
+    if (arg == "--point-close")
+    {
+      this._pointClose = true;
+    }
+
+    if (arg == "--brake-test")
+    {
+      this._brakeTest = true;
+    }
+
+    if (arg.StartsWith("--team-seed=", System.StringComparison.Ordinal))
+    {
+      // Harness: pre-form a Story team of N riders
+      // (roster order) so the team lab can be captured.
+      int nSeed = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-seed=".Length), System.Globalization.CultureInfo.InvariantCulture);
+      TeamRoster.Story.Clear();
+      for (int si = 0; si < nSeed && si < RiderSpecs.AvailableRiders.Length; si++)
+      {
+        TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[si]));
+      }
+    }
+    if (arg.StartsWith("--team-slot=", System.StringComparison.Ordinal))
+    {
+      TeamRoster.StorySlot = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-slot=".Length), System.Globalization.CultureInfo.InvariantCulture);
+    }
+  }
+
+  private async System.Threading.Tasks.Task BuildSkyAndTerrain()
+  {
     if (this.PhotoMode)
     {
       this._photo = true; // the photoreal scene's own declaration
@@ -831,6 +859,10 @@ public partial class Titans : Node3D
                              // Arena only: in a 1900u mission world the origin is
                              // open wilderness; missions dress themselves via their
                              // own builders/ScatterNature below.
+  }
+
+  private async System.Threading.Tasks.Task BuildDressingAndRiders()
+  {
     if (!WorldConfig.IsMission)
     {
       this.AddTree(new Vector3(-12f, 0f, -8f));
@@ -903,6 +935,10 @@ public partial class Titans : Node3D
       this._foe.Yaw = yaw; this._foe.PrevRoot = pos;
     }
     await this.BuildFrame(); // staged build: seats done, teammates and the HUD next
+  }
+
+  private void BuildHudAndKickoff()
+  {
     this.BuildAllies();
     if (!this.AnyHarness || this._guardProbe)
     {
@@ -1245,6 +1281,311 @@ public partial class Titans : Node3D
       return; // staged build in progress - the loading cover is up
     }
 
+    this.ProcessProbesAndLab(delta);
+    float dt = (float)delta;
+
+    if (!this._frozen)
+    {
+      this._simT += delta;
+      this.ProcessTests(dt);
+      StepWalker(this._player, delta);
+      if (this.TickReady(this._enemy))
+      {
+        StepWalker(this._enemy, this.TickDt(this._enemy, (float)delta));
+      }
+
+      if (this._foe != null && this._foe.Walker.IsReady && this.TickReady(this._foe.Walker))
+      {
+        StepWalker(this._foe.Walker, this.TickDt(this._foe.Walker, (float)delta));
+      }
+
+      foreach (var a in this._allies)
+      {
+        if (a.Walker.IsReady && this.TickReady(a.Walker))
+        {
+          StepWalker(a.Walker, this.TickDt(a.Walker, (float)delta));
+        }
+      }
+
+      this.StepSounds();
+      this.StepSnowFx((float)delta);
+      this.ThrusterSounds();
+      this.StepAmbient((float)delta);
+      this.ResolveCollisions();
+      this.StompCheck();
+      if (dt > 0f)
+      {
+        var v = (this._player.RootPos - this._prevPlayerRoot) / dt;
+        if (v.Length() > VelEstimateCap)
+        {
+          v = v.Normalized() * VelEstimateCap; // teleports are not velocity
+        }
+
+        this._playerVel = this._playerVel.Lerp(v, VelEstimateBlend);
+        this._prevPlayerRoot = this._player.RootPos;
+      }
+      if (dt > 0f)
+      {
+        if (this.TickReady(this._enemy))
+        {
+          var ev = (this._enemy.RootPos - this._prevEnemyRoot) / this.TickDt(this._enemy, dt);
+          if (ev.Length() > VelEstimateCap)
+          {
+            ev = ev.Normalized() * VelEstimateCap;
+          }
+
+          this._enemyVel = this._enemyVel.Lerp(ev, VelEstimateBlend);
+          this._prevEnemyRoot = this._enemy.RootPos;
+        }
+        if (this._foe != null && this.TickReady(this._foe.Walker))
+        {
+          var fv = (this._foe.Walker.RootPos - this._foe.PrevRoot) / this.TickDt(this._foe.Walker, dt);
+          if (fv.Length() > VelEstimateCap)
+          {
+            fv = fv.Normalized() * VelEstimateCap;
+          }
+
+          this._foe.Vel = this._foe.Vel.Lerp(fv, VelEstimateBlend);
+          this._foe.PrevRoot = this._foe.Walker.RootPos;
+        }
+        foreach (var a in this._allies)
+        {
+          if (!this.TickReady(a.Walker))
+          {
+            continue;
+          }
+
+          var av = (a.Walker.RootPos - a.PrevRoot) / this.TickDt(a.Walker, dt);
+          if (av.Length() > VelEstimateCap)
+          {
+            av = av.Normalized() * VelEstimateCap;
+          }
+
+          a.Vel = a.Vel.Lerp(av, VelEstimateBlend);
+          a.PrevRoot = a.Walker.RootPos;
+        }
+      }
+      this.UpdateCombat(dt);
+      this.UpdateDroop(dt);
+      this._partsPlayer.StepDebris(dt);
+      this._partsEnemy.StepDebris(dt);
+      if (this._foe != null)
+      {
+        this._foe.Parts.StepDebris(dt);
+      }
+
+      foreach (var a in this._allies)
+      {
+        a.Parts.StepDebris(dt);
+      }
+    }
+    for (int i = this._feed.Count - 1; i >= 0; i--)
+    {
+      float life = this._feed[i].Life - dt;
+      if (life <= 0f)
+      {
+        this._feed.RemoveAt(i);
+      }
+      else
+      {
+        this._feed[i] = (this._feed[i].Text, life);
+      }
+    }
+    this.UpdateHud();
+    // No crosshair sway: the reticle stays on screen centre
+    // whatever state the rider is in (owner, 2026-11-15 - the
+    // head-destroyed "sensor sway" drew a wandering figure-8
+    // and was removed at his word).
+    if (!this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest && !this._labOpen)
+    {
+      this.UpdateReticle();
+    }
+
+    this.UpdateCamera(this._frozen ? 0f : dt);
+    if (this._pendingPath != null && !this._capturing)
+    {
+      _ = this.DoCapture();
+    }
+  }
+
+  private void ProcessTests(float dt)
+  {
+    if (this._viewShot)
+    {
+      this.UpdateViewShot(dt);
+    }
+    else if (this._pointTest)
+    {
+      this.UpdatePointTest(dt);
+    }
+    else if (this._brakeTest)
+    {
+      this.UpdateBrakeTest(dt);
+    }
+    else if (this._lrmProbe)
+    {
+      this.UpdateLrmProbe(dt);
+    }
+    else if (this._boneProbe)
+    {
+      this.UpdateBoneProbe(dt);
+    }
+    else if (this._ppcProbe)
+    {
+      this.UpdatePpcProbe(dt);
+    }
+    else if (this._debrisProbe)
+    {
+      this.UpdateDebrisProbe(dt);
+    }
+    else if (this._guardProbe)
+    {
+      this.UpdateGuardProbe(dt);
+    }
+    else if (this._ffProbe)
+    {
+      this.UpdateFfProbe(dt);
+    }
+    else if (this._sfxProbe)
+    {
+      this.UpdateSfxProbe(dt);
+    }
+    else if (this._targetProbe)
+    {
+      this.UpdateTargetProbe(dt);
+    }
+    else if (this._feedProbe)
+    {
+      this.UpdateFeedProbe(dt);
+    }
+    else if (this._ambientProbe)
+    {
+      this.UpdateAmbientProbe(dt);
+    }
+    else if (this._beamShot)
+    {
+      this.UpdateBeamShot(dt);
+    }
+    else if (this._bindingsProbe)
+    {
+      this.UpdateBindingsProbe(dt);
+    }
+    else if (this._stoneShot)
+    {
+      this.UpdateStoneShot(dt);
+    }
+    else if (this._controlsShot)
+    {
+      this.UpdateControlsShot(dt);
+    }
+    else if (this._ffaTest)
+    {
+      this.UpdateFfaTest(dt);
+    }
+    else if (this._teamTest)
+    {
+      this.UpdateTeamTest(dt);
+    }
+    else if (this._bracketTest)
+    {
+      this.UpdateBracketTest(dt);
+    }
+    else if (this._deployTest)
+    {
+      this.UpdateDeployTest(dt);
+    }
+    else if (this._freezeTest)
+    {
+      this.UpdateFreezeTest(dt);
+    }
+    else if (this._missionTest)
+    {
+      this.UpdateMissionTest(dt);
+    }
+    else if (this._longshotTest)
+    {
+      this.UpdateLongshotTest(dt);
+    }
+    else if (this._rangeTest)
+    {
+      this.UpdateRangeTest(dt);
+    }
+    else if (this._breakTest)
+    {
+      this.UpdateBreakTest(dt);
+    }
+    else if (this._weaponsTest)
+    {
+      this.UpdateWeaponsTest(dt);
+    }
+    else if (this._terrainTest)
+    {
+      this.UpdateTerrainTest(dt);
+    }
+    else if (this._photoTest)
+    {
+      this.UpdatePhotoTest(dt);
+    }
+    else if (this._grassShot)
+    {
+      this.UpdateGrassShot(dt);
+    }
+    else if (this._boomShot)
+    {
+      this.UpdateBoomShot(dt);
+    }
+    else if (this._flipbookTest)
+    {
+      this.UpdateFlipbookTest(dt);
+    }
+    else if (this._lagCheck)
+    {
+      this.UpdateLagCheck(dt);
+    }
+    else if (this._test)
+    {
+      this.UpdateTest(dt);
+    }
+    else
+    {
+      if (this._gaitShot)
+      {
+        this.UpdateGaitShot(dt); // dev capture rides the live branch (AI walks the enemy)
+      }
+
+      this.UpdateStreaming(dt);
+      this.PassCommandIfNeeded();
+      this.UpdatePlayerInput(dt);
+      this.MaintainTorsoWorldYaw();
+      if (this.TickReady(this._enemy))
+      {
+        this.UpdateEnemyAI(this.TickDt(this._enemy, dt));
+      }
+
+      if (this._foe != null && this.TickReady(this._foe.Walker))
+      {
+        this.UpdateFoeAI(this.TickDt(this._foe.Walker, dt));
+      }
+
+      this.UpdateAlliesAI(dt);
+      this.UpdateBracketAI(dt);
+      this.UpdateGuardAI(dt);
+      this._aimPoint = this.TorsoAimPoint();
+      if (Input.MouseMode == Input.MouseModeEnum.Captured && !this._playerDead)
+      {
+        // One trigger: the left mouse button fires the SELECTED
+        // weapon (1/2/3 or wheel to switch - see the panel).
+        var aim = this._aimPoint;
+        if (Input.IsMouseButtonPressed(MouseButton.Left))
+        {
+          this.FireSelected(aim);
+        }
+      }
+    }
+  }
+
+  private void ProcessProbesAndLab(double delta)
+  {
     if (this._pointTest && this._pointHectorFirst && !this._pointSwapDone && this._player != null && this._player.IsReady)
     {
       // Select Hector the way the owner does - in the lab,
@@ -1414,7 +1755,6 @@ public partial class Titans : Node3D
       return;
     }
 
-    float dt = (float)delta;
 
     if (this._labOpen)
     {
@@ -1528,301 +1868,6 @@ public partial class Titans : Node3D
         this._labDeck.Rotation = new Vector3(0f, Mathf.Atan2(-r.Z, r.X), 0f);
       }
       this._labLight.GlobalRotation = this._cam.GlobalRotation;
-      return;
-    }
-
-    if (!this._frozen)
-    {
-      this._simT += delta;
-      if (this._viewShot)
-      {
-        this.UpdateViewShot(dt);
-      }
-      else if (this._pointTest)
-      {
-        this.UpdatePointTest(dt);
-      }
-      else if (this._brakeTest)
-      {
-        this.UpdateBrakeTest(dt);
-      }
-      else if (this._lrmProbe)
-      {
-        this.UpdateLrmProbe(dt);
-      }
-      else if (this._boneProbe)
-      {
-        this.UpdateBoneProbe(dt);
-      }
-      else if (this._ppcProbe)
-      {
-        this.UpdatePpcProbe(dt);
-      }
-      else if (this._debrisProbe)
-      {
-        this.UpdateDebrisProbe(dt);
-      }
-      else if (this._guardProbe)
-      {
-        this.UpdateGuardProbe(dt);
-      }
-      else if (this._ffProbe)
-      {
-        this.UpdateFfProbe(dt);
-      }
-      else if (this._sfxProbe)
-      {
-        this.UpdateSfxProbe(dt);
-      }
-      else if (this._targetProbe)
-      {
-        this.UpdateTargetProbe(dt);
-      }
-      else if (this._feedProbe)
-      {
-        this.UpdateFeedProbe(dt);
-      }
-      else if (this._ambientProbe)
-      {
-        this.UpdateAmbientProbe(dt);
-      }
-      else if (this._beamShot)
-      {
-        this.UpdateBeamShot(dt);
-      }
-      else if (this._bindingsProbe)
-      {
-        this.UpdateBindingsProbe(dt);
-      }
-      else if (this._stoneShot)
-      {
-        this.UpdateStoneShot(dt);
-      }
-      else if (this._controlsShot)
-      {
-        this.UpdateControlsShot(dt);
-      }
-      else if (this._ffaTest)
-      {
-        this.UpdateFfaTest(dt);
-      }
-      else if (this._teamTest)
-      {
-        this.UpdateTeamTest(dt);
-      }
-      else if (this._bracketTest)
-      {
-        this.UpdateBracketTest(dt);
-      }
-      else if (this._deployTest)
-      {
-        this.UpdateDeployTest(dt);
-      }
-      else if (this._freezeTest)
-      {
-        this.UpdateFreezeTest(dt);
-      }
-      else if (this._missionTest)
-      {
-        this.UpdateMissionTest(dt);
-      }
-      else if (this._longshotTest)
-      {
-        this.UpdateLongshotTest(dt);
-      }
-      else if (this._rangeTest)
-      {
-        this.UpdateRangeTest(dt);
-      }
-      else if (this._breakTest)
-      {
-        this.UpdateBreakTest(dt);
-      }
-      else if (this._weaponsTest)
-      {
-        this.UpdateWeaponsTest(dt);
-      }
-      else if (this._terrainTest)
-      {
-        this.UpdateTerrainTest(dt);
-      }
-      else if (this._photoTest)
-      {
-        this.UpdatePhotoTest(dt);
-      }
-      else if (this._grassShot)
-      {
-        this.UpdateGrassShot(dt);
-      }
-      else if (this._boomShot)
-      {
-        this.UpdateBoomShot(dt);
-      }
-      else if (this._flipbookTest)
-      {
-        this.UpdateFlipbookTest(dt);
-      }
-      else if (this._lagCheck)
-      {
-        this.UpdateLagCheck(dt);
-      }
-      else if (this._test)
-      {
-        this.UpdateTest(dt);
-      }
-      else
-      {
-        if (this._gaitShot)
-        {
-          this.UpdateGaitShot(dt); // dev capture rides the live branch (AI walks the enemy)
-        }
-
-        this.UpdateStreaming(dt);
-        this.PassCommandIfNeeded();
-        this.UpdatePlayerInput(dt);
-        this.MaintainTorsoWorldYaw();
-        if (this.TickReady(this._enemy))
-        {
-          this.UpdateEnemyAI(this.TickDt(this._enemy, dt));
-        }
-
-        if (this._foe != null && this.TickReady(this._foe.Walker))
-        {
-          this.UpdateFoeAI(this.TickDt(this._foe.Walker, dt));
-        }
-
-        this.UpdateAlliesAI(dt);
-        this.UpdateBracketAI(dt);
-        this.UpdateGuardAI(dt);
-        this._aimPoint = this.TorsoAimPoint();
-        if (Input.MouseMode == Input.MouseModeEnum.Captured && !this._playerDead)
-        {
-          // One trigger: the left mouse button fires the SELECTED
-          // weapon (1/2/3 or wheel to switch - see the panel).
-          var aim = this._aimPoint;
-          if (Input.IsMouseButtonPressed(MouseButton.Left))
-          {
-            this.FireSelected(aim);
-          }
-        }
-      }
-      StepWalker(this._player, delta);
-      if (this.TickReady(this._enemy))
-      {
-        StepWalker(this._enemy, this.TickDt(this._enemy, (float)delta));
-      }
-
-      if (this._foe != null && this._foe.Walker.IsReady && this.TickReady(this._foe.Walker))
-      {
-        StepWalker(this._foe.Walker, this.TickDt(this._foe.Walker, (float)delta));
-      }
-
-      foreach (var a in this._allies)
-      {
-        if (a.Walker.IsReady && this.TickReady(a.Walker))
-        {
-          StepWalker(a.Walker, this.TickDt(a.Walker, (float)delta));
-        }
-      }
-
-      this.StepSounds();
-      this.StepSnowFx((float)delta);
-      this.ThrusterSounds();
-      this.StepAmbient((float)delta);
-      this.ResolveCollisions();
-      this.StompCheck();
-      if (dt > 0f)
-      {
-        var v = (this._player.RootPos - this._prevPlayerRoot) / dt;
-        if (v.Length() > VelEstimateCap)
-        {
-          v = v.Normalized() * VelEstimateCap; // teleports are not velocity
-        }
-
-        this._playerVel = this._playerVel.Lerp(v, VelEstimateBlend);
-        this._prevPlayerRoot = this._player.RootPos;
-      }
-      if (dt > 0f)
-      {
-        if (this.TickReady(this._enemy))
-        {
-          var ev = (this._enemy.RootPos - this._prevEnemyRoot) / this.TickDt(this._enemy, dt);
-          if (ev.Length() > VelEstimateCap)
-          {
-            ev = ev.Normalized() * VelEstimateCap;
-          }
-
-          this._enemyVel = this._enemyVel.Lerp(ev, VelEstimateBlend);
-          this._prevEnemyRoot = this._enemy.RootPos;
-        }
-        if (this._foe != null && this.TickReady(this._foe.Walker))
-        {
-          var fv = (this._foe.Walker.RootPos - this._foe.PrevRoot) / this.TickDt(this._foe.Walker, dt);
-          if (fv.Length() > VelEstimateCap)
-          {
-            fv = fv.Normalized() * VelEstimateCap;
-          }
-
-          this._foe.Vel = this._foe.Vel.Lerp(fv, VelEstimateBlend);
-          this._foe.PrevRoot = this._foe.Walker.RootPos;
-        }
-        foreach (var a in this._allies)
-        {
-          if (!this.TickReady(a.Walker))
-          {
-            continue;
-          }
-
-          var av = (a.Walker.RootPos - a.PrevRoot) / this.TickDt(a.Walker, dt);
-          if (av.Length() > VelEstimateCap)
-          {
-            av = av.Normalized() * VelEstimateCap;
-          }
-
-          a.Vel = a.Vel.Lerp(av, VelEstimateBlend);
-          a.PrevRoot = a.Walker.RootPos;
-        }
-      }
-      this.UpdateCombat(dt);
-      this.UpdateDroop(dt);
-      this._partsPlayer.StepDebris(dt);
-      this._partsEnemy.StepDebris(dt);
-      if (this._foe != null)
-      {
-        this._foe.Parts.StepDebris(dt);
-      }
-
-      foreach (var a in this._allies)
-      {
-        a.Parts.StepDebris(dt);
-      }
-    }
-    for (int i = this._feed.Count - 1; i >= 0; i--)
-    {
-      float life = this._feed[i].Life - dt;
-      if (life <= 0f)
-      {
-        this._feed.RemoveAt(i);
-      }
-      else
-      {
-        this._feed[i] = (this._feed[i].Text, life);
-      }
-    }
-    this.UpdateHud();
-    // No crosshair sway: the reticle stays on screen centre
-    // whatever state the rider is in (owner, 2026-11-15 - the
-    // head-destroyed "sensor sway" drew a wandering figure-8
-    // and was removed at his word).
-    if (!this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest && !this._labOpen)
-    {
-      this.UpdateReticle();
-    }
-
-    this.UpdateCamera(this._frozen ? 0f : dt);
-    if (this._pendingPath != null && !this._capturing)
-    {
-      _ = this.DoCapture();
     }
   }
 }
