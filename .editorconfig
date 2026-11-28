@@ -17,12 +17,19 @@ dotnet_diagnostic.SA1637.severity = none
 dotnet_diagnostic.SA1638.severity = none
 dotnet_diagnostic.SA1600.severity = none
 dotnet_diagnostic.SA1601.severity = none
+
+# Sonar
+
 dotnet_diagnostic.S2386.severity = none
 dotnet_diagnostic.S3887.severity = none
 dotnet_diagnostic.S3267.severity = none
 dotnet_diagnostic.S2245.severity = none
 dotnet_diagnostic.S5443.severity = none
 dotnet_diagnostic.S927.severity = none
+
+# Menees
+menees_analyzers.max_file_lines = 500
+dotnet_diagnostic.MEN008.severity = none
 
 # --- Modern C# Style & Formatting ---
 csharp_style_namespace_declarations = file_scoped:error
