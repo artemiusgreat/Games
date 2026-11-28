@@ -119,7 +119,7 @@ public sealed class RiderParts
       byName.Keys.CopyTo(all, 0);
       this.AddPart(PartId.Torso, "TORSO", 0f, byName, all);
     }
-    this.AttachLeftoverMeshes();
+    this.AttachLeftoverMeshes(byName);
     foreach (var part in this._parts.Values)
     {
       var line = new System.Text.StringBuilder($"{this._riderId} PART {part.Id}"
@@ -179,7 +179,7 @@ public sealed class RiderParts
       // position while every real part lies on the ground
       // (owner report, 2026-11-17). Attach any leftover to the
       // part whose claimed meshes sit nearest to it.
-  private void AttachLeftoverMeshes()
+  private void AttachLeftoverMeshes(System.Collections.Generic.Dictionary<string, MeshInstance3D> byName)
   {
     var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();
     var partCenters = new System.Collections.Generic.Dictionary<PartId, Vector3>();
