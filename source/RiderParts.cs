@@ -24,49 +24,49 @@ public sealed class RiderParts
 {
   public sealed class Volume
   {
-    public int Bone;
-    public Vector3 CenterB;
-    public Vector3 HalfB;
+    public int Bone { get; set; }
+    public Vector3 CenterB { get; set; }
+    public Vector3 HalfB { get; set; }
   }
 
   public sealed class MeshRec
   {
-    public MeshInstance3D Mi;
-    public Node OrigParent;
-    public Transform3D OrigLocal;
-    public Skin OrigSkin;
-    public NodePath OrigSkeleton;
-    public int Bone;
-    public int BindIndex;
-    public string BoneName;
-    public bool Detached;
+    public MeshInstance3D Mi { get; set; }
+    public Node OrigParent { get; set; }
+    public Transform3D OrigLocal { get; set; }
+    public Skin OrigSkin { get; set; }
+    public NodePath OrigSkeleton { get; set; }
+    public int Bone { get; set; }
+    public int BindIndex { get; set; }
+    public string BoneName { get; set; }
+    public bool Detached { get; set; }
     // Saved overlay for the wreck state (restored on unwreck/reset;
     // the wreck transform itself is rebuilt from OrigLocal).
-    public Material SavedOverlay;
+    public Material SavedOverlay { get; set; }
   }
 
   public sealed class Debris
   {
-    public Part Part;
-    public Node3D Node;
-    public Vector3 Vel;
-    public Vector3 AngAxisW = Vector3.Up;
-    public float AngSpeed;
-    public bool Settled;
-    public float RestMinY;
-    public float RestGroundY;
+    public Part Part { get; set; }
+    public Node3D Node { get; set; }
+    public Vector3 Vel { get; set; }
+    public Vector3 AngAxisW { get; set; } = Vector3.Up;
+    public float AngSpeed { get; set; }
+    public bool Settled { get; set; }
+    public float RestMinY { get; set; }
+    public float RestGroundY { get; set; }
   }
 
   public sealed class Part
   {
-    public PartId Id;
-    public string Display;
-    public float MaxHp;
-    public float Hp;
-    public bool Destroyed;
+    public PartId Id { get; set; }
+    public string Display { get; set; }
+    public float MaxHp { get; set; }
+    public float Hp { get; set; }
+    public bool Destroyed { get; set; }
     // Legs only: destroyed but still attached (darkened + deformed),
     // per the owner's rule that legs never fall off.
-    public bool Wrecked;
+    public bool Wrecked { get; set; }
     public readonly List<MeshRec> Meshes = new();
     public readonly List<Volume> Volumes = new();
   }
@@ -84,7 +84,7 @@ public sealed class RiderParts
   private readonly Dictionary<PartId, Part> _parts = new();
 
   public RiderId RiderId => this._riderId;
-  public System.Action<PartId, Vector3> OnBreak; // (partId, worldCenter)
+  public System.Action<PartId, Vector3> OnBreak { get; set; } // (partId, worldCenter)
 
   public RiderParts(RiderWalker walker, RiderId riderId)
   {
@@ -1559,7 +1559,7 @@ public sealed class RiderParts
         continue;
       }
 
-      d.Vel.Y -= DebrisGravity * dt;
+      d.Vel = new Vector3(d.Vel.X, d.Vel.Y - DebrisGravity * dt, d.Vel.Z);
       d.Node.GlobalPosition += d.Vel * dt;
       if (d.AngSpeed > DebrisMinAngSpeed)
       {
@@ -1580,9 +1580,7 @@ public sealed class RiderParts
         d.RestMinY = box.Position.Y + (groundY - low.Y);
         if (d.Vel.Y < -DebrisBounceMinSpeed)
         {
-          d.Vel.Y = -d.Vel.Y * DebrisRestitution; // one bounce
-          d.Vel.X *= DebrisBounceFriction;
-          d.Vel.Z *= DebrisBounceFriction;
+          d.Vel = new Vector3(d.Vel.X * DebrisBounceFriction, -d.Vel.Y * DebrisRestitution, d.Vel.Z * DebrisBounceFriction); // one bounce
           d.AngSpeed *= DebrisBounceAngDamp;
         }
         else

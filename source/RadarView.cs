@@ -23,11 +23,11 @@ namespace Titans;
 // walker positions each redraw and owns no state.
 public partial class RadarView : Control
 {
-  public RiderWalker Player;
-  public RiderWalker Enemy;
-  public bool EnemyDown;
-  public RiderWalker Enemy2;
-  public bool Enemy2Down;
+  public RiderWalker Player { get; set; }
+  public RiderWalker Enemy { get; set; }
+  public bool EnemyDown { get; set; }
+  public RiderWalker Enemy2 { get; set; }
+  public bool Enemy2Down { get; set; }
   // Story teammates (owner, teams stage): friendly contacts
   // in SkyBlue. Refreshed by the HUD each
   // frame like the enemy references (walkers are rebuilt on
@@ -46,7 +46,7 @@ public partial class RadarView : Control
   // in the inner half, bearings track along the rim before
   // that), 160u in the arena (spawns ~139u apart now read
   // just inside the rim instead of clamped on it).
-  public float Range = 160f;
+  public float Range { get; set; } = 160f;
 
   // Scope palette (named once; the grid alphas derive
   // from the ink colour per element in _Draw).
@@ -88,7 +88,7 @@ public partial class RadarView : Control
   // vertices carry world-mapped UVs, so the layer rotates
   // heading-up exactly like the contacts and is clipped
   // to the circle by construction.
-  public Texture2D HeightTex;
+  public Texture2D HeightTex { get; set; }
 
   private static Vector2 WorldUv(Vector2 w)
   {

@@ -18,8 +18,8 @@ namespace Titans;
 // 2026-11-14: no screen border, one border per card.)
 public partial class MapTypeScreen : Control
 {
-  public System.Action OnTournament;
-  public System.Action OnMission;
+  public System.Action OnTournament { get; set; }
+  public System.Action OnMission { get; set; }
 
   // Layout refs for the responsive fit (owner, 2026-11-13:
   // the cards must fit the visible area at his window size,
@@ -384,17 +384,19 @@ public partial class CutPanel : Control
 {
   private const float DefaultCut = 16f;
   private const float DefaultBorderWidth = 2f;
-  public float Cut = DefaultCut;
-  public float BorderWidth = DefaultBorderWidth;
-  public Color FillNormal = Colors.Transparent;
-  public Color FillHover = Colors.Transparent;
-  public Color FillPressed = Colors.Transparent;
-  public Color BorderNormal = DefaultBorder;
-  public Color BorderHover = DefaultBorderHover;
+  public float Cut { get; set; } = DefaultCut;
+  public float BorderWidth { get; set; } = DefaultBorderWidth;
+  public Color FillNormal { get; set; } = Colors.Transparent;
+  public Color FillHover { get; set; } = Colors.Transparent;
+  public Color FillPressed { get; set; } = Colors.Transparent;
+  public Color BorderNormal { get; set; } = DefaultBorder;
+  public Color BorderHover { get; set; } = DefaultBorderHover;
 
   private static readonly Color DefaultBorder = new(1, 1, 1, 0.5f);
   private static readonly Color DefaultBorderHover = new(1, 1, 1, 0.8f);
-  public bool Hover, Pressed, Focused;
+  public bool Hover { get; set; }
+  public bool Pressed { get; set; }
+  public bool Focused { get; set; }
 
   public override void _Draw()
   {
@@ -437,8 +439,8 @@ public partial class CardIcon : Control
   private const float TargetDotRadius = 2f;
 
   public enum Kind { Compass, Target }
-  public Kind IconKind;
-  public Color Tint = Colors.White;
+  public Kind IconKind { get; set; }
+  public Color Tint { get; set; } = Colors.White;
 
   public override void _Draw()
   {

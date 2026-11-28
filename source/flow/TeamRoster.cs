@@ -14,8 +14,8 @@ namespace Titans;
 // the roster itself carries no leader flag.
 public sealed class TeamMember
 {
-  public RiderSpec Spec;
-  public LoadoutState Loadout;
+  public RiderSpec Spec { get; set; }
+  public LoadoutState Loadout { get; set; }
 }
 
 public static class TeamRoster

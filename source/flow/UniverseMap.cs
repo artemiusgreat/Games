@@ -14,8 +14,8 @@ namespace Titans;
 // MapPos) is MissionCatalog's.
 public partial class UniverseMap : Control
 {
-  public System.Action<int> OnSelect;
-  public int Selected;
+  public System.Action<int> OnSelect { get; set; }
+  public int Selected { get; set; }
 
   private static readonly Color GridColor = new(0.38f, 0.52f, 0.75f, 0.055f);
   private static readonly Color LaneColor = new(0.45f, 0.60f, 0.85f, 0.28f);

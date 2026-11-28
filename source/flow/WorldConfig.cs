@@ -179,10 +179,12 @@ public static class ArenaCatalog
 {
   public sealed class ArenaDef
   {
-    public string Name, Sub, Desc;
-    public WorldConfig.BiomeKind Biome;
+    public string Name { get; set; }
+    public string Sub { get; set; }
+    public string Desc { get; set; }
+    public WorldConfig.BiomeKind Biome { get; set; }
     // Painted panorama sky (see MissionDef.SkyTex). "" = procedural.
-    public string SkyTex = "";
+    public string SkyTex { get; set; } = "";
   }
 
   public static readonly ArenaDef[] Arenas =

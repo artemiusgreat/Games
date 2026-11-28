@@ -17,7 +17,7 @@ namespace Titans;
 // with the new chassis's default loadout, the lab's rule.
 public partial class StoryTeamScreen : Control
 {
-  public FlowMain Flow;
+  public FlowMain Flow { get; set; }
 
   private VBoxContainer _riderRows;
   private Label _riderCount;

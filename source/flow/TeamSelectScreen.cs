@@ -21,7 +21,7 @@ namespace Titans;
 // step, so that seat can be re-chosen but never removed.
 public partial class TeamSelectScreen : Control
 {
-  public FlowMain Flow;
+  public FlowMain Flow { get; set; }
 
   private static readonly Color SelectedTeamFill = new(0.14f, 0.13f, 0.05f, 0.95f);
   private static readonly Color TeamRowHoverFill = new(0.16f, 0.20f, 0.28f, 0.35f);

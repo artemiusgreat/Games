@@ -43,40 +43,40 @@ public sealed class HitModel
   private const float TorsoZoneTop = 0.86f;
   public struct Result
   {
-    public bool Hit;
-    public float T;
-    public Vector3 Point;
-    public string Target;   // rider id (Roles.Player/Roles.Enemy), Roles.Prop, Roles.Terrain, "" = nothing
-    public HitZone Zone;    // rider hits only: Legs / Torso / Head (Splash stamped by damage)
-    public float ZoneFrac;  // rider hits only: 0 at the sole, 1 at the top
-    public PartId Part;     // rider hits only: breakable part id (via PartResolver), None if unset
+    public bool Hit { get; set; }
+    public float T { get; set; }
+    public Vector3 Point { get; set; }
+    public string Target { get; set; }   // rider id (Roles.Player/Roles.Enemy), Roles.Prop, Roles.Terrain, "" = nothing
+    public HitZone Zone { get; set; }    // rider hits only: Legs / Torso / Head (Splash stamped by damage)
+    public float ZoneFrac { get; set; }  // rider hits only: 0 at the sole, 1 at the top
+    public PartId Part { get; set; }     // rider hits only: breakable part id (via PartResolver), None if unset
   }
 
   // Optional breakable-parts hook: (rider id, world hit point) -> part id.
   // Set by the duel once the part registries exist; null in other scenes.
-  public System.Func<string, Vector3, PartId> PartResolver;
+  public System.Func<string, Vector3, PartId> PartResolver { get; set; }
 
   // Optional breakable-parts ray hook: (rider id, origin, unit dir,
   // maxDist) -> (t, partId) of the nearest part-volume box hit along
   // the ray, t < 0 when none. Parts protrude outside the rider capsule
   // (arms, LRM pods), so aimed fire at them can only register through
   // the boxes; the capsule alone would sail past. Null in other scenes.
-  public System.Func<string, Vector3, Vector3, float, (float T, PartId Part)> PartRayCast;
+  public System.Func<string, Vector3, Vector3, float, (float T, PartId Part)> PartRayCast { get; set; }
 
   public sealed class PropCyl
   {
-    public Vector2 P;
-    public float R;
-    public float BaseY;
-    public float Height;
+    public Vector2 P { get; set; }
+    public float R { get; set; }
+    public float BaseY { get; set; }
+    public float Height { get; set; }
   }
 
   public sealed class RiderCap
   {
-    public string Id;
-    public System.Func<Vector3> Root; // live root position provider
-    public float Radius;
-    public float Height;
+    public string Id { get; set; }
+    public System.Func<Vector3> Root { get; set; } // live root position provider
+    public float Radius { get; set; }
+    public float Height { get; set; }
   }
 
   public readonly List<PropCyl> Props = new();

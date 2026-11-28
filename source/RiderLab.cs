@@ -12,17 +12,17 @@ namespace Titans;
 // game state: it edits the shared LoadoutState and reports START.
 public partial class RiderLab : Control
 {
-  public RiderSpec Spec;
-  public LoadoutState Loadout;
-  public Action OnStart;
+  public RiderSpec Spec { get; set; }
+  public LoadoutState Loadout { get; set; }
+  public Action OnStart { get; set; }
 
   // Rider selection (round 22): which chassis each side fields.
   // Changing one reports through OnSelectionChanged; the duel
   // rebuilds that side and recreates this lab against the new
   // player spec (slots, tonnage, jump capability all follow).
-  public RiderId PlayerSpecId = RiderSpecs.AvailableRiders[0].Id;
-  public RiderId EnemySpecId = RiderId.Hector;
-  public Action OnSelectionChanged;
+  public RiderId PlayerSpecId { get; set; } = RiderSpecs.AvailableRiders[0].Id;
+  public RiderId EnemySpecId { get; set; } = RiderId.Hector;
+  public Action OnSelectionChanged { get; set; }
 
   private Label _hint;
   private Label _tonnage;
@@ -44,8 +44,8 @@ public partial class RiderLab : Control
                                      // every frame - the paperdoll dots track the real parts at
                                      // any window size, instead of fixed fractions that drifted
                                      // when the screen was resized.
-  public System.Func<PartId, Vector2?> AnchorProjector;
-  public System.Func<Vector2?> CenterProjector;
+  public System.Func<PartId, Vector2?> AnchorProjector { get; set; }
+  public System.Func<Vector2?> CenterProjector { get; set; }
   private PaperdollArea _paperdoll;
 
   // Lab look and layout conventions (owner's refactor rules:

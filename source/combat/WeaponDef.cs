@@ -12,22 +12,22 @@ public enum BeamKind { Laser, Ppc }
 
 public sealed class WeaponDef
 {
-  public WeaponId Id;
-  public string Name;
-  public string ShortName;    // panel row label
-  public WeaponSlotType Type;
-  public float Weight;        // tons (per launcher for missile packs)
-  public float Damage;        // per hit (per rocket for missile packs)
-  public float Cooldown;      // seconds
-  public int Rockets;         // missile packs only: rockets per salvo
-  public float Splash;        // splash radius, 0 = direct only
+  public WeaponId Id { get; set; }
+  public string Name { get; set; }
+  public string ShortName { get; set; }    // panel row label
+  public WeaponSlotType Type { get; set; }
+  public float Weight { get; set; }        // tons (per launcher for missile packs)
+  public float Damage { get; set; }        // per hit (per rocket for missile packs)
+  public float Cooldown { get; set; }      // seconds
+  public int Rockets { get; set; }         // missile packs only: rockets per salvo
+  public float Splash { get; set; }        // splash radius, 0 = direct only
                               // Ballistic weapons only: the shell's muzzle velocity (u/s).
                               // THE place to tune bullet speed - the player volley and the
                               // AI gunnery both read it from here. All cannons share the
                               // autocannon's 420 (owner: medium and large match the
                               // smallest cannon); the machine gun keeps its slow 85 u/s
                               // tracer stream (owner's standing exception).
-  public float MuzzleSpeed;
+  public float MuzzleSpeed { get; set; }
   // Effective range in world units, as shown in the lab - and
   // ENFORCED by the firing code (owner): each weapon reaches
   // exactly its own Range and no further. Lasers/PPC resolve
@@ -40,21 +40,21 @@ public sealed class WeaponDef
   // Autocannon and Heavy Cannon at 0.75; PPC at 1; LRM at
   // 1.5. In world units (1 unit = 0.001 km): 250 / 500 /
   // 750 / 1000 / 1250 / 1500.
-  public float Range;
+  public float Range { get; set; }
   // True when the RiderLab offers this weapon for mounting.
   // Resolution (ById, loadouts, knockdown weight) never
   // consults it - it only filters the lab's pick list.
-  public bool CatalogListed = true;
+  public bool CatalogListed { get; set; } = true;
   // Presentation and ballistics that used to be per-id
   // conditionals in the firing code - data now, read
   // generically like every other field.
-  public BeamKind Beam;          // energy weapons: beam look
-  public float SfxPitch;         // cannon report: pitch offset (semitones)
-  public float SfxRate = 1f;     // cannon report: rate scale
-  public float RocketBaseSpeed;  // missile packs: solver base speed
-  public float RocketGravity;    // missile packs: solver gravity
-  public float RocketTofMax;     // missile packs: time-of-flight cap
-  public float RocketSpread = 1.1f; // missile packs: per-rocket cone in degrees (both packs set 0 - every rocket converges on the reticle; LRM 2026-11-23, SRM 2026-11-25)
+  public BeamKind Beam { get; set; }          // energy weapons: beam look
+  public float SfxPitch { get; set; }         // cannon report: pitch offset (semitones)
+  public float SfxRate { get; set; } = 1f;     // cannon report: rate scale
+  public float RocketBaseSpeed { get; set; }  // missile packs: solver base speed
+  public float RocketGravity { get; set; }    // missile packs: solver gravity
+  public float RocketTofMax { get; set; }     // missile packs: time-of-flight cap
+  public float RocketSpread { get; set; } = 1.1f; // missile packs: per-rocket cone in degrees (both packs set 0 - every rocket converges on the reticle; LRM 2026-11-23, SRM 2026-11-25)
 
   public float PerRocketWeight => this.Rockets > 0 ? this.Weight / this.Rockets : this.Weight;
 }

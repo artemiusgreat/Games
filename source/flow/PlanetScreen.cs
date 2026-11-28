@@ -13,7 +13,7 @@ namespace Titans;
 // right (owner's standing button rule).
 public partial class PlanetScreen : Control
 {
-  public FlowMain Flow;
+  public FlowMain Flow { get; set; }
 
   private const float MapMinSize = 420f;
   private const float MapPanelStretchRatio = 1.3f;

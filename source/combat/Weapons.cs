@@ -12,16 +12,16 @@ namespace Titans;
 // the swept segment the projectile dies and OnHit fires exactly once.
 public partial class Projectile : Node3D
 {
-  public Vector3 Vel;
-  public float Gravity = 5f;
-  public float Damage = 10f;
-  public float SplashRadius; // 0 = direct damage only
-  public string OwnerId = "";
-  public float WeaponWeight; // firing weapon's tonnage (knockdown-by-weight)
-  public float Life = 8f;
-  public bool Dead;
-  public System.Action<HitModel.Result, Projectile> OnHit;
-  public System.Action<Projectile> OnStep; // per-step hook (rocket trail)
+  public Vector3 Vel { get; set; }
+  public float Gravity { get; set; } = 5f;
+  public float Damage { get; set; } = 10f;
+  public float SplashRadius { get; set; } // 0 = direct damage only
+  public string OwnerId { get; set; } = "";
+  public float WeaponWeight { get; set; } // firing weapon's tonnage (knockdown-by-weight)
+  public float Life { get; set; } = 8f;
+  public bool Dead { get; set; }
+  public System.Action<HitModel.Result, Projectile> OnHit { get; set; }
+  public System.Action<Projectile> OnStep { get; set; } // per-step hook (rocket trail)
 
   // Opening guidance window (axis convergence, 2026-11-13): the
   // rocket was SOLVED from a virtual muzzle on the aim axis
@@ -37,12 +37,12 @@ public partial class Projectile : Node3D
   // controller was simulated first and rejected: its handoff
   // velocity error integrated into a ~4.4u miss at the target).
   // Rockets only; shells never set GuideActive.
-  public bool GuideActive;
-  public Vector3 GuideOrigin; // virtual muzzle on the aim axis
-  public Vector3 GuideStart;  // physical launch point (the pod)
-  public Vector3 GuideVel0;   // the solved arc's launch velocity
-  public float GuideTime;
-  public float GuideDur = 0.55f;
+  public bool GuideActive { get; set; }
+  public Vector3 GuideOrigin { get; set; } // virtual muzzle on the aim axis
+  public Vector3 GuideStart { get; set; }  // physical launch point (the pod)
+  public Vector3 GuideVel0 { get; set; }   // the solved arc's launch velocity
+  public float GuideTime { get; set; }
+  public float GuideDur { get; set; } = 0.55f;
   // Homing (owner, 2026-11-25): an LRM salvo fired with
   // the reticle ON an enemy locks that rider. GuideTrack
   // returns its live chest point (null once it dies), and
@@ -59,10 +59,10 @@ public partial class Projectile : Node3D
   private const float OrientMinSpeedSq = 0.01f;     // below 0.1 u/s the node keeps its facing (squared)
   private const float OrientMinDistSq = 1e-6f;      // look-target must differ from the position (squared)
 
-  public System.Func<Vector3?> GuideTrack;
-  public Vector3 GuideEnd;    // the point the current solve runs through
-  public float GuideBaseSpeed = 36f;
-  public float GuideTofMax = 2.2f;
+  public System.Func<Vector3?> GuideTrack { get; set; }
+  public Vector3 GuideEnd { get; set; }    // the point the current solve runs through
+  public float GuideBaseSpeed { get; set; } = 36f;
+  public float GuideTofMax { get; set; } = 2.2f;
 
   public void Step(float dt, HitModel hm)
   {
@@ -133,7 +133,7 @@ public partial class Projectile : Node3D
     }
     else
     {
-      this.Vel.Y -= this.Gravity * dt;
+      this.Vel = new Vector3(this.Vel.X, this.Vel.Y - this.Gravity * dt, this.Vel.Z);
       to = this.GlobalPosition + this.Vel * dt;
     }
     var from = this.GlobalPosition;

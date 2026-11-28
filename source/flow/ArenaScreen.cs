@@ -10,7 +10,7 @@ namespace Titans;
 // with Greek names (owner). Menu: [Back] [Continue].
 public partial class ArenaScreen : Control
 {
-  public FlowMain Flow;
+  public FlowMain Flow { get; set; }
 
   private const float ArenaScrollMinHeight = 132f;
   private const int ArenaNameFontSize = 16;

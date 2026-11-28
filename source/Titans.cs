@@ -103,7 +103,7 @@ public partial class Titans : Node3D
   // Set by the photoreal scene itself (Duel.tscn
   // carries PhotoMode = true in its root's scene data): the
   // scene declares what it is, the engine never sniffs names.
-  [Export] public bool PhotoMode;
+  [Export] public bool PhotoMode { get; set; }
   private bool _photo; // photoreal environment (PhotoEnv / photo/)
   private bool _photoTest; // --photo-test: capture overview + ground frames, print stats, quit
   private bool _grassShot; // TEMP probe: census + capture the grass clump instances

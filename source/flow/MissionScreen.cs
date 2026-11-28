@@ -15,7 +15,7 @@ namespace Titans;
 // the mission and advances to the Rider Lab.
 public partial class MissionScreen : Control
 {
-  public FlowMain Flow;
+  public FlowMain Flow { get; set; }
 
   private Label _selName, _briefBody, _status;
   private ScrollContainer _briefScroll;
