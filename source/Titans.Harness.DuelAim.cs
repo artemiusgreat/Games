@@ -171,7 +171,7 @@ public partial class Titans
   this._aimPoint = this.TorsoAimPoint();
   this.FireLaser(this._aimPoint);
   if (this._enemyDmgEvents > evAfterHit)
-  { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); return; }
+  { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); }
   // Beam length on a miss (owner, 2026-11-25,
   }
 
