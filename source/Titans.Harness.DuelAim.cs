@@ -160,7 +160,7 @@ public partial class Titans
   if (this._enemyDmgEvents > evAfterHit)
   { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); return; }
   // Beam length on a miss (owner, 2026-11-25,
-    this.AimBeamEndCheck();
+    this.AimBeamEndCheck(aimDown, aimUp, dxz);
   // Rendered-pitch check next (steps 1-2): the AIM
   // math above is property-based; these read the
   // skeleton's actual facing after a StepWalker ran.
@@ -170,7 +170,7 @@ public partial class Titans
   this._aimStep = AimStep.RenderedPitchUp;
   }
 
-  private void AimBeamEndCheck()
+  private void AimBeamEndCheck(Vector3 aimDown, Vector3 aimUp, float dxz)
   {
   // physical beams): the beam runs its gun's
   // full range along its own line, PAST the
