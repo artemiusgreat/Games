@@ -99,9 +99,8 @@ public partial class FlowMain : Node3D
     // Front-door boot (owner, 2026-11-15): arriving at
     // the home screen from a left match (StartScreen
     // unset, no harness entry) starts the wizard fresh -
-    // the previous run's planet, mission, arena and teams
-    // do not carry over. The lab's Back button names a
-    // StartScreen and keeps its state intact, as before.
+    // the previous run's selections do not carry over.
+    // The lab's Back names a StartScreen, state intact.
     if (this._flowshot == null && StartScreen == FlowScreen.None && !this._navTest)
     {
       PlanetIndex = InitPlanet();
@@ -283,6 +282,13 @@ public partial class FlowMain : Node3D
 
   public void GoMapType()
   {
+    // Backing out to the mode choice starts the wizard
+    // fresh (owner's report): no Story pick in Tournament.
+    PlanetIndex = InitPlanet();
+    MissionIndex = InitMission();
+    ArenaIndex = InitArena();
+    WorldConfig.ResetSelections();
+    TeamRoster.ResetSelections();
     var s = new MapTypeScreen { Name = "maptype" };
     s.OnTournament = () => this.GoTournamentMap();
     s.OnMission = () =>
