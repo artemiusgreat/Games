@@ -166,6 +166,20 @@ public partial class Titans
       this._heroLight.GlobalPosition = this._player.RootPos + new Vector3(0f, HeroLightHeight, 0f);
     }
 
+    // The lab owns the camera while it is open (owner's
+    // reports, 2026-11-28: the rider showed his back and
+    // the stand read tilted): _Process runs the lab frame
+    // first and this update last, so the chase camera used
+    // to overwrite the showroom camera every frame - the
+    // lab's view angle, pan and deck alignment were all
+    // computed for a camera nobody saw through, and the
+    // deck, aligned to that phantom basis, sloped against
+    // the chase view that was actually rendered.
+    if (this._labOpen)
+    {
+      return;
+    }
+
     if (this.UpdateCaptureCamera() || this.UpdateDetailCamera() || this.UpdateVistaCamera() || this.UpdateGroundCamera())
     {
       return;

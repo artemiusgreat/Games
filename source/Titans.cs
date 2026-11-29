@@ -48,10 +48,10 @@ public partial class Titans : Node3D
                                                  // height, view angle, distance and pan, scaled by the
                                                  // chassis over ReferenceChassisHeight like the chase cam.
   private const float LabCamCenterHeight = 5.6f;
-  private const float LabCamViewAngle = 0.42f; // offset from the rider's facing: three-quarter front (the mesh faces +LegsYaw in world terms)
-  private const float LabCamDistance = 14.5f;
+  private const float LabCamViewAngle = 2.72f; // offset from the rider's heading (HeadingVec): three-quarter front
+  private const float LabCamDistance = 17.5f; // was 14.5 in the chase-camera era: at the real distance the pods clipped the frame top
   private const float LabCamHeight = 3.4f;
-  private const float LabCamPanAngle = -0.46f; // sign flipped with the front view (2026-11-28): the same yaw shifts the rider the other way from the front
+  private const float LabCamPanAngle = 0.46f;
   private static float WorldBound => WorldConfig.WorldBound; // arena 115 (260 world); Mission front 915 (1900 world)
 
   // Scene look (owner: look-and-feel values live in named
