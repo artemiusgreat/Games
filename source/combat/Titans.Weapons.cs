@@ -456,6 +456,7 @@ public partial class Titans
     if (defendersDead && this.TeamAlive)
     {
       this._missionDone = true;
+      this._missionWon = true;
       StoryProgress.Complete(FlowMain.PlanetIndex, FlowMain.MissionIndex);
     }
     else if (!this.TeamAlive)

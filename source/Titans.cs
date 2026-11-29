@@ -384,6 +384,7 @@ public partial class Titans : Node3D
   // 2026-11-23)
   private int _targetIdx = -1;
   private LeaveOverlay _leaveDialog;
+  private MissionEndOverlay _endDialog;
   private TeamOverlay _teamDialog;
   private ControlsOverlay _controlsDialog;
   private CanvasLayer _labLoad; // loading cover held over the lab until the warmup settles (owner)

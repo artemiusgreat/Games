@@ -69,6 +69,7 @@ public partial class Titans
   private readonly List<Ally> _allies = new();
   private int _leaderSlot = -1; // roster slot the player drives
   private bool _missionDone;    // complete or failed, announced once
+  private bool _missionWon;     // the outcome _missionDone carries (set on the win branch only)
   private bool _pendingLeaderPass; // the driven rider died; command passes next frame
 
   // Tournament bracket state (Stage D3): the two AI seats

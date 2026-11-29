@@ -445,6 +445,14 @@ public partial class Titans
     this._leaveDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
     layer.AddChild(this._leaveDialog);
 
+    // The mission-end screen: RETURN performs the same
+    // exit as the leave popup's YES (OnLeaveConfirmed
+    // unpauses first). No Hidden handler - it cannot be
+    // dismissed any other way.
+    this._endDialog = new MissionEndOverlay();
+    this._endDialog.LeaveRequested += this.OnLeaveConfirmed;
+    layer.AddChild(this._endDialog);
+
     // The controls screen rides the same contract too.
     this._controlsDialog = new ControlsOverlay();
     this._controlsDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };

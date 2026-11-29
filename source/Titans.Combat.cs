@@ -64,6 +64,7 @@ public partial class Titans : Node3D
     }
     this.ResetAllies(live: !this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest);
     this._missionDone = false;
+    this._missionWon = false;
     this._bracketDecided = false;
     this._pendingLeaderPass = false;
     this._denyLaserT = this._denyAcT = this._denyLrmT = this._hudFlickerT = 0f;

@@ -72,6 +72,23 @@ public partial class Titans
     lab.AddThemeColorOverride("font_color", destroyed ? CdLabelDead : CdLabelNormal);
   }
 
+  // Live play only (called from the live tail of the frame
+  // dispatcher): when CheckMissionEnd has ended the
+  // mission, put the end screen up - pause the sim, free
+  // the mouse. Before 2026-11-29 nothing consumed
+  // _missionDone in live play at all.
+  private void ShowMissionEndIfDone()
+  {
+    if (!this._missionDone || this._endDialog == null || this._endDialog.Visible)
+    {
+      return;
+    }
+
+    Input.MouseMode = Input.MouseModeEnum.Visible;
+    this.GetTree().Paused = true;
+    this._endDialog.Open(this._missionWon);
+  }
+
   private void OnLeaveConfirmed()
   {
     this.GetTree().Paused = false;

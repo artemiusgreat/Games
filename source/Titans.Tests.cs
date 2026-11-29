@@ -78,6 +78,7 @@ public partial class Titans : Node3D
       return;
     }
 
+    this.ShowMissionEndIfDone();
     this.UpdateStreaming(dt);
     this.PassCommandIfNeeded();
     this.UpdatePlayerInput(dt);

@@ -151,6 +151,94 @@ public partial class Titans
     }
   }
 
+  // The mission-end screen (2026-11-29): CheckMissionEnd
+  // has always SET _missionDone, but nothing in live play
+  // ever read it - a wiped team left the owner standing in
+  // a dead world with a live cursor and no way forward but
+  // the Esc menu (his report). Same idiom as the exit
+  // popup, one difference: there is no NO - the mission is
+  // over, the only action is the return the exit popup's
+  // YES already performs. Esc does not dismiss it.
+  private sealed partial class MissionEndOverlay : Control
+  {
+    private const float RootWidth = 452f;
+    private const float RootHeight = 204f;
+    private const float ContentTop = 28f;
+    private const float ContentBottom = 26f;
+    private const float SpacerHeight = 16f;
+
+    public event System.Action LeaveRequested;
+    private readonly Label _title;
+    private readonly Label _sub;
+
+    public MissionEndOverlay()
+    {
+      this.ProcessMode = ProcessModeEnum.Always;
+      this.Visible = false;
+      this.SetAnchorsPreset(LayoutPreset.FullRect);
+      this.MouseFilter = MouseFilterEnum.Stop;
+
+      var dim = new ColorRect { Color = OverlayDimColor };
+      dim.SetAnchorsPreset(LayoutPreset.FullRect);
+      this.AddChild(dim);
+
+      var center = new CenterContainer();
+      center.SetAnchorsPreset(LayoutPreset.FullRect);
+      this.AddChild(center);
+
+      var root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootHeight) };
+      center.AddChild(root);
+
+      var panel = new PanelContainer();
+      panel.SetAnchorsPreset(LayoutPreset.FullRect);
+      panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+      {
+        BgColor = PopupPanelColor,
+        BorderColor = PopupBorderColor,
+        BorderWidthLeft = PopupBorderWidth,
+        BorderWidthRight = PopupBorderWidth,
+        BorderWidthTop = PopupBorderWidth,
+        BorderWidthBottom = PopupBorderWidth
+      });
+      root.AddChild(panel);
+
+      var v = new VBoxContainer();
+      v.SetAnchorsPreset(LayoutPreset.FullRect);
+      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
+      v.AddThemeConstantOverride("separation", PopupContentSeparation);
+      root.AddChild(v);
+
+      this._title = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+      this._title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
+      this._title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      this._title.AddThemeColorOverride("font_color", Colors.White);
+      v.AddChild(this._title);
+      this._sub = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+      this._sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
+      this._sub.AddThemeColorOverride("font_color", Colors.White);
+      v.AddChild(this._sub);
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, SpacerHeight) });
+
+      var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+      v.AddChild(row);
+      var ret = LeaveOverlay.MakeBtn("RETURN", dark: true);
+      ret.Pressed += () => LeaveRequested?.Invoke();
+      row.AddChild(ret);
+
+      var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
+      frame.SetAnchorsPreset(LayoutPreset.FullRect);
+      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      root.AddChild(frame);
+    }
+
+    public void Open(bool won)
+    {
+      this._title.Text = won ? "MISSION COMPLETE" : "TEAM DESTROYED";
+      this._sub.Text = won ? "All defenders are down. The contract is complete." : "Every rider on the team is destroyed.";
+      this.Visible = true;
+    }
+  }
+
   // The team screen (owner, teams stage step 4): in a mission,
   // F1 opens THIS (owner, 2026-11-17 - Esc is the exit only)
   // confirmation - the player's riders listed with their
