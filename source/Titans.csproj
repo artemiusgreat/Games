@@ -18,6 +18,9 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Titans.Core\Titans.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Update="data\**\*.cs;maps\**\*.cs;riders\**\*.cs">
       <SonarQubeExclude>true</SonarQubeExclude>
     </Compile>
