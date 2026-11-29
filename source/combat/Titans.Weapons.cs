@@ -1,5 +1,6 @@
 using Godot;
 using System.Linq;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -161,11 +162,11 @@ public partial class Titans
   private const float ExplosionSoundVolumeDb = 3f;
 
   // Part consequences (owner's rules): one wrecked leg
-  // limps at this speed factor with this lean; the head
-  // hit flickers the HUD this long; the death explosion
-  // sounds from this height at this pitch.
-  private const float LimpSpeedFactor = 0.55f;
-  private const float CrawlSpeedFactor = 0.25f;
+  // limps with this lean; the head hit flickers the HUD
+  // this long; the death explosion sounds from this
+  // height at this pitch. The limp/crawl SPEED factors
+  // themselves live in Titans.Core (LocomotionMachine) -
+  // step 3, phase 2b.
   private const float LimpRollAngle = 0.1f;
   private const float HeadHitFlickerSeconds = 1.2f;
   private const float ExplosionSoundHeight = 4f;
@@ -376,21 +377,32 @@ public partial class Titans
     bool rDead = !parts.Alive(PartId.LegR);
     w.SetLegDisabled(true, lDead);
     w.SetLegDisabled(false, rDead);
+    // The Core locomotion machine owns the speed factor
+    // for a leg condition (step 3, phase 2b); the walker
+    // just stores what it is given.
+    var legs = LegCondition.BothIntact;
     if (lDead && rDead)
     {
-      w.SpeedFactor = CrawlSpeedFactor;
-      w.LimpRoll = 0f;
-      Dbg.Print($"BRK {(w == this._player ? Roles.Player : Roles.Enemy)} both legs wrecked -> CRAWL (speedFactor 0.25)");
+      legs = LegCondition.BothWrecked;
     }
     else if (lDead || rDead)
     {
-      w.SpeedFactor = LimpSpeedFactor;
+      legs = LegCondition.OneWrecked;
+    }
+
+    w.SpeedFactor = LocomotionMachine.SpeedFactorFor(legs);
+    if (legs == LegCondition.BothWrecked)
+    {
+      w.LimpRoll = 0f;
+      Dbg.Print($"BRK {(w == this._player ? Roles.Player : Roles.Enemy)} both legs wrecked -> CRAWL (speedFactor 0.25)");
+    }
+    else if (legs == LegCondition.OneWrecked)
+    {
       w.LimpRoll = lDead ? LimpRollAngle : -LimpRollAngle;
       Dbg.Print($"BRK {(w == this._player ? Roles.Player : Roles.Enemy)} leg wrecked -> LIMP (speedFactor 0.55)");
     }
     else
     {
-      w.SpeedFactor = 1f;
       w.LimpRoll = 0f;
     }
   }
@@ -400,6 +412,7 @@ public partial class Titans
     this.PlaySfx(this._sfxExplosion, w.RootPos + Vector3.Up * ExplosionSoundHeight, ExplosionSoundVolumeDb, ExplosionSoundPitch);
     w.Halted = true;
     w.SetDrive(w.LegsYaw, 0f);
+    w.Host?.Machine.Fire(LocomotionTrigger.Die);
     if (w == this._player) { this._playerDead = true; Dbg.Print("WPN DEATH PLAYER"); }
     else if (this._foe != null && w == this._foe.Walker) { this._foe.Dead = true; Dbg.Print("WPN DEATH FOE"); }
     else if (this.AllyOf(w) is { } da)
