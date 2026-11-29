@@ -139,7 +139,7 @@ public partial class RiderLab : Control
         var drag = new DragTile { Weapon = w.Id, Lab = this };
         drag.MouseEntered += () => drag.Modulate = HoverBrighten;
         drag.MouseExited += () => drag.Modulate = Colors.White;
-        var tileCtl = TileVisual(w, CatalogTileSize, drag);
+        var tileCtl = TileVisual(w, TileSize, drag);
         tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
         hb.AddChild(tileCtl);
         var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
@@ -178,7 +178,7 @@ public partial class RiderLab : Control
     // button face. The Button itself is faceless - the
     // frame and the 'TH' are children that ignore the
     // mouse, so the press lands on the button.
-    this._jetsTileBtn = new Button { CustomMinimumSize = new Vector2(CatalogTileSize, CatalogTileSize) };
+    this._jetsTileBtn = new Button { CustomMinimumSize = new Vector2(TileSize, TileSize) };
     this._jetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
     this._jetsTileBtn.TooltipText = "Fit or remove the thrusters";
     foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
@@ -320,12 +320,22 @@ public partial class RiderLab : Control
     var statusBox = new VBoxContainer();
     statusBox.AddThemeConstantOverride("separation", StatusSeparation);
     root.AddChild(statusBox);
-    // Identity under the list (owner, 2026-11-23): tonnage,
-    // class and house, moved out of the title.
-    var ident = new Label { Text = $"{this.Spec.Tonnage:F0}t  ·  {this.Spec.ClassLabel}  ·  HOUSE {this.Spec.House?.ToUpperInvariant()}" };
-    ident.AddThemeFontSizeOverride("font_size", StatusFontSize);
-    ident.AddThemeColorOverride("font_color", TextPrimary);
-    statusBox.AddChild(ident);
+    // Identity under the list (owner, 2026-11-23):
+    // tonnage, class and house, moved out of the title.
+    // Stacked, one labeled field per line (owner's
+    // report: the three ran inline on one line).
+    foreach (var field in new[]
+    {
+      $"Tonnage: {this.Spec.Tonnage:F0}t",
+      $"Class: {this.Spec.ClassLabel}",
+      $"House: {this.Spec.House}"
+    })
+    {
+      var ident = new Label { Text = field };
+      ident.AddThemeFontSizeOverride("font_size", StatusFontSize);
+      ident.AddThemeColorOverride("font_color", TextPrimary);
+      statusBox.AddChild(ident);
+    }
     this._tonnage = new Label();
     this._tonnage.AddThemeFontSizeOverride("font_size", StatusFontSize);
     this._tonnage.AddThemeColorOverride("font_color", TextPrimary);
