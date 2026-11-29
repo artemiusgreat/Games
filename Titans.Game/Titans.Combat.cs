@@ -76,7 +76,7 @@ public partial class Titans : Node3D
       grp.DenyT = 0f;
       foreach (var g in grp.Guns)
       {
-        g.Cd = 0f;
+        g.Component.Reset();
       }
     }
     this._lrmQueue.Clear();
@@ -185,7 +185,7 @@ public partial class Titans : Node3D
       grp.DenyT = Mathf.Max(grp.DenyT - dt, 0f);
       foreach (var g in grp.Guns)
       {
-        g.Cd = Mathf.Max(g.Cd - dt, 0f);
+        g.Component.Tick(dt);
       }
     }
     this._denyLaserT = Mathf.Max(this._denyLaserT - dt, 0f);

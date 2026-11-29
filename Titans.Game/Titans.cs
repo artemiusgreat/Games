@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -278,10 +279,29 @@ public partial class Titans : Node3D
   // old group-cools-by-its-slowest rule is gone.
   private sealed class WpnGun
   {
+    public WpnGun(PartId slot, WeaponDef def, FirePath path)
+    {
+      this.Slot = slot;
+      this.Def = def;
+      this.Path = path;
+      this.Component = new WeaponComponent(def);
+    }
+
     public PartId Slot;
     public WeaponDef Def;
     public FirePath Path;
-    public float Cd;
+
+    // The Core component owns the gun's cooldown clock
+    // (step 3, phase 3c).
+    public WeaponComponent Component { get; }
+
+    // The RiderNode WeaponMount for this gun's slot - the
+    // component's anchor in the scene tree (step 3, phase
+    // 2a/3c). Null when the slot has no mount (a meshless
+    // pod). Firing origins still come from the muzzle math,
+    // not the mount - the mount is the part's aim centre,
+    // a different point by design.
+    public Marker3D Mount { get; set; }
   }
   private sealed class WpnGroup
   {

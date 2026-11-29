@@ -34,7 +34,7 @@ public partial class Titans
       }
 
       anyAlive = true;
-      if (g.Cd > 0f)
+      if (!g.Component.Ready)
       {
         continue; // still cooling: sits this volley out
       }
@@ -86,7 +86,7 @@ public partial class Titans
 
     foreach (var g in firedGuns)
     {
-      g.Cd = g.Def.Cooldown;
+      g.Component.StartCooldown();
     }
   }
 

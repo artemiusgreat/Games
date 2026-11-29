@@ -345,7 +345,13 @@ public partial class Titans
         int num = this._loadout.GroupAt(slot.Id, fi);
         var grp = this._groups.Find(g => g.Num == num);
         if (grp == null) { grp = new WpnGroup { Num = num }; this._groups.Add(grp); }
-        grp.Guns.Add(new WpnGun { Slot = slot.Id, Def = def, Path = path });
+        var gun = new WpnGun(slot.Id, def, path);
+        if (this._player?.Host != null && this._player.Host.TryGetMount(slot.Id, out var mount))
+        {
+          gun.Mount = mount;
+        }
+
+        grp.Guns.Add(gun);
       }
     }
     this._groups.Sort((x, y) => x.Num.CompareTo(y.Num));

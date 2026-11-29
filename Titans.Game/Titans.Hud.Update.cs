@@ -251,7 +251,7 @@ public partial class Titans
         this._wpnGroupCells[wi].AddThemeColorOverride("font_color",
                     sel ? SelectedTextColor : GroupTextColor);
         this._wpnLabels[wi].Text = gun.Def.Name;
-        float wfrac = gun.Def.Cooldown > 0f ? 1f - gun.Cd / gun.Def.Cooldown : 1f;
+        float wfrac = gun.Def.Cooldown > 0f ? 1f - gun.Component.CooldownRemaining / gun.Def.Cooldown : 1f;
         this.UpdateCdRow(this._wpnBars[wi], this._wpnLabels[wi], wfrac, dead, grp.DenyT);
         if (sel && !dead)
         {
