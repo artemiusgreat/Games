@@ -5,6 +5,13 @@ namespace Titans.Definitions;
 // Weapon weights drive two things: the RiderLab slot capacities and the
 // knockdown rule (cumulative impact weight vs rider tonnage).
 
+/// <summary>Weapon definition ids (owner, 2026-11-25: an enum,
+/// not strings - the WeaponDef catalog keys). No string form is
+/// kept: nothing outside the process names a weapon (unlike
+/// bone names, which must match the FBX skeletons). Moved to
+/// Titans.Core with WeaponDef (step 3, phase 3a).</summary>
+public enum WeaponId { SmallLaser, MediumLaser, LargeLaser, Ppc, MachineGun, Autocannon, HeavyCannon, Srm, Lrm }
+
 public enum WeaponSlotType { Energy, Ballistic, Missile }
 
 // Energy beam look: the PPC's blue bolt vs the lasers' red.

@@ -150,12 +150,6 @@ public static class Bones
   public static readonly string[] All = { Torso, ElbowL, ElbowR, HipL, KneeL, AnkleL, HipR, KneeR, AnkleR };
 }
 
-/// <summary>Weapon definition ids (owner, 2026-11-25: an enum,
-/// not strings - the WeaponDef catalog keys). No string form is
-/// kept: nothing outside the process names a weapon (unlike
-/// bone names, which must match the FBX skeletons).</summary>
-public enum WeaponId { SmallLaser, MediumLaser, LargeLaser, Ppc, MachineGun, Autocannon, HeavyCannon, Srm, Lrm }
-
 /// <summary>Which fire path a denied shot belonged to (the
 /// HUD cooldown-bar flash vocabulary of DenyWeapon). Laser is
 /// the energy group as a whole, so this is its own enum, not
