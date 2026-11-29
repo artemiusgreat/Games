@@ -20,8 +20,14 @@ public partial class RiderLab : Control
   // Changing one reports through OnSelectionChanged; the duel
   // rebuilds that side and recreates this lab against the new
   // player spec (slots, tonnage, jump capability all follow).
-  public RiderId PlayerSpecId { get; set; } = RiderSpecs.AvailableRiders[0].Id;
-  public RiderId EnemySpecId { get; set; } = RiderId.Hector;
+  public RiderId PlayerSpecId { get; set; }
+  public RiderId EnemySpecId { get; set; }
+
+  public RiderLab()
+  {
+    this.PlayerSpecId = RiderSpecs.AvailableRiders[0].Id;
+    this.EnemySpecId = RiderId.Hector;
+  }
   public Action OnSelectionChanged { get; set; }
 
   private Label _hint;
@@ -119,10 +125,14 @@ public partial class RiderLab : Control
   private const float CatalogRowHeight = 44f;
   private const int CatalogRowSeparation = 12;
   private const int RowTextSeparation = 1;
-  private const float CatalogTileSize = 34f;
   private const int WeaponNameFontSize = 13;
   private const int WeaponStatsFontSize = 11;
-  private const float FittedTileSize = 40f;
+  // One tile size for the catalog and the fitted slot
+  // rows (owner's report: the catalog icons read smaller
+  // and squeezed next to the slot icons - they were 34
+  // against the slots' 40 under one shared name in the
+  // comments only).
+  private const float TileSize = 40f;
   // NeedW's fixed parts: panel margins, the scroll's
   // scrollbar, and a trailing slack.
   private const float NeedWMargins = 24f, NeedWScrollbar = 14f, NeedWTrailingSlack = 4f;

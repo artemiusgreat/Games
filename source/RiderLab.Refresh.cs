@@ -219,7 +219,7 @@ public partial class RiderLab : Control
       textW = Mathf.Max(textW, font.GetStringSize(d.Name, HorizontalAlignment.Left, -1f, WeaponNameFontSize).X);
       textW = Mathf.Max(textW, font.GetStringSize(Metrics(d), HorizontalAlignment.Left, -1f, WeaponStatsFontSize).X);
     }
-    panel.NeedW = ids.Count == 0 ? 0f : NeedWMargins + NeedWScrollbar + FittedTileSize + FittedRowSeparation + textW + FittedRowSeparation
+    panel.NeedW = ids.Count == 0 ? 0f : NeedWMargins + NeedWScrollbar + TileSize + FittedRowSeparation + textW + FittedRowSeparation
       + GroupButtonWidth + NeedWTrailingSlack;
   }
 
@@ -293,7 +293,7 @@ public partial class RiderLab : Control
         var rhb = new HBoxContainer();
         rhb.AddThemeConstantOverride("separation", FittedRowSeparation);
         rowPanel.AddChild(rhb);
-        var tile = TileVisual(def, FittedTileSize); // same size as the catalog tiles (owner: the fitted icons read smaller)
+        var tile = TileVisual(def, TileSize); // same size as the catalog tiles (owner: the fitted icons read smaller)
         tile.MouseFilter = MouseFilterEnum.Ignore;
         rhb.AddChild(tile);
         // ExpandFill is load-bearing: an HBox gives a
@@ -323,7 +323,7 @@ public partial class RiderLab : Control
         var grpBtn = new Button
         {
           Text = $"G{this.Loadout.GroupAt(sid, idx)}",
-          CustomMinimumSize = new Vector2(GroupButtonWidth, FittedTileSize),
+          CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
           TooltipText = "Firing group - click to change"
         };
         grpBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
