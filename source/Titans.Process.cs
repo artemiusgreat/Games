@@ -298,19 +298,26 @@ public partial class Titans : Node3D
     var viewDir = fwd.Rotated(Vector3.Up, LabCamViewAngle); // mostly in front of the rider, slightly to its side
     this._cam.GlobalPosition = center + viewDir * (LabCamDistance * labK) + Vector3.Up * (LabCamHeight * labK);
     this._cam.LookAt(center, Vector3.Up);
-    this._cam.RotateY(LabCamPanAngle); // pan in camera space: rider right, centered under its slot panels (owner, adjusted twice at his word)
-                                       // Deck alignment (owner, 2026-11-25): the lab
-                                       // stand's plate grid keeps its local X parallel
-                                       // to the camera's right vector - the transverse
-                                       // seams are then level with the horizon BY
-                                       // CONSTRUCTION, on every entry path and rider.
-                                       // (The camera itself was measured level - right
-                                       // vector Y = 0.0000; an earlier deck yaw computed
-                                       // from the rider's facing in OpenLab still read
-                                       // rotated in the owner's play.)
+    // Pan as a yaw around WORLD Up, premultiplied onto the
+    // LookAt basis (owner's report, 2026-11-28: the stand
+    // read tilted against the horizon): a local RotateY
+    // here rolled the pitched camera - its right vector
+    // left the horizontal plane, so the whole stand read
+    // rotated on screen. A world yaw keeps the right
+    // vector exactly level, and the pan still shifts the
+    // rider right, centered under its slot panels (owner,
+    // adjusted twice at his word).
+    var camBasis = new Basis(Vector3.Up, LabCamPanAngle) * this._cam.GlobalBasis;
+    this._cam.GlobalBasis = camBasis;
+    // Deck alignment (owner, 2026-11-25): the lab stand's
+    // plate grid keeps its local X parallel to the camera's
+    // right vector - the transverse seams are then level
+    // with the horizon BY CONSTRUCTION, on every entry path
+    // and rider. The yaw comes from the same basis value
+    // just assigned, not a re-read of the camera node.
     if (this._labDeck != null)
     {
-      var r = this._cam.GlobalBasis.X;
+      var r = camBasis.X;
       this._labDeck.Rotation = new Vector3(0f, Mathf.Atan2(-r.Z, r.X), 0f);
     }
     this._labLight.GlobalRotation = this._cam.GlobalRotation;
