@@ -192,23 +192,7 @@ public partial class FlowMain : Node3D
 
     if (this._navTest)
     {
-      this._shotT += delta;
-      if (this._navStep == 0 && this._shotT > NavPlanetTime)
-      {
-        this._navStep = 1;
-        WorldConfig.Mode = WorldConfig.MapMode.Mission;
-        this.GoPlanet();
-      }
-      else if (this._navStep == 1 && this._shotT > NavMissionsTime)
-      {
-        this._navStep = 2;
-        this.GoMissions();
-      }
-      else if (this._navStep == 2 && this._shotT > NavAcceptTime)
-      {
-        this._navStep = 3;
-        (this._screen as MissionScreen)?.HarnessAcceptFirst();
-      }
+      this.ProcessNavTest(delta);
     }
     if (this._focusTarget > 0)
     {
