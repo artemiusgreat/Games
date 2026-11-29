@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 
 namespace Titans;
 
@@ -51,10 +52,9 @@ public partial class Projectile : Node3D
   // on the ENEMY, not the spot the reticle rested on at
   // fire time. SRM never locks.
   // Guidance/step tuning (owner's rules: named, exact values).
+  // The blend windows and the steer floor are the Core
+  // Guidance model's (step 3, phase 3b).
   private const float GuideResolveDistSq = 0.0225f; // re-solve when the tracked point moved > 0.15u (squared)
-  private const float GuideMinTof = 0.05f;          // below this time-of-flight the salvo flies out its arc
-  private const float GuideMinDur = 0.3f;           // re-solved blend window floor
-  private const float GuideDurFraction = 0.8f;      // blend window = this fraction of the remaining flight
   private const float StepMinLength = 1e-5f;        // shorter steps skip the swept test
   private const float OrientMinSpeedSq = 0.01f;     // below 0.1 u/s the node keeps its facing (squared)
   private const float OrientMinDistSq = 1e-6f;      // look-target must differ from the position (squared)
@@ -112,9 +112,10 @@ public partial class Projectile : Node3D
         else if (tp.Value.DistanceSquaredTo(this.GuideEnd) > GuideResolveDistSq) // moved > 0.15u: re-solve from here
         {
           this.GuideEnd = tp.Value;
-          float distNow = this.GlobalPosition.DistanceTo(this.GuideEnd);
-          float tofNow = Mathf.Min(distNow / this.GuideBaseSpeed, this.GuideTofMax);
-          if (tofNow < GuideMinTof)
+          var arc = Ballistics.Solve(CoreVec.ToCore(this.GlobalPosition), CoreVec.ToCore(this.GuideEnd),
+            this.GuideBaseSpeed, this.Gravity, this.GuideTofMax);
+          float tofNow = arc.TimeOfFlight;
+          if (tofNow < Guidance.MinSteerTof)
           {
             this.GuideTrack = null; // on top of it: fly out the arc
           }
@@ -123,20 +124,19 @@ public partial class Projectile : Node3D
             this.GuideStart = this.GlobalPosition;
             this.GuideOrigin = this.GlobalPosition;
             this.GuideTime = 0f;
-            this.GuideVel0 = (this.GuideEnd - this.GlobalPosition) / tofNow + Vector3.Up * (0.5f * this.Gravity * tofNow);
-            this.GuideDur = Mathf.Max(GuideMinDur, tofNow * GuideDurFraction);
+            this.GuideVel0 = CoreVec.ToGodot(arc.Velocity);
+            this.GuideDur = Guidance.ResolveDuration(tofNow);
           }
         }
       }
       this.GuideTime += dt;
-      float u = Mathf.Clamp(this.GuideTime / this.GuideDur, 0f, 1f);
-      float beta = u * u * (3f - 2f * u);
-      float betaDeriv = this.GuideTime < this.GuideDur ? 6f * u * (1f - u) / this.GuideDur : 0f;
+      float beta = Guidance.Blend(this.GuideTime, this.GuideDur);
+      float betaRate = Guidance.BlendRate(this.GuideTime, this.GuideDur);
       var delta = this.GuideOrigin - this.GuideStart;
-      to = this.GuideStart + this.GuideVel0 * this.GuideTime
-          + Vector3.Down * (0.5f * this.Gravity * this.GuideTime * this.GuideTime)
-          + delta * beta;
-      this.Vel = this.GuideVel0 + Vector3.Down * (this.Gravity * this.GuideTime) + delta * betaDeriv;
+      to = CoreVec.ToGodot(Guidance.Position(CoreVec.ToCore(this.GuideStart), CoreVec.ToCore(this.GuideVel0),
+        this.Gravity, this.GuideTime, CoreVec.ToCore(delta), beta));
+      this.Vel = CoreVec.ToGodot(Guidance.Velocity(CoreVec.ToCore(this.GuideVel0), this.Gravity, this.GuideTime,
+        CoreVec.ToCore(delta), betaRate));
       if (this.GuideTime >= this.GuideDur)
       {
         this.GuideActive = false;

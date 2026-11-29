@@ -1,5 +1,6 @@
 using Godot;
 using System.Linq;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -67,16 +68,19 @@ public partial class Titans
         guided = true;
       }
     }
-    var toSolve = (muzzle + toAim) - solveFrom;
-    float dist = Mathf.Max(toSolve.Length(), 1f);
+    // The solve is the Core fire model (step 3, phase 3b):
+    // time of flight capped, the arc exact through the aim
+    // point (see Ballistics in Titans.Core).
+    var arc = Ballistics.Solve(CoreVec.ToCore(solveFrom), CoreVec.ToCore(muzzle + toAim), baseSpeed, grav, tofMax, 1f);
+    float tof = arc.TimeOfFlight;
     // Per-pack dispersion (owner, 2026-11-23 + 2026-11-25):
     // both packs converge on the reticle - spread 0, every
     // rocket flies the exact solve - strictly inside its
     // Range (the clamp above).
-    var dir = def.RocketSpread > 0f ? this.ApplyInaccuracy(toSolve.Normalized(), def.RocketSpread) : toSolve.Normalized();
-    float tof = Mathf.Min(dist / baseSpeed, tofMax);
-    float speed = dist / tof;
-    var vel = dir * speed + Vector3.Up * (0.5f * grav * tof);
+    var toSolve = (muzzle + toAim) - solveFrom;
+    var vel = def.RocketSpread > 0f
+      ? CoreVec.ToGodot(arc.VelocityAlong(CoreVec.ToCore(this.ApplyInaccuracy(toSolve.Normalized(), def.RocketSpread))))
+      : CoreVec.ToGodot(arc.Velocity);
     var proj = this.SpawnProjectile(muzzle, vel, grav, def.Damage, def.Splash, Roles.Player, rocket: true, weaponWeight: def.PerRocketWeight);
     if (guided)
     {
@@ -92,7 +96,7 @@ public partial class Titans
       // paths and curve together only near the target,
       // still passing exactly through the aim point
       // (the blend completes before arrival).
-      proj.GuideDur = Mathf.Max(GuideBlendMin, tof * GuideBlendFraction);
+      proj.GuideDur = Guidance.InitialDuration(tof);
       proj.GuideVel0 = vel;
       proj.GuideTime = 0f;
     }
@@ -114,7 +118,7 @@ public partial class Titans
         proj.GuideStart = muzzle;
         proj.GuideVel0 = vel;
         proj.GuideTime = 0f;
-        proj.GuideDur = Mathf.Max(GuideBlendMin, tof * GuideBlendFraction);
+        proj.GuideDur = Guidance.InitialDuration(tof);
       }
       proj.GuideEnd = muzzle + toAim;
       proj.GuideBaseSpeed = baseSpeed;

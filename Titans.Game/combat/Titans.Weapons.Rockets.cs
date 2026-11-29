@@ -1,5 +1,6 @@
 using Godot;
 using System.Linq;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -72,47 +73,29 @@ public partial class Titans
     }
 
     bool podL = podLGuns.Count > 0, podR = podRGuns.Count > 0;
-    // Each pod fires every pack fitted in it (multi-fit);
-    // pods interleave.
-    var left = new System.Collections.Generic.List<WeaponDef>();
-    var right = new System.Collections.Generic.List<WeaponDef>();
+    // The plan is the Core fire model (step 3, phase 3b):
+    // each pod fires every pack fitted in it (multi-fit),
+    // the pods interleave and the launches stagger.
+    var leftDefs = new System.Collections.Generic.List<WeaponDef>();
     foreach (var (_, def) in podLGuns)
     {
-      for (int i = 0; i < def.Rockets; i++)
-      {
-        left.Add(def);
-      }
+      leftDefs.Add(def);
     }
 
+    var rightDefs = new System.Collections.Generic.List<WeaponDef>();
     foreach (var (_, def) in podRGuns)
     {
-      for (int i = 0; i < def.Rockets; i++)
-      {
-        right.Add(def);
-      }
+      rightDefs.Add(def);
     }
 
-    var ordered = new System.Collections.Generic.List<(bool Left, WeaponDef Def)>();
-    int li = 0, ri = 0;
-    while (li < left.Count || ri < right.Count)
+    var plan = SalvoPlan.Order(leftDefs, rightDefs, SalvoStagger);
+    foreach (var shot in plan)
     {
-      if (li < left.Count)
-      {
-        ordered.Add((true, left[li++]));
-      }
-
-      if (ri < right.Count)
-      {
-        ordered.Add((false, right[ri++]));
-      }
-    }
-    for (int i = 0; i < ordered.Count; i++)
-    {
-      this._lrmQueue.Add((i * SalvoStagger, ordered[i].Left, aimPoint, ordered[i].Def, lockTarget));
+      this._lrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget));
     }
 
     this.PlaySfx(this._sfxRocket, this.PodMuzzle(podL), RocketLaunchVolumeDb);
-    Dbg.Print($"WPN LRM salvo queued ({ordered.Count} rockets, pods L={podL} R={podR})");
+    Dbg.Print($"WPN LRM salvo queued ({plan.Count} rockets, pods L={podL} R={podR})");
   }
 
   private Vector3 PodMuzzle(bool left)

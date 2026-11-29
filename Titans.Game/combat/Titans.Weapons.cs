@@ -101,14 +101,12 @@ public partial class Titans
 
   // Rocket guidance and lock (LaunchRocket): the axis
   // solve engages past this off-axis distance and this
-  // much target lead; the blend onto the solved arc runs
-  // at least this long and over this fraction of the
-  // flight; a locked salvo tracks this fraction up the
-  // target's height (his chest, from his own Height).
+  // much target lead; a locked salvo tracks this fraction
+  // up the target's height (his chest, from his own
+  // Height). The blend window itself is the Core Guidance
+  // model's (step 3, phase 3b).
   private const float GuidanceOffAxisMin = 1.5f;
   private const float GuidanceMinRange = 15f;
-  private const float GuideBlendMin = 0.55f;
-  private const float GuideBlendFraction = 0.8f;
   private const float LockTrackHeightFraction = 0.6f;
   private const float LockCastInflate = 2.5f;
   private const float MinAxisLengthSq = 0.5f;
