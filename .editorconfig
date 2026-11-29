@@ -38,17 +38,17 @@ dotnet_diagnostic.MEN008.severity = none
 # these sections instead. Definition files override the
 # mechanical Sonar rules (owner ruling, 2026-11-28).
 
-[source/data/*.cs]
+[Titans.Game/data/*.cs]
 dotnet_diagnostic.S1104.severity = none
 dotnet_diagnostic.S3358.severity = none
 dotnet_diagnostic.S3241.severity = none
 
-[source/maps/*.cs]
+[Titans.Game/maps/*.cs]
 dotnet_diagnostic.S1104.severity = none
 dotnet_diagnostic.S3358.severity = none
 dotnet_diagnostic.S3241.severity = none
 
-[source/riders/*.cs]
+[Titans.Game/riders/*.cs]
 dotnet_diagnostic.S1104.severity = none
 dotnet_diagnostic.S3358.severity = none
 dotnet_diagnostic.S3241.severity = none
