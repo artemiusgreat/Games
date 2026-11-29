@@ -271,8 +271,11 @@ public partial class MissionScreen : Control
   private void Accept(int missionIdx)
   {
     // Completed contracts are disabled (owner, 2026-11-16):
-    // they can be viewed but never signed again.
-    if (StoryProgress.IsCompleted(FlowMain.PlanetIndex, missionIdx))
+    // they can be viewed but never signed again - except an
+    // always-available test contract (Babylon), which stays
+    // signable after a win (owner's report, 2026-11-29: a
+    // completed Babylon could no longer be entered at all).
+    if (!StoryProgress.CanSign(FlowMain.PlanetIndex, missionIdx))
     {
       this.Select(missionIdx);
       return;
@@ -291,7 +294,7 @@ public partial class MissionScreen : Control
     var un = StoryProgress.UnlockedList(FlowMain.PlanetIndex);
     foreach (int mi in un)
     {
-      if (!StoryProgress.IsCompleted(FlowMain.PlanetIndex, mi)) { this.Accept(mi); return; }
+      if (StoryProgress.CanSign(FlowMain.PlanetIndex, mi)) { this.Accept(mi); return; }
     }
 
     if (un.Count > 0)
@@ -358,13 +361,14 @@ public partial class MissionScreen : Control
       tx.AddChild(meta);
       bool isSigned = signed == mm;
       bool isDone = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
+      bool canSign = StoryProgress.CanSign(FlowMain.PlanetIndex, idx);
       var acceptLabel = "Accept";
-      if (isDone) { acceptLabel = "Completed"; }
+      if (isDone && !canSign) { acceptLabel = "Completed"; }
       else if (isSigned) { acceptLabel = "Signed"; }
       var b = FlowUi.MakeButton(acceptLabel, FlowUi.BodyTextFontSize);
       b.CustomMinimumSize = new Vector2(AcceptButtonWidth, 0f);
       b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-      b.Disabled = isSigned || isDone;
+      b.Disabled = isSigned || !canSign;
       b.Pressed += () => this.Accept(idx);
       h.AddChild(b);
       this._offers.AddChild(row);

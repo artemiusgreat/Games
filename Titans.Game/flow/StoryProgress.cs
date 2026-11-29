@@ -137,6 +137,18 @@ public static class StoryProgress
     return Counts[planet];
   }
 
+  // Whether a contract can be signed right now: unlocked,
+  // and not completed - unless the contract is always
+  // available (owner, 2026-11-20: a designated test
+  // contract stays signable so its map can be re-tested
+  // after a win; Babylon is New York's).
+  public static bool CanSign(int planet, int mission)
+      => IsUnlocked(planet, mission)
+         && (!IsCompleted(planet, mission)
+             || (planet >= 0 && planet < PlanetCount
+                 && mission >= 0 && mission < MissionCatalog.Planets[planet].Missions.Count
+                 && MissionCatalog.Planets[planet].Missions[mission].AlwaysAvailable));
+
   public static bool IsUnlocked(int planet, int mission)
       => planet >= 0 && planet < PlanetCount
          && mission >= 0

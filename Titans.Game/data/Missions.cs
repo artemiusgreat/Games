@@ -194,7 +194,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, hills: true, tile: Paths.SkyTileStars);
+          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, hills: true, tile: Paths.SkyTileStars, alwaysAvailable: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +
