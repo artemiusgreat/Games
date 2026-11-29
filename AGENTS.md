@@ -81,7 +81,7 @@ Hot paths: `_Process`, `_PhysicsProcess`, `_Input`, `_UnhandledInput`, `_Integra
 
 ## 10. Step-3 architecture decisions (2026-11-28)
 
-- **Projects:** `Titans.Core` class library (no GodotSharp reference) holds the POCO components; `Titans.Tests` is the xUnit test project. Patterns: Composition, State, Strategy, Observer (C# events in Core, Godot signals at the Node layer), Factory as the rider construction seam.
+- **Projects:** `Titans.Core` class library (no GodotSharp reference) holds the POCO components; `Titans.Tests` is the xUnit test project. Patterns: Composition, State, Strategy, Observer (observer interfaces with named-method subscribers in Core, Godot signals at the Node layer), Factory as the rider construction seam.
 - **State machines:** Stateless (NuGet) inside Titans.Core. The scene StateMachine node and its state nodes are composition shells; transition rules live in Core.
 - **Rider scene:** Map (Scene) -> Rider (CharacterBody3D) -> StateMachine, Model (Node3D) -> LegsPivot/TorsoPivot -> part nodes. The CharacterBody3D is a shell: it never calls MoveAndSlide - locomotion stays the procedural gait (world-locked feet, IK) over the analytic heightfield (HeightAt), and rider separation stays the analytic Gap rule. The body carries one capsule for coarse presence queries only.
 - **Parts and mounts:** parts are bone ranges of one skinned mesh, so part nodes are BoneAttachment3D carrying a WeaponMount (Marker3D) and a PartComponent. WeaponMount is enabled/disabled by a flag from the rider spec. Hit attribution stays analytic (bone-derived part volumes in Core); no per-part physics collision shapes.
