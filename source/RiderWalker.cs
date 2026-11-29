@@ -212,6 +212,27 @@ public partial class RiderWalker : Node3D
   public bool StepMidCrossed { get; private set; }
   public string Label => this._cfg.Label;
   public Skeleton3D Skeleton => this._skel;
+
+  // The step-3 scene shell this walker was built under
+  // (set by the construction seam in BuildRider). Null for
+  // a walker built outside the seam.
+  public RiderNode Host { get; set; }
+
+  // Free the whole rider tree: the shell when there is
+  // one, the walker itself otherwise. Rebuild paths call
+  // this instead of QueueFree so no empty shell is left
+  // behind in the scene.
+  public void FreeRider()
+  {
+    if (this.Host != null)
+    {
+      this.Host.QueueFree();
+    }
+    else
+    {
+      this.QueueFree();
+    }
+  }
   public Node3D ModelRoot => this._inner;
 
   // Re-run material collection (e.g. after the part system replaced a

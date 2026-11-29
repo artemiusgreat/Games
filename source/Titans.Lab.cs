@@ -281,7 +281,7 @@ public partial class Titans
     // stay. The snapshot restores exactly what was hidden.
     foreach (var child in this.GetChildren())
     {
-      if (child is Node3D n3 && n3 != this._player && n3 != this._labStand && n3 != this._cam
+      if (child is Node3D n3 && n3 != this._player && n3 != this._player.Host && n3 != this._labStand && n3 != this._cam
           && n3.Name != "LabStand" && n3 is not Light3D && n3.Visible)
       {
         n3.Visible = false;

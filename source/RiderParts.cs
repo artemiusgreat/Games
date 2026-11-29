@@ -182,8 +182,8 @@ public sealed partial class RiderParts
         }
       }
     }
+    this._walker.Host?.BuildMounts(this, RiderSpecs.ById(this._riderId));
   }
-
   // Safety net: EVERY mesh must belong to a part. A mesh
   // no layout claimed never detaches - it stays skinned to
   // the dead rider's skeleton and floats at the death

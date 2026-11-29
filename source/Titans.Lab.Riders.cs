@@ -40,8 +40,15 @@ public partial class Titans
   // can field either chassis on either side.
   private RiderWalker BuildRider(RiderSpec spec, string nodeName, Vector3 pos, float yaw)
   {
-    var w = new RiderWalker { Name = nodeName };
-    this.AddChild(w);
+    // Step 3 (phase 2a): every rider is built under its
+    // RiderNode shell (the owner's tree: Rider root, Model
+    // child). The shell sits at identity, so every global
+    // transform the game reads from the walker is unchanged.
+    var host = new RiderNode { Name = nodeName };
+    this.AddChild(host);
+    var w = new RiderWalker { Name = "Model" };
+    host.AddChild(w);
+    w.Host = host;
     w.Init(new RiderWalker.Config
     {
       Label = nodeName.ToUpperInvariant(),
@@ -55,6 +62,7 @@ public partial class Titans
       FlipKneePole = spec.FlipKneePole,
       SagittalKneePole = spec.SagittalKneePole
     }, pos, yaw);
+    host.InitShell(w);
     return w;
   }
 
@@ -146,7 +154,7 @@ public partial class Titans
 
     var pos = this._foe?.Walker.RootPos ?? PadPos(Main.SpawnPads[2]);
     float yaw = this._foe?.Walker.LegsYaw ?? SpawnYaw(Main.SpawnPads[2]);
-    this._foe?.Walker.QueueFree();
+    this._foe?.Walker.FreeRider();
     var spec = want;
     this._foe = new Foe { Spec = spec, Loadout = this._foeMember?.Loadout ?? LoadoutState.DefaultFor(spec) };
     this._foe.Walker = this.BuildRider(spec, "Enemy2", pos, yaw);
@@ -173,7 +181,7 @@ public partial class Titans
     if (playerSide)
     {
       var pos = this._player.RootPos; float yaw = this._player.LegsYaw;
-      this._player.QueueFree();
+      this._player.FreeRider();
       this._player = this.BuildRider(this._playerSpec, "Player", pos, yaw);
       this._partsPlayer = new RiderParts(this._player, this._playerSpec.Id);
       this._partsPlayer.OnBreak = (id, c) => this.OnPartBroken(this._partsPlayer, id, c);
@@ -184,7 +192,7 @@ public partial class Titans
     else
     {
       var pos = this._enemy.RootPos; float yaw = this._enemy.LegsYaw;
-      this._enemy.QueueFree();
+      this._enemy.FreeRider();
       this._enemy = this.BuildRider(this._enemySpec, "Enemy", pos, yaw);
       this._partsEnemy = new RiderParts(this._enemy, this._enemySpec.Id);
       this._partsEnemy.OnBreak = (id, c) => this.OnPartBroken(this._partsEnemy, id, c);

@@ -184,6 +184,49 @@ public sealed partial class RiderParts
     return this._skel.GlobalTransform * (this._skel.GetBoneGlobalPose(best.Bone) * best.CenterB);
   }
 
+  // The skeleton bone of the part's largest volume - the
+  // same selection PartAimPoint makes. The RiderNode's
+  // WeaponMount for the part hangs off this bone (step 3,
+  // phase 2a). -1 when the part has no posed volume.
+  public int AimBone(PartId partId)
+  {
+    if (!this._parts.TryGetValue(partId, out var part))
+    {
+      return -1;
+    }
+
+    Volume best = null;
+    float bestSize = -1f;
+    foreach (var vol in part.Volumes)
+    {
+      float s = vol.HalfB.X * vol.HalfB.Y * vol.HalfB.Z;
+      if (s > bestSize) { bestSize = s; best = vol; }
+    }
+
+    return best?.Bone ?? -1;
+  }
+
+  // The bone-space center of the same largest volume
+  // AimBone selects: a WeaponMount marker offset by this
+  // sits exactly on the part's aim point.
+  public Vector3 AimCenterB(PartId partId)
+  {
+    if (!this._parts.TryGetValue(partId, out var part))
+    {
+      return Vector3.Zero;
+    }
+
+    Volume best = null;
+    float bestSize = -1f;
+    foreach (var vol in part.Volumes)
+    {
+      float s = vol.HalfB.X * vol.HalfB.Y * vol.HalfB.Z;
+      if (s > bestSize) { bestSize = s; best = vol; }
+    }
+
+    return best?.CenterB ?? Vector3.Zero;
+  }
+
   // World-space center of a part (mean of its volume centers).
   public Vector3 PartCenterWorld(PartId partId)
   {

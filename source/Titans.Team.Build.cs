@@ -133,7 +133,7 @@ public partial class Titans
     Dbg.Print($"TEAM deploy rebuild: roster changed in the lab ({team.Count} records -> {TeamRoster.Story.Count - 1})");
     foreach (var a in team)
     {
-      a.Walker.QueueFree();
+      a.Walker.FreeRider();
     }
 
     this.BuildAllies();
