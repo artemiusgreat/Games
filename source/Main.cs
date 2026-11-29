@@ -33,10 +33,26 @@ public partial class Main : Node3D
                                                // Harbor Stacks canyon country).
   public const uint NoiseSeed = 20261027u;
   // Built lazily on first use: the flow sets WorldConfig.Mode
-  // before the duel scene loads, and whichever mode is current
-  // at first access is the world this process runs.
+  // before the duel scene loads. Keyed on the world
+  // generation like Maps.Active, so a new match in the same
+  // process rebuilds the grid (a stale grid also carries the
+  // previous world's size and segment count).
   private static float[] _grid;
-  private static float[] Grid => _grid ??= BuildGrid();
+  private static int _gridGeneration = -1;
+
+  private static float[] Grid
+  {
+    get
+    {
+      if (_grid == null || _gridGeneration != WorldConfig.WorldGeneration)
+      {
+        _grid = BuildGrid();
+        _gridGeneration = WorldConfig.WorldGeneration;
+      }
+
+      return _grid;
+    }
+  }
 
   private static float[] BuildGrid()
   {

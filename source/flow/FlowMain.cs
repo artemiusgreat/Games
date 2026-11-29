@@ -430,6 +430,9 @@ public partial class FlowMain : Node3D
                 && WorldConfig.SelectedMission.ProceduralStars;
     }
 
+    // Selections final: the world caches build for THIS
+    // match, never a previous match's world.
+    WorldConfig.InvalidateWorldCaches();
     FromFlow = true;
     _ = this.EnterLabScene();
   }

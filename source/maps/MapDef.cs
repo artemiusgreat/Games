@@ -225,12 +225,28 @@ public static class MapFactory
   }
 }
 
-// The active map for this process. Built lazily on first
-// use, like Main's grid: the flow sets WorldConfig before
-// the duel scene loads, and whichever world is current at
-// first access is the world this process runs.
+// The active map. Built lazily on first use, like Main's
+// grid: the flow sets WorldConfig before the duel scene
+// loads. The cache is keyed on WorldConfig's world
+// generation, so a new match in the same process (front
+// door -> another mode) rebuilds the map for the new
+// selections instead of keeping the previous match's.
 public static class Maps
 {
   private static MapDef _active;
-  public static MapDef Active => _active ??= MapFactory.Create();
+  private static int _activeGeneration = -1;
+
+  public static MapDef Active
+  {
+    get
+    {
+      if (_active == null || _activeGeneration != WorldConfig.WorldGeneration)
+      {
+        _active = MapFactory.Create();
+        _activeGeneration = WorldConfig.WorldGeneration;
+      }
+
+      return _active;
+    }
+  }
 }

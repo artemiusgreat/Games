@@ -131,6 +131,18 @@ public static class WorldConfig
 
   public static bool IsMission => Mode == MapMode.Mission;
 
+  // The world generation: bumped whenever the selections
+  // are reset or finalized for a match, so the process-
+  // lifetime world caches (Maps.Active, Main's height
+  // grid) rebuild for the new match instead of serving
+  // the previous match's world (owner's report: a
+  // Tournament entered after a Babylon mission built the
+  // arena on Babylon's heightfield - riders spawned
+  // inside the valley wall).
+  public static int WorldGeneration { get; private set; }
+
+  public static void InvalidateWorldCaches() => WorldGeneration++;
+
   // Front-door reset (owner, 2026-11-15): leaving a match
   // and starting a new Mission or Tournament must not
   // inherit the previous run's map - every selection this
@@ -139,6 +151,7 @@ public static class WorldConfig
   // a selection and is untouched.
   public static void ResetSelections()
   {
+    InvalidateWorldCaches();
     Mode = InitMode();
     Biome = InitBiome();
     SelectedMission = null;
@@ -184,7 +197,12 @@ public static class ArenaCatalog
     public string Desc { get; set; }
     public WorldConfig.BiomeKind Biome { get; set; }
     // Painted panorama sky (see MissionDef.SkyTex). "" = procedural.
-    public string SkyTex { get; set; } = "";
+    public string SkyTex { get; set; }
+
+    public ArenaDef()
+    {
+      this.SkyTex = "";
+    }
   }
 
   public static readonly ArenaDef[] Arenas =
