@@ -221,7 +221,7 @@ public partial class Titans
 
       var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
       v.AddChild(row);
-      var ret = LeaveOverlay.MakeBtn("RETURN", dark: true);
+      var ret = LeaveOverlay.MakeBtn("Done", dark: true);
       ret.Pressed += () => LeaveRequested?.Invoke();
       row.AddChild(ret);
 
