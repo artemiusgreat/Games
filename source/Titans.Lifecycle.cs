@@ -69,21 +69,28 @@ public partial class Titans : Node3D
       this._simT += delta;
       this.ProcessTests(dt);
       StepWalker(this._player, delta);
-      if (this.TickReady(this._enemy))
+      // While the lab is open only the showroom rider
+      // steps (he settles into his stance on the deck);
+      // every other walker stands frozen with the world
+      // (owner's report: teammates walked the lab).
+      if (!this._labOpen)
       {
-        StepWalker(this._enemy, this.TickDt(this._enemy, (float)delta));
-      }
-
-      if (this._foe != null && this._foe.Walker.IsReady && this.TickReady(this._foe.Walker))
-      {
-        StepWalker(this._foe.Walker, this.TickDt(this._foe.Walker, (float)delta));
-      }
-
-      foreach (var a in this._allies)
-      {
-        if (a.Walker.IsReady && this.TickReady(a.Walker))
+        if (this.TickReady(this._enemy))
         {
-          StepWalker(a.Walker, this.TickDt(a.Walker, (float)delta));
+          StepWalker(this._enemy, this.TickDt(this._enemy, (float)delta));
+        }
+
+        if (this._foe != null && this._foe.Walker.IsReady && this.TickReady(this._foe.Walker))
+        {
+          StepWalker(this._foe.Walker, this.TickDt(this._foe.Walker, (float)delta));
+        }
+
+        foreach (var a in this._allies)
+        {
+          if (a.Walker.IsReady && this.TickReady(a.Walker))
+          {
+            StepWalker(a.Walker, this.TickDt(a.Walker, (float)delta));
+          }
         }
       }
 
@@ -91,8 +98,11 @@ public partial class Titans : Node3D
       this.StepSnowFx((float)delta);
       this.ThrusterSounds();
       this.StepAmbient((float)delta);
-      this.ResolveCollisions();
-      this.StompCheck();
+      if (!this._labOpen)
+      {
+        this.ResolveCollisions();
+        this.StompCheck();
+      }
       this.EstimateVelocities(dt);
       this.UpdateDroop(dt);
       this._partsPlayer.StepDebris(dt);

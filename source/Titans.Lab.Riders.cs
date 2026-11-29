@@ -159,6 +159,12 @@ public partial class Titans
     var eb = SlotOf(spec, WeaponSlotType.Ballistic);
     this._foe.BallisticSlot = eb;
     this._foe.DefBallistic = eb == null ? null : this._foe.Loadout.FirstDef(eb.Value);
+    if (this._labOpen && this._labStand != null)
+    {
+      this._foe.Walker.Visible = false;
+      this._labHidden.Add(this._foe.Walker);
+    }
+
     this.RefreshHitCaps();
   }
 
@@ -185,6 +191,18 @@ public partial class Titans
       this._enemy.RefreshMaterials();
       this._hpEnemy = this._enemySpec.MaxHp; this._enemyDead = false;
     }
+    // A rider rebuilt by the lab slider while the lab is
+    // open is a fresh node - the stand's hide snapshot
+    // predates it, so it would stand visible in the
+    // showroom (owner's report: team members visible in
+    // the lab). Hide the non-player side and register it
+    // for ShowWorld's restore.
+    if (this._labOpen && !playerSide && this._labStand != null)
+    {
+      this._enemy.Visible = false;
+      this._labHidden.Add(this._enemy);
+    }
+
     this.RefreshHitCaps();
     this.ApplyLoadout();
   }

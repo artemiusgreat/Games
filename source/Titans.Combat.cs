@@ -249,12 +249,12 @@ public partial class Titans : Node3D
         this._fx[i] = (this._fx[i].Node, life, frames);
       }
     }
-    if (!this._test && !this._terrainTest && !this._photoTest && ((!this._weaponsTest && !this._breakTest) || this._enemyMayFire))
+    if (!this._labOpen && !this._test && !this._terrainTest && !this._photoTest && ((!this._weaponsTest && !this._breakTest) || this._enemyMayFire))
     {
       this.UpdateEnemyGunnery();
     }
 
-    if (this._foe != null && !this._test && !this._terrainTest && !this._photoTest && !this._weaponsTest && !this._breakTest)
+    if (this._foe != null && !this._labOpen && !this._test && !this._terrainTest && !this._photoTest && !this._weaponsTest && !this._breakTest)
     {
       this.UpdateFoeGunnery();
     }

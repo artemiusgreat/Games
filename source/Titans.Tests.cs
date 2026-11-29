@@ -66,6 +66,18 @@ public partial class Titans : Node3D
       this.UpdateGaitShot(dt); // dev capture rides the live branch (AI walks the enemy)
     }
 
+    if (this._labOpen)
+    {
+      // The duel waits behind the RiderLab (owner's
+      // report): while the lab is open the world is a
+      // showroom, not a battlefield - no streaming, no
+      // input, no AI, no fire. His rider was attacked
+      // in the lab and his teammates walked the stand
+      // because this branch ran the live sim under the
+      // lab's panels.
+      return;
+    }
+
     this.UpdateStreaming(dt);
     this.PassCommandIfNeeded();
     this.UpdatePlayerInput(dt);
