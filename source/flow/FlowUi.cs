@@ -276,8 +276,28 @@ public static partial class FlowUi
   // Sentence case for display: spec and planet names are
   // stored all-caps ('PROMETHEUS'); most screens read
   // 'Prometheus'. (The lab title is the standing exception.)
-  public static string NameCase(string n) =>
-      string.IsNullOrEmpty(n) ? n : char.ToUpper(n[0], System.Globalization.CultureInfo.InvariantCulture) + n.Substring(1).ToLowerInvariant();
+  // Every word is capitalized (owner's report: 'New York'
+  // read 'New york' - the old form lowered everything
+  // after the first letter of the whole string).
+  public static string NameCase(string n)
+  {
+    if (string.IsNullOrEmpty(n))
+    {
+      return n;
+    }
+
+    var words = n.Split(' ');
+    for (int i = 0; i < words.Length; i++)
+    {
+      var w = words[i];
+      if (w.Length > 0)
+      {
+        words[i] = char.ToUpper(w[0], System.Globalization.CultureInfo.InvariantCulture) + w.Substring(1).ToLowerInvariant();
+      }
+    }
+
+    return string.Join(" ", words);
+  }
 
   // The front-end's selector row (the owner's "slider"):
   // ‹ NAME › cycling one entry per press.
