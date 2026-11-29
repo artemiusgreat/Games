@@ -159,7 +159,7 @@ public partial class RiderWalker : Node3D
   private float _groundY; // gait-followed root height; the jump arc rides on top unsmoothed
   public bool JumpJets { get; set; } // thrusters fitted AND chassis capable (set by the duel from spec+loadout)
   // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning (~5s), even mid-air (owner round 22)
-  public float JumpCharge { get; set; } = 1f;
+  public float JumpCharge { get; set; }
   public float JumpHeight => this._jumpH;
   public bool Airborne => this._jumpH > AirborneHeightEpsilon;
 
@@ -273,7 +273,7 @@ public partial class RiderWalker : Node3D
   // Last foot plant (world position + foot basis), for the
   // snow footprints (Titans.Snow).
   public Vector3 LastPlantPos { get; set; }
-  public Basis LastPlantBasis { get; set; } = Basis.Identity;
+  public Basis LastPlantBasis { get; set; }
   public float MaxSlide => this._maxSlide;
 
   private float _torsoPitch;
@@ -290,7 +290,7 @@ public partial class RiderWalker : Node3D
   // follows TorsoPitch to its stops; the aim direction uses this
   // wider range (Titans owns the live value; NaN there means
   // "follow TorsoPitch", which is what every harness phase sets).
-  public float AimPitchWide { get; set; } = float.NaN;
+  public float AimPitchWide { get; set; }
   public float TorsoYawWorld => this._legsYaw + this.TorsoTwist;
 
   // Combat state set by the owner: a halted walker keeps its last solved
@@ -304,7 +304,15 @@ public partial class RiderWalker : Node3D
   // pace (owner's round-7 call; the earlier rigid drag read as the
   // leg floating). LimpRoll leans the body (toward the model's left
   // when positive).
-  public float SpeedFactor { get; set; } = 1f;
+  public float SpeedFactor { get; set; }
+
+  public RiderWalker()
+  {
+    this.JumpCharge = 1f;
+    this.LastPlantBasis = Basis.Identity;
+    this.AimPitchWide = float.NaN;
+    this.SpeedFactor = 1f;
+  }
   public float LimpRoll { get; set; }
 
   // Fallen state (owner's rule, third iteration): a rider falls ONLY

@@ -50,7 +50,12 @@ public sealed partial class RiderParts
     public Part Part { get; set; }
     public Node3D Node { get; set; }
     public Vector3 Vel { get; set; }
-    public Vector3 AngAxisW { get; set; } = Vector3.Up;
+    public Vector3 AngAxisW { get; set; }
+
+    public Debris()
+    {
+      this.AngAxisW = Vector3.Up;
+    }
     public float AngSpeed { get; set; }
     public bool Settled { get; set; }
     public float RestMinY { get; set; }
@@ -67,8 +72,14 @@ public sealed partial class RiderParts
     // Legs only: destroyed but still attached (darkened + deformed),
     // per the owner's rule that legs never fall off.
     public bool Wrecked { get; set; }
-    public List<MeshRec> Meshes { get; } = new();
-    public List<Volume> Volumes { get; } = new();
+    public List<MeshRec> Meshes { get; }
+    public List<Volume> Volumes { get; }
+
+    public Part()
+    {
+      this.Meshes = new();
+      this.Volumes = new();
+    }
   }
 
   // Set by a rider's layout: the fused-miniature builds are

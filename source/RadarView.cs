@@ -32,10 +32,10 @@ public partial class RadarView : Control
   // in SkyBlue. Refreshed by the HUD each
   // frame like the enemy references (walkers are rebuilt on
   // lab swaps and leader changes).
-  public List<(RiderWalker W, bool Down)> Allies { get; } = new();
+  public List<(RiderWalker W, bool Down)> Allies { get; }
   // Tournament bracket (Stage D3): opposing-team NPC riders
   // beyond the two seats, drawn as ordinary enemy contacts.
-  public List<(RiderWalker W, bool Down)> Foes { get; } = new();
+  public List<(RiderWalker W, bool Down)> Foes { get; }
 
   // Scope range in world units (owner, 2026-11-11 round 6:
   // 'radar seems broken, dot positions don't change' - at
@@ -46,7 +46,14 @@ public partial class RadarView : Control
   // in the inner half, bearings track along the rim before
   // that), 160u in the arena (spawns ~139u apart now read
   // just inside the rim instead of clamped on it).
-  public float Range { get; set; } = 160f;
+  public float Range { get; set; }
+
+  public RadarView()
+  {
+    this.Allies = new();
+    this.Foes = new();
+    this.Range = 160f;
+  }
 
   // Scope palette (named once; the grid alphas derive
   // from the ink colour per element in _Draw).

@@ -44,18 +44,25 @@ public sealed class WeaponDef
   // True when the RiderLab offers this weapon for mounting.
   // Resolution (ById, loadouts, knockdown weight) never
   // consults it - it only filters the lab's pick list.
-  public bool CatalogListed { get; set; } = true;
+  public bool CatalogListed { get; set; }
   // Presentation and ballistics that used to be per-id
   // conditionals in the firing code - data now, read
   // generically like every other field.
   public BeamKind Beam { get; set; }          // energy weapons: beam look
   public float SfxPitch { get; set; }         // cannon report: pitch offset (semitones)
-  public float SfxRate { get; set; } = 1f;     // cannon report: rate scale
+  public float SfxRate { get; set; }         // cannon report: rate scale
   public float RocketBaseSpeed { get; set; }  // missile packs: solver base speed
   public float RocketGravity { get; set; }    // missile packs: solver gravity
   public float RocketTofMax { get; set; }     // missile packs: time-of-flight cap
   // missile packs: per-rocket cone in degrees (both packs set 0 - every rocket converges on the reticle; LRM 2026-11-23, SRM 2026-11-25)
-  public float RocketSpread { get; set; } = 1.1f;
+  public float RocketSpread { get; set; }
+
+  public WeaponDef()
+  {
+    this.CatalogListed = true;
+    this.SfxRate = 1f;
+    this.RocketSpread = 1.1f;
+  }
 
   public float PerRocketWeight => this.Rockets > 0 ? this.Weight / this.Rockets : this.Weight;
 }

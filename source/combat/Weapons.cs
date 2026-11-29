@@ -13,12 +13,12 @@ namespace Titans;
 public partial class Projectile : Node3D
 {
   public Vector3 Vel { get; set; }
-  public float Gravity { get; set; } = 5f;
-  public float Damage { get; set; } = 10f;
+  public float Gravity { get; set; }
+  public float Damage { get; set; }
   public float SplashRadius { get; set; } // 0 = direct damage only
-  public string OwnerId { get; set; } = "";
+  public string OwnerId { get; set; }
   public float WeaponWeight { get; set; } // firing weapon's tonnage (knockdown-by-weight)
-  public float Life { get; set; } = 8f;
+  public float Life { get; set; }
   public bool Dead { get; set; }
   public System.Action<HitModel.Result, Projectile> OnHit { get; set; }
   public System.Action<Projectile> OnStep { get; set; } // per-step hook (rocket trail)
@@ -42,7 +42,7 @@ public partial class Projectile : Node3D
   public Vector3 GuideStart { get; set; }  // physical launch point (the pod)
   public Vector3 GuideVel0 { get; set; }   // the solved arc's launch velocity
   public float GuideTime { get; set; }
-  public float GuideDur { get; set; } = 0.55f;
+  public float GuideDur { get; set; }
   // Homing (owner, 2026-11-25): an LRM salvo fired with
   // the reticle ON an enemy locks that rider. GuideTrack
   // returns its live chest point (null once it dies), and
@@ -61,8 +61,19 @@ public partial class Projectile : Node3D
 
   public System.Func<Vector3?> GuideTrack { get; set; }
   public Vector3 GuideEnd { get; set; }    // the point the current solve runs through
-  public float GuideBaseSpeed { get; set; } = 36f;
-  public float GuideTofMax { get; set; } = 2.2f;
+  public float GuideBaseSpeed { get; set; }
+  public float GuideTofMax { get; set; }
+
+  public Projectile()
+  {
+    this.Gravity = 5f;
+    this.Damage = 10f;
+    this.OwnerId = "";
+    this.Life = 8f;
+    this.GuideDur = 0.55f;
+    this.GuideBaseSpeed = 36f;
+    this.GuideTofMax = 2.2f;
+  }
 
   public void Step(float dt, HitModel hm)
   {

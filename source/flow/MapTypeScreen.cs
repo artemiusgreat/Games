@@ -13,9 +13,8 @@ namespace Titans;
 // small mono telemetry readouts in the bottom corners.
 // No rewards block, no bottom status bar, no top-right text.
 // The whole card is the button, as before. (The screen
-// frame with gold corner brackets and the cards' second
-// focus-outline frame were removed at the owner's word,
-// 2026-11-14: no screen border, one border per card.)
+// frame and the cards' second focus outline were removed
+// at the owner's word, 2026-11-14: one border per card.)
 public partial class MapTypeScreen : Control
 {
   public System.Action OnTournament { get; set; }
@@ -389,13 +388,24 @@ public partial class CutPanel : Control
 {
   private const float DefaultCut = 16f;
   private const float DefaultBorderWidth = 2f;
-  public float Cut { get; set; } = DefaultCut;
-  public float BorderWidth { get; set; } = DefaultBorderWidth;
-  public Color FillNormal { get; set; } = Colors.Transparent;
-  public Color FillHover { get; set; } = Colors.Transparent;
-  public Color FillPressed { get; set; } = Colors.Transparent;
-  public Color BorderNormal { get; set; } = DefaultBorder;
-  public Color BorderHover { get; set; } = DefaultBorderHover;
+  public float Cut { get; set; }
+  public float BorderWidth { get; set; }
+  public Color FillNormal { get; set; }
+  public Color FillHover { get; set; }
+  public Color FillPressed { get; set; }
+  public Color BorderNormal { get; set; }
+  public Color BorderHover { get; set; }
+
+  public CutPanel()
+  {
+    this.Cut = DefaultCut;
+    this.BorderWidth = DefaultBorderWidth;
+    this.FillNormal = Colors.Transparent;
+    this.FillHover = Colors.Transparent;
+    this.FillPressed = Colors.Transparent;
+    this.BorderNormal = DefaultBorder;
+    this.BorderHover = DefaultBorderHover;
+  }
 
   private static readonly Color DefaultBorder = new(1, 1, 1, 0.5f);
   private static readonly Color DefaultBorderHover = new(1, 1, 1, 0.8f);
@@ -447,7 +457,12 @@ public partial class CardIcon : Control
 
   public enum Kind { Compass, Target }
   public Kind IconKind { get; set; }
-  public Color Tint { get; set; } = Colors.White;
+  public Color Tint { get; set; }
+
+  public CardIcon()
+  {
+    this.Tint = Colors.White;
+  }
 
   public override void _Draw()
   {

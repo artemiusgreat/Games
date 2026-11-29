@@ -16,7 +16,12 @@ public sealed class PlanetDef
   public Color BaseColor { get; set; } // planet texture: deep ground
   public Color LandColor { get; set; } // planet texture: continents
   public Color PolarColor { get; set; } // planet texture: caps / highlands
-  public List<MissionDef> Missions { get; set; } = new();
+  public List<MissionDef> Missions { get; set; }
+
+  public PlanetDef()
+  {
+    this.Missions = new();
+  }
 }
 
 public sealed class MissionDef
@@ -38,15 +43,15 @@ public sealed class MissionDef
   // (owner: one of the supplied city-map archives, converted
   // to assets/citykits/kit<N>/). -1 = procedural buildings.
   // City contracts only.
-  public int CityKit { get; set; } = -1;
+  public int CityKit { get; set; }
   // A painted sky for the map (owner: supplied images, the
   // darker/colder ones) as a res:// path to an equirect
   // texture in assets/skies/. "" = the procedural sky.
-  public string SkyTex { get; set; } = "";
+  public string SkyTex { get; set; }
   // A seamless sky TILE (owner, 2026-11-25) repeated over
   // the dome by the triplanar tiled-sky shader; when set
   // it takes precedence over SkyTex. "" = no tile.
-  public string SkyTile { get; set; } = "";
+  public string SkyTile { get; set; }
   // Procedural star layer over the painted sky (owner:
   // hybrid sky - the photo carries the nebula, a sky shader
   // adds resolution-independent stars). Atlantis only.
@@ -62,7 +67,15 @@ public sealed class MissionDef
   // The map this contract is fought on (owner, 2026-11-27:
   // data for the MapFactory - Babylon is the valley-to-summit
   // world with village guard groups, maps/Babylon.cs).
-  public MapKind Map { get; set; } = MapKind.Standard;
+  public MapKind Map { get; set; }
+
+  public MissionDef()
+  {
+    this.CityKit = -1;
+    this.SkyTex = "";
+    this.SkyTile = "";
+    this.Map = MapKind.Standard;
+  }
   // Always on the offers list, regardless of story
   // progression (owner, 2026-11-20: Anabasis, so he can
   // test the new map without playing through to it).

@@ -44,10 +44,16 @@ public partial class Crosshair : Control
   // Screen position of the reticle. Since round 27 (center-
   // crosshair aiming, the owner's pick) the duel sets this to the
   // viewport center every frame.
-  public Vector2 ReticlePos { get; set; } = new Vector2(UnsetCoord, UnsetCoord);
+  public Vector2 ReticlePos { get; set; }
   // The centre the reticle was last drawn at (harness audit:
   // the breakable suite asserts it never leaves screen centre).
-  public Vector2 LastCentre { get; set; } = new Vector2(UnsetCoord, UnsetCoord);
+  public Vector2 LastCentre { get; set; }
+
+  public Crosshair()
+  {
+    this.ReticlePos = new Vector2(UnsetCoord, UnsetCoord);
+    this.LastCentre = new Vector2(UnsetCoord, UnsetCoord);
+  }
 
   public override void _Ready()
   {

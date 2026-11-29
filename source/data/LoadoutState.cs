@@ -13,7 +13,7 @@ public sealed class LoadoutState
   // 3-slot Hector fielded less than the 4-slot Enyo despite
   // the bigger budget - slot count beat tonnage). The tonnage is
   // the real limit now, exactly like the MW4 lab.
-  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<WeaponId>> Equipped { get; } = new();
+  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<WeaponId>> Equipped { get; }
 
   // Firing groups (owner): every fitted weapon belongs to a
   // group the PLAYER picks in the lab (the G-button on each
@@ -22,7 +22,13 @@ public sealed class LoadoutState
   // Equipped (same slot, same index). A weapon fitted without
   // an explicit pick takes the type default, which reproduces
   // the old type grouping (energy 1, ballistic 2, missile 3).
-  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<int>> GroupMap { get; } = new();
+  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<int>> GroupMap { get; }
+
+  public LoadoutState()
+  {
+    this.Equipped = new();
+    this.GroupMap = new();
+  }
   public const int MaxGroup = 6;
 
   public static int DefaultGroupFor(WeaponDef def) =>
