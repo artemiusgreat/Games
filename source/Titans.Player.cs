@@ -266,17 +266,24 @@ public partial class Titans
     else if (@event is InputEventKey kf && kf.Pressed && !kf.Echo && kf.Keycode == Key.F2)
     {
       // Team screen (owner, 2026-11-17; moved F1 -> F2,
-      // 2026-11-23): F2 opens it in a mission - pick a
-      // leader there, or exit from it. Pressing F2 again
-      // closes it (the dialog's own input handler); Esc
-      // closes it too.
+      // 2026-11-23): F2 opens it - pick a leader there,
+      // or exit from it. Pressing F2 again closes it (the
+      // dialog's own input handler); Esc closes it too.
+      // The gate used to demand a mission, so F2 read as
+      // dead in a Tournament where the player still
+      // fields a team (owner's report): the screen opens
+      // whenever the team has more than the driven rider.
       bool leaveUp = this._leaveDialog != null && this._leaveDialog.Visible;
       bool teamUp = this._teamDialog != null && this._teamDialog.Visible;
-      if (!leaveUp && !teamUp && WorldConfig.IsMission && this._teamDialog != null)
+      if (!leaveUp && !teamUp && this._teamDialog != null)
       {
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        this._teamDialog.Open(this.TeamRows());
-        this.GetTree().Paused = true;
+        var rows = this.TeamRows();
+        if (rows.Count > 1)
+        {
+          Input.MouseMode = Input.MouseModeEnum.Visible;
+          this._teamDialog.Open(rows);
+          this.GetTree().Paused = true;
+        }
       }
     }
     else if (@event is InputEventKey kc && kc.Pressed && !kc.Echo && kc.Keycode == Key.F1)
