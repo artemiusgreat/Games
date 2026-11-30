@@ -7,7 +7,7 @@ namespace Titans.Core;
 // commands; it never asks where they came from.
 public readonly struct RiderCommand
 {
-  public RiderCommand(float throttle, float turn, float torsoYaw, float torsoPitch, bool fireHeld, int fireGroup, bool thrusterHeld)
+  public RiderCommand(float throttle, float turn, float torsoYaw, float torsoPitch, bool fireHeld, int fireGroup, bool thrusterHeld, bool runHeld = false)
   {
     this.Throttle = throttle;
     this.Turn = turn;
@@ -16,6 +16,7 @@ public readonly struct RiderCommand
     this.FireHeld = fireHeld;
     this.FireGroup = fireGroup;
     this.ThrusterHeld = thrusterHeld;
+    this.RunHeld = runHeld;
   }
 
   // The standing-still command: no throttle, no turn, no fire.
@@ -43,6 +44,12 @@ public readonly struct RiderCommand
   // Thrusters held this tick (SPACE for the player); flight
   // itself is still gated by the locomotion machine's guard.
   public bool ThrusterHeld { get; }
+
+  // Run held this tick (SHIFT / Caps Lock for the player):
+  // forward drive at the run factor instead of walk pace.
+  // Reverse never runs. NPC controllers never set it -
+  // their pace already folds the march factor in.
+  public bool RunHeld { get; }
 }
 
 // A source of rider commands. Two implementations are the
