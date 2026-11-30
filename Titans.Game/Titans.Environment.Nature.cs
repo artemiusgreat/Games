@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -11,8 +13,8 @@ public partial class Titans
 
   private void ScatterNatureMission()
   {
-    var rng = new System.Random(ScatterSeed);
-    var zones = new System.Collections.Generic.List<(Vector2 C, float R, int Trees)>();
+    var rng = new Random(ScatterSeed);
+    var zones = new List<(Vector2 C, float R, int Trees)>();
     foreach (var pad in Main.SpawnPads)
     {
       zones.Add((pad, PadGroveRadius, PadGroveTrees));
@@ -238,7 +240,7 @@ public partial class Titans
         // clusters crowning the center.
         int branches = variety == 2 ? BroadleafBranchCount : ClassicBranchCount;
         float reach = variety == 2 ? BroadleafReach : ClassicReach;
-        var tips = new System.Collections.Generic.List<Vector3>();
+        var tips = new List<Vector3>();
         for (int i = 0; i < branches; i++)
         {
           float a = i * Mathf.Tau / branches + rng.RandfRange(-BranchAngleJitter, BranchAngleJitter);
@@ -343,7 +345,7 @@ public partial class Titans
   private void ScatterNature()
   {
     if (WorldConfig.IsMission) { this.ScatterNatureMission(); return; }
-    var rng = new System.Random(ScatterSeed);
+    var rng = new Random(ScatterSeed);
     var treeMul = WorldConfig.Biome switch
     {
       WorldConfig.BiomeKind.Desert => DesertTreeMul,
@@ -409,7 +411,7 @@ public partial class Titans
   // rosters that own those riders, not in the physics).
   // Rebuilt by the collision pass and the steering brake,
   // the two consumers; walkers only, in roster order.
-  private readonly System.Collections.Generic.List<RiderWalker> FieldRiders = new();
+  private readonly List<RiderWalker> FieldRiders = new();
 
 
 

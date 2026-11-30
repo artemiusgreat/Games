@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -17,7 +18,7 @@ public static class EnyoParts
     // SplitTorso now classifies in the model's own frame;
     // these regions were measured in the old walker-relative
     // frame, whose origin sat 0.09 lower in Z for this model.
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.PodL, p => p.X >= 1.7f && p.Y >= 9.9f && p.Z <= -1.01f),
             (PartId.PodR, p => p.X <= -1.7f && p.Y >= 9.9f && p.Z <= -1.01f),

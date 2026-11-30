@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Titans.Definitions;
 
 // One home for the values that repeat across the engine's
@@ -144,7 +146,7 @@ public static class Bones
 
   // The roots of both arm chains: a bone belongs to an arm
   // chain when it or any ancestor is one of these.
-  public static readonly System.Collections.Generic.HashSet<string> ArmChainRoots =
+  public static readonly HashSet<string> ArmChainRoots =
       new() { ClavicleL, ClavicleR, ShoulderL, ShoulderR, ElbowL, ElbowR };
 
   public static readonly string[] All = { Torso, ElbowL, ElbowR, HipL, KneeL, AnkleL, HipR, KneeR, AnkleR };

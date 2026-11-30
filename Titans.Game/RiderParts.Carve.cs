@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -32,7 +33,7 @@ public sealed partial class RiderParts
   };
 
   internal void SplitTorso(Dictionary<string, MeshInstance3D> byName,
-      (PartId Part, System.Func<Vector3, bool> Region)[] regions)
+      (PartId Part, Func<Vector3, bool> Region)[] regions)
   {
     if (!byName.TryGetValue("Torso", out var orig) || orig.Mesh == null)
     {
@@ -123,10 +124,10 @@ public sealed partial class RiderParts
     orig.Free();
   }
 
-  private static System.Collections.Generic.Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> ClassifyAndEmit(
-      int[] idx, Vector3[] verts, Transform3D modelXf, (PartId Part, System.Func<Vector3, bool> Region)[] regions,
-      Godot.Collections.Array arrays, int s, MeshInstance3D orig, System.Func<string, MeshInstance3D> piece,
-      System.Collections.Generic.Dictionary<string, int> triCounts)
+  private static Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> ClassifyAndEmit(
+      int[] idx, Vector3[] verts, Transform3D modelXf, (PartId Part, Func<Vector3, bool> Region)[] regions,
+      Godot.Collections.Array arrays, int s, MeshInstance3D orig, Func<string, MeshInstance3D> piece,
+      Dictionary<string, int> triCounts)
   {
     // Classify triangles.
     var triRegion = new int[idx.Length / 3];
@@ -190,9 +191,9 @@ public sealed partial class RiderParts
     return emitted;
   }
 
-  private void PlugCarvedSockets((PartId Part, System.Func<Vector3, bool> Region)[] regions,
-      System.Collections.Generic.Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> emitted,
-      System.Func<string, MeshInstance3D> piece)
+  private void PlugCarvedSockets((PartId Part, Func<Vector3, bool> Region)[] regions,
+      Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> emitted,
+      Func<string, MeshInstance3D> piece)
   {
     // Socket plugs (owner, 2026-11-22): a carved pod leaves
     // an open wound in the core - the shell is hollow and

@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 namespace Titans;
 
@@ -82,7 +83,7 @@ public static class TerrainMath
   private const float FbmShiftX = 19.19f;
   private const float FbmShiftZ = -7.31f;
 
-  private static float FbmWalk(float x, float z, int octaves, System.Func<float, float, float> noise)
+  private static float FbmWalk(float x, float z, int octaves, Func<float, float, float> noise)
   {
     float sum = 0f, amp = 1f, tot = 0f;
     for (int i = 0; i < octaves; i++)

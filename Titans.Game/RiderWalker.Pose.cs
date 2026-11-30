@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -301,7 +302,7 @@ public partial class RiderWalker : Node3D
 
   // ---------- weapon feedback (death darkening) ----------
 
-  private readonly System.Collections.Generic.List<(StandardMaterial3D Mat, Color Base, MeshInstance3D Mesh)> Mats = new();
+  private readonly List<(StandardMaterial3D Mat, Color Base, MeshInstance3D Mesh)> Mats = new();
 
   // Materials are duplicated per walker instance at Init so a
   // darkening on one rider never leaks into the other (the FBX mesh

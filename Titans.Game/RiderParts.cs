@@ -1,16 +1,17 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using Titans.Definitions;
 
 namespace Titans;
 
 // RiderParts: per-rider breakable-part registry for the duel. Owns the part
-// model (which meshes belong to which part, per-part HP), per-mesh hit
-// volumes anchored to skeleton bones, and hit attribution.
+// model (which meshes belong to which part, per-part HP), per-mesh hit volumes anchored to skeleton bones, and hit attribution.
 //
 // The per-rider part mapping itself (which meshes form which
-// part, the torso carve regions, per-part HP) lives one file
-// per rider under source/riders/, reached through the
+// part, the torso carve regions, per-part HP) lives one file per rider under source/riders/, reached through the
 // RiderLayouts factory - this class is the shared machinery
 // the layouts drive.
 //
@@ -94,7 +95,7 @@ public sealed partial class RiderParts
   private readonly Dictionary<PartId, Part> Parts = new();
 
   public RiderId RiderId { get; }
-  public System.Action<PartId, Vector3> OnBreak { get; set; } // (partId, worldCenter)
+  public Action<PartId, Vector3> OnBreak { get; set; } // (partId, worldCenter)
 
   public RiderParts(RiderWalker walker, RiderId riderId)
   {
@@ -132,19 +133,19 @@ public sealed partial class RiderParts
     this.AttachLeftoverMeshes(byName);
     foreach (var part in this.Parts.Values)
     {
-      var line = new System.Text.StringBuilder($"{this.RiderId} PART {part.Id}"
-        + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[");
+      var line = new StringBuilder($"{this.RiderId} PART {part.Id}"
+        + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", CultureInfo.InvariantCulture) : "pool")} meshes=[");
       foreach (var rec in part.Meshes)
       {
-        line.Append(System.Globalization.CultureInfo.InvariantCulture, $"{rec.Mi.Name}:{rec.BoneName} ");
+        line.Append(CultureInfo.InvariantCulture, $"{rec.Mi.Name}:{rec.BoneName} ");
         part.Volumes.Add(this.MakeVolume(rec));
       }
       Dbg.Print(line.ToString() + "]");
     }
-    var centers = new System.Text.StringBuilder($"{this.RiderId} PARTCENTERS root={this.Walker.RootPos}");
+    var centers = new StringBuilder($"{this.RiderId} PARTCENTERS root={this.Walker.RootPos}");
     foreach (var part in this.Parts.Values)
     {
-      centers.Append(System.Globalization.CultureInfo.InvariantCulture, $" {part.Id}={this.PartCenterWorld(part.Id)}");
+      centers.Append(CultureInfo.InvariantCulture, $" {part.Id}={this.PartCenterWorld(part.Id)}");
     }
 
     Dbg.Print(centers.ToString());
@@ -189,10 +190,10 @@ public sealed partial class RiderParts
   // position while every real part lies on the ground
   // (owner report, 2026-11-17). Attach any leftover to the
   // part whose claimed meshes sit nearest to it.
-  private void AttachLeftoverMeshes(System.Collections.Generic.Dictionary<string, MeshInstance3D> byName)
+  private void AttachLeftoverMeshes(Dictionary<string, MeshInstance3D> byName)
   {
-    var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();
-    var partCenters = new System.Collections.Generic.Dictionary<PartId, Vector3>();
+    var claimed = new HashSet<MeshInstance3D>();
+    var partCenters = new Dictionary<PartId, Vector3>();
     foreach (var part in this.Parts.Values)
     {
       var acc = Vector3.Zero; int n = 0;
@@ -359,7 +360,7 @@ public sealed partial class RiderParts
   // Debris mesh names embed the part's string name
   // (Debris_arm_L_37_small) - model-file data, resolved
   // through this map, the same exception bone names get.
-  private static readonly System.Collections.Generic.Dictionary<string, PartId> PartNameMap = new()
+  private static readonly Dictionary<string, PartId> PartNameMap = new()
   {
     ["arm_L"] = PartId.ArmL,
     ["arm_R"] = PartId.ArmR,
@@ -376,7 +377,7 @@ public sealed partial class RiderParts
   {
     foreach (var kv in byName)
     {
-      if (!kv.Key.StartsWith("Debris_", System.StringComparison.Ordinal))
+      if (!kv.Key.StartsWith("Debris_", StringComparison.Ordinal))
       {
         continue;
       }

@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Text;
 using Titans.Definitions;
 
 namespace Titans;
@@ -7,18 +9,16 @@ namespace Titans;
 // owner's menu concept (2026-11-13), restyled the same day at
 // his word as a command-deck CONTROL PANEL: engraved serif
 // display fonts (Cinzel) for the headings and action bars,
-// a clean sans (Open Sans) for subtitles and body, rounded
-// panel corners (the chamfered "rhombus-cut" corners were
-// retired at the owner's word, 2026-11-23), and
-// small mono telemetry readouts in the bottom corners.
+// a clean sans (Open Sans) for subtitles and body, rounded panel corners (the chamfered "rhombus-cut" corners were
+// retired at the owner's word, 2026-11-23), and small mono telemetry readouts in the bottom corners.
 // No rewards block, no bottom status bar, no top-right text.
 // The whole card is the button, as before. (The screen
 // frame and the cards' second focus outline were removed
 // at the owner's word, 2026-11-14: one border per card.)
 public partial class MapTypeScreen : Control
 {
-  public System.Action OnTournament { get; set; }
-  public System.Action OnMission { get; set; }
+  public Action OnTournament { get; set; }
+  public Action OnMission { get; set; }
 
   // Layout refs for the responsive fit (owner, 2026-11-13:
   // the cards must fit the visible area at his window size,
@@ -183,7 +183,7 @@ public partial class MapTypeScreen : Control
   // has no tracking control here, so the spaces are literal.
   private static string Spread(string s)
   {
-    var sb = new System.Text.StringBuilder();
+    var sb = new StringBuilder();
     foreach (var ch in s)
     {
       if (ch == ' ')
@@ -206,7 +206,7 @@ public partial class MapTypeScreen : Control
   }
 
   private Button Card(string title, string sub, string artPath, string desc,
-      string action, bool featured, CardIcon.Kind icon, System.Action go)
+      string action, bool featured, CardIcon.Kind icon, Action go)
   {
     var card = new Button { CustomMinimumSize = new Vector2(CardMaxWidth, CardMaxHeight) };
     if (featured)

@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Titans.Core;
 using Titans.Definitions;
@@ -54,14 +56,14 @@ public partial class Titans
     }
 
     this.FireSalvoVolley(aimPoint,
-            podL ? this.PodGunsL : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
-            podR ? this.PodGunsR : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
+            podL ? this.PodGunsL : new List<(PartId Slot, WeaponDef Def)>(),
+            podR ? this.PodGunsR : new List<(PartId Slot, WeaponDef Def)>(),
             lockTarget);
   }
 
   private void FireSalvoVolley(Vector3 aimPoint,
-      System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> podLGuns,
-      System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> podRGuns,
+      List<(PartId Slot, WeaponDef Def)> podLGuns,
+      List<(PartId Slot, WeaponDef Def)> podRGuns,
       RiderWalker lockTarget = null)
   {
     // Past the close cast, the salvo solves onto the point
@@ -76,13 +78,13 @@ public partial class Titans
     // The plan is the Core fire model (step 3, phase 3b):
     // each pod fires every pack fitted in it (multi-fit),
     // the pods interleave and the launches stagger.
-    var leftDefs = new System.Collections.Generic.List<WeaponDef>();
+    var leftDefs = new List<WeaponDef>();
     foreach (var (_, def) in podLGuns)
     {
       leftDefs.Add(def);
     }
 
-    var rightDefs = new System.Collections.Generic.List<WeaponDef>();
+    var rightDefs = new List<WeaponDef>();
     foreach (var (_, def) in podRGuns)
     {
       rightDefs.Add(def);

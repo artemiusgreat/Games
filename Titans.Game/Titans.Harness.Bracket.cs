@@ -1,5 +1,7 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Titans.Definitions;
 
 namespace Titans;
@@ -80,7 +82,7 @@ public partial class Titans
       {
         float moved = FlatDist(this.BracketNpc.Walker.RootPos, this.BracketNpcHome);
         var bracketNpcTarget = this.BracketNpc.TargetW == null ? "none"
-          : this.TeamOf(this.BracketNpc.TargetW).ToString(System.Globalization.CultureInfo.InvariantCulture);
+          : this.TeamOf(this.BracketNpc.TargetW).ToString(CultureInfo.InvariantCulture);
         Dbg.Print($"BRACKETTEST fight: npcMoved={moved:F1} bracketShots={this.BracketShots} "
           + $"npcTarget={bracketNpcTarget} playerHp={this.HpPlayer:F0}");
         if (this.BracketNpc.TargetW == null) { this.BracketFail("hostile NPC never picked a target"); return; }

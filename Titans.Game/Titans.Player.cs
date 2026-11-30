@@ -1,4 +1,5 @@
 using Godot;
+using System.Runtime.InteropServices;
 using Titans.Core;
 
 namespace Titans;
@@ -24,7 +25,7 @@ public partial class Titans
   private const float ReverseSpeedFactor = 0.55f;  // reverse pace vs walk speed
   private const float ThrusterForwardBonus = 3.0f; // jets burning + forward key: extra forward push
 
-  [System.Runtime.InteropServices.DllImport("user32.dll")]
+  [DllImport("user32.dll")]
   private static extern short GetKeyState(int vKey);
 
   private void PollCapsLock()

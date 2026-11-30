@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -56,8 +57,8 @@ public partial class Titans
   // for the two-sided rule (never a surface on the camera
   // side of the player; a blocking surface in the line of
   // fire).
-  private readonly System.Collections.Generic.HashSet<string> Team0Ids = new();
-  private System.Collections.Generic.HashSet<string> RefreshTeam0Ids()
+  private readonly HashSet<string> Team0Ids = new();
+  private HashSet<string> RefreshTeam0Ids()
   {
     this.Team0Ids.Clear();
     this.Team0Ids.Add(Roles.Player);

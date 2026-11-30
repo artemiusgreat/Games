@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using Titans.Core;
 using Titans.Definitions;
 
@@ -209,7 +210,7 @@ public partial class Titans
   // player's does.
   private void UpdateFoeGunnery(RiderWalker w, RiderParts parts, WeaponDef def, PartId? slot,
       string tag, string targetTag, RiderWalker target, Vector3 targetVel,
-      System.Action onFired)
+      Action onFired)
   {
     if (parts == null || !parts.Alive(slot ?? PartId.ArmR))
     {

@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -134,7 +135,7 @@ public sealed partial class RiderParts
   // Welding by position (quantum 0.2% of podR) restores
   // the true loops; each key's first index stands as its
   // representative for bone data.
-  private static System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> LoopsOf(
+  private static List<(List<int> Comp, Vector3 Cen)> LoopsOf(
       Godot.Collections.Array arr, int[] idx, float podR)
   {
     var vs = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -231,10 +232,10 @@ public sealed partial class RiderParts
     return (podC, podR);
   }
 
-  private static void SelectMatingRim(System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> coreLoops,
-      System.Collections.Generic.List<(System.Collections.Generic.List<int> Comp, Vector3 Cen)> podLoops,
+  private static void SelectMatingRim(List<(List<int> Comp, Vector3 Cen)> coreLoops,
+      List<(List<int> Comp, Vector3 Cen)> podLoops,
       Godot.Collections.Array coreArr, Godot.Collections.Array podArr, Vector3 podC,
-      System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim)
+      List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim)
   {
     (List<int> Comp, Vector3 Cen) coreBest = (null, Vector3.Zero), podBest = (null, Vector3.Zero);
     float pairD = float.MaxValue;
@@ -283,8 +284,8 @@ public sealed partial class RiderParts
     }
   }
 
-  private static System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> DedupRim(
-      System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, float podR)
+  private static List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> DedupRim(
+      List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, float podR)
   {
     float dd = podR * RimDedupFraction;
     var dedup = new List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)>();
@@ -305,7 +306,7 @@ public sealed partial class RiderParts
   }
 
   private void BuildSocketFan(ArrayMesh coreMesh,
-      System.Collections.Generic.List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, Vector3 podC)
+      List<(Vector3 Pos, Godot.Collections.Array Arr, int Src, int VertCount)> rim, Vector3 podC)
   {
     var cen = Vector3.Zero;
     foreach (var r in rim)

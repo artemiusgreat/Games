@@ -1,6 +1,6 @@
 using Godot;
-using Titans.Core;
 using System.Collections.Generic;
+using Titans.Core;
 
 namespace Titans;
 

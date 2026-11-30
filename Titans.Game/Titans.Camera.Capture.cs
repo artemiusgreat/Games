@@ -1,4 +1,7 @@
 using Godot;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -9,7 +12,7 @@ namespace Titans;
 public partial class Titans
 {
 
-  private void QueueCapture(string path, string tag, CamMode camMode, System.Action after = null)
+  private void QueueCapture(string path, string tag, CamMode camMode, Action after = null)
   {
     if (this.PendingPath != null || this.Capturing)
     {
@@ -31,7 +34,7 @@ public partial class Titans
     }
   }
 
-  private async System.Threading.Tasks.Task DoCapture()
+  private async Task DoCapture()
   {
     this.Capturing = true;
     this.Frozen = true;

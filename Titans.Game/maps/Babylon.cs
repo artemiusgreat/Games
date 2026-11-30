@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using Titans.Definitions;
 
 namespace Titans;
@@ -158,7 +159,7 @@ public static class Babylon
         if (bytes.Length == HillsGridSize * HillsGridSize * 4)
         {
           Hills = new float[HillsGridSize * HillsGridSize];
-          System.Buffer.BlockCopy(bytes, 0, Hills, 0, bytes.Length);
+          Buffer.BlockCopy(bytes, 0, Hills, 0, bytes.Length);
         }
       }
     }

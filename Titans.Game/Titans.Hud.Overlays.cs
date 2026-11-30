@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -28,7 +30,7 @@ public partial class Titans
     private static readonly Color ButtonDarkPressed = new(0.33f, 0.38f, 0.47f);
     private static readonly Color ButtonLightPressed = new(0.78f, 0.78f, 0.8f);
 
-    public event System.Action LeaveRequested;
+    public event Action LeaveRequested;
     private Button NoBtn;
     private ulong OpenedAt;
 
@@ -167,7 +169,7 @@ public partial class Titans
     private const float ContentBottom = 26f;
     private const float SpacerHeight = 16f;
 
-    public event System.Action LeaveRequested;
+    public event Action LeaveRequested;
     private readonly Label Title;
     private readonly Label Sub;
 
@@ -253,8 +255,8 @@ public partial class Titans
   // the title is uppercase, everything else sentence case.)
   private sealed partial class TeamOverlay : Control
   {
-    public event System.Action<int> LeaderChosen;
-    public event System.Action LeaveRequested;
+    public event Action<int> LeaderChosen;
+    public event Action LeaveRequested;
     private readonly VBoxContainer Rows;
     private readonly Control Root;
     private const float BaseHeight = 210f; // the team panel's height before its rows
@@ -359,7 +361,7 @@ public partial class Titans
       this.Root.AddChild(frame);
     }
 
-    public void Open(System.Collections.Generic.List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)> members)
+    public void Open(List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)> members)
     {
       foreach (var ch in this.Rows.GetChildren())
       {

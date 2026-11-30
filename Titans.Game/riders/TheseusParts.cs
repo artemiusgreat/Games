@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -16,7 +17,7 @@ public static class TheseusParts
     // Hauptmann upper body (owner's hand split) on the shared digitigrade
     // leg rig. Head = cockpit prow split; the sculpt's LRM
     // rack sits on the RIGHT shoulder (bands measured).
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.Head, p => Mathf.Abs(p.X) <= 1.0f && p.Z <= -0.5f && p.Y >= 11.2f && p.Y <= 12.7f),
             (PartId.PodR, p => p.X <= -1.7f && p.Y >= 10.8f),

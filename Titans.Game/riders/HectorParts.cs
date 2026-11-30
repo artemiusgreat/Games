@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -39,7 +40,7 @@ public static class HectorParts
     // over the left shoulder, contact-chained from
     // tripo_part_53 - the same pieces the previous
     // build joined as SRM6.
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.Head, p => Mathf.Abs(p.X) <= 0.15f && p.Y >= 0.84f && p.Z >= -0.14f),
     });

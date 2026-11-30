@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -30,9 +31,9 @@ public partial class Titans
   }
 
   // Rows for the team screen, in slot order.
-  private System.Collections.Generic.List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)> TeamRows()
+  private List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)> TeamRows()
   {
-    var rows = new System.Collections.Generic.List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)>();
+    var rows = new List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)>();
     foreach (var m in this.TeamMembers())
     {
       rows.Add((m.Spec.Name, m.Spec.MaxHp > 0f ? m.Hp / m.Spec.MaxHp : 0f, m.Dead, m.Slot == this.LeaderSlot, m.Slot));

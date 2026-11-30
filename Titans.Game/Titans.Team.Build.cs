@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Titans.Definitions;
@@ -209,7 +210,7 @@ public partial class Titans
       return;
     }
 
-    var perTeam = new System.Collections.Generic.Dictionary<int, int>();
+    var perTeam = new Dictionary<int, int>();
     for (int t = 0; t < TeamRoster.Tourney.Count; t++)
     {
       for (int s = 0; s < TeamRoster.Tourney[t].Count; s++)

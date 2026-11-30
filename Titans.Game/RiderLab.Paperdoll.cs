@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -20,8 +21,8 @@ public partial class RiderLab : Control
   // positioned by slot id whenever the area resizes.
   private sealed partial class PaperdollArea : Control
   {
-    private readonly System.Collections.Generic.Dictionary<PartId, Control> Panels = new();
-    private readonly System.Collections.Generic.Dictionary<PartId, Vector2> Live = new();
+    private readonly Dictionary<PartId, Control> Panels = new();
+    private readonly Dictionary<PartId, Vector2> Live = new();
     // Each live panel's side and stacking order come from its
     // DOT (anchor vs the body center, and the dot's height) -
     // never from the placed panel's own center (owner, round
@@ -30,12 +31,12 @@ public partial class RiderLab : Control
     // overlap sweep then grouped it with the WRONG side's
     // stack and dragged it down it - the right missile
     // panel ended up flipped under the energy panel).
-    private readonly System.Collections.Generic.Dictionary<PartId, int> Side = new();
-    private readonly System.Collections.Generic.Dictionary<PartId, float> AnchorY = new();
+    private readonly Dictionary<PartId, int> Side = new();
+    private readonly Dictionary<PartId, float> AnchorY = new();
     // Viewport position of a slot's part on the rider (owner):
     // set by the duel; null entries fall back to the fractions.
-    public System.Func<PartId, Vector2?> Projector;
-    public System.Func<Vector2?> CenterProj;
+    public Func<PartId, Vector2?> Projector;
+    public Func<Vector2?> CenterProj;
 
     private static readonly Color ConnectorLineColor = new(0.5f, 0.58f, 0.66f, 0.5f);
     private static readonly Color AnchorDotColor = new(0.95f, 0.8f, 0.45f, 0.9f);
@@ -44,7 +45,7 @@ public partial class RiderLab : Control
     private static readonly Vector2 FallbackPanelCenter = new(0.5f, 0.5f);
     // Panel centers for slots with no live anchor (the
     // fractional layout's other half, beside Anchors).
-    private static readonly System.Collections.Generic.Dictionary<PartId, Vector2> FallbackCenters = new()
+    private static readonly Dictionary<PartId, Vector2> FallbackCenters = new()
     {
       [PartId.PodL] = new Vector2(0.24f, 0.11f),
       [PartId.PodR] = new Vector2(0.76f, 0.11f),
@@ -86,7 +87,7 @@ public partial class RiderLab : Control
     public override void _Ready() { Resized += this.Layout; }
     // Fractional dot positions, used only when a slot has
     // no live projected anchor (off-screen / missing part).
-    private static readonly System.Collections.Generic.Dictionary<PartId, Vector2> Anchors = new()
+    private static readonly Dictionary<PartId, Vector2> Anchors = new()
     {
       [PartId.PodL] = new Vector2(0.30f, 0.27f),
       [PartId.PodR] = new Vector2(0.64f, 0.27f),
@@ -277,7 +278,7 @@ public partial class RiderLab : Control
       // the radial placement put it: panels keep
       // hugging their own side of the silhouette;
       // this step owns only Y.
-      var placed = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
+      var placed = new List<(PartId Id, Control Panel)>();
       foreach (var (id, panel) in this.Panels)
       {
         if (this.Live.ContainsKey(id))
@@ -286,16 +287,16 @@ public partial class RiderLab : Control
         }
       }
 
-      var yOf = new System.Collections.Generic.Dictionary<Control, float>();
+      var yOf = new Dictionary<Control, float>();
       foreach (var (pid, p) in placed)
       {
         yOf[p] = this.AnchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
       }
 
-      var groups = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<(PartId Id, Control Panel)>>();
+      var groups = new Dictionary<int, List<(PartId Id, Control Panel)>>();
       foreach (var side in new[] { 0, 1 })
       {
-        var group = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
+        var group = new List<(PartId Id, Control Panel)>();
         foreach (var (pid, p) in placed)
         {
           int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;

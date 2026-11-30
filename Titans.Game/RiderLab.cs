@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -43,15 +44,15 @@ public partial class RiderLab : Control
   private Button JetsTileBtn;
   private Label JetsLine;
   private Label Speed;
-  private readonly System.Collections.Generic.Dictionary<PartId, SlotPanel> Slots = new();
+  private readonly Dictionary<PartId, SlotPanel> Slots = new();
   private WeaponId? SelectedWeapon; // click-to-assign path
                                     // Live slot anchors (owner): viewport position of each
                                     // hardpoint's part on the rider, projected from the 3D view
                                     // every frame - the paperdoll dots track the real parts at
                                     // any window size, instead of fixed fractions that drifted
                                     // when the screen was resized.
-  public System.Func<PartId, Vector2?> AnchorProjector { get; set; }
-  public System.Func<Vector2?> CenterProjector { get; set; }
+  public Func<PartId, Vector2?> AnchorProjector { get; set; }
+  public Func<Vector2?> CenterProjector { get; set; }
   private PaperdollArea Paperdoll;
 
   // Lab look and layout conventions (owner's refactor rules:
@@ -207,7 +208,7 @@ public partial class RiderLab : Control
     _ => w.Name.Length >= 2 ? w.Name.Substring(0, 2).ToUpperInvariant() : w.Name,
   };
 
-  private static readonly System.Collections.Generic.Dictionary<WeaponId, ImageTexture> Icons = new();
+  private static readonly Dictionary<WeaponId, ImageTexture> Icons = new();
 
   // Procedural 48x48 weapon icons: a type silhouette (bolt /
   // shell / rocket) in an accent color on a dark tile.

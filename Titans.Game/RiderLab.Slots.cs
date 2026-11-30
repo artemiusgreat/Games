@@ -26,7 +26,7 @@ public partial class RiderLab : Control
                         // Godot Variant string) - parsed back at this boundary,
                         // the one place the string form survives.
     private static WeaponDef DropWeapon(Variant data) =>
-        System.Enum.TryParse<WeaponId>(data.AsString(), out var id) ? WeaponCatalog.ById(id) : null;
+        Enum.TryParse<WeaponId>(data.AsString(), out var id) ? WeaponCatalog.ById(id) : null;
 
     public override bool _CanDropData(Vector2 atPosition, Variant data)
     {

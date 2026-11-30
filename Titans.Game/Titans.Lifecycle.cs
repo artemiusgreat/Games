@@ -1,4 +1,6 @@
 using Godot;
+using System.Threading;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -30,7 +32,7 @@ namespace Titans;
 public partial class Titans : Node3D
 {
 
-  private async System.Threading.Tasks.Task BuildFrame()
+  private async Task BuildFrame()
   {
     await this.ToSignal(this.GetTree(), SceneTree.SignalName.ProcessFrame);
   }

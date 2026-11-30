@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Titans.Definitions;
 
@@ -61,7 +63,7 @@ public partial class Titans
     this.FireLaserVolley(aimPoint, fired);
   }
 
-  private void FireLaserVolley(Vector3 aimPoint, System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> fired)
+  private void FireLaserVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def)> fired)
   {
     // Physical beams (owner, 2026-11-25): every gun casts
     // from its OWN muzzle along its line through the aim
@@ -95,7 +97,7 @@ public partial class Titans
       if (g.Def.Beam == BeamKind.Ppc) { anyPpc = true; break; }
     }
 
-    var fxPoints = new System.Collections.Generic.List<Vector3>();
+    var fxPoints = new List<Vector3>();
     bool anyHit = false;
     for (int i = 0; i < fired.Count; i++)
     {
@@ -205,7 +207,7 @@ public partial class Titans
     this.FireCannonVolley(aimPoint, fired);
   }
 
-  private void FireCannonVolley(Vector3 aimPoint, System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> fired)
+  private void FireCannonVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def)> fired)
   {
     // Every fitted cannon fires (multi-fit volley), each from
     // its own hardpoint on the pointer line. No clamp needed:
@@ -250,7 +252,7 @@ public partial class Titans
   // both pods gone = the LRM is offline.
   // The salvo's staggered launch queue (0.07s between
   // rockets): FireLrmSalvo fills it, the frame step drains it.
-  private readonly System.Collections.Generic.List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> LrmQueue = new();
+  private readonly List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> LrmQueue = new();
 
 
 }

@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Globalization;
 using Titans.Definitions;
 
 namespace Titans;
@@ -149,7 +151,7 @@ public partial class Titans : Node3D
 
 
 
-    if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
+    if (arg.StartsWith("--enemy-rider=", StringComparison.Ordinal) && Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
       out var er))
     {
       this.EnemySpec = RiderSpecs.ById(er);
@@ -159,13 +161,13 @@ public partial class Titans : Node3D
 
   private void ParseScenarioArg(string arg)
   {
-    if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
+    if (arg.StartsWith("--lab-rider=", StringComparison.Ordinal) && Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
       out var lr))
     {
       this.LabRiderId = lr;
     }
 
-    if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
+    if (arg.StartsWith("--player-rider=", StringComparison.Ordinal) && Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
       out var pr))
     {
       this.PlayerSpec = RiderSpecs.ById(pr);
@@ -237,20 +239,20 @@ public partial class Titans : Node3D
       this.BrakeTest = true;
     }
 
-    if (arg.StartsWith("--team-seed=", System.StringComparison.Ordinal))
+    if (arg.StartsWith("--team-seed=", StringComparison.Ordinal))
     {
       // Harness: pre-form a Story team of N riders
       // (roster order) so the team lab can be captured.
-      int nSeed = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-seed=".Length), System.Globalization.CultureInfo.InvariantCulture);
+      int nSeed = int.Parse(MemoryExtensions.AsSpan(arg, "--team-seed=".Length), CultureInfo.InvariantCulture);
       TeamRoster.Story.Clear();
       for (int si = 0; si < nSeed && si < RiderSpecs.AvailableRiders.Length; si++)
       {
         TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[si]));
       }
     }
-    if (arg.StartsWith("--team-slot=", System.StringComparison.Ordinal))
+    if (arg.StartsWith("--team-slot=", StringComparison.Ordinal))
     {
-      TeamRoster.StorySlot = int.Parse(System.MemoryExtensions.AsSpan(arg, "--team-slot=".Length), System.Globalization.CultureInfo.InvariantCulture);
+      TeamRoster.StorySlot = int.Parse(MemoryExtensions.AsSpan(arg, "--team-slot=".Length), CultureInfo.InvariantCulture);
     }
   }
 
@@ -283,7 +285,7 @@ public partial class Titans : Node3D
       bool playerArg = false;
       foreach (var arg in OS.GetCmdlineUserArgs())
       {
-        if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal))
+        if (arg.StartsWith("--player-rider=", StringComparison.Ordinal))
         {
           playerArg = true;
         }
@@ -312,12 +314,12 @@ public partial class Titans : Node3D
       bool pArg = false, eArg = false;
       foreach (var arg in OS.GetCmdlineUserArgs())
       {
-        if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal))
+        if (arg.StartsWith("--player-rider=", StringComparison.Ordinal))
         {
           pArg = true;
         }
 
-        if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal))
+        if (arg.StartsWith("--enemy-rider=", StringComparison.Ordinal))
         {
           eArg = true;
         }

@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Core;
 using Titans.Definitions;
 
@@ -150,7 +152,7 @@ public partial class Titans : Node3D
   private bool Frozen, Capturing;
   private string PendingPath, PendingTag;
   private CamMode CamMode = CamMode.Chase;
-  private System.Action AfterCapture;
+  private Action AfterCapture;
 
   // test choreography
   private DuelPhase Phase;
@@ -174,8 +176,8 @@ public partial class Titans : Node3D
   private HitModel Hit;
   private MapNode Map; // the map composition shell (step 3, phase 5): owns the terrain, sky rig and dressing under the world root
   private RiderParts PartsPlayer, PartsEnemy;
-  private readonly System.Collections.Generic.List<Projectile> Shots = new();
-  private readonly System.Collections.Generic.List<(Node3D Node, float Life, int Frames)> Fx = new();
+  private readonly List<Projectile> Shots = new();
+  private readonly List<(Node3D Node, float Life, int Frames)> Fx = new();
   private float HpPlayer = 260f, HpEnemy = 340f;
   private bool PlayerDead, EnemyDead;
   private float CdLaser, CdAc, CdLrm, CdEnemy;
@@ -259,7 +261,7 @@ public partial class Titans : Node3D
   private float PointDbgNext;
   private bool PointHector;
   private bool BrakeTest; // --brake-test: stop-within-1s measurement, both chassis
-  private readonly System.Collections.Generic.List<(string Target, Vector3 Point)> LrmImpacts = new();
+  private readonly List<(string Target, Vector3 Point)> LrmImpacts = new();
   private Vector3 EnemyVel;
   private Vector3 PrevEnemyRoot;
   private RiderWalker Foe0TargetW; // foe 0's current AI target (re-picked on a think timer)
@@ -269,7 +271,7 @@ public partial class Titans : Node3D
   private RiderSpec EnemySpec = RiderSpecs.Hector;
   private WeaponDef DefEnergy, DefBallistic, DefPodL, DefPodR, DefEnemyBallistic;
   private PartId? EnemyBallisticSlot;
-  private readonly System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),
+  private readonly List<(PartId Slot, WeaponDef Def)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),
     PodGunsR = new();
   // Firing groups (owner): the player assigns every fitted
   // weapon to a group in the lab; the duel fires the selected
@@ -311,33 +313,33 @@ public partial class Titans : Node3D
   private sealed class WpnGroup
   {
     public int Num;
-    public readonly System.Collections.Generic.List<WpnGun> Guns = new();
+    public readonly List<WpnGun> Guns = new();
     public float DenyT;
   }
-  private readonly System.Collections.Generic.List<WpnGroup> Groups = new();
+  private readonly List<WpnGroup> Groups = new();
   private bool LabOpen;
   private RiderLab Lab;
   private CanvasLayer UiLayer;
   private bool LabChecked;
   private SelectionStage SelStage; private float SelHoldT;
   private bool Running; // SHIFT held with W this frame (panel readout)
-  private readonly System.Random Rng = new System.Random(20261027);
+  private readonly Random Rng = new Random(20261027);
   private Vector3 PrevPlayerRoot;
   private Vector3 PlayerVel;
   // Knockdown by weight (owner): impact weight accumulates over a
   // short window; past 20% of the rider's tonnage it topples.
   private float CombatClock;
-  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, float Life)> Puffs = new();
+  private readonly List<(MeshInstance3D Mi, float Life)> Puffs = new();
   // Per-weapon hit effects: spark bursts (laser), explosion bundles
   // (rockets). (Cannon scorch decals removed 2026-11-19, owner: the
   // dark squares read fake; do not re-add.)
-  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, Vector3 Vel, float Life)> Sparks = new();
+  private readonly List<(MeshInstance3D Mi, Vector3 Vel, float Life)> Sparks = new();
   private int FxSparkBursts, FxBooms;
   private readonly RandomNumberGenerator FxRng = new() { Seed = 4242 };
   private bool Exploding; // true while a death explosion breaks every part at once
   private static readonly BoxMesh SparkMesh = new() { Size = new Vector3(0.11f, 0.11f, 0.11f) };
-  private readonly System.Collections.Generic.Dictionary<Projectile, Vector3> LastPuff = new();
-  private readonly System.Collections.Generic.List<(Label3D L, float Life)> DmgNums = new();
+  private readonly Dictionary<Projectile, Vector3> LastPuff = new();
+  private readonly List<(Label3D L, float Life)> DmgNums = new();
   // ---------- weapons test ----------
   private bool WeaponsTest;
   private bool EnemyMayFire;
@@ -404,7 +406,7 @@ public partial class Titans : Node3D
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblWeaponStatus, LblThr;
-  private readonly System.Collections.Generic.List<(string Text, float Life)> Feed = new();
+  private readonly List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
   // 2026-11-23)
   private int TargetIdx = -1;
@@ -420,7 +422,7 @@ public partial class Titans : Node3D
   private RadarView Radar;
   private TargetFrame CurrentTargetFrame; // screen-space frame on the active target (owner, 2026-11-11)
   private Label LblRange, LblReticle, LblSpeed;
-  private readonly System.Collections.Generic.Dictionary<PartId, (Label Lab, ProgressBar Bar)> PartCells = new();
+  private readonly Dictionary<PartId, (Label Lab, ProgressBar Bar)> PartCells = new();
   private float Shake;
   private float PlayerDroopT, EnemyDroopT;
   // breakable consequences, transient timers
@@ -494,6 +496,4 @@ public partial class Titans : Node3D
     this.UpdateCombat(dt);
   }
 
-
 }
-

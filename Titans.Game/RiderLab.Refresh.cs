@@ -1,5 +1,8 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using Titans.Definitions;
 
 namespace Titans;
@@ -182,14 +185,14 @@ public partial class RiderLab : Control
   // in viewport pixels - the slot-flip investigation record.
   public string DumpLayout()
   {
-    var sb = new System.Text.StringBuilder();
-    sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
+    var sb = new StringBuilder();
+    sb.AppendLine(CultureInfo.InvariantCulture,
       $"LABLAYOUT live={this.Paperdoll?.LiveCount} areaPos={this.Paperdoll?.GetGlobalPosition()} areaSize={this.Paperdoll?.Size}");
     foreach (var (id, panel) in this.Slots)
     {
       var c = panel.GetGlobalRect().GetCenter();
       var a = this.Paperdoll?.LiveAnchor(id);
-      sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
+      sb.AppendLine(CultureInfo.InvariantCulture,
         $"LABLAYOUT {id} panel=({c.X:F0},{c.Y:F0}) size=({panel.Size.X:F0},{panel.Size.Y:F0}"
           + $") anchor={(a.HasValue ? $"({a.Value.X:F0},{a.Value.Y:F0})" : "none")}");
     }
@@ -204,7 +207,7 @@ public partial class RiderLab : Control
     }
   }
 
-  private void MeasureNeedWidth(SlotPanel panel, System.Collections.Generic.IReadOnlyList<WeaponId> ids)
+  private void MeasureNeedWidth(SlotPanel panel, IReadOnlyList<WeaponId> ids)
   {
     var font = this.GetThemeDefaultFont();
     float textW = 0f;

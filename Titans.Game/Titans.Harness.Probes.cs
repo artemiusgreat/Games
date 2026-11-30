@@ -1,5 +1,8 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using Titans.Definitions;
 
 namespace Titans;
@@ -46,11 +49,11 @@ public partial class Titans
     var h = RiderWalker.HeadingVec(this.Player.LegsYaw);
     var right = new Vector3(-h.Z, 0f, h.X);
     var off = this.Player.BoneWorldPos(Bones.Torso) - root;
-    var muzzles = new System.Text.StringBuilder();
+    var muzzles = new StringBuilder();
     foreach (var g in this.GunsEnergy)
     {
       var mo = this.MuzzleForSlot(g.Slot) - root;
-      muzzles.Append(System.Globalization.CultureInfo.InvariantCulture, $" {g.Slot}:lat{mo.Dot(right):F2}");
+      muzzles.Append(CultureInfo.InvariantCulture, $" {g.Slot}:lat{mo.Dot(right):F2}");
     }
     Dbg.Print($"BONEPROBE {spec.Id}: torso local lat={off.Dot(right):F2} fwd={off.Dot(h):F2} h={off.Y:F2} | energy muzzles:{muzzles}");
   }

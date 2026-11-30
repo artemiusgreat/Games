@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -16,7 +17,7 @@ public static class DemeterParts
     // Dire Wolf upper body (owner's hand split) on the shared
     // digitigrade leg rig. Head = cockpit dome split, Pod_L = the left
     // shoulder rack split (bands measured on the mesh).
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.Head, p => Mathf.Abs(p.X) <= 1.1f && p.Z <= -2.4f && p.Y >= 9.2f && p.Y <= 11.6f),
             (PartId.PodL, p => p.X >= 1.6f && p.Y >= 12.0f),

@@ -1,5 +1,6 @@
-using System.Collections.Generic;
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Core;
 using Titans.Definitions;
 
@@ -54,7 +55,7 @@ public partial class RiderNode : CharacterBody3D
     this.Machine = new LocomotionMachine(this.CanFly);
     var machineNode = new Node { Name = "StateMachine" };
     this.AddChild(machineNode);
-    var states = System.Enum.GetNames<LocomotionState>();
+    var states = Enum.GetNames<LocomotionState>();
     for (int i = 0; i < states.Length; i++)
     {
       machineNode.AddChild(new Node { Name = states[i] });

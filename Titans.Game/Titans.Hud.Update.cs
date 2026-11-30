@@ -1,4 +1,7 @@
 using Godot;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Titans.Definitions;
 
 namespace Titans;
@@ -247,7 +250,7 @@ public partial class Titans
         bool dead = !this.PartsPlayer.Alive(gun.Slot);
         bool sel = this.WeaponSel == gi;
         this.WpnRows[wi].Visible = true;
-        this.WpnGroupCells[wi].Text = grp.Num.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        this.WpnGroupCells[wi].Text = grp.Num.ToString(CultureInfo.InvariantCulture);
         this.WpnGroupCells[wi].AddThemeColorOverride("font_color",
                     sel ? SelectedTextColor : GroupTextColor);
         this.WpnLabels[wi].Text = gun.Def.Name;
@@ -410,7 +413,7 @@ public partial class Titans
       }
       this.Radar.QueueRedraw();
     }
-    var status = new System.Collections.Generic.List<string>();
+    var status = new List<string>();
     for (int gi = 0; gi < this.Groups.Count; gi++)
     {
       if (grpDead[gi])
@@ -452,7 +455,7 @@ public partial class Titans
     if (this.FeedLabel != null)
     {
       this.FeedLabel.Text = string.Join("\n",
-                System.Linq.Enumerable.Select(this.Feed, e => e.Text));
+                Enumerable.Select(this.Feed, e => e.Text));
     }
 
     // Head-loss HUD disturbance: while the flicker timer runs, the

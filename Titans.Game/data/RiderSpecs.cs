@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Titans.Definitions;
 
 // Pure game data - no engine references. A rider spec is its tonnage
@@ -24,7 +26,7 @@ public static partial class RiderSpecs
   // order. LoadoutState.DefaultFor builds any rider's factory
   // loadout from its row; there are no per-rider builder
   // methods and no id dispatch in the engine.
-  public static readonly System.Collections.Generic.Dictionary<RiderId, (PartId Slot, WeaponId[] Weapons)[]> DefaultFits = new()
+  public static readonly Dictionary<RiderId, (PartId Slot, WeaponId[] Weapons)[]> DefaultFits = new()
   {
     [RiderId.Enyo] = new[]
       {

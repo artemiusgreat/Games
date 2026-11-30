@@ -1,7 +1,8 @@
 using Godot;
-using Titans.Core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -101,7 +102,7 @@ public partial class Titans
       return;
     }
 
-    var living = new System.Collections.Generic.HashSet<int>();
+    var living = new HashSet<int>();
     if (!this.PlayerDead)
     {
       living.Add(0);
@@ -155,7 +156,7 @@ public partial class Titans
     public RiderSpec Spec; public RiderWalker W; public float Hp; public bool Dead;
   }
 
-  private readonly System.Collections.Generic.List<TargetInfo> TargetsScratch = new();
+  private readonly List<TargetInfo> TargetsScratch = new();
 
   // The active-target pick, shared by the HUD readout,
   // the target frame and the allies' AttackTarget order.
@@ -166,7 +167,7 @@ public partial class Titans
   // TARGET RANGE read ~1.49 km from spawn to summit
   // whatever stood in front of him, and every kill
   // snapped it back there).
-  private int PickTargetIdx(System.Collections.Generic.List<TargetInfo> foes)
+  private int PickTargetIdx(List<TargetInfo> foes)
   {
     if (this.TargetIdx >= 0 && this.TargetIdx < foes.Count && !foes[this.TargetIdx].Dead)
     {
@@ -189,7 +190,7 @@ public partial class Titans
     return this.TargetIdx;
   }
 
-  private System.Collections.Generic.List<TargetInfo> OpposingTargets()
+  private List<TargetInfo> OpposingTargets()
   {
     var list = this.TargetsScratch;
     list.Clear();
@@ -225,7 +226,7 @@ public partial class Titans
   private Ally AllyOf(RiderWalker w) => this.Allies.Find(a => a.Walker == w);
   private Ally AllyOfParts(RiderParts p) => this.Allies.Find(a => a.Parts == p);
   private Ally AllyByRole(string role) =>
-      role != null && role.StartsWith(Roles.AllyPrefix, System.StringComparison.Ordinal) ? this.Allies.Find(a => a.Role == role) : null;
+      role != null && role.StartsWith(Roles.AllyPrefix, StringComparison.Ordinal) ? this.Allies.Find(a => a.Role == role) : null;
   private Ally AllyBySlot(int slot) => this.Allies.Find(a => a.Slot == slot);
 
   // The whole player team, leader first: the driven rider

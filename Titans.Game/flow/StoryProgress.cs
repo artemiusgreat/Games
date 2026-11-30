@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -159,9 +160,9 @@ public static class StoryProgress
   // The unlocked mission indices of a planet, in catalog
   // order (the front-end's selectors, offer lists and bar
   // patrons all cycle exactly this set).
-  public static System.Collections.Generic.List<int> UnlockedList(int planet)
+  public static List<int> UnlockedList(int planet)
   {
-    var list = new System.Collections.Generic.List<int>();
+    var list = new List<int>();
     if (planet < 0 || planet >= PlanetCount)
     {
       return list;

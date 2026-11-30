@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -101,7 +102,7 @@ public partial class Titans
   private const float DeathBurstGravityY = -6f, DeathBurstMeshRadius = 0.2f;
   private const float DeathBurstScaleMin = 1f, DeathBurstScaleMax = 2.1f;
 
-  private readonly System.Collections.Generic.List<(Node3D Node, float Ttl, bool StopFirst)> TimedFx = new();
+  private readonly List<(Node3D Node, float Ttl, bool StopFirst)> TimedFx = new();
   // Round 20 (owner: the fire looked like "a couple of yellow
   // bubbles" - it WAS bubbles: the draw pass was a low-poly
   // SPHERE mesh in flat orange). Fire, smoke and dust are now
@@ -277,7 +278,7 @@ public partial class Titans
   // A brief real light at an impact or destruction - the one FX
   // that reads at any range (round 8: flashes and 0.14u puffs were
   // too small and short to see). Faded and freed by UpdateCombat.
-  private readonly System.Collections.Generic.List<(OmniLight3D Light, float Life, float Max, float Energy0)> Lights = new();
+  private readonly List<(OmniLight3D Light, float Life, float Max, float Energy0)> Lights = new();
   private int FxLights;
   private void SpawnImpactLight(Vector3 point, Color col, float energy, float range, float life)
   {

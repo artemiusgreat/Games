@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace Titans.Definitions;
 
 // Pure game data - no engine references. A rider spec is its tonnage
@@ -13,7 +16,7 @@ public sealed class LoadoutState
   // 3-slot Hector fielded less than the 4-slot Enyo despite
   // the bigger budget - slot count beat tonnage). The tonnage is
   // the real limit now, exactly like the MW4 lab.
-  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<WeaponId>> Equipped { get; }
+  public Dictionary<PartId, List<WeaponId>> Equipped { get; }
 
   // Firing groups (owner): every fitted weapon belongs to a
   // group the PLAYER picks in the lab (the G-button on each
@@ -22,7 +25,7 @@ public sealed class LoadoutState
   // Equipped (same slot, same index). A weapon fitted without
   // an explicit pick takes the type default, which reproduces
   // the old type grouping (energy 1, ballistic 2, missile 3).
-  public System.Collections.Generic.Dictionary<PartId, System.Collections.Generic.List<int>> GroupMap { get; }
+  public Dictionary<PartId, List<int>> GroupMap { get; }
 
   public LoadoutState()
   {
@@ -58,7 +61,7 @@ public sealed class LoadoutState
 
     if (!this.GroupMap.TryGetValue(slotId, out var g))
     {
-      g = new System.Collections.Generic.List<int>();
+      g = new List<int>();
       for (int i = 0; i < ids.Count; i++)
       {
         g.Add(DefaultGroupFor(WeaponCatalog.ById(ids[i])));
@@ -73,8 +76,8 @@ public sealed class LoadoutState
   // chassis; the duel's effective rule is spec.JumpCapable && JumpJets.
   public bool JumpJets { get; set; }
 
-  public System.Collections.Generic.IReadOnlyList<WeaponId> WeaponsIn(PartId slotId) =>
-      this.Equipped.TryGetValue(slotId, out var l) ? l : System.Array.Empty<WeaponId>();
+  public IReadOnlyList<WeaponId> WeaponsIn(PartId slotId) =>
+      this.Equipped.TryGetValue(slotId, out var l) ? l : Array.Empty<WeaponId>();
 
   public WeaponDef FirstDef(PartId slotId) =>
       this.WeaponIn(slotId) is WeaponId id ? WeaponCatalog.ById(id) : null;
@@ -137,13 +140,13 @@ public sealed class LoadoutState
 
     if (!this.Equipped.TryGetValue(slotId, out var l))
     {
-      this.Equipped[slotId] = l = new System.Collections.Generic.List<WeaponId>();
+      this.Equipped[slotId] = l = new List<WeaponId>();
     }
 
     l.Add(weapon.Id);
     if (!this.GroupMap.TryGetValue(slotId, out var g))
     {
-      this.GroupMap[slotId] = g = new System.Collections.Generic.List<int>();
+      this.GroupMap[slotId] = g = new List<int>();
     }
 
     g.Add(DefaultGroupFor(weapon));

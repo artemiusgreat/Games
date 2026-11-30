@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -421,7 +422,7 @@ public partial class Titans
 
     this.GrassStaged = true;
     MultiMeshInstance3D found = null;
-    var stack = new System.Collections.Generic.Stack<Node>();
+    var stack = new Stack<Node>();
     stack.Push(this);
     while (stack.Count > 0)
     {

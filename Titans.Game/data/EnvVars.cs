@@ -1,3 +1,5 @@
+using System;
+
 namespace Titans.Definitions;
 
 // The AOT_* environment variables: harness seeds that force a
@@ -36,7 +38,7 @@ public static class EnvVars
 
   // The variable's raw text, or null when unset.
   public static string Value(string name) =>
-      System.Environment.GetEnvironmentVariable(name);
+      Environment.GetEnvironmentVariable(name);
 
   // True when the variable is present at all (even empty).
   public static bool IsSet(string name) => !string.IsNullOrEmpty(Value(name));

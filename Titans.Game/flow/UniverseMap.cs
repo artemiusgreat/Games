@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using Titans.Definitions;
 
 namespace Titans;
@@ -14,7 +15,7 @@ namespace Titans;
 // MapPos) is MissionCatalog's.
 public partial class UniverseMap : Control
 {
-  public System.Action<int> OnSelect { get; set; }
+  public Action<int> OnSelect { get; set; }
   public int Selected { get; set; }
 
   private static readonly Color GridColor = new(0.38f, 0.52f, 0.75f, 0.055f);

@@ -1,4 +1,7 @@
 using Godot;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -30,7 +33,7 @@ namespace Titans;
 public partial class Titans : Node3D
 {
 
-  private async System.Threading.Tasks.Task BuildSkyAndTerrain()
+  private async Task BuildSkyAndTerrain()
   {
     if (this.PhotoMode)
     {
@@ -151,7 +154,7 @@ public partial class Titans : Node3D
                              // own builders/ScatterNature below.
   }
 
-  private async System.Threading.Tasks.Task BuildDressingAndRiders()
+  private async Task BuildDressingAndRiders()
   {
     if (!WorldConfig.IsMission)
     {
@@ -171,7 +174,7 @@ public partial class Titans : Node3D
     this.ScatterNature();
     if (this.Photo)
     {
-      var propPts = new System.Collections.Generic.List<(Vector2 P, float R)>();
+      var propPts = new List<(Vector2 P, float R)>();
       foreach (var c in this.Hit.Props)
       {
         propPts.Add((c.P, c.R));

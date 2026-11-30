@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -23,7 +24,7 @@ public static class PrometheusParts
     // distinct block above the shoulder line; axis
     // mapping cross-checked against the reference pod census),
     // so SplitTorso carves it as a real pod part.
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.PodL, p => p.X >= 1.12f && p.Y >= 10.55f),
             // Classification space note: measured on the

@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Core;
 using Titans.Definitions;
 
@@ -70,7 +72,7 @@ public partial class Titans
   private void RefreshHitCaps()
   {
     this.Hit.Riders.RemoveAll(m => m.Id == Roles.Player || m.Id == Roles.Enemy || m.Id == Roles.Foe
-            || (m.Id != null && m.Id.StartsWith(Roles.AllyPrefix, System.StringComparison.Ordinal)));
+            || (m.Id != null && m.Id.StartsWith(Roles.AllyPrefix, StringComparison.Ordinal)));
     this.Hit.Riders.Add(new HitModel.RiderCap
     {
       Id = Roles.Player,
@@ -373,7 +375,7 @@ public partial class Titans
       + $" total={this.Loadout.TotalWeaponWeight:F0}t");
   }
 
-  private static WeaponDef Slowest(System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> guns)
+  private static WeaponDef Slowest(List<(PartId Slot, WeaponDef Def)> guns)
   {
     WeaponDef best = null;
     foreach (var g in guns)

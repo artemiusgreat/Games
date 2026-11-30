@@ -3,6 +3,7 @@
 // from the sky. Both effects gate on WorldConfig.SnowGround
 // and stay completely inert elsewhere.
 using Godot;
+using System;
 using System.Collections.Generic;
 
 namespace Titans;
@@ -312,7 +313,7 @@ public partial class Titans
   {
     const int S = 96;
     var img = Image.CreateEmpty(S, S, false, Image.Format.Rgba8);
-    var segs = new System.Collections.Generic.List<(Vector2 A, Vector2 B, float T0, float T1)>();
+    var segs = new List<(Vector2 A, Vector2 B, float T0, float T1)>();
     // Owner (2026-11-23, second pass): the perfect sixfold
     // dendrite read as a printed icon - too regular to be
     // weather. A real flake is ALMOST regular: arms of

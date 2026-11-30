@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -54,14 +55,14 @@ public sealed class HitModel
 
   // Optional breakable-parts hook: (rider id, world hit point) -> part id.
   // Set by the duel once the part registries exist; null in other scenes.
-  public System.Func<string, Vector3, PartId> PartResolver { get; set; }
+  public Func<string, Vector3, PartId> PartResolver { get; set; }
 
   // Optional breakable-parts ray hook: (rider id, origin, unit dir,
   // maxDist) -> (t, partId) of the nearest part-volume box hit along
   // the ray, t < 0 when none. Parts protrude outside the rider capsule
   // (arms, LRM pods), so aimed fire at them can only register through
   // the boxes; the capsule alone would sail past. Null in other scenes.
-  public System.Func<string, Vector3, Vector3, float, (float T, PartId Part)> PartRayCast { get; set; }
+  public Func<string, Vector3, Vector3, float, (float T, PartId Part)> PartRayCast { get; set; }
 
   public sealed class PropCyl
   {
@@ -74,7 +75,7 @@ public sealed class HitModel
   public sealed class RiderCap
   {
     public string Id { get; set; }
-    public System.Func<Vector3> Root { get; set; } // live root position provider
+    public Func<Vector3> Root { get; set; } // live root position provider
     public float Radius { get; set; }
     public float Height { get; set; }
   }
@@ -91,7 +92,7 @@ public sealed class HitModel
   // inflateProps widens PROP cylinders for this cast only (the
   // laser's hit thickness - the beam visual stays hair-thin).
   public Result Ray(Vector3 from, Vector3 dir, float maxDist, string ignoreId, float inflateProps = 0f,
-      System.Collections.Generic.HashSet<string> ignoreIds = null)
+      HashSet<string> ignoreIds = null)
   {
     dir = dir.Normalized();
     var best = new Result { Hit = false, T = maxDist, Target = "", Zone = HitZone.None, ZoneFrac = 0f, Part = PartId.None };

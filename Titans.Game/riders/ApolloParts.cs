@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -32,7 +33,7 @@ public static class ApolloParts
     // is carved here (band = the build's head vertex
     // group: |x| <= 1.45, top of the torso). The
     // Shoulder_Cannon he split out is the missile pod.
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.Head, p => Mathf.Abs(p.X) <= 1.45f && p.Y >= 11.30f),
     });

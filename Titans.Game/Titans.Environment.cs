@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -35,9 +36,9 @@ public partial class Titans
     public float PuffAcc;
     public float FxAcc;
     public float StartScale = 1f;
-    public readonly System.Collections.Generic.List<HitModel.PropCyl> Cyls = new();
+    public readonly List<HitModel.PropCyl> Cyls = new();
   }
-  private readonly System.Collections.Generic.List<Destructible> Destructibles = new();
+  private readonly List<Destructible> Destructibles = new();
 
   // Rubble chunks thrown by a destruction (round 7): simple ballistic
   // boxes that tumble, bounce once and settle as permanent rubble.
@@ -51,7 +52,7 @@ public partial class Titans
     public bool Settled;
     public float Life = -1f; // >0: seconds until the piece dissolves into dust (buildings); -1 = permanent (tree splinters)
   }
-  private readonly System.Collections.Generic.List<EnvChunk> EnvChunks = new();
+  private readonly List<EnvChunk> EnvChunks = new();
   private int EnvFxEvents; // destruction-FX firings (harness-visible)
   private static readonly Color SplinterColor = new(0.23f, 0.16f, 0.09f);
   private const float SplinterRoughness = 1f;

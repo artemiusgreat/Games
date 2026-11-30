@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -36,7 +37,7 @@ public static class AresParts
     // build's pod was the left shoulder cap assembly):
     // the drum and its cradle children bind shoulder_L
     // but are claimed here by name.
-    parts.SplitTorso(byName, new (PartId, System.Func<Vector3, bool>)[]
+    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
     {
             (PartId.Head, p => p.Y >= 0.845f),
     });

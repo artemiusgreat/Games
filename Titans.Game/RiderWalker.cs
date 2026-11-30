@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -380,7 +381,7 @@ public partial class RiderWalker : Node3D
   // Null = no clamping (standalone walker use). The
   // stride simply shortens on the blocked side; no gait
   // mode changes - the same generic trigger fires.
-  public System.Func<Vector3, Vector3> FootClamp { get; set; }
+  public Func<Vector3, Vector3> FootClamp { get; set; }
   public Vector3 VelocityVec => HeadingVec(this.LegsYaw) * this.Speed;
 
   // World position of a skeleton bone (muzzle hardpoints, aim points).

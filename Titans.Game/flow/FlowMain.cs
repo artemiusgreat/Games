@@ -1,5 +1,9 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -71,7 +75,7 @@ public partial class FlowMain : Node3D
   {
     foreach (var arg in OS.GetCmdlineUserArgs())
     {
-      if (arg.StartsWith("--flowshot=", System.StringComparison.Ordinal))
+      if (arg.StartsWith("--flowshot=", StringComparison.Ordinal))
       {
         this.Flowshot = arg.Substring("--flowshot=".Length);
         // The image's complete name is defined HERE, at
@@ -80,9 +84,9 @@ public partial class FlowMain : Node3D
         // which only happened to match.
         this.FlowshotPath = $"/tmp/flow_{this.Flowshot}.png";
       }
-      if (arg.StartsWith("--flowfocus=", System.StringComparison.Ordinal))
+      if (arg.StartsWith("--flowfocus=", StringComparison.Ordinal))
       {
-        this.FocusTarget = int.Parse(System.MemoryExtensions.AsSpan(arg, "--flowfocus=".Length), System.Globalization.CultureInfo.InvariantCulture);
+        this.FocusTarget = int.Parse(MemoryExtensions.AsSpan(arg, "--flowfocus=".Length), CultureInfo.InvariantCulture);
       }
 
       if (arg == "--flowtest-nav")
@@ -426,7 +430,7 @@ public partial class FlowMain : Node3D
   // overlay, let it paint, then load the scene on a thread and
   // swap when it is ready - the overlay's last frame stays up
   // through the brief instantiation hitch.
-  private async System.Threading.Tasks.Task EnterLabScene()
+  private async Task EnterLabScene()
   {
     if (this.Loading)
     {

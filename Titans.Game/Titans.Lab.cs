@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -208,7 +210,7 @@ public partial class Titans
   // left the arena rim in frame on Hyle.)
   private Node3D LabStand;
   private MeshInstance3D LabDeck;
-  private readonly System.Collections.Generic.List<Node3D> LabHidden = new();
+  private readonly List<Node3D> LabHidden = new();
 
   private void BuildLabStand()
   {
@@ -303,7 +305,7 @@ public partial class Titans
 
     const int P = 128, N = 16;
     var panel = Image.CreateEmpty(P, P, false, Image.Format.Rgb8);
-    var rng = new System.Random(0x57EE1);
+    var rng = new Random(0x57EE1);
     var baseC = PlateBaseColor;
     for (int y = 0; y < P; y++)
     {

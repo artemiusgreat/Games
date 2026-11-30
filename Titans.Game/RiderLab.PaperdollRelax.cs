@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -37,9 +38,9 @@ public partial class RiderLab : Control
       return maxSide;
     }
 
-    private void RelaxPanelOverlaps(System.Collections.Generic.List<(PartId Id, Control Panel)> placed)
+    private void RelaxPanelOverlaps(List<(PartId Id, Control Panel)> placed)
     {
-      var livePanels = new System.Collections.Generic.List<Control>();
+      var livePanels = new List<Control>();
       foreach (var (_, p) in placed)
       {
         livePanels.Add(p);

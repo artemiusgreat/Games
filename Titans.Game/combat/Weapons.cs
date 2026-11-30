@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using Titans.Core;
 
 namespace Titans;
@@ -21,8 +22,8 @@ public partial class Projectile : Node3D
   public float WeaponWeight { get; set; } // firing weapon's tonnage (knockdown-by-weight)
   public float Life { get; set; }
   public bool Dead { get; set; }
-  public System.Action<HitModel.Result, Projectile> OnHit { get; set; }
-  public System.Action<Projectile> OnStep { get; set; } // per-step hook (rocket trail)
+  public Action<HitModel.Result, Projectile> OnHit { get; set; }
+  public Action<Projectile> OnStep { get; set; } // per-step hook (rocket trail)
 
   // Opening guidance window (axis convergence, 2026-11-13): the
   // rocket was SOLVED from a virtual muzzle on the aim axis
@@ -59,7 +60,7 @@ public partial class Projectile : Node3D
   private const float OrientMinSpeedSq = 0.01f;     // below 0.1 u/s the node keeps its facing (squared)
   private const float OrientMinDistSq = 1e-6f;      // look-target must differ from the position (squared)
 
-  public System.Func<Vector3?> GuideTrack { get; set; }
+  public Func<Vector3?> GuideTrack { get; set; }
   public Vector3 GuideEnd { get; set; }    // the point the current solve runs through
   public float GuideBaseSpeed { get; set; }
   public float GuideTofMax { get; set; }

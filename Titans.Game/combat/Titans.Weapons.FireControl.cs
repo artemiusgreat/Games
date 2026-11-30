@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Titans.Definitions;
 
@@ -20,11 +22,11 @@ public partial class Titans
     }
 
     var grp = this.Groups[Mathf.Clamp(this.WeaponSel, 0, this.Groups.Count - 1)];
-    var las = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
-    var can = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
-    var podL = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
-    var podR = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
-    var firedGuns = new System.Collections.Generic.List<WpnGun>();
+    var las = new List<(PartId Slot, WeaponDef Def)>();
+    var can = new List<(PartId Slot, WeaponDef Def)>();
+    var podL = new List<(PartId Slot, WeaponDef Def)>();
+    var podR = new List<(PartId Slot, WeaponDef Def)>();
+    var firedGuns = new List<WpnGun>();
     bool anyAlive = false;
     foreach (var g in grp.Guns)
     {

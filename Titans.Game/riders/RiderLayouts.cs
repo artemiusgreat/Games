@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -11,7 +12,7 @@ namespace Titans;
 // the rider being built.
 public static class RiderLayouts
 {
-  private static readonly Dictionary<RiderId, System.Action<RiderParts, Dictionary<string, MeshInstance3D>>> All = new()
+  private static readonly Dictionary<RiderId, Action<RiderParts, Dictionary<string, MeshInstance3D>>> All = new()
     {
         { RiderId.Enyo, EnyoParts.Build },
         { RiderId.Hector, HectorParts.Build },

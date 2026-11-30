@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Titans.Core;
 using Titans.Definitions;
@@ -155,7 +157,7 @@ public partial class Titans
       this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, HitKinds.Rocket);
     }
 
-    var roster = new System.Collections.Generic.List<(RiderWalker, string)> { (this.Player, Roles.Player), (this.Enemy, Roles.Enemy) };
+    var roster = new List<(RiderWalker, string)> { (this.Player, Roles.Player), (this.Enemy, Roles.Enemy) };
     if (this.Foe0 != null)
     {
       roster.Add((this.Foe0.Walker, Roles.Foe));

@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -47,17 +48,17 @@ public partial class Titans
   private const float ServoYawScale = 1.2f, ServoYawWeight = 0.6f;
   private const float ServoIdleThreshold = 0.02f;
   private float WindDb = AmbienceSilentDb, ServoDb = AmbienceSilentDb, PrevTorsoYaw;
-  private readonly System.Collections.Generic.List<AudioStreamPlayer3D> SfxPool = new();
-  private readonly System.Collections.Generic.List<bool> SfxProtected = new();
+  private readonly List<AudioStreamPlayer3D> SfxPool = new();
+  private readonly List<bool> SfxProtected = new();
   private int SfxNext;
   private double LastHitSfxT = -1;
   private double LastRocketHitSfxT = -1;
   // Per-walker sound state (owner, 2026-11-17): EVERY rider
   // stomps, not just the duel pair, and every thrusting rider
   // gets its own looping thruster player.
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, int> StepsSeen = new();
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, bool> StepAltW = new();
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, AudioStreamPlayer3D> ThrusterPlayers = new();
+  private readonly Dictionary<RiderWalker, int> StepsSeen = new();
+  private readonly Dictionary<RiderWalker, bool> StepAltW = new();
+  private readonly Dictionary<RiderWalker, AudioStreamPlayer3D> ThrusterPlayers = new();
 
   private void InitSfx()
   {
@@ -233,9 +234,9 @@ public partial class Titans
 
   // The full simulated field, the same set StompCheck walks:
   // player, primary enemy, second foe, NPC allies.
-  private System.Collections.Generic.List<RiderWalker> SfxWalkers()
+  private List<RiderWalker> SfxWalkers()
   {
-    var walkers = new System.Collections.Generic.List<RiderWalker> { this.Player, this.Enemy };
+    var walkers = new List<RiderWalker> { this.Player, this.Enemy };
     if (this.Foe0 != null)
     {
       walkers.Add(this.Foe0.Walker);

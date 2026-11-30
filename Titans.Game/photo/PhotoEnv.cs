@@ -1,5 +1,7 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Titans.Definitions;
 
 namespace Titans;
@@ -324,7 +326,7 @@ void fragment() {
     var sh = new Shader
     {
       Code = TerrainShader.Replace("WORLD_SIZE",
-        Main.TerrainSize.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))
+        Main.TerrainSize.ToString("F1", CultureInfo.InvariantCulture))
     };
     var m = new ShaderMaterial { Shader = sh };
     m.SetShaderParameter("splat", BuildSplat());

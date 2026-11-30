@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -147,7 +148,7 @@ public partial class TeamSelectScreen : Control
     }
 
     var spec = RiderSpecs.AvailableRiders[TeamRoster.Tourney.Count % RiderSpecs.AvailableRiders.Length];
-    TeamRoster.Tourney.Add(new System.Collections.Generic.List<TeamMember> { TeamRoster.Make(spec) });
+    TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(spec) });
     TeamRoster.TourneyTeam = TeamRoster.Tourney.Count - 1;
     this.Refresh();
   }
@@ -226,7 +227,7 @@ public partial class TeamSelectScreen : Control
     TeamRoster.Tourney.Clear();
     for (int t = 0; t < teamCount; t++)
     {
-      var team = new System.Collections.Generic.List<TeamMember>();
+      var team = new List<TeamMember>();
       int riders = this.Rng.Next(1, 4);
       for (int r = 0; r < riders; r++)
       {

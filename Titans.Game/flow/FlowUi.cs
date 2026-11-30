@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Globalization;
 using Titans.Definitions;
 
 namespace Titans;
@@ -292,7 +294,7 @@ public static partial class FlowUi
       var w = words[i];
       if (w.Length > 0)
       {
-        words[i] = char.ToUpper(w[0], System.Globalization.CultureInfo.InvariantCulture) + w.Substring(1).ToLowerInvariant();
+        words[i] = char.ToUpper(w[0], CultureInfo.InvariantCulture) + w.Substring(1).ToLowerInvariant();
       }
     }
 
@@ -301,7 +303,7 @@ public static partial class FlowUi
 
   // The front-end's selector row (the owner's "slider"):
   // ‹ NAME › cycling one entry per press.
-  public static HBoxContainer SelectorRow(out Label name, int fontSize, System.Action<int> step)
+  public static HBoxContainer SelectorRow(out Label name, int fontSize, Action<int> step)
   {
     var row = new HBoxContainer();
     row.AddThemeConstantOverride("separation", SelectorSeparation);
@@ -333,7 +335,7 @@ public static partial class FlowUi
   // The team screens' add control: a compact '+' button,
   // right-aligned below the last row - never stretched
   // across the list.
-  public static Control AddRow(System.Action add, bool disabled)
+  public static Control AddRow(Action add, bool disabled)
   {
     var row = new HBoxContainer();
     row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });

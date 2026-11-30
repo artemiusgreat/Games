@@ -1,4 +1,5 @@
 using Godot;
+using System.Text;
 using Titans.Definitions;
 
 namespace Titans;
@@ -68,7 +69,7 @@ public static partial class FlowUi
 
   public static string ThreatPips(int threat)
   {
-    var sb = new System.Text.StringBuilder();
+    var sb = new StringBuilder();
     for (int i = 0; i < ThreatPipCount; i++)
     {
       sb.Append(i < threat ? "●" : "○");
