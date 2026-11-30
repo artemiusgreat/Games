@@ -101,8 +101,11 @@ public partial class Titans : Node3D
     {
       // One trigger: the left mouse button fires the SELECTED
       // weapon (1/2/3 or wheel to switch - see the panel).
+      // The trigger now arrives as the player command's
+      // FireHeld (step 3, phase 4) - the same field an AI
+      // controller sets for its rider.
       var aim = this._aimPoint;
-      if (Input.IsMouseButtonPressed(MouseButton.Left))
+      if (this.LivePlayerCommand().FireHeld)
       {
         this.FireSelected(aim);
       }

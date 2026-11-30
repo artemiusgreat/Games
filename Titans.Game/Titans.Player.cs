@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 
 namespace Titans;
 
@@ -94,14 +95,54 @@ public partial class Titans
   private void UpdatePlayerInput(float delta)
   {
     this.PollCapsLock();
-    this.ApplyPlayerInput(delta,
-            Input.IsPhysicalKeyPressed(Key.W), Input.IsPhysicalKeyPressed(Key.S),
-            Input.IsPhysicalKeyPressed(Key.A), Input.IsPhysicalKeyPressed(Key.D),
-            Input.IsPhysicalKeyPressed(Key.Shift));
-    this._player.SetThrust(Input.IsPhysicalKeyPressed(Key.Space)); // thrusters: hold SPACE to fly (fitted riders only)
+    this.ApplyPlayerCommand(this.LivePlayerCommand(), delta);
   }
 
-  // The player's drive, with the keys passed in so the duel harness
+  // PlayerController (step 3, phase 4): the live input
+  // state as one RiderCommand - the same command shape the
+  // AI controllers emit for NPC riders.
+  private RiderCommand LivePlayerCommand() => this.PlayerCommandFromKeys(
+      Input.IsPhysicalKeyPressed(Key.W), Input.IsPhysicalKeyPressed(Key.S),
+      Input.IsPhysicalKeyPressed(Key.A), Input.IsPhysicalKeyPressed(Key.D),
+      Input.IsPhysicalKeyPressed(Key.Shift),
+      Input.IsPhysicalKeyPressed(Key.Space),
+      Input.IsMouseButtonPressed(MouseButton.Left));
+
+  // The command builder, with the keys passed in so the
+  // duel harness can exercise the REAL input path.
+  private RiderCommand PlayerCommandFromKeys(bool w, bool s, bool a, bool d, bool shift, bool space, bool fire)
+  {
+    float throttle = 0f;
+    if (w) { throttle = 1f; }
+    else if (s) { throttle = -1f; }
+
+    float turn = 0f;
+    if (a) { turn = 1f; }
+    else if (d) { turn = -1f; }
+    // Run mode: SHIFT held, or Caps Lock on (owner round
+    // 6); W only - the speed ladder never runs in reverse.
+    bool run = (shift || this._capsLockOn) && w;
+    int group = this._groups.Count > 0 && this._weaponSel < this._groups.Count
+        ? this._groups[this._weaponSel].Num : 0;
+    return new RiderCommand(throttle, turn, this._torsoWorldYaw, 0f, fire, group, space, run);
+  }
+
+  // Apply the player's command through the shared drive
+  // consumer (Titans.RiderControl.cs): the player's own
+  // turn rate, the turn scaled by leg condition, and the
+  // torso left to MaintainTorsoWorldYaw this phase (the
+  // mouse bearing + clamped read-back stay exactly as
+  // they were; the consumer's torso step serves the NPC
+  // paths first).
+  private void ApplyPlayerCommand(in RiderCommand cmd, float delta)
+  {
+    this._running = cmd.RunHeld;
+    this._playerYaw = Titans.ApplyDriveCommand(this._player, this._partsPlayer, this._playerSpec, cmd, delta,
+        TurnRate, legScaledTurn: true, torsoHeadLag: false, applyTorso: false);
+  }
+
+  // The harness entry (the duel battery drives the player through
+  // it): the player's drive, with the keys passed in so the duel harness
   // can exercise the REAL input path. Leg damage does NOT gate this:
   // the round-1 "a lost leg immobilizes" rule was retired - a wrecked
   // leg only throttles the walker (SpeedFactor: limp 0.55 / crawl
@@ -111,36 +152,7 @@ public partial class Titans
   // reverse, no turn - the owner's playtest report.)
   private void ApplyPlayerInput(float delta, bool w, bool s, bool a, bool d, bool shift)
   {
-    float f = this._player.SpeedFactor;
-    if (a)
-    {
-      this._playerYaw += TurnRate * f * delta;
-    }
-
-    if (d)
-    {
-      this._playerYaw -= TurnRate * f * delta;
-    }
-    // Run mode (RunFactor x walk speed): SHIFT held, or
-    // Caps Lock on (owner round 6); W only - reverse
-    // stays at walk pace.
-    this._running = (shift || this._capsLockOn) && w;
-    float spd = 0f;
-    if (w)
-    {
-      spd = this._playerSpec.MaxSpeed * (this._running ? RunFactor : 1f);
-    }
-
-    if (w && this._player.Thrusting)
-    {
-      spd += ThrusterForwardBonus; // jets burning + forward key: the thrusters push the rider forward too (owner)
-    }
-    else if (s)
-    {
-      spd = -this._playerSpec.MaxSpeed * ReverseSpeedFactor;
-    }
-
-    this._player.SetDrive(this._playerYaw, spd);
+    this.ApplyPlayerCommand(this.PlayerCommandFromKeys(w, s, a, d, shift, false, false), delta);
   }
 
 
