@@ -54,7 +54,7 @@ public partial class UniverseMap : Control
   private const int SystemFontSize = 11;
   private const float LabelShadowOffset = 1.5f;
 
-  private int _hover = -1;
+  private int Hover = -1;
   private static readonly Vector2[] DecoPos =
   {
         new(0.08f, 0.16f), new(0.16f, 0.44f), new(0.36f, 0.50f), new(0.58f, 0.14f),
@@ -105,9 +105,9 @@ public partial class UniverseMap : Control
     else if (@event is InputEventMouseMotion mm)
     {
       int hit = this.NodeAt(mm.Position);
-      if (hit != this._hover)
+      if (hit != this.Hover)
       {
-        this._hover = hit;
+        this.Hover = hit;
         this.MouseDefaultCursorShape = hit >= 0 ? CursorShape.PointingHand : CursorShape.Arrow;
         this.QueueRedraw();
       }
@@ -169,7 +169,7 @@ public partial class UniverseMap : Control
       var p = MissionCatalog.Planets[i];
       var ctr = this.NodePos(i);
       bool sel = i == this.Selected;
-      bool hov = i == this._hover;
+      bool hov = i == this.Hover;
       if (sel)
       {
         this.DrawCircle(ctr, SelectedHaloRadius, new Color(FlowUi.Gold, SelectedHaloAlpha));

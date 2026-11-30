@@ -18,11 +18,11 @@ public partial class RiderLab : Control
     private int MaxSideCount()
     {
       int l = 0, r = 0;
-      foreach (var (id, _) in this._panels)
+      foreach (var (id, _) in this.Panels)
       {
-        if (this._live.ContainsKey(id))
+        if (this.Live.ContainsKey(id))
         {
-          if ((this._side.TryGetValue(id, out var sd) ? sd : 0) == 0)
+          if ((this.Side.TryGetValue(id, out var sd) ? sd : 0) == 0)
           {
             l++;
           }

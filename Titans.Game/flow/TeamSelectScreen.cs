@@ -36,8 +36,8 @@ public partial class TeamSelectScreen : Control
   private const int TeamRowFontSize = 15;
   private const int TeamRemoveFontSize = 16;
 
-  private VBoxContainer _teamRows, _riderRows;
-  private Label _riderHead, _teamCount, _riderCount;
+  private VBoxContainer TeamRows, RiderRows;
+  private Label RiderHead, TeamCount, RiderCount;
   private readonly Random Rng = new();
 
   public override void _Ready()
@@ -101,15 +101,15 @@ public partial class TeamSelectScreen : Control
     if (teams)
     {
       pv.AddChild(FlowUi.NavHeading("Teams", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-      this._teamCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
-      pv.AddChild(this._teamCount);
+      this.TeamCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+      pv.AddChild(this.TeamCount);
     }
     else
     {
-      this._riderHead = FlowUi.NavHeading("", FlowUi.SectionHeadingFontSize, FlowUi.Gold);
-      pv.AddChild(this._riderHead);
-      this._riderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
-      pv.AddChild(this._riderCount);
+      this.RiderHead = FlowUi.NavHeading("", FlowUi.SectionHeadingFontSize, FlowUi.Gold);
+      pv.AddChild(this.RiderHead);
+      this.RiderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+      pv.AddChild(this.RiderCount);
     }
 
     var scroll = new ScrollContainer
@@ -123,11 +123,11 @@ public partial class TeamSelectScreen : Control
     scroll.AddChild(rows);
     if (teams)
     {
-      this._teamRows = rows;
+      this.TeamRows = rows;
     }
     else
     {
-      this._riderRows = rows;
+      this.RiderRows = rows;
     }
 
     return panel;
@@ -246,7 +246,7 @@ public partial class TeamSelectScreen : Control
 
   private void Refresh()
   {
-    if (this._teamRows == null)
+    if (this.TeamRows == null)
     {
       return;
     }
@@ -261,7 +261,7 @@ public partial class TeamSelectScreen : Control
   private void RefreshTeamRows(int sel)
   {
     // ---- teams: uniform rows, each with its own '−' ----
-    foreach (var ch in this._teamRows.GetChildren())
+    foreach (var ch in this.TeamRows.GetChildren())
     {
       ch.QueueFree();
     }
@@ -335,11 +335,11 @@ public partial class TeamSelectScreen : Control
         minus.Pressed += () => this.RemoveTeam(idx);
         rowBox.AddChild(minus);
       }
-      this._teamRows.AddChild(rowPanel);
+      this.TeamRows.AddChild(rowPanel);
     }
-    this._teamRows.AddChild(FlowUi.AddRow(this.AddTeam,
+    this.TeamRows.AddChild(FlowUi.AddRow(this.AddTeam,
             TeamRoster.Tourney.Count >= TeamRoster.MaxTeams));
-    this._teamCount.Text = $"{TeamRoster.Tourney.Count} OF {TeamRoster.MaxTeams} TEAMS - at least two teams always stand";
+    this.TeamCount.Text = $"{TeamRoster.Tourney.Count} OF {TeamRoster.MaxTeams} TEAMS - at least two teams always stand";
 
   }
 
@@ -347,10 +347,10 @@ public partial class TeamSelectScreen : Control
   {
     // ---- riders of the open team: dropdown per slot ----
     var open = TeamRoster.Tourney[sel];
-    this._riderHead.Text = $"Team {sel + 1} riders" + (sel == 0 ? " - Active" : "");
-    this._riderCount.Text = $"{open.Count} OF {TeamRoster.MaxPerTeam} RIDERS" +
+    this.RiderHead.Text = $"Team {sel + 1} riders" + (sel == 0 ? " - Active" : "");
+    this.RiderCount.Text = $"{open.Count} OF {TeamRoster.MaxPerTeam} RIDERS" +
             (sel == 0 ? " - rider 1 is the active rider, prepared in the lab next" : "");
-    foreach (var ch in this._riderRows.GetChildren())
+    foreach (var ch in this.RiderRows.GetChildren())
     {
       ch.QueueFree();
     }
@@ -416,9 +416,9 @@ public partial class TeamSelectScreen : Control
         // slider split is identical on every row.
         row.AddChild(new Control { CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize) });
       }
-      this._riderRows.AddChild(card);
+      this.RiderRows.AddChild(card);
     }
-    this._riderRows.AddChild(FlowUi.AddRow(this.AddRider,
+    this.RiderRows.AddChild(FlowUi.AddRow(this.AddRider,
             open.Count >= TeamRoster.MaxPerTeam));
   }
 }

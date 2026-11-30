@@ -344,7 +344,7 @@ public static partial class FlowUi
     return ImageTexture.CreateFromImage(img);
   }
 
-  private static Texture2D _loadingTex;
+  private static Texture2D LoadingTex;
 
   // The ONE loading background colour (owner, 2026-11-11
   // round 5: 'make sure screen and loader background are
@@ -369,7 +369,7 @@ public static partial class FlowUi
 
   public static Control MakeLoadingArt()
   {
-    _loadingTex ??= GD.Load<Texture2D>(Paths.LoadingTarget);
+    LoadingTex ??= GD.Load<Texture2D>(Paths.LoadingTarget);
     var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
     root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     var arc = new AspectRatioContainer { Ratio = 1f, StretchMode = AspectRatioContainer.StretchModeEnum.Fit };
@@ -380,7 +380,7 @@ public static partial class FlowUi
     root.AddChild(arc);
     arc.AddChild(new TextureRect
     {
-      Texture = _loadingTex,
+      Texture = LoadingTex,
       ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
       StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
       MouseFilter = Control.MouseFilterEnum.Ignore,

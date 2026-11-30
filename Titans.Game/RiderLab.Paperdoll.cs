@@ -20,8 +20,8 @@ public partial class RiderLab : Control
   // positioned by slot id whenever the area resizes.
   private sealed partial class PaperdollArea : Control
   {
-    private readonly System.Collections.Generic.Dictionary<PartId, Control> _panels = new();
-    private readonly System.Collections.Generic.Dictionary<PartId, Vector2> _live = new();
+    private readonly System.Collections.Generic.Dictionary<PartId, Control> Panels = new();
+    private readonly System.Collections.Generic.Dictionary<PartId, Vector2> Live = new();
     // Each live panel's side and stacking order come from its
     // DOT (anchor vs the body center, and the dot's height) -
     // never from the placed panel's own center (owner, round
@@ -30,8 +30,8 @@ public partial class RiderLab : Control
     // overlap sweep then grouped it with the WRONG side's
     // stack and dragged it down it - the right missile
     // panel ended up flipped under the energy panel).
-    private readonly System.Collections.Generic.Dictionary<PartId, int> _side = new();
-    private readonly System.Collections.Generic.Dictionary<PartId, float> _anchorY = new();
+    private readonly System.Collections.Generic.Dictionary<PartId, int> Side = new();
+    private readonly System.Collections.Generic.Dictionary<PartId, float> AnchorY = new();
     // Viewport position of a slot's part on the rider (owner):
     // set by the duel; null entries fall back to the fractions.
     public System.Func<PartId, Vector2?> Projector;
@@ -79,10 +79,10 @@ public partial class RiderLab : Control
     private const float RectEdgeEpsilon = 0.001f;
 
     public Vector2? LiveAnchor(PartId id) =>
-        this._live.TryGetValue(id, out var v) ? v + this.GetGlobalPosition() : null;
+        this.Live.TryGetValue(id, out var v) ? v + this.GetGlobalPosition() : null;
 
-    public int LiveCount => this._live.Count;
-    public void AddPanel(PartId slotId, Control panel) { this._panels[slotId] = panel; this.AddChild(panel); }
+    public int LiveCount => this.Live.Count;
+    public void AddPanel(PartId slotId, Control panel) { this.Panels[slotId] = panel; this.AddChild(panel); }
     public override void _Ready() { Resized += this.Layout; }
     // Fractional dot positions, used only when a slot has
     // no live projected anchor (off-screen / missing part).
@@ -101,26 +101,26 @@ public partial class RiderLab : Control
     public void Layout()
     {
       // Live anchors first: panel placement follows them.
-      this._live.Clear();
-      this._side.Clear();
-      this._anchorY.Clear();
+      this.Live.Clear();
+      this.Side.Clear();
+      this.AnchorY.Clear();
       if (this.Projector != null)
       {
-        foreach (var id in this._panels.Keys)
+        foreach (var id in this.Panels.Keys)
         {
           var vp = this.Projector(id);
           if (vp.HasValue)
           {
-            this._live[id] = vp.Value - this.GetGlobalPosition();
+            this.Live[id] = vp.Value - this.GetGlobalPosition();
           }
         }
       }
 
       // Panels WITHOUT a live anchor keep the fractional
       // layout (fallback for off-screen or missing parts).
-      foreach (var (id, panel) in this._panels)
+      foreach (var (id, panel) in this.Panels)
       {
-        if (this._live.ContainsKey(id))
+        if (this.Live.ContainsKey(id))
         {
           continue;
         }
@@ -164,26 +164,26 @@ public partial class RiderLab : Control
       {
         center = bc.Value - this.GetGlobalPosition();
       }
-      else if (this._live.TryGetValue(PartId.Torso, out var tc))
+      else if (this.Live.TryGetValue(PartId.Torso, out var tc))
       {
         center = tc;
       }
       else
       {
         center = Vector2.Zero;
-        foreach (var v in this._live.Values)
+        foreach (var v in this.Live.Values)
         {
           center += v;
         }
 
-        center /= this._live.Count;
+        center /= this.Live.Count;
       }
-      foreach (var (id, _) in this._panels)
+      foreach (var (id, _) in this.Panels)
       {
-        if (this._live.TryGetValue(id, out var an0))
+        if (this.Live.TryGetValue(id, out var an0))
         {
-          this._side[id] = an0.X >= center.X ? 1 : 0;
-          this._anchorY[id] = an0.Y;
+          this.Side[id] = an0.X >= center.X ? 1 : 0;
+          this.AnchorY[id] = an0.Y;
         }
       }
       // Fixed panel height (owner, round 30): every
@@ -206,9 +206,9 @@ public partial class RiderLab : Control
         scrollH = Mathf.Max(MinScrollHeight, panelH - OneRowPanelOverhead);
       }
 
-      foreach (var (id, panel) in this._panels)
+      foreach (var (id, panel) in this.Panels)
       {
-        if (this._live.ContainsKey(id))
+        if (this.Live.ContainsKey(id))
         {
           float capW = Mathf.Max(MinPanelWidth, this.Size.X * 0.5f - PanelWidthMargin);
           float needW = panel.GetCombinedMinimumSize().X;
@@ -225,9 +225,9 @@ public partial class RiderLab : Control
         }
       }
 
-      foreach (var (id, panel) in this._panels)
+      foreach (var (id, panel) in this.Panels)
       {
-        if (!this._live.TryGetValue(id, out var an))
+        if (!this.Live.TryGetValue(id, out var an))
         {
           continue;
         }
@@ -278,9 +278,9 @@ public partial class RiderLab : Control
       // hugging their own side of the silhouette;
       // this step owns only Y.
       var placed = new System.Collections.Generic.List<(PartId Id, Control Panel)>();
-      foreach (var (id, panel) in this._panels)
+      foreach (var (id, panel) in this.Panels)
       {
-        if (this._live.ContainsKey(id))
+        if (this.Live.ContainsKey(id))
         {
           placed.Add((id, panel));
         }
@@ -289,7 +289,7 @@ public partial class RiderLab : Control
       var yOf = new System.Collections.Generic.Dictionary<Control, float>();
       foreach (var (pid, p) in placed)
       {
-        yOf[p] = this._anchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
+        yOf[p] = this.AnchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
       }
 
       var groups = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<(PartId Id, Control Panel)>>();
@@ -299,7 +299,7 @@ public partial class RiderLab : Control
         foreach (var (pid, p) in placed)
         {
           int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;
-          int panelSide = this._side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
+          int panelSide = this.Side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
           if (panelSide == side)
           {
             group.Add((pid, p));
@@ -381,10 +381,10 @@ public partial class RiderLab : Control
 
       var line = ConnectorLineColor;
       var dot = AnchorDotColor;
-      foreach (var (id, panel) in this._panels)
+      foreach (var (id, panel) in this.Panels)
       {
         Vector2 anchor;
-        if (this._live.TryGetValue(id, out var lv))
+        if (this.Live.TryGetValue(id, out var lv))
         {
           anchor = lv;
         }

@@ -16,19 +16,19 @@ public static class StoryProgress
   private const int MissionMaskBits = 31; // completed-mission bitmask width (mission indices 0..30)
   private const string SavePath = Paths.StoryProgressSave;
   private const string DonePath = Paths.StoryCompletedSave;
-  private static int[] _counts; // per planet; null = not loaded
-  private static int[] _done;   // per planet: bitmask of completed missions
+  private static int[] CountsCache; // per planet; null = not loaded
+  private static int[] Done;   // per planet: bitmask of completed missions
 
   private static int[] DoneMasks
   {
     get
     {
-      if (_done != null)
+      if (Done != null)
       {
-        return _done;
+        return Done;
       }
 
-      _done = new int[PlanetCount];
+      Done = new int[PlanetCount];
       var f = FileAccess.Open(DonePath, FileAccess.ModeFlags.Read);
       if (f != null)
       {
@@ -38,14 +38,14 @@ public static class StoryProgress
         {
           for (int p = 0; p < PlanetCount; p++)
           {
-            if (!int.TryParse(parts[p], out _done[p]))
+            if (!int.TryParse(parts[p], out Done[p]))
             {
-              _done[p] = 0;
+              Done[p] = 0;
             }
           }
         }
       }
-      return _done;
+      return Done;
     }
   }
 
@@ -72,15 +72,15 @@ public static class StoryProgress
   {
     get
     {
-      if (_counts != null)
+      if (CountsCache != null)
       {
-        return _counts;
+        return CountsCache;
       }
 
-      _counts = new int[PlanetCount];
+      CountsCache = new int[PlanetCount];
       for (int p = 0; p < PlanetCount; p++)
       {
-        _counts[p] = 1;
+        CountsCache[p] = 1;
       }
 
       var f = FileAccess.Open(SavePath, FileAccess.ModeFlags.Read);
@@ -95,7 +95,7 @@ public static class StoryProgress
           {
             if (int.TryParse(parts[p], out int v))
             {
-              _counts[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
+              CountsCache[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
             }
           }
         }
@@ -108,12 +108,12 @@ public static class StoryProgress
           for (int p = 0; p < PlanetCount && left > 0; p++)
           {
             int take = Mathf.Min(left, MissionCatalog.Planets[p].Missions.Count);
-            _counts[p] = Mathf.Max(1, take);
+            CountsCache[p] = Mathf.Max(1, take);
             left -= take;
           }
         }
       }
-      return _counts;
+      return CountsCache;
     }
   }
 

@@ -30,21 +30,21 @@ public partial class RiderLab : Control
   }
   public Action OnSelectionChanged { get; set; }
 
-  private Label _hint;
-  private Label _tonnage;
-  private Label _tabName;
+  private Label Hint;
+  private Label Tonnage;
+  private Label TabName;
   // The sidebar's two tabs (owner, 2026-11-27: an enum and
   // named labels, not a bool and string literals).
   private enum LabTab { Weapons, Equipment }
   private const string WeaponsTabName = "Weapon";
   private const string EquipmentTabName = "Equipment";
-  private LabTab _tab = LabTab.Weapons;
-  private Control _pageWeapons, _pageEquipment;
-  private Button _jetsTileBtn;
-  private Label _jetsLine;
+  private LabTab Tab = LabTab.Weapons;
+  private Control PageWeapons, PageEquipment;
+  private Button JetsTileBtn;
+  private Label JetsLine;
   private Label Speed;
-  private readonly System.Collections.Generic.Dictionary<PartId, SlotPanel> _slots = new();
-  private WeaponId? _selectedWeapon; // click-to-assign path
+  private readonly System.Collections.Generic.Dictionary<PartId, SlotPanel> Slots = new();
+  private WeaponId? SelectedWeapon; // click-to-assign path
                                      // Live slot anchors (owner): viewport position of each
                                      // hardpoint's part on the rider, projected from the 3D view
                                      // every frame - the paperdoll dots track the real parts at
@@ -52,7 +52,7 @@ public partial class RiderLab : Control
                                      // when the screen was resized.
   public System.Func<PartId, Vector2?> AnchorProjector { get; set; }
   public System.Func<Vector2?> CenterProjector { get; set; }
-  private PaperdollArea _paperdoll;
+  private PaperdollArea Paperdoll;
 
   // Lab look and layout conventions (owner's refactor rules:
   // look-and-feel values live in named fields, defined once;
@@ -176,18 +176,18 @@ public partial class RiderLab : Control
 
   public override void _Process(double delta)
   {
-    if (this._paperdoll != null && this.AnchorProjector != null)
+    if (this.Paperdoll != null && this.AnchorProjector != null)
     {
-      this._paperdoll.Projector = this.AnchorProjector;
-      this._paperdoll.CenterProj = this.CenterProjector;
-      this._paperdoll.Layout();
+      this.Paperdoll.Projector = this.AnchorProjector;
+      this.Paperdoll.CenterProj = this.CenterProjector;
+      this.Paperdoll.Layout();
     }
   }
 
 
   public void SelectWeapon(WeaponId id)
   {
-    this._selectedWeapon = id;
+    this.SelectedWeapon = id;
     var w = WeaponCatalog.ById(id);
     this.SetHint($"{w.Name} selected - click a hardpoint to install it, or drag its icon.");
   }
@@ -207,13 +207,13 @@ public partial class RiderLab : Control
     _ => w.Name.Length >= 2 ? w.Name.Substring(0, 2).ToUpperInvariant() : w.Name,
   };
 
-  private static readonly System.Collections.Generic.Dictionary<WeaponId, ImageTexture> _icons = new();
+  private static readonly System.Collections.Generic.Dictionary<WeaponId, ImageTexture> Icons = new();
 
   // Procedural 48x48 weapon icons: a type silhouette (bolt /
   // shell / rocket) in an accent color on a dark tile.
   public static ImageTexture Icon(WeaponDef w)
   {
-    if (_icons.TryGetValue(w.Id, out var cached))
+    if (Icons.TryGetValue(w.Id, out var cached))
     {
       return cached;
     }
@@ -296,7 +296,7 @@ public partial class RiderLab : Control
       img.SetPixel(0, i, border); img.SetPixel(IconLastPixel, i, border);
     }
     var tex = ImageTexture.CreateFromImage(img);
-    _icons[w.Id] = tex;
+    Icons[w.Id] = tex;
     return tex;
   }
 

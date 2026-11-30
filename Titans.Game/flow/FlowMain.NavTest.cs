@@ -14,26 +14,26 @@ public partial class FlowMain
 
   private void ProcessNavTest(double delta)
   {
-    this._shotT += delta;
-    if (this._navStep == 0 && this._shotT > NavPlanetTime)
+    this.ShotT += delta;
+    if (this.NavStep == 0 && this.ShotT > NavPlanetTime)
     {
-      this._navStep = 1;
+      this.NavStep = 1;
       WorldConfig.Mode = WorldConfig.MapMode.Mission;
       this.GoPlanet();
     }
-    else if (this._navStep == 1 && this._shotT > NavMissionsTime)
+    else if (this.NavStep == 1 && this.ShotT > NavMissionsTime)
     {
-      this._navStep = 2;
+      this.NavStep = 2;
       this.GoMissions();
     }
-    else if (this._navStep == 2 && this._shotT > NavAcceptTime)
+    else if (this.NavStep == 2 && this.ShotT > NavAcceptTime)
     {
-      this._navStep = 3;
-      (this._screen as MissionScreen)?.HarnessAcceptFirst();
+      this.NavStep = 3;
+      (this.Screen as MissionScreen)?.HarnessAcceptFirst();
     }
-    else if (this._navStep == 3 && this._shotT > NavLabTime)
+    else if (this.NavStep == 3 && this.ShotT > NavLabTime)
     {
-      this._navStep = 4;
+      this.NavStep = 4;
       this.EnterLab();
     }
   }

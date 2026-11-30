@@ -101,7 +101,7 @@ public partial class MissionScreen : Control
     };
     holo.MaterialOverride = holoMat;
     root.AddChild(holo);
-    this._holo = holo;
+    this.Holo = holo;
     // Warm pendant lights.
     foreach (var lp in PendantPositions)
     {

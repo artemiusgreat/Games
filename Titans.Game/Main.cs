@@ -40,20 +40,20 @@ public partial class Main : Node3D
   // segment count). The world build hands this same
   // object to the MapNode; this facade is how the gait,
   // the hit model and the debris sim reach it.
-  private static Heightfield _heightfield;
-  private static int _heightfieldGeneration = -1;
+  private static Heightfield Heightfield;
+  private static int HeightfieldGeneration = -1;
 
   internal static Heightfield ActiveHeightfield
   {
     get
     {
-      if (_heightfield == null || _heightfieldGeneration != WorldConfig.WorldGeneration)
+      if (Heightfield == null || HeightfieldGeneration != WorldConfig.WorldGeneration)
       {
-        _heightfield = new Heightfield(Maps.Active, TerrainSize, TerrainSegs);
-        _heightfieldGeneration = WorldConfig.WorldGeneration;
+        Heightfield = new Heightfield(Maps.Active, TerrainSize, TerrainSegs);
+        HeightfieldGeneration = WorldConfig.WorldGeneration;
       }
 
-      return _heightfield;
+      return Heightfield;
     }
   }
 
@@ -243,14 +243,14 @@ public partial class Main : Node3D
       Uv1WorldTriplanar = true,
       Uv1Scale = new Vector3(TerrainUvScale, TerrainUvScale, TerrainUvScale),
     };
-    if (_rockNor != null)
+    if (RockNor != null)
     {
-      tmat.NormalTexture = _rockNor;
+      tmat.NormalTexture = RockNor;
       tmat.NormalScale = TerrainNormalScale;
     }
-    if (_rockArm != null)
+    if (RockArm != null)
     {
-      tmat.RoughnessTexture = _rockArm;
+      tmat.RoughnessTexture = RockArm;
       tmat.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green;
       tmat.Roughness = 1.0f;
     }
@@ -269,18 +269,18 @@ public partial class Main : Node3D
   // triplanar so the detail is continuous across the
   // terrain chunks. Vertex colours stay the albedo;
   // the maps only carry the light response.
-  private static Texture2D _rockNor, _rockArm;
+  private static Texture2D RockNor, RockArm;
 
   private static void EnsureDetailMaps()
   {
-    if (_rockNor != null)
+    if (RockNor != null)
     {
       return;
     }
 
-    _rockNor = ResourceLoader.Load<Texture2D>(
+    RockNor = ResourceLoader.Load<Texture2D>(
             Paths.TerrainNormal);
-    _rockArm = ResourceLoader.Load<Texture2D>(
+    RockArm = ResourceLoader.Load<Texture2D>(
         Paths.TerrainArm);
   }
 }

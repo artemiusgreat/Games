@@ -119,12 +119,12 @@ public static partial class FlowUi
     return sb;
   }
 
-  private static FontFile _bodyFont;
+  private static FontFile BodyFontCache;
   // The body font, applied EXPLICITLY (owner, 2026-11-13:
   // Cinzel headings + Open Sans text on every screen - set
   // in code, not left to the project theme, so a stale theme
   // cache can never bring the mono back).
-  public static FontFile BodyFont => _bodyFont ??= GD.Load<FontFile>(Paths.OpenSansRegular);
+  public static FontFile BodyFont => BodyFontCache ??= GD.Load<FontFile>(Paths.OpenSansRegular);
 
   public static Button MakeButton(string text, int fontSize = DefaultButtonFontSize)
   {
@@ -238,9 +238,9 @@ public static partial class FlowUi
     return ImageTexture.CreateFromImage(img);
   }
 
-  private static FontFile _headFont;
+  private static FontFile HeadFontCache;
   public static FontFile HeadFont(bool bold) =>
-      _headFont ??= GD.Load<FontFile>(Paths.CinzelBold);
+      HeadFontCache ??= GD.Load<FontFile>(Paths.CinzelBold);
 
   // Display font for HEADINGS everywhere (owner, 2026-11-13:
   // the home screen's new fonts apply game-wide): Cinzel Bold,
@@ -258,12 +258,12 @@ public static partial class FlowUi
     return l;
   }
 
-  private static FontFile _navFont;
+  private static FontFile NavFontCache;
   // Navigation screens are Open Sans everywhere (owner,
   // 2026-11-14) - no Cinzel there. Semibold keeps the
   // headings' weight without the serif.
   public static FontFile NavFont =>
-      _navFont ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
+      NavFontCache ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
 
   public static Label NavHeading(string text, int size, Color color,
       HorizontalAlignment align = HorizontalAlignment.Left)

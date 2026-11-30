@@ -30,16 +30,16 @@ public partial class MapNode : Node3D
   // circles, destructible hit points and damage all live
   // outside visibility, so a hidden prop still blocks
   // shots and still burns.
-  private readonly List<(Node3D Node, Vector2 Centre, float Range)> _streamed = new();
+  private readonly List<(Node3D Node, Vector2 Centre, float Range)> Streamed = new();
   private const float StaticStreamBaseRange = 750f;  // a static renders within this + its size margin
   private const float StaticStreamSizeFactor = 0.75f; // size margin per unit of half-diagonal
 
-  public int StreamedCount => this._streamed.Count;
+  public int StreamedCount => this.Streamed.Count;
 
   // Register one node directly (the terrain chunks
   // register at build time, before the statics pass).
   public void RegisterStreamed(Node3D node, Vector2 centre, float range)
-      => this._streamed.Add((node, centre, range));
+      => this.Streamed.Add((node, centre, range));
 
   // Register every static child (called once at the end
   // of the ascent build): terrain chunks are already
@@ -68,7 +68,7 @@ public partial class MapNode : Node3D
 
       var centre = new Vector2(box.GetCenter().X, box.GetCenter().Z);
       float halfDiag = 0.5f * new Vector2(box.Size.X, box.Size.Z).Length();
-      this._streamed.Add((n3, centre, StaticStreamBaseRange + StaticStreamSizeFactor * halfDiag));
+      this.Streamed.Add((n3, centre, StaticStreamBaseRange + StaticStreamSizeFactor * halfDiag));
       statics++;
     }
 
@@ -80,7 +80,7 @@ public partial class MapNode : Node3D
   // (the gone set) stay hidden for good.
   public void StepVisibility(Vector2 playerFlat, HashSet<Node3D> gone)
   {
-    foreach (var (node, centre, range) in this._streamed)
+    foreach (var (node, centre, range) in this.Streamed)
     {
       if (!GodotObject.IsInstanceValid(node))
       {

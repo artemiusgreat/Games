@@ -190,9 +190,8 @@ public abstract class MapDef
 // height 0. Its pads follow the mode it was booted in.
 public sealed class FlatMap : MapDef
 {
-  private readonly Vector2[] _pads;
-  public FlatMap(Vector2[] pads) => this._pads = pads;
-  public override Vector2[] Pads => this._pads;
+  public FlatMap(Vector2[] pads) => this.Pads = pads;
+  public override Vector2[] Pads { get; }
   public override float RawHeight(float x, float z) => 0f;
 }
 
@@ -233,20 +232,20 @@ public static class MapFactory
 // selections instead of keeping the previous match's.
 public static class Maps
 {
-  private static MapDef _active;
-  private static int _activeGeneration = -1;
+  private static MapDef ActiveCache;
+  private static int ActiveGeneration = -1;
 
   public static MapDef Active
   {
     get
     {
-      if (_active == null || _activeGeneration != WorldConfig.WorldGeneration)
+      if (ActiveCache == null || ActiveGeneration != WorldConfig.WorldGeneration)
       {
-        _active = MapFactory.Create();
-        _activeGeneration = WorldConfig.WorldGeneration;
+        ActiveCache = MapFactory.Create();
+        ActiveGeneration = WorldConfig.WorldGeneration;
       }
 
-      return _active;
+      return ActiveCache;
     }
   }
 }

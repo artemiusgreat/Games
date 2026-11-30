@@ -19,35 +19,35 @@ namespace Titans;
 // call Play() from their own press handlers.
 public partial class UiSfx : Node
 {
-  private static UiSfx _current;
-  private static AudioStream _stream;
+  private static UiSfx Current;
+  private static AudioStream Stream;
   private const int PoolSize = 3;
   private const float TickVolumeDb = -36f; // owner: the first cut (-11) was too loud; -20 and then -27 still too loud (2026-11-25); tune here
-  private readonly AudioStreamPlayer[] _pool = new AudioStreamPlayer[PoolSize];
-  private int _next;
+  private readonly AudioStreamPlayer[] Pool = new AudioStreamPlayer[PoolSize];
+  private int Next;
   public static int WiredCount { get; set; } // harness visibility
 
   public static void Install(Node root)
   {
-    _stream ??= GD.Load<AudioStream>(Paths.SfxClick);
+    Stream ??= GD.Load<AudioStream>(Paths.SfxClick);
     var sfx = new UiSfx();
     root.AddChild(sfx);
-    for (int i = 0; i < sfx._pool.Length; i++)
+    for (int i = 0; i < sfx.Pool.Length; i++)
     {
-      var p = new AudioStreamPlayer { Stream = _stream, VolumeDb = TickVolumeDb }; // the clip itself is also baked 6 dB down in make_sfx.py
+      var p = new AudioStreamPlayer { Stream = Stream, VolumeDb = TickVolumeDb }; // the clip itself is also baked 6 dB down in make_sfx.py
       sfx.AddChild(p);
-      sfx._pool[i] = p;
+      sfx.Pool[i] = p;
     }
-    _current = sfx;
+    Current = sfx;
     root.GetTree().NodeAdded += OnNodeAdded;
     WireDeep(root);
   }
 
   private static void ReleaseCurrent(UiSfx s)
   {
-    if (_current == s)
+    if (Current == s)
     {
-      _current = null;
+      Current = null;
     }
   }
 
@@ -58,14 +58,14 @@ public partial class UiSfx : Node
 
   public static void Play()
   {
-    var s = _current;
+    var s = Current;
     if (s == null)
     {
       return;
     }
 
-    var p = s._pool[s._next];
-    s._next = (s._next + 1) % s._pool.Length;
+    var p = s.Pool[s.Next];
+    s.Next = (s.Next + 1) % s.Pool.Length;
     p.Play();
   }
 

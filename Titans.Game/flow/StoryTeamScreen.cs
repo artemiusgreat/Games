@@ -19,8 +19,8 @@ public partial class StoryTeamScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private VBoxContainer _riderRows;
-  private Label _riderCount;
+  private VBoxContainer RiderRows;
+  private Label RiderCount;
 
   public override void _Ready()
   {
@@ -58,17 +58,17 @@ public partial class StoryTeamScreen : Control
     pv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
     panel.AddChild(pv);
     pv.AddChild(FlowUi.NavHeading("Mission team", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-    this._riderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
-    pv.AddChild(this._riderCount);
+    this.RiderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+    pv.AddChild(this.RiderCount);
     var scroll = new ScrollContainer
     {
       SizeFlagsVertical = SizeFlags.ExpandFill,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     pv.AddChild(scroll);
-    this._riderRows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    this._riderRows.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
-    scroll.AddChild(this._riderRows);
+    this.RiderRows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    this.RiderRows.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+    scroll.AddChild(this.RiderRows);
 
     this.Refresh();
   }
@@ -122,16 +122,16 @@ public partial class StoryTeamScreen : Control
 
   private void Refresh()
   {
-    if (this._riderRows == null)
+    if (this.RiderRows == null)
     {
       return;
     }
 
     TeamRoster.EnsureStory();
     var team = TeamRoster.Story;
-    this._riderCount.Text = $"{team.Count} OF {TeamRoster.MaxPerTeam} RIDERS" +
+    this.RiderCount.Text = $"{team.Count} OF {TeamRoster.MaxPerTeam} RIDERS" +
             " - rider 1 is the active rider, prepared in the lab next";
-    foreach (var ch in this._riderRows.GetChildren())
+    foreach (var ch in this.RiderRows.GetChildren())
     {
       ch.QueueFree();
     }
@@ -196,9 +196,9 @@ public partial class StoryTeamScreen : Control
         // slider split is identical on every row.
         row.AddChild(new Control { CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize) });
       }
-      this._riderRows.AddChild(card);
+      this.RiderRows.AddChild(card);
     }
-    this._riderRows.AddChild(FlowUi.AddRow(this.AddRider,
+    this.RiderRows.AddChild(FlowUi.AddRow(this.AddRider,
             team.Count >= TeamRoster.MaxPerTeam));
   }
 }

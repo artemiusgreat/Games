@@ -224,10 +224,10 @@ public static class WeaponFx
   private const float RocketTipOffsetZ = -0.5f;
   private const float TrailPuffSize = 0.14f;
 
-  private static StandardMaterial3D _tracerCoreMat;
-  private static StandardMaterial3D _tracerGlowMat;
-  private static StandardMaterial3D _rocketBodyMat;
-  private static StandardMaterial3D _rocketTipMat;
+  private static StandardMaterial3D TracerCoreMat;
+  private static StandardMaterial3D TracerGlowMat;
+  private static StandardMaterial3D RocketBodyMat;
+  private static StandardMaterial3D RocketTipMat;
 
   // Laser beam: thin box stretched from a to b. Own material instance so
   // the owner can fade it over its short life.
@@ -261,7 +261,7 @@ public static class WeaponFx
   // projectile node LookAts along its velocity.
   public static Node3D MakeTracer()
   {
-    _tracerCoreMat ??= new StandardMaterial3D
+    TracerCoreMat ??= new StandardMaterial3D
     {
       AlbedoColor = TracerCoreColor,
       Metallic = TracerMetallic,
@@ -270,22 +270,22 @@ public static class WeaponFx
       Emission = TracerEmissionColor,
       EmissionEnergyMultiplier = TracerEmissionEnergy
     };
-    _tracerGlowMat ??= Unshaded(TracerGlowColor, alpha: true);
+    TracerGlowMat ??= Unshaded(TracerGlowColor, alpha: true);
     var root = new Node3D();
     var body = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     body.Mesh = new CylinderMesh { TopRadius = TracerRadius, BottomRadius = TracerRadius, Height = TracerBodyLength, RadialSegments = TracerRadialSegments };
-    body.MaterialOverride = _tracerCoreMat;
+    body.MaterialOverride = TracerCoreMat;
     body.RotationDegrees = new Vector3(90f, 0f, 0f); // cylinder Y axis -> Z
     root.AddChild(body);
     var tip = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     tip.Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = TracerRadius, Height = TracerTipLength, RadialSegments = TracerRadialSegments };
-    tip.MaterialOverride = _tracerCoreMat;
+    tip.MaterialOverride = TracerCoreMat;
     tip.RotationDegrees = new Vector3(-90f, 0f, 0f); // point toward -Z (rocket tip pattern)
     tip.Position = new Vector3(0f, 0f, TracerTipOffsetZ);
     root.AddChild(tip);
     var glow = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     glow.Mesh = new SphereMesh { Radius = TracerGlowRadius, Height = TracerGlowRadius * 2f, RadialSegments = TracerRadialSegments, Rings = TracerGlowRings };
-    glow.MaterialOverride = _tracerGlowMat;
+    glow.MaterialOverride = TracerGlowMat;
     glow.Scale = new Vector3(1f, 1f, TracerGlowStretch);
     root.AddChild(glow);
     return root;
@@ -294,16 +294,16 @@ public static class WeaponFx
   // Rocket: gray cylinder body + orange tip cone, nose toward -Z.
   public static Node3D MakeRocket()
   {
-    _rocketBodyMat ??= new StandardMaterial3D { AlbedoColor = RocketBodyColor, Roughness = RocketBodyRoughness };
-    _rocketTipMat ??= Unshaded(RocketTipColor);
+    RocketBodyMat ??= new StandardMaterial3D { AlbedoColor = RocketBodyColor, Roughness = RocketBodyRoughness };
+    RocketTipMat ??= Unshaded(RocketTipColor);
     var root = new Node3D();
     var body = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     body.Mesh = new CylinderMesh { TopRadius = RocketRadius, BottomRadius = RocketRadius, Height = RocketBodyLength };
-    body.MaterialOverride = _rocketBodyMat;
+    body.MaterialOverride = RocketBodyMat;
     body.RotationDegrees = new Vector3(90f, 0f, 0f); // cylinder Y axis -> Z
     var tip = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     tip.Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = RocketRadius, Height = RocketTipLength };
-    tip.MaterialOverride = _rocketTipMat;
+    tip.MaterialOverride = RocketTipMat;
     tip.RotationDegrees = new Vector3(-90f, 0f, 0f);
     tip.Position = new Vector3(0f, 0f, RocketTipOffsetZ);
     root.AddChild(body);

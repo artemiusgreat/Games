@@ -19,9 +19,9 @@ public partial class MissionScreen : Control
   private void RefreshPatrons()
   {
     var un = StoryProgress.UnlockedList(FlowMain.PlanetIndex);
-    for (int s = 0; s < this._patronUi.Count; s++)
+    for (int s = 0; s < this.PatronUi.Count; s++)
     {
-      var (label, ring, _) = this._patronUi[s];
+      var (label, ring, _) = this.PatronUi[s];
       if (s < un.Count)
       {
         var mm = Planet.Missions[un[s]];
@@ -30,13 +30,13 @@ public partial class MissionScreen : Control
         label.Modulate = sel ? FlowUi.Gold : FlowUi.Ink;
         label.Visible = true;
         ring.Visible = sel;
-        this._patronUi[s] = (label, ring, un[s]);
+        this.PatronUi[s] = (label, ring, un[s]);
       }
       else
       {
         label.Visible = false;
         ring.Visible = false;
-        this._patronUi[s] = (label, ring, -1);
+        this.PatronUi[s] = (label, ring, -1);
       }
     }
   }

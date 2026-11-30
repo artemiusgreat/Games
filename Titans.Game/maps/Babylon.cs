@@ -143,26 +143,26 @@ public static class Babylon
   private const int HillsGridSize = 512; // the baked hills grid is 512x512 floats
   private const float HillsGridMaxCoord = 510.999f; // last bilinear sample coordinate (grid size - 1.001)
   private const float HillsWorldSize = 1900f; // the grid stretches over the whole mission world
-  private static float[] _hills;
-  private static bool _hillsTried;
+  private static float[] Hills;
+  private static bool HillsTried;
 
   private static float HillsSample(float x, float z)
   {
-    if (!_hillsTried)
+    if (!HillsTried)
     {
-      _hillsTried = true;
+      HillsTried = true;
       using var f = FileAccess.Open(Paths.HillsHeightmap, FileAccess.ModeFlags.Read);
       if (f != null)
       {
         var bytes = f.GetBuffer(HillsGridSize * HillsGridSize * 4);
         if (bytes.Length == HillsGridSize * HillsGridSize * 4)
         {
-          _hills = new float[HillsGridSize * HillsGridSize];
-          System.Buffer.BlockCopy(bytes, 0, _hills, 0, bytes.Length);
+          Hills = new float[HillsGridSize * HillsGridSize];
+          System.Buffer.BlockCopy(bytes, 0, Hills, 0, bytes.Length);
         }
       }
     }
-    if (_hills == null)
+    if (Hills == null)
     {
       return 0f;
     }
@@ -173,8 +173,8 @@ public static class Babylon
     float fz = Mathf.Clamp((z + HillsWorldSize * 0.5f) / HillsWorldSize * HillsGridSize - 0.5f, 0f, HillsGridMaxCoord);
     int ix = (int)fx, iz = (int)fz;
     float tx = fx - ix, tz = fz - iz;
-    float top = _hills[iz * HillsGridSize + ix] * (1f - tx) + _hills[iz * HillsGridSize + ix + 1] * tx;
-    float bot = _hills[(iz + 1) * HillsGridSize + ix] * (1f - tx) + _hills[(iz + 1) * HillsGridSize + ix + 1] * tx;
+    float top = Hills[iz * HillsGridSize + ix] * (1f - tx) + Hills[iz * HillsGridSize + ix + 1] * tx;
+    float bot = Hills[(iz + 1) * HillsGridSize + ix] * (1f - tx) + Hills[(iz + 1) * HillsGridSize + ix + 1] * tx;
     return top * (1f - tz) + bot * tz;
   }
 

@@ -23,9 +23,9 @@ public partial class MapTypeScreen : Control
   // Layout refs for the responsive fit (owner, 2026-11-13:
   // the cards must fit the visible area at his window size,
   // not just at 1080p).
-  private Button _cardT, _cardM;
-  private TextureRect _artT, _artM, _titleRect;
-  private Label _descT, _descM;
+  private Button CardT, CardM;
+  private TextureRect ArtT, ArtM, TitleRect;
+  private Label DescT, DescM;
 
   // Card layout (the Layout() fit works from these same
   // values, so the designed card and the fitted card agree).
@@ -83,10 +83,10 @@ public partial class MapTypeScreen : Control
   private static readonly Color BarFeaturedBorder = new(0.98f, 0.82f, 0.42f, 1f);
   private static readonly Color BarFeaturedText = new(0.09f, 0.07f, 0.02f);
 
-  private static FontFile _cinzelBold, _sans, _sansSemi;
-  private static FontFile CinzelBold => _cinzelBold ??= GD.Load<FontFile>(Paths.CinzelBold);
-  private static FontFile Sans => _sans ??= GD.Load<FontFile>(Paths.OpenSansRegular);
-  private static FontFile SansSemi => _sansSemi ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
+  private static FontFile CinzelBoldCache, SansCache, SansSemiCache;
+  private static FontFile CinzelBold => CinzelBoldCache ??= GD.Load<FontFile>(Paths.CinzelBold);
+  private static FontFile Sans => SansCache ??= GD.Load<FontFile>(Paths.OpenSansRegular);
+  private static FontFile SansSemi => SansSemiCache ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
 
   public override void _Ready()
   {
@@ -106,7 +106,7 @@ public partial class MapTypeScreen : Control
     // top-right tagline is removed at his word).
     var top = new HBoxContainer();
     root.AddChild(top);
-    this._titleRect = new TextureRect
+    this.TitleRect = new TextureRect
     {
       Texture = GD.Load<Texture2D>(Paths.TitleCard),
       CustomMinimumSize = new Vector2(TitleBaseWidth, TitleBaseHeight),
@@ -114,7 +114,7 @@ public partial class MapTypeScreen : Control
       StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
       SizeFlagsHorizontal = SizeFlags.ShrinkBegin
     };
-    top.AddChild(this._titleRect);
+    top.AddChild(this.TitleRect);
 
     // The two mode cards, centred as a pair.
     var centre = new CenterContainer();
@@ -157,7 +157,7 @@ public partial class MapTypeScreen : Control
   private void Layout()
   {
     var vp = this.GetViewportRect().Size;
-    if (vp.X < MinLayoutViewportWidth || this._cardT == null)
+    if (vp.X < MinLayoutViewportWidth || this.CardT == null)
     {
       return;
     }
@@ -166,17 +166,17 @@ public partial class MapTypeScreen : Control
     float cardH = Mathf.Clamp(vp.Y - CardVerticalAllowance, CardMinHeight,
       CardMaxHeight); // 250 while the bottom telemetry row stood; it was removed at the owner's word (2026-11-15)
     var cs = new Vector2(cardW, cardH);
-    this._cardT.CustomMinimumSize = cs;
-    this._cardM.CustomMinimumSize = cs;
+    this.CardT.CustomMinimumSize = cs;
+    this.CardM.CustomMinimumSize = cs;
     float descH = cardW >= DescBreakpointWidth ? DescWideHeight : DescNarrowHeight; // wrapped lines at the card's text width
     float artH = Mathf.Clamp(cardH - CardMarginAllowance - CardInteriorAllowance - descH, ArtMinHeight, ArtMaxHeight);
-    this._artT.CustomMinimumSize = new Vector2(0f, artH);
-    this._artM.CustomMinimumSize = new Vector2(0f, artH);
+    this.ArtT.CustomMinimumSize = new Vector2(0f, artH);
+    this.ArtM.CustomMinimumSize = new Vector2(0f, artH);
     var dsz = new Vector2(cardW - CardTextInset, 0f);
-    this._descT.CustomMinimumSize = dsz;
-    this._descM.CustomMinimumSize = dsz;
+    this.DescT.CustomMinimumSize = dsz;
+    this.DescM.CustomMinimumSize = dsz;
     float th = Mathf.Clamp(vp.Y * TitleHeightFraction, TitleMinHeight, TitleMaxHeight);
-    this._titleRect.CustomMinimumSize = new Vector2(th * TitleAspect, th);
+    this.TitleRect.CustomMinimumSize = new Vector2(th * TitleAspect, th);
   }
 
   // Letterspaced caps for the small panel labels: the sans
@@ -211,11 +211,11 @@ public partial class MapTypeScreen : Control
     var card = new Button { CustomMinimumSize = new Vector2(CardMaxWidth, CardMaxHeight) };
     if (featured)
     {
-      this._cardT = card;
+      this.CardT = card;
     }
     else
     {
-      this._cardM = card;
+      this.CardM = card;
     }
 
     var empty = new StyleBoxEmpty();
@@ -311,11 +311,11 @@ public partial class MapTypeScreen : Control
     };
     if (featured)
     {
-      this._artT = art;
+      this.ArtT = art;
     }
     else
     {
-      this._artM = art;
+      this.ArtM = art;
     }
 
     v.AddChild(art);
@@ -323,11 +323,11 @@ public partial class MapTypeScreen : Control
     var d = Serif(desc, CardDescFontSize, FlowUi.Ink, Sans);
     if (featured)
     {
-      this._descT = d;
+      this.DescT = d;
     }
     else
     {
-      this._descM = d;
+      this.DescM = d;
     }
 
     d.AutowrapMode = TextServer.AutowrapMode.WordSmart;

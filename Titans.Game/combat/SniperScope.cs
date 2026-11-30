@@ -54,7 +54,7 @@ public partial class SniperScope : Control
   // The keyhole backdrop's point buffer: screen corners,
   // the slit entry, the disc traced once, the slit entry
   // again. Refilled per draw; never reallocated.
-  private readonly Vector2[] _backdrop = new Vector2[4 + 1 + (ArcSegments + 1) + 1];
+  private readonly Vector2[] BackdropPoints = new Vector2[4 + 1 + (ArcSegments + 1) + 1];
 
   public override void _Process(double delta)
   {
@@ -89,18 +89,18 @@ public partial class SniperScope : Control
     if (size.X >= 2f * r && size.Y >= 2f * r)
     {
       int n = 0;
-      this._backdrop[n++] = new Vector2(0f, 0f);
-      this._backdrop[n++] = new Vector2(size.X, 0f);
-      this._backdrop[n++] = new Vector2(size.X, size.Y);
-      this._backdrop[n++] = new Vector2(0f, size.Y);
-      this._backdrop[n++] = new Vector2(0f, c.Y);
+      this.BackdropPoints[n++] = new Vector2(0f, 0f);
+      this.BackdropPoints[n++] = new Vector2(size.X, 0f);
+      this.BackdropPoints[n++] = new Vector2(size.X, size.Y);
+      this.BackdropPoints[n++] = new Vector2(0f, size.Y);
+      this.BackdropPoints[n++] = new Vector2(0f, c.Y);
       for (int i = 0; i <= ArcSegments; i++)
       {
         float a = Mathf.Pi - Mathf.Tau * (i / (float)ArcSegments);
-        this._backdrop[n++] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+        this.BackdropPoints[n++] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
       }
-      this._backdrop[n] = new Vector2(0f, c.Y);
-      this.DrawColoredPolygon(this._backdrop, Backdrop);
+      this.BackdropPoints[n] = new Vector2(0f, c.Y);
+      this.DrawColoredPolygon(this.BackdropPoints, Backdrop);
     }
     else
     {

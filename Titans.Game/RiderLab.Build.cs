@@ -59,8 +59,8 @@ public partial class RiderLab : Control
     // the front-end's selector row cycling Weapon /
     // Equipment, the same control as the planet and
     // rider selectors. Either arrow flips the page.
-    var tabSlider = FlowUi.SelectorRow(out this._tabName, TabSelectorFontSize,
-      step => this.ShowLabTab(this._tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
+    var tabSlider = FlowUi.SelectorRow(out this.TabName, TabSelectorFontSize,
+      step => this.ShowLabTab(this.Tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
     // The page name reads in Open Sans (owner, 2026-11-15:
     // the same-day Cinzel pass reverted at his word), and
     // the slider's arrows take the bottom bar's 1px frame.
@@ -75,8 +75,8 @@ public partial class RiderLab : Control
     // 2026-11-15): the shared row only claims the middle
     // space (Expand without Fill), so the label kept its
     // text width at the slot's left edge.
-    this._tabName.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    this._tabName.HorizontalAlignment = HorizontalAlignment.Center;
+    this.TabName.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    this.TabName.HorizontalAlignment = HorizontalAlignment.Center;
     catBox.AddChild(tabSlider);
     return catBox;
   }
@@ -157,7 +157,7 @@ public partial class RiderLab : Control
       }
     }
 
-    this._pageWeapons = scroll;
+    this.PageWeapons = scroll;
   }
 
   private void BuildEquipmentPage(VBoxContainer catBox)
@@ -168,7 +168,7 @@ public partial class RiderLab : Control
     var equipBox = new VBoxContainer { Visible = false };
     equipBox.AddThemeConstantOverride("separation", EquipmentSeparation);
     catBox.AddChild(equipBox);
-    this._pageEquipment = equipBox;
+    this.PageEquipment = equipBox;
     // A plain row, like the weapons list (owner,
     // 2026-11-14): no box of its own.
     var jhb = new HBoxContainer { CustomMinimumSize = new Vector2(0, CatalogRowHeight) };
@@ -178,12 +178,12 @@ public partial class RiderLab : Control
     // button face. The Button itself is faceless - the
     // frame and the 'TH' are children that ignore the
     // mouse, so the press lands on the button.
-    this._jetsTileBtn = new Button { CustomMinimumSize = new Vector2(TileSize, TileSize) };
-    this._jetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-    this._jetsTileBtn.TooltipText = "Fit or remove the thrusters";
+    this.JetsTileBtn = new Button { CustomMinimumSize = new Vector2(TileSize, TileSize) };
+    this.JetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+    this.JetsTileBtn.TooltipText = "Fit or remove the thrusters";
     foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
     {
-      this._jetsTileBtn.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
+      this.JetsTileBtn.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
     }
 
     var thFrame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -204,26 +204,26 @@ public partial class RiderLab : Control
     thLabel.AddThemeFontSizeOverride("font_size", TileFrameFontSize);
     thLabel.AddThemeColorOverride("font_color", TextBright);
     thFrame.AddChild(thLabel);
-    this._jetsTileBtn.AddChild(thFrame);
-    this._jetsTileBtn.MouseEntered += () => thFrame.Modulate = HoverBrighten;
-    this._jetsTileBtn.MouseExited += () => thFrame.Modulate = Colors.White;
-    this._jetsTileBtn.Pressed += () =>
+    this.JetsTileBtn.AddChild(thFrame);
+    this.JetsTileBtn.MouseEntered += () => thFrame.Modulate = HoverBrighten;
+    this.JetsTileBtn.MouseExited += () => thFrame.Modulate = Colors.White;
+    this.JetsTileBtn.Pressed += () =>
         {
           this.Loadout.JumpJets = !this.Loadout.JumpJets;
           this.SetHint(this.Loadout.JumpJets ? "Thrusters fitted - hold Space in the duel to fly." : "Thrusters removed - this rider stays grounded.");
           this.Refresh();
         };
-    jhb.AddChild(this._jetsTileBtn);
+    jhb.AddChild(this.JetsTileBtn);
     var jtexts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
     jtexts.AddThemeConstantOverride("separation", RowTextSeparation);
     var jnm = new Label { Text = "Thrusters", MouseFilter = MouseFilterEnum.Ignore };
     jnm.AddThemeFontSizeOverride("font_size", WeaponNameFontSize);
     jnm.AddThemeColorOverride("font_color", TextPrimary);
     jtexts.AddChild(jnm);
-    this._jetsLine = new Label { MouseFilter = MouseFilterEnum.Ignore };
-    this._jetsLine.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
-    this._jetsLine.AddThemeColorOverride("font_color", TextMuted);
-    jtexts.AddChild(this._jetsLine);
+    this.JetsLine = new Label { MouseFilter = MouseFilterEnum.Ignore };
+    this.JetsLine.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
+    this.JetsLine.AddThemeColorOverride("font_color", TextMuted);
+    jtexts.AddChild(this.JetsLine);
     jhb.AddChild(jtexts);
     equipBox.AddChild(jhb);
     this.ShowLabTab(LabTab.Weapons);
@@ -234,7 +234,7 @@ public partial class RiderLab : Control
   {
     // -- Hardpoints (right): MW4-style paperdoll over the rider --
     var paperdoll = new PaperdollArea();
-    this._paperdoll = paperdoll;
+    this.Paperdoll = paperdoll;
     paperdoll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     paperdoll.SizeFlagsVertical = SizeFlags.ExpandFill;
     mid.AddChild(paperdoll);
@@ -275,16 +275,16 @@ public partial class RiderLab : Control
       var capturedSlot = slot;
       panel.GuiInput += (InputEvent e) =>
       {
-        if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left && this._selectedWeapon != null)
+        if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left && this.SelectedWeapon != null)
         {
           UiSfx.Play();
-          var w = WeaponCatalog.ById(this._selectedWeapon.Value);
+          var w = WeaponCatalog.ById(this.SelectedWeapon.Value);
           var err = this.Loadout.TryAssign(this.Spec, capturedSlot.Id, w);
           this.SetHint(err ?? $"{w.Name} installed in the {capturedSlot.Display}.");
           this.Refresh();
         }
         else if (e is InputEventMouseButton mb3 && mb3.Pressed && mb3.ButtonIndex == MouseButton.Left
-                       && this._selectedWeapon == null && this.Loadout.WeaponIn(capturedSlot.Id) != null)
+                       && this.SelectedWeapon == null && this.Loadout.WeaponIn(capturedSlot.Id) != null)
         {
           // Peel ONE weapon by click: left-click an occupied
           // hardpoint with no weapon selected removes the
@@ -304,7 +304,7 @@ public partial class RiderLab : Control
           this.Refresh();
         }
       };
-      this._slots[slot.Id] = panel;
+      this.Slots[slot.Id] = panel;
       paperdoll.AddPanel(slot.Id, panel);
     }
     paperdoll.Layout();
@@ -336,19 +336,19 @@ public partial class RiderLab : Control
       ident.AddThemeColorOverride("font_color", TextPrimary);
       statusBox.AddChild(ident);
     }
-    this._tonnage = new Label();
-    this._tonnage.AddThemeFontSizeOverride("font_size", StatusFontSize);
-    this._tonnage.AddThemeColorOverride("font_color", TextPrimary);
-    statusBox.AddChild(this._tonnage);
+    this.Tonnage = new Label();
+    this.Tonnage.AddThemeFontSizeOverride("font_size", StatusFontSize);
+    this.Tonnage.AddThemeColorOverride("font_color", TextPrimary);
+    statusBox.AddChild(this.Tonnage);
     this.Speed = new Label();
     this.Speed.AddThemeFontSizeOverride("font_size", StatusFontSize);
     this.Speed.AddThemeColorOverride("font_color", TextPrimary);
     statusBox.AddChild(this.Speed);
     // No standing instruction text (owner): the line starts
     // empty - it only speaks as action feedback via SetHint.
-    this._hint = new Label();
-    this._hint.AddThemeColorOverride("font_color", AccentGold);
-    root.AddChild(this._hint);
+    this.Hint = new Label();
+    this.Hint.AddThemeColorOverride("font_color", AccentGold);
+    root.AddChild(this.Hint);
     var btnRow = new HBoxContainer();
     btnRow.AddThemeConstantOverride("separation", ButtonRowSeparation);
     root.AddChild(btnRow);

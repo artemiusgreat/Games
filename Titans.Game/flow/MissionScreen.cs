@@ -17,12 +17,12 @@ public partial class MissionScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private Label _selName, _briefBody, _status;
-  private ScrollContainer _briefScroll;
-  private VBoxContainer _offers;
-  private MeshInstance3D _holo;
-  private readonly List<Node3D> _figures = new();
-  private readonly List<(Label3D Name, MeshInstance3D Ring, int Mission)> _patronUi = new();
+  private Label SelName, BriefBody, Status;
+  private ScrollContainer BriefScroll;
+  private VBoxContainer Offers;
+  private MeshInstance3D Holo;
+  private readonly List<Node3D> Figures = new();
+  private readonly List<(Label3D Name, MeshInstance3D Ring, int Mission)> PatronUi = new();
   // Figure slots in assignment order: the two bar stools, the
   // table guest, the counter end, and the bartender last.
   private static readonly int[] FigureOrder = { 1, 2, 3, 4, 0 };
@@ -197,7 +197,7 @@ public partial class MissionScreen : Control
     sv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
     sv.AddChild(FlowUi.NavHeading("Mission", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this._selName, MissionSelectorFontSize, this.StepMission));
+    sv.AddChild(FlowUi.SelectorRow(out this.SelName, MissionSelectorFontSize, this.StepMission));
     var briefScroll = new ScrollContainer
     {
       CustomMinimumSize = new Vector2(0f, BriefScrollMinHeight),
@@ -205,16 +205,16 @@ public partial class MissionScreen : Control
       SizeFlagsStretchRatio = BriefScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this._briefScroll = briefScroll;
-    this._briefBody = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
-    this._briefBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    briefScroll.AddChild(this._briefBody);
-    briefScroll.Resized += () => FlowUi.FitTextWidth(briefScroll, this._briefBody);
+    this.BriefScroll = briefScroll;
+    this.BriefBody = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.BriefBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    briefScroll.AddChild(this.BriefBody);
+    briefScroll.Resized += () => FlowUi.FitTextWidth(briefScroll, this.BriefBody);
     var briefMonitor = FlowUi.Monitor(briefScroll);
     briefMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
     sv.AddChild(briefMonitor);
-    this._status = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim, HorizontalAlignment.Left, wrap: true);
-    sv.AddChild(this._status);
+    this.Status = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim, HorizontalAlignment.Left, wrap: true);
+    sv.AddChild(this.Status);
     var offersScroll = new ScrollContainer
     {
       SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -222,9 +222,9 @@ public partial class MissionScreen : Control
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     sv.AddChild(offersScroll);
-    this._offers = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    this._offers.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
-    offersScroll.AddChild(this._offers);
+    this.Offers = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    this.Offers.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+    offersScroll.AddChild(this.Offers);
 
     var barPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = BarPanelStretchRatio };
     barPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.NavySoft, FlowUi.VisualPanelAlpha));
@@ -305,24 +305,24 @@ public partial class MissionScreen : Control
 
   private void Refresh()
   {
-    if (this._selName == null)
+    if (this.SelName == null)
     {
       return;
     }
 
     ClampToUnlocked();
     var m = Mission;
-    this._selName.Text = m.Name;
-    this._briefBody.Text =
+    this.SelName.Text = m.Name;
+    this.BriefBody.Text =
             $"Mission: {m.Name}\nType: {m.Type}\nTerrain: {m.Biome}\nEmployer: {m.Employer}\n" +
             $"Payment: {m.Payment:N0} credits\nThreat: {FlowUi.ThreatPips(m.Threat)}\n\n" +
             $"{m.Site} - {m.Briefing}";
     var signed = WorldConfig.SelectedMission;
-    this._status.Text = signed != null && signed.Planet == Planet
+    this.Status.Text = signed != null && signed.Planet == Planet
             ? $"Mission signed: {signed.Name}. Accepting another replaces it."
             : "Click a patron in the bar, or a contract below - Accept signs and deploys.";
 
-    foreach (var c in this._offers.GetChildren())
+    foreach (var c in this.Offers.GetChildren())
     {
       c.QueueFree();
     }
@@ -371,7 +371,7 @@ public partial class MissionScreen : Control
       b.Disabled = isSigned || !canSign;
       b.Pressed += () => this.Accept(idx);
       h.AddChild(b);
-      this._offers.AddChild(row);
+      this.Offers.AddChild(row);
     }
     this.RefreshPatrons();
   }
@@ -383,7 +383,7 @@ public partial class MissionScreen : Control
   {
     foreach (int fi in FigureOrder)
     {
-      var holder = this._figures[fi];
+      var holder = this.Figures[fi];
       var hp = holder.Position;
       var label = new Label3D
       {
@@ -427,12 +427,12 @@ public partial class MissionScreen : Control
         Shape = new SphereShape3D { Radius = PatronClickRadius }
       };
       area.AddChild(shape);
-      int slot = this._patronUi.Count;
+      int slot = this.PatronUi.Count;
       area.InputEvent += (cam, ev, pos, normal, shapeIdx) =>
       {
         if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-          int mi = this._patronUi[slot].Mission;
+          int mi = this.PatronUi[slot].Mission;
           if (mi >= 0)
           {
             this.Select(mi);
@@ -442,15 +442,15 @@ public partial class MissionScreen : Control
       area.MouseEntered += () => this.MouseDefaultCursorShape = CursorShape.PointingHand;
       area.MouseExited += () => this.MouseDefaultCursorShape = CursorShape.Arrow;
       root.AddChild(area);
-      this._patronUi.Add((label, ring, -1));
+      this.PatronUi.Add((label, ring, -1));
     }
   }
 
   public override void _Process(double delta)
   {
-    if (this._holo != null)
+    if (this.Holo != null)
     {
-      this._holo.RotateY((float)delta * HoloSpinRate);
+      this.Holo.RotateY((float)delta * HoloSpinRate);
     }
   }
 
@@ -458,7 +458,7 @@ public partial class MissionScreen : Control
   {
     var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f) };
     root.AddChild(holder);
-    this._figures.Add(holder);
+    this.Figures.Add(holder);
     var body = new MeshInstance3D
     {
       Mesh = new CapsuleMesh { Radius = PatronBodyRadius, Height = PatronBodyHeight, RadialSegments = PatronBodySegments },

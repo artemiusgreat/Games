@@ -16,8 +16,8 @@ namespace Titans;
 public static partial class PhotoEnv
 {
   private const string Root = "res://photo/";
-  private static readonly Dictionary<string, Texture2D> _tex = new();
-  private static readonly Dictionary<string, PackedScene> _scenes = new();
+  private static readonly Dictionary<string, Texture2D> TexCache = new();
+  private static readonly Dictionary<string, PackedScene> Scenes = new();
 
   // The ground apron plane sits this far below the origin,
   // under every heightfield, so its edge never z-fights the
@@ -77,25 +77,25 @@ public static partial class PhotoEnv
   private static Texture2D Tex(string set, string kind)
   {
     string key = set + "/" + kind;
-    if (_tex.TryGetValue(key, out var t))
+    if (TexCache.TryGetValue(key, out var t))
     {
       return t;
     }
 
     t = ResourceLoader.Load<Texture2D>($"{Root}textures/{set}/{set}_{kind}_2k.jpg");
-    _tex[key] = t;
+    TexCache[key] = t;
     return t;
   }
 
   private static PackedScene Scene(string id)
   {
-    if (_scenes.TryGetValue(id, out var s))
+    if (Scenes.TryGetValue(id, out var s))
     {
       return s;
     }
 
     s = ResourceLoader.Load<PackedScene>($"{Root}models/{id}/{id}.gltf");
-    _scenes[id] = s;
+    Scenes[id] = s;
     return s;
   }
 

@@ -19,11 +19,11 @@ public partial class PlanetScreen : Control
   private const float MapPanelStretchRatio = 1.3f;
   private const int PlanetSelectorFontSize = 16;
 
-  private Label _nameLabel, _subLabel, _descLabel;
+  private Label NameLabel, SubLabel, DescLabel;
   private UniverseMap Map;
 
-  private static Texture2D _bgTex;
-  private static Texture2D BgTex => _bgTex ??= GD.Load<Texture2D>(Paths.UniverseBackground);
+  private static Texture2D BgTexCache;
+  private static Texture2D BgTex => BgTexCache ??= GD.Load<Texture2D>(Paths.UniverseBackground);
 
   private static bool IsMission => WorldConfig.IsMission;
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
@@ -94,19 +94,19 @@ public partial class PlanetScreen : Control
     sv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
     sv.AddChild(FlowUi.NavHeading("Planet", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this._nameLabel, PlanetSelectorFontSize, this.StepPlanet));
-    this._subLabel = FlowUi.MakeLabel("", FlowUi.SubTextFontSize, FlowUi.Dim);
-    sv.AddChild(this._subLabel);
+    sv.AddChild(FlowUi.SelectorRow(out this.NameLabel, PlanetSelectorFontSize, this.StepPlanet));
+    this.SubLabel = FlowUi.MakeLabel("", FlowUi.SubTextFontSize, FlowUi.Dim);
+    sv.AddChild(this.SubLabel);
     var descScroll = new ScrollContainer
     {
       CustomMinimumSize = new Vector2(0f, FlowUi.DescriptionScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this._descLabel = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
-    this._descLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    descScroll.AddChild(this._descLabel);
-    descScroll.Resized += () => FlowUi.FitTextWidth(descScroll, this._descLabel);
+    this.DescLabel = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.DescLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    descScroll.AddChild(this.DescLabel);
+    descScroll.Resized += () => FlowUi.FitTextWidth(descScroll, this.DescLabel);
     var descMonitor = FlowUi.Monitor(descScroll);
     descMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
     sv.AddChild(descMonitor);
@@ -155,19 +155,19 @@ public partial class PlanetScreen : Control
   private void Refresh()
   {
     var p = Planet;
-    if (this._nameLabel != null)
+    if (this.NameLabel != null)
     {
-      this._nameLabel.Text = p.Name;
+      this.NameLabel.Text = p.Name;
     }
 
-    if (this._subLabel != null)
+    if (this.SubLabel != null)
     {
-      this._subLabel.Text = $"{p.System} · {p.Subtitle}";
+      this.SubLabel.Text = $"{p.System} · {p.Subtitle}";
     }
 
-    if (this._descLabel != null)
+    if (this.DescLabel != null)
     {
-      this._descLabel.Text = p.Intel;
+      this.DescLabel.Text = p.Intel;
     }
 
     this.Map?.SetSelected(FlowMain.PlanetIndex);

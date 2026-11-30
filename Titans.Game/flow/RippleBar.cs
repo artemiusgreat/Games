@@ -22,7 +22,7 @@ public partial class RippleBar : Control
   public const float SweepSpeed = 1.9f;
   public static readonly Color TrackColor = new(0.45f, 0.52f, 0.60f, 0.35f);
 
-  private double _t;
+  private double T;
 
   public RippleBar()
   {
@@ -36,7 +36,7 @@ public partial class RippleBar : Control
       return;
     }
 
-    this._t += delta;
+    this.T += delta;
     this.QueueRedraw();
   }
 
@@ -48,7 +48,7 @@ public partial class RippleBar : Control
     this.DrawLine(new Vector2(0, midY - TickHalfHeight), new Vector2(0, midY + TickHalfHeight), track, TrackWidth, true);
     this.DrawLine(new Vector2(w, midY - TickHalfHeight), new Vector2(w, midY + TickHalfHeight), track, TrackWidth, true);
     // Ping-pong phase with eased ends (smoothstep of a sine).
-    float ph = (Mathf.Sin((float)this._t * SweepSpeed) + 1f) * 0.5f;
+    float ph = (Mathf.Sin((float)this.T * SweepSpeed) + 1f) * 0.5f;
     ph = ph * ph * (3f - 2f * ph);
     float segW = w * SegmentFraction;
     float x = ph * (w - segW);

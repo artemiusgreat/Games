@@ -41,20 +41,20 @@ public partial class RiderLab : Control
   // switched by the slider at the sidebar's head.
   private void ShowLabTab(LabTab tab)
   {
-    this._tab = tab;
-    if (this._pageWeapons != null)
+    this.Tab = tab;
+    if (this.PageWeapons != null)
     {
-      this._pageWeapons.Visible = tab == LabTab.Weapons;
+      this.PageWeapons.Visible = tab == LabTab.Weapons;
     }
 
-    if (this._pageEquipment != null)
+    if (this.PageEquipment != null)
     {
-      this._pageEquipment.Visible = tab == LabTab.Equipment;
+      this.PageEquipment.Visible = tab == LabTab.Equipment;
     }
 
-    if (this._tabName != null)
+    if (this.TabName != null)
     {
-      this._tabName.Text = tab == LabTab.Weapons ? WeaponsTabName : EquipmentTabName;
+      this.TabName.Text = tab == LabTab.Weapons ? WeaponsTabName : EquipmentTabName;
     }
   }
 
@@ -184,11 +184,11 @@ public partial class RiderLab : Control
   {
     var sb = new System.Text.StringBuilder();
     sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
-      $"LABLAYOUT live={this._paperdoll?.LiveCount} areaPos={this._paperdoll?.GetGlobalPosition()} areaSize={this._paperdoll?.Size}");
-    foreach (var (id, panel) in this._slots)
+      $"LABLAYOUT live={this.Paperdoll?.LiveCount} areaPos={this.Paperdoll?.GetGlobalPosition()} areaSize={this.Paperdoll?.Size}");
+    foreach (var (id, panel) in this.Slots)
     {
       var c = panel.GetGlobalRect().GetCenter();
-      var a = this._paperdoll?.LiveAnchor(id);
+      var a = this.Paperdoll?.LiveAnchor(id);
       sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture,
         $"LABLAYOUT {id} panel=({c.X:F0},{c.Y:F0}) size=({panel.Size.X:F0},{panel.Size.Y:F0}"
           + $") anchor={(a.HasValue ? $"({a.Value.X:F0},{a.Value.Y:F0})" : "none")}");
@@ -198,9 +198,9 @@ public partial class RiderLab : Control
 
   public void SetHint(string text)
   {
-    if (this._hint != null)
+    if (this.Hint != null)
     {
-      this._hint.Text = text;
+      this.Hint.Text = text;
     }
   }
 
@@ -225,20 +225,20 @@ public partial class RiderLab : Control
 
   public void Refresh()
   {
-    if (this._jetsTileBtn != null)
+    if (this.JetsTileBtn != null)
     {
-      this._jetsTileBtn.Disabled = !this.Spec.JumpCapable;
-      this._jetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : JetsDisabledTint;
+      this.JetsTileBtn.Disabled = !this.Spec.JumpCapable;
+      this.JetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : JetsDisabledTint;
       var jetsText = "Not fitted";
       if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot fit thrusters"; }
       else if (this.Loadout.JumpJets) { jetsText = "Fitted - hold Space in the duel to fly"; }
-      this._jetsLine.Text = jetsText;
+      this.JetsLine.Text = jetsText;
     }
     this.RefreshSlotPanels();
-    this._paperdoll?.Layout();
-    if (this._tonnage != null)
+    this.Paperdoll?.Layout();
+    if (this.Tonnage != null)
     {
-      this._tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
+      this.Tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
     }
 
     this.Speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
@@ -246,7 +246,7 @@ public partial class RiderLab : Control
 
   private void RefreshSlotPanels()
   {
-    foreach (var (id, panel) in this._slots)
+    foreach (var (id, panel) in this.Slots)
     {
       var ids = this.Loadout.WeaponsIn(id);
       var slotDef = this.Spec.Slot(id);

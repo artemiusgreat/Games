@@ -53,19 +53,19 @@ public partial class FlowMain : Node3D
   private const double FocusStepInterval = 0.3;
   private const double FlowshotCaptureDelay = 2.2;
 
-  private CanvasLayer _layer;
-  private Control _host;
-  private Control _screen;
-  private string _flowshot;
-  private string _flowshotPath; // the capture's full file name, fixed in _Ready when the shot is armed
-  private double _shotT;
-  private CanvasLayer _loadLayer;
-  private Control _loadArt;
-  private bool _loading;
-  private double _loadT;
-  private int _focusTarget, _focusDone;
-  private bool _navTest;
-  private int _navStep;
+  private CanvasLayer Layer;
+  private Control Host;
+  private Control Screen;
+  private string Flowshot;
+  private string FlowshotPath; // the capture's full file name, fixed in _Ready when the shot is armed
+  private double ShotT;
+  private CanvasLayer LoadLayer;
+  private Control LoadArt;
+  private bool Loading;
+  private double LoadT;
+  private int FocusTarget, FocusDone;
+  private bool NavTest;
+  private int NavStep;
 
   public override void _Ready()
   {
@@ -73,25 +73,25 @@ public partial class FlowMain : Node3D
     {
       if (arg.StartsWith("--flowshot=", System.StringComparison.Ordinal))
       {
-        this._flowshot = arg.Substring("--flowshot=".Length);
+        this.Flowshot = arg.Substring("--flowshot=".Length);
         // The image's complete name is defined HERE, at
         // setup (owner, 2026-11-27) - never assembled in
         // _Process from the live screen's node name,
         // which only happened to match.
-        this._flowshotPath = $"/tmp/flow_{this._flowshot}.png";
+        this.FlowshotPath = $"/tmp/flow_{this.Flowshot}.png";
       }
       if (arg.StartsWith("--flowfocus=", System.StringComparison.Ordinal))
       {
-        this._focusTarget = int.Parse(System.MemoryExtensions.AsSpan(arg, "--flowfocus=".Length), System.Globalization.CultureInfo.InvariantCulture);
+        this.FocusTarget = int.Parse(System.MemoryExtensions.AsSpan(arg, "--flowfocus=".Length), System.Globalization.CultureInfo.InvariantCulture);
       }
 
       if (arg == "--flowtest-nav")
       {
-        this._navTest = true;
+        this.NavTest = true;
       }
     }
     UiSfx.Install(this); // UI clicks across the whole wizard (owner, 2026-11-24)
-    if (this._flowshot != null || this._navTest)
+    if (this.Flowshot != null || this.NavTest)
     {
       Dbg.On = true; // harness runs may log (UISFX wiring)
     }
@@ -101,7 +101,7 @@ public partial class FlowMain : Node3D
     // unset, no harness entry) starts the wizard fresh -
     // the previous run's selections do not carry over.
     // The lab's Back names a StartScreen, state intact.
-    if (this._flowshot == null && StartScreen == FlowScreen.None && !this._navTest)
+    if (this.Flowshot == null && StartScreen == FlowScreen.None && !this.NavTest)
     {
       PlanetIndex = InitPlanet();
       MissionIndex = InitMission();
@@ -111,19 +111,19 @@ public partial class FlowMain : Node3D
     }
 
     this.BuildBackdrop();
-    this._layer = new CanvasLayer();
-    this.AddChild(this._layer);
-    this._host = new Control();
-    this._host.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-    this._layer.AddChild(this._host);
+    this.Layer = new CanvasLayer();
+    this.AddChild(this.Layer);
+    this.Host = new Control();
+    this.Host.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    this.Layer.AddChild(this.Host);
     this.BuildLoadingOverlay();
 
-    switch (this._flowshot)
+    switch (this.Flowshot)
     {
       case "loading":
         // Harness: hold the loading cover up for its portrait.
-        this._loading = true;
-        this._loadLayer.Visible = true;
+        this.Loading = true;
+        this.LoadLayer.Visible = true;
         this.GoMapType();
         break;
       case "planet":
@@ -185,34 +185,34 @@ public partial class FlowMain : Node3D
 
   public override void _Process(double delta)
   {
-    if (this._loading)
+    if (this.Loading)
     {
-      this._loadT += delta;
+      this.LoadT += delta;
     }
 
-    if (this._navTest)
+    if (this.NavTest)
     {
       this.ProcessNavTest(delta);
     }
-    if (this._focusTarget > 0)
+    if (this.FocusTarget > 0)
     {
-      this._shotT += 0; // (timing shares _shotT below via flowshot clock)
-      if (this._focusDone < this._focusTarget && this._shotT > FocusStartDelay + this._focusDone * FocusStepInterval)
+      this.ShotT += 0; // (timing shares ShotT below via flowshot clock)
+      if (this.FocusDone < this.FocusTarget && this.ShotT > FocusStartDelay + this.FocusDone * FocusStepInterval)
       {
         Input.ParseInputEvent(new InputEventAction { Action = "ui_down", Pressed = true });
         Input.ParseInputEvent(new InputEventAction { Action = "ui_down", Pressed = false });
-        this._focusDone++;
+        this.FocusDone++;
       }
     }
-    if (this._flowshot != null)
+    if (this.Flowshot != null)
     {
-      this._shotT += delta;
-      if (this._shotT > FlowshotCaptureDelay)
+      this.ShotT += delta;
+      if (this.ShotT > FlowshotCaptureDelay)
       {
-        this._flowshot = null;
+        this.Flowshot = null;
         var img = this.GetViewport().GetTexture().GetImage();
-        img.SavePng(this._flowshotPath);
-        Dbg.Print($"FLOW captured {this._flowshotPath} size={img.GetSize()}");
+        img.SavePng(this.FlowshotPath);
+        Dbg.Print($"FLOW captured {this.FlowshotPath} size={img.GetSize()}");
         this.GetTree().Quit(0);
       }
     }
@@ -220,9 +220,9 @@ public partial class FlowMain : Node3D
 
   private void Show(Control screen)
   {
-    foreach (var c in this._host.GetChildren()) { this._host.RemoveChild(c); c.QueueFree(); }
-    this._host.AddChild(screen);
-    this._screen = screen;
+    foreach (var c in this.Host.GetChildren()) { this.Host.RemoveChild(c); c.QueueFree(); }
+    this.Host.AddChild(screen);
+    this.Screen = screen;
     this.CallDeferred("GrabFirstFocus");
   }
 
@@ -230,7 +230,7 @@ public partial class FlowMain : Node3D
   // first button, so Tab / arrow keys work from the first press.
   private void GrabFirstFocus()
   {
-    FindFirstButton(this._host)?.GrabFocus();
+    FindFirstButton(this.Host)?.GrabFocus();
   }
 
   private static Button FindFirstButton(Node n)
@@ -253,15 +253,15 @@ public partial class FlowMain : Node3D
 
   private void BuildLoadingOverlay()
   {
-    this._loadLayer = new CanvasLayer { Layer = LoadingLayer, Visible = false };
-    this.AddChild(this._loadLayer);
+    this.LoadLayer = new CanvasLayer { Layer = LoadingLayer, Visible = false };
+    this.AddChild(this.LoadLayer);
     var rect = new ColorRect { Color = FlowUi.LoadingBg };
     rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-    this._loadLayer.AddChild(rect);
+    this.LoadLayer.AddChild(rect);
     // The loading art (owner): the targeting-reticle
     // rider, plain, over the shared loading background.
-    this._loadArt = FlowUi.MakeLoadingArt();
-    this._loadLayer.AddChild(this._loadArt);
+    this.LoadArt = FlowUi.MakeLoadingArt();
+    this.LoadLayer.AddChild(this.LoadArt);
   }
 
   public void GoMapType()
@@ -428,13 +428,13 @@ public partial class FlowMain : Node3D
   // through the brief instantiation hitch.
   private async System.Threading.Tasks.Task EnterLabScene()
   {
-    if (this._loading)
+    if (this.Loading)
     {
       return;
     }
 
-    this._loading = true;
-    this._loadLayer.Visible = true;
+    this.Loading = true;
+    this.LoadLayer.Visible = true;
     await this.ToSignal(this.GetTree(), SceneTree.SignalName.ProcessFrame);
     await this.ToSignal(this.GetTree(), SceneTree.SignalName.ProcessFrame);
     const string path = Paths.DuelScene;
