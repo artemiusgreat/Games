@@ -24,34 +24,34 @@ public partial class RiderWalker : Node3D
 
   private float DesiredRootY()
   {
-    float refL = (this._legL.Planted ? this._legL.SoleTarget.Y : this._legL.StepTo.Y) + this._legL.AnkleAboveSoleW;
-    float refR = (this._legR.Planted ? this._legR.SoleTarget.Y : this._legR.StepTo.Y) + this._legR.AnkleAboveSoleW;
-    return 0.5f * (refL + refR) + this._hipRiseW - this._hipAboveHolderW + this._bob;
+    float refL = (this.LegL.Planted ? this.LegL.SoleTarget.Y : this.LegL.StepTo.Y) + this.LegL.AnkleAboveSoleW;
+    float refR = (this.LegR.Planted ? this.LegR.SoleTarget.Y : this.LegR.StepTo.Y) + this.LegR.AnkleAboveSoleW;
+    return 0.5f * (refL + refR) + this.HipRiseW - this.HipAboveHolderW + this.Bob;
   }
 
   private void UpdateRoot(float h)
   {
-    bool doubleSupport = this._legL.Planted && this._legR.Planted;
+    bool doubleSupport = this.LegL.Planted && this.LegR.Planted;
     float bobT = doubleSupport ? BobDoubleSupport : BobSingleSupport;
-    this._bob = Mathf.Lerp(this._bob, bobT, 1f - Mathf.Exp(-BobEaseRate * h));
+    this.Bob = Mathf.Lerp(this.Bob, bobT, 1f - Mathf.Exp(-BobEaseRate * h));
     // In thruster flight the root's ground reference is
     // the surface under the ROOT, never the feet (owner
     // round 5: with the feet feeding DesiredRootY, the
     // root chased its own carried feet upward - the
     // rider climbed to 'outer space' and hovered there
     // until a step re-planted a foot on real ground).
-    float yT = this._freezeLegs
-        ? GroundHere(this._rootPos.X,
-          this._rootPos.Z) + 0.5f * (this._legL.AnkleAboveSoleW + this._legR.AnkleAboveSoleW) + this._hipRiseW - this._hipAboveHolderW + this._bob
+    float yT = this.FreezeLegs
+        ? GroundHere(this.RootPos.X,
+          this.RootPos.Z) + 0.5f * (this.LegL.AnkleAboveSoleW + this.LegR.AnkleAboveSoleW) + this.HipRiseW - this.HipAboveHolderW + this.Bob
         : this.DesiredRootY();
     // Knocked down: the hips drop to rest height (body on the ground).
-    if (this._fallAmt > FallAmountEpsilon)
+    if (this.FallAmt > FallAmountEpsilon)
     {
-      float restY = Mathf.Min(this._legL.SoleTarget.Y, this._legR.SoleTarget.Y) + FallRestHeight;
-      yT = Mathf.Lerp(yT, restY, this._fallAmt);
+      float restY = Mathf.Min(this.LegL.SoleTarget.Y, this.LegR.SoleTarget.Y) + FallRestHeight;
+      yT = Mathf.Lerp(yT, restY, this.FallAmt);
     }
-    this._groundY = Mathf.Lerp(this._groundY, yT, 1f - Mathf.Exp(-GroundFollowRate * h));
-    this._rootPos.Y = this._groundY + this._jumpH; // the arc itself is NOT smoothed - full ballistic height
+    this.GroundY = Mathf.Lerp(this.GroundY, yT, 1f - Mathf.Exp(-GroundFollowRate * h));
+    this.RootPos = new Vector3(this.RootPos.X, this.GroundY + this.JumpH, this.RootPos.Z); // the arc itself is NOT smoothed - full ballistic height
 
     // Lateral pelvis sway REMOVED (owner, round 22 follow-up):
     // shifting the pelvis sideways over the stance foot slants
@@ -61,22 +61,22 @@ public partial class RiderWalker : Node3D
     // bob remains. (GAITDBG audit: sway displaced the hips
     // 0.23u against ankles planted exactly at home +-1.956.)
     var swayT = Vector3.Zero;
-    this._sway = this._sway.Lerp(swayT, 1f - Mathf.Exp(-SwayEaseRate * h));
+    this.Sway = this.Sway.Lerp(swayT, 1f - Mathf.Exp(-SwayEaseRate * h));
 
     // Up vector: roll from the two feet heights across the lateral axis,
     // pitch from the terrain gradient along the heading.
-    var sL = this._legL.Planted ? this._legL.SoleTarget : this._legL.StepTo;
-    var sR = this._legR.Planted ? this._legR.SoleTarget : this._legR.StepTo;
-    var right = new Vector3(Mathf.Cos(this._legsYaw), 0f, -Mathf.Sin(this._legsYaw));
-    float latL = (sL - this._rootPos).Dot(right);
-    float latR = (sR - this._rootPos).Dot(right);
+    var sL = this.LegL.Planted ? this.LegL.SoleTarget : this.LegL.StepTo;
+    var sR = this.LegR.Planted ? this.LegR.SoleTarget : this.LegR.StepTo;
+    var right = new Vector3(Mathf.Cos(this.LegsYaw), 0f, -Mathf.Sin(this.LegsYaw));
+    float latL = (sL - this.RootPos).Dot(right);
+    float latR = (sR - this.RootPos).Dot(right);
     var sHi = latR > latL ? sR : sL;
     var sLo = latR > latL ? sL : sR;
     float span = Mathf.Max(Mathf.Abs(latR - latL), MinFootSpan);
     float dhLat = (sHi.Y - sLo.Y) / span;
-    var fwd = HeadingVec(this._legsYaw);
-    float dhFwd = (Main.HeightAt(this._rootPos.X + fwd.X * TiltGradientProbe, this._rootPos.Z + fwd.Z * TiltGradientProbe)
-                 - Main.HeightAt(this._rootPos.X - fwd.X * TiltGradientProbe, this._rootPos.Z - fwd.Z * TiltGradientProbe)) / (2f * TiltGradientProbe);
+    var fwd = HeadingVec(this.LegsYaw);
+    float dhFwd = (Main.HeightAt(this.RootPos.X + fwd.X * TiltGradientProbe, this.RootPos.Z + fwd.Z * TiltGradientProbe)
+                 - Main.HeightAt(this.RootPos.X - fwd.X * TiltGradientProbe, this.RootPos.Z - fwd.Z * TiltGradientProbe)) / (2f * TiltGradientProbe);
     var upT = (Vector3.Up - right * dhLat - fwd * dhFwd).Normalized();
     float tilt = Mathf.Acos(Mathf.Clamp(upT.Dot(Vector3.Up), -1f, 1f));
     if (tilt > MaxRootTilt)
@@ -91,22 +91,22 @@ public partial class RiderWalker : Node3D
     }
     // Knockdown: the up vector tips toward the fall direction by up
     // to ~76 degrees, scaled by the fall amount.
-    if (this._fallAmt > FallAmountEpsilon)
+    if (this.FallAmt > FallAmountEpsilon)
     {
-      float ang = FallTipAngle * this._fallAmt;
-      var fallUp = (Vector3.Up * Mathf.Cos(ang) + this._fallDirW * Mathf.Sin(ang)).Normalized();
-      upT = (upT * (1f - this._fallAmt) + fallUp * this._fallAmt).Normalized();
+      float ang = FallTipAngle * this.FallAmt;
+      var fallUp = (Vector3.Up * Mathf.Cos(ang) + this.FallDirW * Mathf.Sin(ang)).Normalized();
+      upT = (upT * (1f - this.FallAmt) + fallUp * this.FallAmt).Normalized();
     }
-    this._upEased = this._upEased.Lerp(upT, 1f - Mathf.Exp(-(this._fallAmt > FallAmountEpsilon ? FallUpEaseRate : UpEaseRate) * h)).Normalized();
+    this.UpEased = this.UpEased.Lerp(upT, 1f - Mathf.Exp(-(this.FallAmt > FallAmountEpsilon ? FallUpEaseRate : UpEaseRate) * h)).Normalized();
 
-    var q = new Quaternion(Vector3.Up, this._upEased);
-    this._rootBasis = new Basis(q) * Basis.Identity.Rotated(Vector3.Up, this._legsYaw + Mathf.Pi);
-    if (this._joltEnv > MinJoltEnvelope)
+    var q = new Quaternion(Vector3.Up, this.UpEased);
+    this.RootBasis = new Basis(q) * Basis.Identity.Rotated(Vector3.Up, this.LegsYaw + Mathf.Pi);
+    if (this.JoltEnv > MinJoltEnvelope)
     {
-      this._rootBasis = this._rootBasis
-                * Basis.Identity.Rotated(Vector3.Right, this._joltPitch * this._joltEnv)
-                * Basis.Identity.Rotated(Vector3.Forward, this._joltRoll * this._joltEnv);
-      this._joltEnv = Mathf.Max(this._joltEnv - h * JoltDecayRate, 0f);
+      this.RootBasis = this.RootBasis
+                * Basis.Identity.Rotated(Vector3.Right, this.JoltPitch * this.JoltEnv)
+                * Basis.Identity.Rotated(Vector3.Forward, this.JoltRoll * this.JoltEnv);
+      this.JoltEnv = Mathf.Max(this.JoltEnv - h * JoltDecayRate, 0f);
     }
 
     this.RefreshPose();
@@ -114,10 +114,10 @@ public partial class RiderWalker : Node3D
 
   private void RefreshPose()
   {
-    var pos = this._rootPos + this._sway;
-    this._holderXf = new Transform3D(this._rootBasis.Scaled(Vector3.One * this._scaleF), pos);
-    this.Transform = this._holderXf;
-    this._skelGlobal = this._holderXf * this._chain;
+    var pos = this.RootPos + this.Sway;
+    this.HolderXf = new Transform3D(this.RootBasis.Scaled(Vector3.One * this.ScaleF), pos);
+    this.Transform = this.HolderXf;
+    this.SkelGlobal = this.HolderXf * this.Chain;
     this.SolveAll();
   }
 
@@ -125,14 +125,14 @@ public partial class RiderWalker : Node3D
 
   private void SolveAll()
   {
-    this.SolveLeg(this._legL);
-    this.SolveLeg(this._legR);
+    this.SolveLeg(this.LegL);
+    this.SolveLeg(this.LegR);
     this.SolveTorso();
   }
 
   private void SolveTorso()
   {
-    if (this._torsoBone < 0 || this._skel == null)
+    if (this.TorsoBone < 0 || this.Skel == null)
     {
       return;
     }
@@ -148,18 +148,18 @@ public partial class RiderWalker : Node3D
     // pitch): rendered pitch = pitch - Droop, so +pitch points
     // the torso UP (-18/+27 deg working range) and the death
     // droop still slumps it nose-down, up to ~49 deg.
-    var f = this._rootBasis.Orthonormalized()
+    var f = this.RootBasis.Orthonormalized()
             * Basis.Identity.Rotated(Vector3.Up, this.TorsoTwist)
-            * Basis.Identity.Rotated(Vector3.Right, Mathf.Clamp(this.Droop - this._torsoPitch, TorsoRenderPitchMin, TorsoRenderPitchMax))
+            * Basis.Identity.Rotated(Vector3.Right, Mathf.Clamp(this.Droop - this.TorsoPitch, TorsoRenderPitchMin, TorsoRenderPitchMax))
             * Basis.Identity.Rotated(Vector3.Up, Mathf.Pi);
-    var basisSk = this._skelGlobal.Basis.Orthonormalized().Transposed() * (f * this._torsoM0);
+    var basisSk = this.SkelGlobal.Basis.Orthonormalized().Transposed() * (f * this.TorsoM0);
     // CS0618: Godot deprecated SetBoneGlobalPoseOverride with no drop-in
     // replacement (the amount blend + persistence have no equivalent short
     // of a SkeletonModifier3D re-architecture - owner's call, flagged
     // 2026-11-28). Scoped suppression; the gait depends on this API.
 #pragma warning disable CS0618
-    this._skel.SetBoneGlobalPoseOverride(this._torsoBone,
-            new Transform3D(basisSk, this._torsoRestOrigin), 1f, true);
+    this.Skel.SetBoneGlobalPoseOverride(this.TorsoBone,
+            new Transform3D(basisSk, this.TorsoRestOrigin), 1f, true);
 #pragma warning restore CS0618
   }
 
@@ -167,7 +167,7 @@ public partial class RiderWalker : Node3D
   // track the rest facing direction through the bone's actual world basis.
   public float EngineTorsoYaw()
   {
-    if (this._torsoBone < 0 || this._skel == null)
+    if (this.TorsoBone < 0 || this.Skel == null)
     {
       return this.TorsoYawWorld;
     }
@@ -180,23 +180,23 @@ public partial class RiderWalker : Node3D
   // included - the ground truth for pitch direction checks.
   public Vector3 EngineTorsoFacing()
   {
-    if (this._torsoBone < 0 || this._skel == null)
+    if (this.TorsoBone < 0 || this.Skel == null)
     {
       return Vector3.Forward;
     }
 
-    var pose = this._skel.GetBoneGlobalPose(this._torsoBone);
-    var w = this._skel.GlobalTransform.Basis.Orthonormalized() * pose.Basis.Orthonormalized();
-    return (w * this._torsoFwdBoneLocal).Normalized();
+    var pose = this.Skel.GetBoneGlobalPose(this.TorsoBone);
+    var w = this.Skel.GlobalTransform.Basis.Orthonormalized() * pose.Basis.Orthonormalized();
+    return (w * this.TorsoFwdBoneLocal).Normalized();
   }
 
   private void SolveLeg(Leg leg)
   {
     var sole = leg.SoleTarget;
     var basisW = leg.Planted ? leg.PlantBasisW : leg.CurBasisW;
-    float st = this._skelGlobal.Basis.X.Length();
+    float st = this.SkelGlobal.Basis.X.Length();
     var ankleWorld = sole - st * (basisW * leg.SoleOffFrame);
-    var inv = this._skelGlobal.AffineInverse();
+    var inv = this.SkelGlobal.AffineInverse();
     var A = inv * ankleWorld;
     var H = leg.Hrest;
     var toA = A - H;
@@ -224,23 +224,23 @@ public partial class RiderWalker : Node3D
     // of a SkeletonModifier3D re-architecture - owner's call, flagged
     // 2026-11-28). Scoped suppression; the gait depends on this API.
 #pragma warning disable CS0618
-    this._skel.SetBoneGlobalPoseOverride(leg.Hip, new Transform3D(new Basis(qHip) * leg.HrestBasis, H), 1f, true);
+    this.Skel.SetBoneGlobalPoseOverride(leg.Hip, new Transform3D(new Basis(qHip) * leg.HrestBasis, H), 1f, true);
     var qKnee = new Quaternion(leg.ShinRestDir, (A - K).Normalized());
-    this._skel.SetBoneGlobalPoseOverride(leg.Knee, new Transform3D(new Basis(qKnee) * leg.KrestBasis, K), 1f, true);
-    var ankleBasisSk = this._skelGlobal.Basis.Orthonormalized().Transposed() * (basisW * leg.M0);
+    this.Skel.SetBoneGlobalPoseOverride(leg.Knee, new Transform3D(new Basis(qKnee) * leg.KrestBasis, K), 1f, true);
+    var ankleBasisSk = this.SkelGlobal.Basis.Orthonormalized().Transposed() * (basisW * leg.M0);
     leg.SolvedAnklePose = new Transform3D(ankleBasisSk, A);
-    this._skel.SetBoneGlobalPoseOverride(leg.Ankle, leg.SolvedAnklePose, 1f, true);
+    this.Skel.SetBoneGlobalPoseOverride(leg.Ankle, leg.SolvedAnklePose, 1f, true);
 #pragma warning restore CS0618
-    leg.SolvedSoleWorld = this._skelGlobal * (leg.SolvedAnklePose * leg.SoleOffLocal);
+    leg.SolvedSoleWorld = this.SkelGlobal * (leg.SolvedAnklePose * leg.SoleOffLocal);
   }
 
   private void TrackSlide()
   {
-    foreach (var leg in new[] { this._legL, this._legR })
+    foreach (var leg in new[] { this.LegL, this.LegR })
     {
       if (leg.Planted)
       {
-        var soleW = this._skelGlobal * (leg.SolvedAnklePose * leg.SoleOffLocal);
+        var soleW = this.SkelGlobal * (leg.SolvedAnklePose * leg.SoleOffLocal);
         leg.LastPlantedDiff = soleW.Y - Main.HeightAt(soleW.X, soleW.Z);
       }
       // A wrecked leg still plants and steps; keep it exempt
@@ -249,12 +249,12 @@ public partial class RiderWalker : Node3D
       {
         float drift = new Vector2(leg.SolvedSoleWorld.X - leg.PrevSoleWorld.X,
                                    leg.SolvedSoleWorld.Z - leg.PrevSoleWorld.Z).Length();
-        if (drift > this._maxSlide)
+        if (drift > this.MaxSlide)
         {
-          this._maxSlide = drift;
+          this.MaxSlide = drift;
         }
 
-        this._plantedFrames++;
+        this.PlantedFrames++;
       }
       leg.PrevSoleWorld = leg.SolvedSoleWorld;
       leg.HasPrev = leg.Planted && !leg.Disabled;
@@ -268,8 +268,8 @@ public partial class RiderWalker : Node3D
       Vector3 sole;
       if (engine)
       {
-        var pose = this._skel.GetBoneGlobalPose(leg.Ankle);
-        sole = this._skel.GlobalTransform * (pose * leg.SoleOffLocal);
+        var pose = this.Skel.GetBoneGlobalPose(leg.Ankle);
+        sole = this.Skel.GlobalTransform * (pose * leg.SoleOffLocal);
       }
       else
       {
@@ -282,13 +282,13 @@ public partial class RiderWalker : Node3D
           ? $"{leg.Name}: PLANTED soleY={sole.Y:F3} terrY={terr:F3} diff={diff:+0.000;-0.000}"
           : $"{leg.Name}: SWING soleY={sole.Y:F3} terrY={terr:F3} clearance={diff:F3}";
     }
-    return $"{One(this._legL)} | {One(this._legR)}";
+    return $"{One(this.LegL)} | {One(this.LegR)}";
   }
 
   public float MaxPlantedDiff()
   {
     float m = 0f;
-    foreach (var leg in new[] { this._legL, this._legR })
+    foreach (var leg in new[] { this.LegL, this.LegR })
     {
       if (leg.Planted)
       {
@@ -301,12 +301,12 @@ public partial class RiderWalker : Node3D
 
   // ---------- weapon feedback (death darkening) ----------
 
-  private readonly System.Collections.Generic.List<(StandardMaterial3D Mat, Color Base, MeshInstance3D Mesh)> _mats = new();
+  private readonly System.Collections.Generic.List<(StandardMaterial3D Mat, Color Base, MeshInstance3D Mesh)> Mats = new();
 
   // Materials are duplicated per walker instance at Init so a
   // darkening on one rider never leaks into the other (the FBX mesh
   // resources themselves are shared).
-  private void CollectMaterials() => this.CollectMats(this._inner);
+  private void CollectMaterials() => this.CollectMats(this.Inner);
 
   private void CollectMats(Node n)
   {
@@ -320,7 +320,7 @@ public partial class RiderWalker : Node3D
         {
           var dup = (StandardMaterial3D)sm.Duplicate();
           mi.SetSurfaceOverrideMaterial(i, dup);
-          this._mats.Add((dup, dup.AlbedoColor, mi));
+          this.Mats.Add((dup, dup.AlbedoColor, mi));
         }
       }
     }
@@ -334,8 +334,8 @@ public partial class RiderWalker : Node3D
   // Impact jolt: the body rocks under a hit and eases back over
   // ~0.4s. Pitch/roll are the push direction decomposed against the
   // legs' facing at the moment of the hit.
-  private float _joltPitch, _joltRoll, _joltEnv;
-  public float JoltEnv => this._joltEnv;
+  private float JoltPitch, JoltRoll;
+  public float JoltEnv { get; private set; }
   public void Jolt(Vector3 worldPushDir, float strength)
   {
     if (worldPushDir.LengthSquared() < MinDirLengthSq || strength <= 0f)
@@ -343,16 +343,16 @@ public partial class RiderWalker : Node3D
       return;
     }
 
-    var fwd = HeadingVec(this._legsYaw);
+    var fwd = HeadingVec(this.LegsYaw);
     var right = new Vector3(-fwd.Z, 0f, fwd.X);
-    this._joltPitch = -worldPushDir.Dot(fwd) * strength * JoltAngleScale;
-    this._joltRoll = worldPushDir.Dot(right) * strength * JoltAngleScale;
-    this._joltEnv = 1f;
+    this.JoltPitch = -worldPushDir.Dot(fwd) * strength * JoltAngleScale;
+    this.JoltRoll = worldPushDir.Dot(right) * strength * JoltAngleScale;
+    this.JoltEnv = 1f;
   }
 
   public void SetDarkened(bool dark)
   {
-    foreach (var (m, b, _) in this._mats)
+    foreach (var (m, b, _) in this.Mats)
     {
       m.AlbedoColor = dark ? b * 0.5f : b;
     }

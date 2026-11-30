@@ -23,8 +23,8 @@ namespace Titans;
 public sealed partial class RiderParts
 {
 
-  private readonly List<Debris> _debris = new();
-  public IReadOnlyList<Debris> DebrisList => this._debris;
+  private readonly List<Debris> DebrisItems = new();
+  public IReadOnlyList<Debris> DebrisList => this.DebrisItems;
 
 
   private static readonly StandardMaterial3D WreckOverlay = new()
@@ -45,16 +45,16 @@ public sealed partial class RiderParts
   private void BreakPart(Part part, Vector3 center)
   {
     part.Destroyed = true;
-    var container = new Node3D { Name = $"{this._riderId}_Debris_{part.Id}" };
-    this._walker.GetParent().AddChild(container);
+    var container = new Node3D { Name = $"{this.RiderId}_Debris_{part.Id}" };
+    this.Walker.GetParent().AddChild(container);
     container.GlobalTransform = new Transform3D(Basis.Identity, center);
     foreach (var rec in part.Meshes)
     {
       var mi = rec.Mi;
       var bind = rec.OrigSkin != null && rec.BindIndex >= 0
           ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-          : this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var eff = mi.GlobalTransform * (this._skel.GetBoneGlobalPose(rec.Bone) * bind);
+          : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
+      var eff = mi.GlobalTransform * (this.Skel.GetBoneGlobalPose(rec.Bone) * bind);
       mi.GetParent().RemoveChild(mi);
       container.AddChild(mi);
       mi.GlobalTransform = eff;
@@ -62,11 +62,11 @@ public sealed partial class RiderParts
       mi.Skeleton = new NodePath("");
       rec.Detached = true;
     }
-    var away = center - this._walker.RootPos;
+    var away = center - this.Walker.RootPos;
     away.Y = 0f;
     if (away.LengthSquared() < DebrisMinAwaySq)
     {
-      away = RiderWalker.HeadingVec(this._walker.TorsoYawWorld);
+      away = RiderWalker.HeadingVec(this.Walker.TorsoYawWorld);
     }
 
     away = away.Normalized();
@@ -78,7 +78,7 @@ public sealed partial class RiderParts
       AngAxisW = Vector3.Up.Cross(away).Normalized(),
       AngSpeed = DebrisLaunchAngSpeed
     };
-    this._debris.Add(d);
+    this.DebrisItems.Add(d);
   }
 
   // Probe dump: every debris piece's rest state against the
@@ -86,16 +86,16 @@ public sealed partial class RiderParts
   // chunk hanging in the air beside a walking Hector).
   public void DumpDebris(string tag)
   {
-    foreach (var d in this._debris)
+    foreach (var d in this.DebrisItems)
     {
       var box = WorldAabb(d.Node);
       var low = LowestCorner(box);
-      Dbg.Print($"DEBRISDUMP {tag} {this._riderId} part={d.Part.Id} settled={d.Settled} pos={d.Node.GlobalPosition} aabbMinY={box.Position.Y:F2}"
+      Dbg.Print($"DEBRISDUMP {tag} {this.RiderId} part={d.Part.Id} settled={d.Settled} pos={d.Node.GlobalPosition} aabbMinY={box.Position.Y:F2}"
         + $" lowCornerY={low.Y:F2} groundAtLow={Main.HeightAt(low.X, low.Z):F2} groundAtCenter={Main.HeightAt(box.GetCenter().X, box.GetCenter().Z):F2}");
     }
-    if (this._debris.Count == 0)
+    if (this.DebrisItems.Count == 0)
     {
-      Dbg.Print($"DEBRISDUMP {tag} {this._riderId} (no debris)");
+      Dbg.Print($"DEBRISDUMP {tag} {this.RiderId} (no debris)");
     }
   }
 
@@ -122,7 +122,7 @@ public sealed partial class RiderParts
 
   private void StepDebrisStep(float dt)
   {
-    foreach (var d in this._debris)
+    foreach (var d in this.DebrisItems)
     {
       if (d.Settled)
       {
@@ -159,7 +159,7 @@ public sealed partial class RiderParts
           d.Settled = true;
           d.Vel = Vector3.Zero;
           d.AngSpeed = 0f;
-          Dbg.Print($"BRK DEBRIS {this._riderId} {d.Part.Id} settled pos={d.Node.GlobalPosition} minY={d.RestMinY:F3} groundAtCenter={d.RestGroundY:F3}");
+          Dbg.Print($"BRK DEBRIS {this.RiderId} {d.Part.Id} settled pos={d.Node.GlobalPosition} minY={d.RestMinY:F3} groundAtCenter={d.RestGroundY:F3}");
         }
       }
     }
@@ -174,7 +174,7 @@ public sealed partial class RiderParts
   // solver itself is exact.
   public float FootVisualGap(PartId partId)
   {
-    var part = this._parts[partId];
+    var part = this.Parts[partId];
     string ankle = partId == PartId.LegL ? Bones.AnkleL : Bones.AnkleR;
     float best = float.MaxValue;
     foreach (var rec in part.Meshes)
@@ -186,8 +186,8 @@ public sealed partial class RiderParts
 
       var bind = rec.OrigSkin != null && rec.BindIndex >= 0
                 ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-                : this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var eff = rec.Mi.GlobalTransform * (this._skel.GetBoneGlobalPose(rec.Bone) * bind);
+                : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
+      var eff = rec.Mi.GlobalTransform * (this.Skel.GetBoneGlobalPose(rec.Bone) * bind);
       for (int s = 0; s < rec.Mi.Mesh.GetSurfaceCount(); s++)
       {
         var verts = rec.Mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -212,7 +212,7 @@ public sealed partial class RiderParts
   // high; the split reads that pitch as two numbers.
   public (float Toe, float Heel) FootPitchGaps(PartId partId, Vector3 ankleW, Vector3 fwdW)
   {
-    var part = this._parts[partId];
+    var part = this.Parts[partId];
     string ankle = partId == PartId.LegL ? Bones.AnkleL : Bones.AnkleR;
     float toe = float.MaxValue, heel = float.MaxValue;
     foreach (var rec in part.Meshes)
@@ -224,8 +224,8 @@ public sealed partial class RiderParts
 
       var bind = rec.OrigSkin != null && rec.BindIndex >= 0
                 ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-                : this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var eff = rec.Mi.GlobalTransform * (this._skel.GetBoneGlobalPose(rec.Bone) * bind);
+                : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
+      var eff = rec.Mi.GlobalTransform * (this.Skel.GetBoneGlobalPose(rec.Bone) * bind);
       for (int s = 0; s < rec.Mi.Mesh.GetSurfaceCount(); s++)
       {
         var verts = rec.Mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -258,7 +258,7 @@ public sealed partial class RiderParts
 
   public Debris DebrisOf(PartId partId)
   {
-    foreach (var d in this._debris)
+    foreach (var d in this.DebrisItems)
     {
       if (d.Part.Id == partId)
       {
@@ -292,7 +292,7 @@ public sealed partial class RiderParts
   // Safe to call repeatedly and mid-flight.
   public void RestoreAll()
   {
-    foreach (var d in this._debris)
+    foreach (var d in this.DebrisItems)
     {
       foreach (var rec in d.Part.Meshes)
       {
@@ -306,8 +306,8 @@ public sealed partial class RiderParts
       }
       d.Node.QueueFree();
     }
-    this._debris.Clear();
-    foreach (var part in this._parts.Values)
+    this.DebrisItems.Clear();
+    foreach (var part in this.Parts.Values)
     {
       if (part.Wrecked)
       {

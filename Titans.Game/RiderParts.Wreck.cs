@@ -54,8 +54,8 @@ public sealed partial class RiderParts
       // mesh the wreck throws off its part.
       var bind = rec.OrigSkin != null && rec.BindIndex >= 0
           ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-          : this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var skin = this._skel.GetBoneGlobalPose(rec.Bone) * bind;
+          : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
+      var skin = this.Skel.GetBoneGlobalPose(rec.Bone) * bind;
       var cBefore = (rec.Mi.GlobalTransform * skin) * pivot;
       var after = new Transform3D(rec.Mi.GlobalTransform.Basis * (rec.OrigLocal * d).Basis,
           rec.Mi.GlobalTransform.Origin + rec.Mi.GlobalTransform.Basis * (rec.OrigLocal * d).Origin);
@@ -63,7 +63,7 @@ public sealed partial class RiderParts
       float disp = cBefore.DistanceTo(cAfter);
       if (disp > WreckAuditMaxDisp)
       {
-        Dbg.Print($"BRK WRECKAUDIT {this._riderId} {part.Id} mesh={rec.Mi.Name} disp={disp:F2}u bone={rec.BoneName} origLocalOrigin={rec.OrigLocal.Origin}"
+        Dbg.Print($"BRK WRECKAUDIT {this.RiderId} {part.Id} mesh={rec.Mi.Name} disp={disp:F2}u bone={rec.BoneName} origLocalOrigin={rec.OrigLocal.Origin}"
           + $" aabbC={pivot}");
       }
 
@@ -94,7 +94,7 @@ public sealed partial class RiderParts
   // whole rider is coming apart.
   public void ExplodeAll()
   {
-    foreach (var part in this._parts.Values)
+    foreach (var part in this.Parts.Values)
     {
       if (part.Destroyed && !part.Wrecked)
       {
@@ -117,14 +117,14 @@ public sealed partial class RiderParts
   // the part off. Torso is pool-owned (MaxHp 0) and never breaks here.
   public bool DamagePart(PartId partId, float dmg)
   {
-    var part = this._parts[partId];
+    var part = this.Parts[partId];
     if (part.Destroyed || part.MaxHp <= 0f)
     {
       return false;
     }
 
     part.Hp = Mathf.Max(part.Hp - dmg, 0f);
-    Dbg.Print($"BRK DMG {this._riderId} part={partId} dmg={dmg:F1} partHp={part.Hp:F1}/{part.MaxHp:F0}");
+    Dbg.Print($"BRK DMG {this.RiderId} part={partId} dmg={dmg:F1} partHp={part.Hp:F1}/{part.MaxHp:F0}");
     if (part.Hp > 0f)
     {
       return false;
@@ -140,12 +140,12 @@ public sealed partial class RiderParts
       // through from behind. A wrecked head stays attached,
       // charred and lolling, like the legs.
       this.WreckPart(part);
-      Dbg.Print($"BRK WRECK {this._riderId} part={partId} '{part.Display}' (stays attached, rider limps)");
+      Dbg.Print($"BRK WRECK {this.RiderId} part={partId} '{part.Display}' (stays attached, rider limps)");
     }
     else
     {
       this.BreakPart(part, center);
-      Dbg.Print($"BRK BREAK {this._riderId} part={partId} '{part.Display}' at {center}");
+      Dbg.Print($"BRK BREAK {this.RiderId} part={partId} '{part.Display}' at {center}");
     }
     this.OnBreak?.Invoke(partId, center);
     return true;

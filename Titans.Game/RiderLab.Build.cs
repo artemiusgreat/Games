@@ -340,10 +340,10 @@ public partial class RiderLab : Control
     this._tonnage.AddThemeFontSizeOverride("font_size", StatusFontSize);
     this._tonnage.AddThemeColorOverride("font_color", TextPrimary);
     statusBox.AddChild(this._tonnage);
-    this._speed = new Label();
-    this._speed.AddThemeFontSizeOverride("font_size", StatusFontSize);
-    this._speed.AddThemeColorOverride("font_color", TextPrimary);
-    statusBox.AddChild(this._speed);
+    this.Speed = new Label();
+    this.Speed.AddThemeFontSizeOverride("font_size", StatusFontSize);
+    this.Speed.AddThemeColorOverride("font_color", TextPrimary);
+    statusBox.AddChild(this.Speed);
     // No standing instruction text (owner): the line starts
     // empty - it only speaks as action feedback via SetHint.
     this._hint = new Label();

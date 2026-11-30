@@ -23,17 +23,17 @@ namespace Titans;
 public sealed partial class RiderParts
 {
 
-  public bool Has(PartId id) => this._parts.ContainsKey(id);
-  public bool PartHasVolumes(PartId id) => this._parts.TryGetValue(id, out var p) && p.Volumes.Count > 0;
+  public bool Has(PartId id) => this.Parts.ContainsKey(id);
+  public bool PartHasVolumes(PartId id) => this.Parts.TryGetValue(id, out var p) && p.Volumes.Count > 0;
   // Tolerant lookups: a chassis may simply not HAVE a part (the
   // Hector has no missile pods). Absent reads as destroyed / 0 HP /
   // null rather than throwing - a hard dictionary lookup here
   // crashed every frame for an Hector player and froze the camera
   // mid-duel (owner's report, 2026-10-30).
-  public Part GetPart(PartId id) => this._parts.TryGetValue(id, out var p) ? p : null;
-  public bool Alive(PartId id) => this._parts.TryGetValue(id, out var p) && !p.Destroyed;
-  public float HpOf(PartId id) => this._parts.TryGetValue(id, out var p) ? p.Hp : 0f;
-  public IEnumerable<Part> AllParts => this._parts.Values;
+  public Part GetPart(PartId id) => this.Parts.TryGetValue(id, out var p) ? p : null;
+  public bool Alive(PartId id) => this.Parts.TryGetValue(id, out var p) && !p.Destroyed;
+  public float HpOf(PartId id) => this.Parts.TryGetValue(id, out var p) ? p.Hp : 0f;
+  public IEnumerable<Part> AllParts => this.Parts.Values;
 
   private static float BoxSdf(Vector3 p, Volume v)
   {
@@ -50,10 +50,10 @@ public sealed partial class RiderParts
   {
     PartId best = PartId.Torso;
     float bestSd = float.MaxValue;
-    var skelInv = this._skel.GlobalTransform.AffineInverse();
+    var skelInv = this.Skel.GlobalTransform.AffineInverse();
     var pSk = skelInv * world;
     var poseInv = new Dictionary<int, Transform3D>();
-    foreach (var part in this._parts.Values)
+    foreach (var part in this.Parts.Values)
     {
       if (part.Destroyed)
       {
@@ -64,7 +64,7 @@ public sealed partial class RiderParts
       {
         if (!poseInv.TryGetValue(vol.Bone, out var inv))
         {
-          inv = this._skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
+          inv = this.Skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
           poseInv[vol.Bone] = inv;
         }
         float sd = BoxSdf(inv * pSk, vol);
@@ -84,11 +84,11 @@ public sealed partial class RiderParts
   {
     float bestT = -1f;
     PartId bestPart = PartId.None;
-    var skelInv = this._skel.GlobalTransform.AffineInverse();
+    var skelInv = this.Skel.GlobalTransform.AffineInverse();
     var oSk = skelInv * origin;
     var dSk = skelInv.Basis * dir;
     var poseInv = new Dictionary<int, Transform3D>();
-    foreach (var part in this._parts.Values)
+    foreach (var part in this.Parts.Values)
     {
       if (part.Destroyed || part.Id == PartId.Torso)
       {
@@ -99,7 +99,7 @@ public sealed partial class RiderParts
       {
         if (!poseInv.TryGetValue(vol.Bone, out var inv))
         {
-          inv = this._skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
+          inv = this.Skel.GetBoneGlobalPose(vol.Bone).AffineInverse();
           poseInv[vol.Bone] = inv;
         }
         float t = RayBox(inv * oSk, inv.Basis * dSk, vol);
@@ -161,7 +161,7 @@ public sealed partial class RiderParts
   // attribution would rightly name a different part.
   public Vector3 PartAimPoint(PartId partId)
   {
-    var part = this._parts[partId];
+    var part = this.Parts[partId];
     Volume best = null;
     float bestSize = -1f;
     foreach (var vol in part.Volumes)
@@ -171,17 +171,17 @@ public sealed partial class RiderParts
     }
     if (best == null)
     {
-      return this._walker.RootPos;
+      return this.Walker.RootPos;
     }
     // Volumes on skeleton-less binds (Bone -1, see
     // MakeVolume) cannot be posed; their centre is the
     // walker's root rather than an identity-pose guess.
     if (best.Bone < 0)
     {
-      return this._walker.RootPos;
+      return this.Walker.RootPos;
     }
 
-    return this._skel.GlobalTransform * (this._skel.GetBoneGlobalPose(best.Bone) * best.CenterB);
+    return this.Skel.GlobalTransform * (this.Skel.GetBoneGlobalPose(best.Bone) * best.CenterB);
   }
 
   // The skeleton bone of the part's largest volume - the
@@ -190,7 +190,7 @@ public sealed partial class RiderParts
   // phase 2a). -1 when the part has no posed volume.
   public int AimBone(PartId partId)
   {
-    if (!this._parts.TryGetValue(partId, out var part))
+    if (!this.Parts.TryGetValue(partId, out var part))
     {
       return -1;
     }
@@ -211,7 +211,7 @@ public sealed partial class RiderParts
   // sits exactly on the part's aim point.
   public Vector3 AimCenterB(PartId partId)
   {
-    if (!this._parts.TryGetValue(partId, out var part))
+    if (!this.Parts.TryGetValue(partId, out var part))
     {
       return Vector3.Zero;
     }
@@ -230,14 +230,14 @@ public sealed partial class RiderParts
   // World-space center of a part (mean of its volume centers).
   public Vector3 PartCenterWorld(PartId partId)
   {
-    var part = this._parts[partId];
+    var part = this.Parts[partId];
     if (part.Volumes.Count == 0)
     {
-      return this._walker.RootPos;
+      return this.Walker.RootPos;
     }
 
     var sum = Vector3.Zero;
-    var skelG = this._skel.GlobalTransform;
+    var skelG = this.Skel.GlobalTransform;
     int n = 0;
     foreach (var vol in part.Volumes)
     {
@@ -250,10 +250,10 @@ public sealed partial class RiderParts
         continue;
       }
 
-      sum += skelG * (this._skel.GetBoneGlobalPose(vol.Bone) * vol.CenterB);
+      sum += skelG * (this.Skel.GetBoneGlobalPose(vol.Bone) * vol.CenterB);
       n++;
     }
-    return n > 0 ? sum / n : this._walker.RootPos;
+    return n > 0 ? sum / n : this.Walker.RootPos;
   }
 
   // ---------- damage / break-off / debris ----------

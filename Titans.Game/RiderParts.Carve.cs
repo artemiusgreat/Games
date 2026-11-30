@@ -49,12 +49,12 @@ public sealed partial class RiderParts
     Node3D modelRoot = null;
     for (Node n = orig; n != null; n = n.GetParent())
     {
-      if (n.GetParent() == this._walker) { modelRoot = n as Node3D; break; }
+      if (n.GetParent() == this.Walker) { modelRoot = n as Node3D; break; }
     }
 
     var modelXf = modelRoot != null
             ? modelRoot.GlobalTransform.AffineInverse() * orig.GlobalTransform
-            : this._walker.GlobalTransform.AffineInverse() * orig.GlobalTransform;
+            : this.Walker.GlobalTransform.AffineInverse() * orig.GlobalTransform;
     string baseName = orig.Name;
     var pieces = new Dictionary<string, MeshInstance3D>();
     var triCounts = new Dictionary<string, int>();
@@ -116,7 +116,7 @@ public sealed partial class RiderParts
       parent.AddChild(kv.Value);
       parent.MoveChild(kv.Value, insertAt++);
       byName[kv.Value.Name] = kv.Value;
-      Dbg.Print($"{this._riderId} SPLIT {kv.Value.Name} tris={triCounts[kv.Key]}");
+      Dbg.Print($"{this.RiderId} SPLIT {kv.Value.Name} tris={triCounts[kv.Key]}");
     }
     byName.Remove(baseName);
     parent.RemoveChild(orig);

@@ -42,7 +42,7 @@ public partial class RiderLab : Control
   private Control _pageWeapons, _pageEquipment;
   private Button _jetsTileBtn;
   private Label _jetsLine;
-  private Label _speed;
+  private Label Speed;
   private readonly System.Collections.Generic.Dictionary<PartId, SlotPanel> _slots = new();
   private WeaponId? _selectedWeapon; // click-to-assign path
                                      // Live slot anchors (owner): viewport position of each

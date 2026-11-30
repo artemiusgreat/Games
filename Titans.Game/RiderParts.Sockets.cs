@@ -61,11 +61,11 @@ public sealed partial class RiderParts
   private const float SlopeConformMinNormalY = 0.94f; // normals above this (~20 deg or gentler) keep the corner rest
   private const float ConformAxisEpsilon = 1e-8f;  // conform rotation-axis degeneracy guard
   private const float ConformDropEpsilon = 0.001f; // re-seat drops at or below this are skipped
-  private static StandardMaterial3D _socketMat;
+  private static StandardMaterial3D SocketMat;
 
   private static StandardMaterial3D SocketMaterial()
   {
-    _socketMat ??= new StandardMaterial3D
+    SocketMat ??= new StandardMaterial3D
     {
       AlbedoColor = SocketPlateColor,
       Roughness = SocketPlateRoughness,
@@ -74,7 +74,7 @@ public sealed partial class RiderParts
       // side of the wound - never let it cull away.
       CullMode = BaseMaterial3D.CullModeEnum.Disabled
     };
-    return _socketMat;
+    return SocketMat;
   }
 
   // Cap the wound a carved pod leaves in the core piece. The cut
@@ -91,7 +91,7 @@ public sealed partial class RiderParts
   private void AddSocketPlug(ArrayMesh coreMesh, Godot.Collections.Array coreArr, int[] coreIdx, Godot.Collections.Array podArr, int[] podIdx)
   {
     var pv = podArr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-    if (pv.Length == 0) { Dbg.Print($"{this._riderId} SOCKET skip: empty pod slice"); return; }
+    if (pv.Length == 0) { Dbg.Print($"{this.RiderId} SOCKET skip: empty pod slice"); return; }
     var (podC, podR) = PodCentroidAndRadius(pv);
 
     // Rim = the boundary loop of each slice that belongs to
@@ -114,13 +114,13 @@ public sealed partial class RiderParts
     var podLoops = LoopsOf(podArr, podIdx, podR);
     SelectMatingRim(coreLoops, podLoops, coreArr, podArr, podC, rim);
 
-    if (rim.Count < 3) { Dbg.Print($"{this._riderId} SOCKET skip: rim {rim.Count} verts"); return; }
+    if (rim.Count < 3) { Dbg.Print($"{this.RiderId} SOCKET skip: rim {rim.Count} verts"); return; }
 
     // The two rims pass through nearly the same points; drop
     // near-duplicates or the fan fills with sliver triangles.
     // Threshold relative to the pod's own radius (scale-free).
     rim = DedupRim(rim, podR);
-    if (rim.Count < MinSocketRimPoints) { Dbg.Print($"{this._riderId} SOCKET skip: rim {rim.Count} after dedupe"); return; }
+    if (rim.Count < MinSocketRimPoints) { Dbg.Print($"{this.RiderId} SOCKET skip: rim {rim.Count} after dedupe"); return; }
 
     this.BuildSocketFan(coreMesh, rim, podC);
   }
@@ -315,7 +315,7 @@ public sealed partial class RiderParts
 
     cen /= rim.Count;
     var axis = podC - cen;
-    if (axis.Length() < SocketAxisEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate axis"); return; }
+    if (axis.Length() < SocketAxisEpsilon) { Dbg.Print($"{this.RiderId} SOCKET skip: degenerate axis"); return; }
     axis = axis.Normalized();
     var u = (Mathf.Abs(axis.Y) < SocketUpDotMax ? Vector3.Up : Vector3.Right).Cross(axis).Normalized();
     var w = axis.Cross(u);
@@ -342,7 +342,7 @@ public sealed partial class RiderParts
       area += (verts[i] - cen).Cross(verts[(i + 1) % n] - cen);
     }
 
-    if (area.Length() < SocketFanEpsilon) { Dbg.Print($"{this._riderId} SOCKET skip: degenerate fan"); return; }
+    if (area.Length() < SocketFanEpsilon) { Dbg.Print($"{this.RiderId} SOCKET skip: degenerate fan"); return; }
     var nrm = area.Normalized();
     bool flip = nrm.Dot(axis) < 0f;
     if (flip)
@@ -363,7 +363,7 @@ public sealed partial class RiderParts
       idxL.Add(n);
       if (flip) { idxL.Add(j); idxL.Add(i); } else { idxL.Add(i); idxL.Add(j); }
     }
-    if (idxL.Count < MinFanIndices) { Dbg.Print($"{this._riderId} SOCKET skip: all fan tris degenerate"); return; }
+    if (idxL.Count < MinFanIndices) { Dbg.Print($"{this.RiderId} SOCKET skip: all fan tris degenerate"); return; }
     var idx = idxL.ToArray();
     var nrms = new Vector3[n + 1];
     for (int i = 0; i <= n; i++)
@@ -414,7 +414,7 @@ public sealed partial class RiderParts
     int si = coreMesh.GetSurfaceCount();
     coreMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
     coreMesh.SurfaceSetMaterial(si, socketMat);
-    Dbg.Print($"{this._riderId} SOCKET plug verts={n}");
+    Dbg.Print($"{this.RiderId} SOCKET plug verts={n}");
   }
 
 

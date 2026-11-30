@@ -129,41 +129,38 @@ public partial class RiderWalker : Node3D
                                                      // 360°, including fully backward. The setter below no longer
                                                      // clamps; angles wrap naturally through WrapAngle upstream.
 
-  private Config _cfg;
-  private Node3D _inner;
-  private Skeleton3D _skel;
-  private bool _ready;
-  private float _scaleF = 1f;
-  private Transform3D _chain;
-  private Transform3D _holderXf;
-  private Transform3D _skelGlobal;
+  private Config Cfg;
+  private Node3D Inner;
+  private Skeleton3D Skel;
+  private bool Built;
+  private float ScaleF = 1f;
+  private Transform3D Chain;
+  private Transform3D HolderXf;
+  private Transform3D SkelGlobal;
 
-  private readonly Leg _legL = new Leg { Name = "L" };
-  private readonly Leg _legR = new Leg { Name = "R" };
+  private readonly Leg LegL = new Leg { Name = "L" };
+  private readonly Leg LegR = new Leg { Name = "R" };
 
-  private int _torsoBone = -1;
-  private Basis _torsoM0;
-  private Vector3 _torsoRestOrigin;
-  private Vector3 _torsoFwdBoneLocal = Vector3.Forward;
+  private int TorsoBone = -1;
+  private Basis TorsoM0;
+  private Vector3 TorsoRestOrigin;
+  private Vector3 TorsoFwdBoneLocal = Vector3.Forward;
 
   // drive state
-  private Vector3 _rootPos;
-  private Basis _rootBasis = Basis.Identity;
-  private Vector3 _upEased = Vector3.Up;
-  private float _legsYaw;
-  private float _prevYaw;
-  private float _yawRate;
-  private float _speed;
-  private float _brakeV; // the current braking episode's captured rate (owner: no inertia)
-  private float _jumpH, _jumpVel;
-  private float _groundY; // gait-followed root height; the jump arc rides on top unsmoothed
+  private Basis RootBasis = Basis.Identity;
+  private Vector3 UpEased = Vector3.Up;
+  private float PrevYaw;
+  private float YawRate;
+  private float BrakeV; // the current braking episode's captured rate (owner: no inertia)
+  private float JumpH, JumpVel;
+  private float GroundY; // gait-followed root height; the jump arc rides on top unsmoothed
   public bool JumpJets { get; set; } // thrusters fitted AND chassis capable (set by the duel from spec+loadout)
   // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning (~5s), even mid-air (owner round 22)
   public float JumpCharge { get; set; }
-  public float JumpHeight => this._jumpH;
-  public bool Airborne => this._jumpH > AirborneHeightEpsilon;
+  public float JumpHeight => this.JumpH;
+  public bool Airborne => this.JumpH > AirborneHeightEpsilon;
 
-  private bool _thrustHeld;
+  private bool ThrustHeld;
   public bool Thrusting { get; private set; }
 
   // Thrusters (owner, replacing the ballistic jump): HOLD the
@@ -174,13 +171,11 @@ public partial class RiderWalker : Node3D
   // (24 u/s^2, terminal -18) brings the rider down. A partial
   // charge flies proportionally lower. The charge auto-refills
   // on the ground in ~5s.
-  public void SetThrust(bool on) => this._thrustHeld = on;
-  private float _targetSpeed;
-  private float _bob;
-  private Vector3 _sway = Vector3.Zero;
-  private double _acc;
-  private int _steps;
-  private float _maxSlide;
+  public void SetThrust(bool on) => this.ThrustHeld = on;
+  private float TargetSpeed;
+  private float Bob;
+  private Vector3 Sway = Vector3.Zero;
+  private double Acc;
   // Blocked coherence (owner, 2026-11-11): signed travel
   // along the drive heading, summed over a 0.25s window,
   // vs the travel the drive asked for in that window. The
@@ -199,19 +194,19 @@ public partial class RiderWalker : Node3D
   // blocked - I want to see how it acts naturally at
   // colliders'): nothing in the gait reads this any more;
   // the harness uses it to time its phase-12 verdict.
-  private Vector2 _cohPrev; private bool _cohInit;
-  private float _cohWinNet; private float _cohWinWant; private float _cohWinT;
-  private float _cohRatio = 1f; private float _cohBlockT;
-  public bool Blocked => this._cohBlockT > CohesionBlockedSeconds;
-  private bool _freezeLegs; // thruster flight: legs held (owner, 2026-11-11 round 4)
-  private int _plantedFrames;
-  private float _hipRiseW;
-  private float _hipAboveHolderW;
-  private float _strideBudgetW; // max half-stride (world units) the leg geometry can plant without over-extending
+  private Vector2 CohPrev; private bool CohInit;
+  private float CohWinNet; private float CohWinWant; private float CohWinT;
+  private float CohRatio = 1f; private float CohBlockT;
+  public bool Blocked => this.CohBlockT > CohesionBlockedSeconds;
+  private bool FreezeLegs; // thruster flight: legs held (owner, 2026-11-11 round 4)
+  private int PlantedFrames;
+  private float HipRiseW;
+  private float HipAboveHolderW;
+  private float StrideBudgetW; // max half-stride (world units) the leg geometry can plant without over-extending
 
   public bool StepMidCrossed { get; private set; }
-  public string Label => this._cfg.Label;
-  public Skeleton3D Skeleton => this._skel;
+  public string Label => this.Cfg.Label;
+  public Skeleton3D Skeleton => this.Skel;
 
   // The step-3 scene shell this walker was built under
   // (set by the construction seam in BuildRider). Null for
@@ -233,18 +228,18 @@ public partial class RiderWalker : Node3D
       this.QueueFree();
     }
   }
-  public Node3D ModelRoot => this._inner;
+  public Node3D ModelRoot => this.Inner;
 
   // Re-run material collection (e.g. after the part system replaced a
   // mesh instance inside the model): clears the registry and duplicates
   // fresh per-instance materials for every mesh currently in the model.
   public void RefreshMaterials()
   {
-    this._mats.Clear();
-    this.CollectMats(this._inner);
+    this.Mats.Clear();
+    this.CollectMats(this.Inner);
   }
-  public bool IsReady => this._ready;
-  public float Speed => this._speed;
+  public bool IsReady => this.Built;
+  public float Speed { get; private set; }
 
   // The walker's current sole level: the higher planted sole, or
   // - airborne - the soles hanging ~10.5u under the root. Roof
@@ -256,26 +251,26 @@ public partial class RiderWalker : Node3D
     {
       float s = float.MinValue;
       bool anyPlanted = false;
-      if (this._legL.Planted)
+      if (this.LegL.Planted)
       {
-        s = Mathf.Max(s, this._legL.SoleTarget.Y);
+        s = Mathf.Max(s, this.LegL.SoleTarget.Y);
         anyPlanted = true;
       }
 
-      if (this._legR.Planted)
+      if (this.LegR.Planted)
       {
-        s = Mathf.Max(s, this._legR.SoleTarget.Y);
+        s = Mathf.Max(s, this.LegR.SoleTarget.Y);
         anyPlanted = true;
       }
 
       if (!anyPlanted)
       {
-        s = this._rootPos.Y - AirborneSoleDrop;
+        s = this.RootPos.Y - AirborneSoleDrop;
       }
 
-      if (this._jumpH > SoleDropEngageHeight)
+      if (this.JumpH > SoleDropEngageHeight)
       {
-        s = Mathf.Max(s, this._rootPos.Y - AirborneSoleDrop);
+        s = Mathf.Max(s, this.RootPos.Y - AirborneSoleDrop);
       }
 
       return s;
@@ -286,24 +281,24 @@ public partial class RiderWalker : Node3D
   // decks are gone with the buildings - nothing else is
   // walkable).
   private static float GroundHere(float x, float z) => Main.HeightAt(x, z);
-  public float LegsYaw => this._legsYaw;
-  public float CollisionRadius => this._cfg.CollisionRadius;
-  public float Height => this._cfg.TargetHeight;
-  public Vector3 RootPos => this._rootPos;
-  public int Steps => this._steps;
+  public float LegsYaw { get; private set; }
+  public float CollisionRadius => this.Cfg.CollisionRadius;
+  public float Height => this.Cfg.TargetHeight;
+  public Vector3 RootPos { get; private set; }
+  public int Steps { get; private set; }
   // Last foot plant (world position + foot basis), for the
   // snow footprints (Titans.Snow).
   public Vector3 LastPlantPos { get; set; }
   public Basis LastPlantBasis { get; set; }
-  public float MaxSlide => this._maxSlide;
+  public float MaxSlide { get; private set; }
 
-  private float _torsoPitch;
+  private float TorsoPitchValue;
   // Unclamped (owner, 2026-10-29): full 360° torso rotation.
   public float TorsoTwist { get; set; }
   public float TorsoPitch
   {
-    get => this._torsoPitch;
-    set => this._torsoPitch = Mathf.Clamp(value, TorsoPitchMin, TorsoPitchMax);
+    get => this.TorsoPitchValue;
+    set => this.TorsoPitchValue = Mathf.Clamp(value, TorsoPitchMin, TorsoPitchMax);
   }
   // The AIM pitch (owner, round 13): the mouse target is NOT bound
   // by the torso's clamp - the reticle must reach the
@@ -312,7 +307,7 @@ public partial class RiderWalker : Node3D
   // wider range (Titans owns the live value; NaN there means
   // "follow TorsoPitch", which is what every harness phase sets).
   public float AimPitchWide { get; set; }
-  public float TorsoYawWorld => this._legsYaw + this.TorsoTwist;
+  public float TorsoYawWorld => this.LegsYaw + this.TorsoTwist;
 
   // Combat state set by the owner: a halted walker keeps its last solved
   // pose (feet stay planted) and only the torso droop still animates.
@@ -338,33 +333,33 @@ public partial class RiderWalker : Node3D
 
   // Fallen state (owner's rule, third iteration): a rider falls ONLY
   // when it loses a leg, and it never gets back up. The fall tips the
-  // root toward _fallDirW by up to ~76 degrees over 0.5s and drops the
+  // root toward FallDirW by up to ~76 degrees over 0.5s and drops the
   // hips to rest height - then it stays there until reset. While down
   // the drive is suppressed and no new steps begin, but the torso can
   // still twist and the weapons still fire (a prone turret).
-  private float _fallT = -1f;
-  private float _fallAmt;
-  private Vector3 _fallDirW = Vector3.Forward;
-  public bool IsKnockedDown => this._fallT >= 0f;
-  public float FallAmount => this._fallAmt;
+  private float FallT = -1f;
+  private float FallAmt;
+  private Vector3 FallDirW = Vector3.Forward;
+  public bool IsKnockedDown => this.FallT >= 0f;
+  public float FallAmount => this.FallAmt;
 
   public bool TryKnockDown(Vector3 awayDirW)
   {
-    if (this._fallT >= 0f || this.Halted)
+    if (this.FallT >= 0f || this.Halted)
     {
       return false;
     }
 
     var d = new Vector3(awayDirW.X, 0f, awayDirW.Z);
-    this._fallDirW = d.LengthSquared() > MinDirLengthSq ? d.Normalized() : Vector3.Forward;
-    this._fallT = 0f;
-    this._fallAmt = 0f;
+    this.FallDirW = d.LengthSquared() > MinDirLengthSq ? d.Normalized() : Vector3.Forward;
+    this.FallT = 0f;
+    this.FallAmt = 0f;
     return true;
   }
 
   public void SetLegDisabled(bool left, bool disabled)
   {
-    var leg = left ? this._legL : this._legR;
+    var leg = left ? this.LegL : this.LegR;
     leg.Disabled = disabled;
     if (disabled)
     {
@@ -372,10 +367,10 @@ public partial class RiderWalker : Node3D
     }
   }
 
-  public bool LegDisabled(bool left) => (left ? this._legL : this._legR).Disabled;
-  public Vector3 SoleWorld(bool left) => (left ? this._legL : this._legR).SolvedSoleWorld;
-  public bool LegPlanted(bool left) => (left ? this._legL : this._legR).Planted;
-  public Vector3 SolePos(bool left) => (left ? this._legL : this._legR).SoleTarget;
+  public bool LegDisabled(bool left) => (left ? this.LegL : this.LegR).Disabled;
+  public Vector3 SoleWorld(bool left) => (left ? this.LegL : this.LegR).SolvedSoleWorld;
+  public bool LegPlanted(bool left) => (left ? this.LegL : this.LegR).Planted;
+  public Vector3 SolePos(bool left) => (left ? this.LegL : this.LegR).SoleTarget;
 
   // Foot-target clamp (owner, 2026-11-11: leg-collider
   // option 1 - 'clamp the foot targets'): the OWNER may
@@ -386,28 +381,28 @@ public partial class RiderWalker : Node3D
   // stride simply shortens on the blocked side; no gait
   // mode changes - the same generic trigger fires.
   public System.Func<Vector3, Vector3> FootClamp { get; set; }
-  public Vector3 VelocityVec => HeadingVec(this._legsYaw) * this._speed;
+  public Vector3 VelocityVec => HeadingVec(this.LegsYaw) * this.Speed;
 
   // World position of a skeleton bone (muzzle hardpoints, aim points).
   public Vector3 BoneWorldPos(string name)
   {
-    if (this._skel == null)
+    if (this.Skel == null)
     {
       return this.GlobalPosition;
     }
 
-    int idx = this._skel.FindBone(name);
+    int idx = this.Skel.FindBone(name);
     if (idx < 0)
     {
       return this.GlobalPosition;
     }
 
-    return this._skel.GlobalTransform * this._skel.GetBoneGlobalPose(idx).Origin;
+    return this.Skel.GlobalTransform * this.Skel.GetBoneGlobalPose(idx).Origin;
   }
 
   // Does this rig carry the named bone? The harness bone
   // census guards the shared-armature contract (see Bones).
-  public bool HasBone(string name) => this._skel != null && this._skel.FindBone(name) >= 0;
+  public bool HasBone(string name) => this.Skel != null && this.Skel.FindBone(name) >= 0;
 
   public static Vector3 HeadingVec(float yaw) => new Vector3(-Mathf.Sin(yaw), 0f, -Mathf.Cos(yaw));
   public static float YawOf(Vector3 dir) => Mathf.Atan2(-dir.X, -dir.Z);
@@ -429,24 +424,24 @@ public partial class RiderWalker : Node3D
   // Call once after the walker is inside the tree.
   public void Init(Config cfg, Vector3 spawnPos, float legsYaw)
   {
-    this._cfg = cfg;
+    this.Cfg = cfg;
     var packed = GD.Load<PackedScene>(cfg.ModelPath);
     if (packed == null) { Dbg.Err($"{cfg.Label} FAIL: {cfg.ModelPath} did not load"); return; }
-    this._inner = packed.Instantiate<Node3D>();
-    this.AddChild(this._inner);
+    this.Inner = packed.Instantiate<Node3D>();
+    this.AddChild(this.Inner);
 
-    this._skel = FindSkeleton(this._inner);
-    var armBones = ArmChainBones(this._skel);
-    var raw = MeasureWorldAabb(this._inner);
+    this.Skel = FindSkeleton(this.Inner);
+    var armBones = ArmChainBones(this.Skel);
+    var raw = MeasureWorldAabb(this.Inner);
     float s = cfg.TargetHeight / raw.Size.Y;
-    this._scaleF = s;
+    this.ScaleF = s;
     this.Scale = Vector3.One * s;
-    var a = MeasureWorldAabb(this._inner);
+    var a = MeasureWorldAabb(this.Inner);
     // Depth anchoring uses the CORE aabb (geometry bound outside
     // the arm chains): the arms are appendages whose rest swing -
     // e.g. a baked elbow raise - must not drag the body off its
     // root. Width, height and ground still use the full aabb.
-    var core = MeasureWorldAabb(this._inner, armBones);
+    var core = MeasureWorldAabb(this.Inner, armBones);
     bool haveCore = core.Size.Y > 0f;
     float corePosZ = haveCore ? core.Position.Z : a.Position.Z;
     float coreSizeZ = haveCore ? core.Size.Z : a.Size.Z;
@@ -454,35 +449,35 @@ public partial class RiderWalker : Node3D
         -a.Size.X / 2f - a.Position.X,
         -a.Position.Y,
         -coreSizeZ / 2f - corePosZ);
-    this._inner.Position += shift / s;
-    var chk = MeasureWorldAabb(this._inner);
+    this.Inner.Position += shift / s;
+    var chk = MeasureWorldAabb(this.Inner);
     Dbg.Print($"{cfg.Label} normalized AABB pos={chk.Position} size={chk.Size} coreDepth={coreSizeZ:F3} scale={s:F4}");
 
     // Blender FBX faces +Z after import; rotate so it faces -Z at yaw 0.
     this.Rotation = new Vector3(0f, Mathf.Pi, 0f);
     this.Position = spawnPos;
 
-    if (this._skel == null) { Dbg.Err($"{cfg.Label} FAIL: no Skeleton3D"); return; }
+    if (this.Skel == null) { Dbg.Err($"{cfg.Label} FAIL: no Skeleton3D"); return; }
     this.CollectMaterials();
-    var names = new string[this._skel.GetBoneCount()];
+    var names = new string[this.Skel.GetBoneCount()];
     for (int i = 0; i < names.Length; i++)
     {
-      names[i] = this._skel.GetBoneName(i);
+      names[i] = this.Skel.GetBoneName(i);
     }
 
     Dbg.Print($"{cfg.Label} skeleton bones={names.Length}: {string.Join(",", names)}");
 
-    this._torsoBone = this._skel.FindBone(Bones.Torso);
+    this.TorsoBone = this.Skel.FindBone(Bones.Torso);
     this.InitLegs();
-    if (this._legL.Hip < 0 || this._legR.Hip < 0) { Dbg.Err($"{cfg.Label} FAIL: leg bones not found"); return; }
+    if (this.LegL.Hip < 0 || this.LegR.Hip < 0) { Dbg.Err($"{cfg.Label} FAIL: leg bones not found"); return; }
 
-    this._legsYaw = legsYaw;
-    this._prevYaw = legsYaw;
-    this._rootPos = spawnPos;
-    this._rootBasis = Basis.Identity.Rotated(Vector3.Up, legsYaw + Mathf.Pi);
-    this._holderXf = this.GlobalTransform;
-    this._skelGlobal = this._holderXf * this._chain;
-    this._ready = true;
+    this.LegsYaw = legsYaw;
+    this.PrevYaw = legsYaw;
+    this.RootPos = spawnPos;
+    this.RootBasis = Basis.Identity.Rotated(Vector3.Up, legsYaw + Mathf.Pi);
+    this.HolderXf = this.GlobalTransform;
+    this.SkelGlobal = this.HolderXf * this.Chain;
+    this.Built = true;
     Dbg.Print($"{cfg.Label} walker ready at {spawnPos} yaw={legsYaw:F2}");
   }
 

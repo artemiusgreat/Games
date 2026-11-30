@@ -89,19 +89,18 @@ public sealed partial class RiderParts
   // render double-sided so a seam shows the part's dark
   // interior instead of the sky.
   internal bool DoubleSidedMaterials;
-  private readonly RiderWalker _walker;
-  private readonly Skeleton3D _skel;
-  private readonly RiderId _riderId;
-  private readonly Dictionary<PartId, Part> _parts = new();
+  private readonly RiderWalker Walker;
+  private readonly Skeleton3D Skel;
+  private readonly Dictionary<PartId, Part> Parts = new();
 
-  public RiderId RiderId => this._riderId;
+  public RiderId RiderId { get; }
   public System.Action<PartId, Vector3> OnBreak { get; set; } // (partId, worldCenter)
 
   public RiderParts(RiderWalker walker, RiderId riderId)
   {
-    this._walker = walker;
-    this._riderId = riderId;
-    this._skel = walker.Skeleton;
+    this.Walker = walker;
+    this.RiderId = riderId;
+    this.Skel = walker.Skeleton;
 
     var byName = new Dictionary<string, MeshInstance3D>();
     CollectMeshes(walker.ModelRoot, byName);
@@ -131,9 +130,9 @@ public sealed partial class RiderParts
       this.AddPart(PartId.Torso, "TORSO", 0f, byName, all);
     }
     this.AttachLeftoverMeshes(byName);
-    foreach (var part in this._parts.Values)
+    foreach (var part in this.Parts.Values)
     {
-      var line = new System.Text.StringBuilder($"{this._riderId} PART {part.Id}"
+      var line = new System.Text.StringBuilder($"{this.RiderId} PART {part.Id}"
         + $" hp={(part.MaxHp > 0 ? part.MaxHp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : "pool")} meshes=[");
       foreach (var rec in part.Meshes)
       {
@@ -142,8 +141,8 @@ public sealed partial class RiderParts
       }
       Dbg.Print(line.ToString() + "]");
     }
-    var centers = new System.Text.StringBuilder($"{this._riderId} PARTCENTERS root={this._walker.RootPos}");
-    foreach (var part in this._parts.Values)
+    var centers = new System.Text.StringBuilder($"{this.RiderId} PARTCENTERS root={this.Walker.RootPos}");
+    foreach (var part in this.Parts.Values)
     {
       centers.Append(System.Globalization.CultureInfo.InvariantCulture, $" {part.Id}={this.PartCenterWorld(part.Id)}");
     }
@@ -153,7 +152,7 @@ public sealed partial class RiderParts
     if (this.DoubleSidedMaterials)
     {
       var dupCache = new Dictionary<Material, Material>();
-      foreach (var part in this._parts.Values)
+      foreach (var part in this.Parts.Values)
       {
         foreach (var rec in part.Meshes)
         {
@@ -182,7 +181,7 @@ public sealed partial class RiderParts
         }
       }
     }
-    this._walker.Host?.BuildMounts(this, RiderSpecs.ById(this._riderId));
+    this.Walker.Host?.BuildMounts(this, RiderSpecs.ById(this.RiderId));
   }
   // Safety net: EVERY mesh must belong to a part. A mesh
   // no layout claimed never detaches - it stays skinned to
@@ -194,7 +193,7 @@ public sealed partial class RiderParts
   {
     var claimed = new System.Collections.Generic.HashSet<MeshInstance3D>();
     var partCenters = new System.Collections.Generic.Dictionary<PartId, Vector3>();
-    foreach (var part in this._parts.Values)
+    foreach (var part in this.Parts.Values)
     {
       var acc = Vector3.Zero; int n = 0;
       foreach (var rec in part.Meshes)
@@ -247,14 +246,14 @@ public sealed partial class RiderParts
 
       if (want != null)
       {
-        this._parts.TryGetValue(want.Value, out best);
+        this.Parts.TryGetValue(want.Value, out best);
       }
 
       if (best == null)
       {
         var c = kv.Value.GetAabb().GetCenter();
         float bd = float.MaxValue;
-        foreach (var part in this._parts.Values)
+        foreach (var part in this.Parts.Values)
         {
           if (!partCenters.TryGetValue(part.Id, out var pc))
           {
@@ -267,7 +266,7 @@ public sealed partial class RiderParts
       }
       if (best != null)
       {
-        Dbg.Err($"PARTS {this._riderId}: mesh '{kv.Key}' claimed by no layout - attached to {best.Id} by the safety net");
+        Dbg.Err($"PARTS {this.RiderId}: mesh '{kv.Key}' claimed by no layout - attached to {best.Id} by the safety net");
         this.AttachMesh(best, kv.Value);
       }
     }
@@ -329,12 +328,12 @@ public sealed partial class RiderParts
     {
       if (!byName.TryGetValue(name, out var mi))
       {
-        Dbg.Err($"{this._riderId} PARTS: mesh '{name}' not found for part {id}");
+        Dbg.Err($"{this.RiderId} PARTS: mesh '{name}' not found for part {id}");
         continue;
       }
       this.AttachMesh(part, mi);
     }
-    this._parts[id] = part;
+    this.Parts[id] = part;
   }
 
   private void AttachMesh(Part part, MeshInstance3D mi)
@@ -394,7 +393,7 @@ public sealed partial class RiderParts
       PartId hit = PartId.None;
       while (cand.Length > 0)
       {
-        if (PartNameMap.TryGetValue(cand, out var pid) && this._parts.ContainsKey(pid)) { hit = pid; break; }
+        if (PartNameMap.TryGetValue(cand, out var pid) && this.Parts.ContainsKey(pid)) { hit = pid; break; }
         int cut = cand.LastIndexOf('_');
         if (cut <= 0)
         {
@@ -405,7 +404,7 @@ public sealed partial class RiderParts
       }
       if (hit != PartId.None)
       {
-        this.AttachMesh(this._parts[hit], kv.Value);
+        this.AttachMesh(this.Parts[hit], kv.Value);
       }
     }
   }
@@ -454,7 +453,7 @@ public sealed partial class RiderParts
 
     bindIndex = best;
     boneName = mi.Skin.GetBindName(best);
-    return this._skel.FindBone(boneName);
+    return this.Skel.FindBone(boneName);
   }
 
   private Volume MakeVolume(MeshRec rec)
@@ -468,7 +467,7 @@ public sealed partial class RiderParts
     // which logged an engine error per mesh and left the
     // volume in identity space.
     var inv = Transform3D.Identity;
-    if (rec.Bone >= 0) { inv = this._skel.GetBoneGlobalRest(rec.Bone).AffineInverse(); }
+    if (rec.Bone >= 0) { inv = this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse(); }
     else if (rec.BindIndex >= 0 && rec.OrigSkin != null) { inv = rec.OrigSkin.GetBindPose(rec.BindIndex); }
     Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
     Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);

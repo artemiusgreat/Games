@@ -25,28 +25,28 @@ public partial class RiderWalker : Node3D
   private void InitLegs()
   {
     var holderG = this.GlobalTransform;
-    var skelG = this._skel.GlobalTransform;
-    this._chain = holderG.AffineInverse() * skelG;
-    var worldAabb = MeasureWorldAabb(this._inner);
+    var skelG = this.Skel.GlobalTransform;
+    this.Chain = holderG.AffineInverse() * skelG;
+    var worldAabb = MeasureWorldAabb(this.Inner);
     float groundY = worldAabb.Position.Y;
 
-    if (this._torsoBone >= 0)
+    if (this.TorsoBone >= 0)
     {
-      var rt = this._skel.GetBoneGlobalRest(this._torsoBone);
-      this._torsoRestOrigin = rt.Origin;
-      this._torsoM0 = skelG.Basis.Orthonormalized() * rt.Basis;
+      var rt = this.Skel.GetBoneGlobalRest(this.TorsoBone);
+      this.TorsoRestOrigin = rt.Origin;
+      this.TorsoM0 = skelG.Basis.Orthonormalized() * rt.Basis;
       // Facing reference: at rest (legsYaw = 0) the model faces world
       // -Z. Store that direction in torso-bone space so the rendered
       // torso yaw can be measured later regardless of bone frames.
       var w0 = skelG.Basis.Orthonormalized()
-          * this._skel.GetBoneGlobalPose(this._torsoBone).Basis.Orthonormalized();
-      this._torsoFwdBoneLocal = w0.Transposed() * new Vector3(0f, 0f, -1f);
+          * this.Skel.GetBoneGlobalPose(this.TorsoBone).Basis.Orthonormalized();
+      this.TorsoFwdBoneLocal = w0.Transposed() * new Vector3(0f, 0f, -1f);
     }
 
-    this.SetupLeg(this._legL, Bones.HipL, Bones.KneeL, Bones.AnkleL, skelG, holderG, groundY);
-    this.SetupLeg(this._legR, Bones.HipR, Bones.KneeR, Bones.AnkleR, skelG, holderG, groundY);
+    this.SetupLeg(this.LegL, Bones.HipL, Bones.KneeL, Bones.AnkleL, skelG, holderG, groundY);
+    this.SetupLeg(this.LegR, Bones.HipR, Bones.KneeR, Bones.AnkleR, skelG, holderG, groundY);
 
-    if (this._cfg.FlipKneePole)
+    if (this.Cfg.FlipKneePole)
     {
       // Plantigrade flip (owner round 22, sharpened same
       // day): the pole becomes the PURE sagittal axis on the
@@ -58,17 +58,17 @@ public partial class RiderWalker : Node3D
       // lateral part - knees splayed - and an axis
       // reflection mirrored it inward; both read as offsets
       // from the front, which the owner ruled out.)
-      var lateral = (this._legR.Hrest - this._legL.Hrest).Normalized();
-      foreach (var leg in new[] { this._legL, this._legR })
+      var lateral = (this.LegR.Hrest - this.LegL.Hrest).Normalized();
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
         var up = (leg.Hrest - leg.Arest).Normalized();
         var sag = up.Cross(lateral).Normalized(); // in the pole's plane, ⊥ leg axis and ⊥ lateral
         leg.PoleSk = sag * -Mathf.Sign(leg.PoleSk.Dot(sag));
-        Dbg.Print($"{this._cfg.Label} leg {leg.Name}: flipped pole={leg.PoleSk}");
+        Dbg.Print($"{this.Cfg.Label} leg {leg.Name}: flipped pole={leg.PoleSk}");
       }
     }
 
-    if (this._cfg.SagittalKneePole)
+    if (this.Cfg.SagittalKneePole)
     {
       // Sagittal-only tracking (owner, Apollo 2026-11-17):
       // the leg bends purely in the forward/back plane -
@@ -79,19 +79,19 @@ public partial class RiderWalker : Node3D
       // an inward lateral part (~22% of its length) that
       // pulled both knees toward the centreline on every
       // stride.
-      var lateral = (this._legR.Hrest - this._legL.Hrest).Normalized();
-      foreach (var leg in new[] { this._legL, this._legR })
+      var lateral = (this.LegR.Hrest - this.LegL.Hrest).Normalized();
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
         var up = (leg.Hrest - leg.Arest).Normalized();
         var sag = up.Cross(lateral).Normalized();
         leg.PoleSk = sag * Mathf.Sign(leg.PoleSk.Dot(sag));
-        Dbg.Print($"{this._cfg.Label} leg {leg.Name}: sagittal pole={leg.PoleSk}");
+        Dbg.Print($"{this.Cfg.Label} leg {leg.Name}: sagittal pole={leg.PoleSk}");
       }
     }
 
-    float reachW = 0.5f * ((this._legL.L1 + this._legL.L2) + (this._legR.L1 + this._legR.L2)) * skelG.Basis.X.Length();
+    float reachW = 0.5f * ((this.LegL.L1 + this.LegL.L2) + (this.LegR.L1 + this.LegR.L2)) * skelG.Basis.X.Length();
     float horizHipAnkle = 0f;
-    foreach (var leg in new[] { this._legL, this._legR })
+    foreach (var leg in new[] { this.LegL, this.LegR })
     {
       var hipW = skelG * leg.Hrest;
       var ankW = skelG * leg.Arest;
@@ -99,10 +99,10 @@ public partial class RiderWalker : Node3D
     }
     horizHipAnkle /= 2f;
     float dStand = StandReachFactor * reachW;
-    this._hipRiseW = Mathf.Sqrt(Mathf.Max(dStand * dStand - horizHipAnkle * horizHipAnkle, MinHipRiseSq));
-    var hipWL = skelG * this._legL.Hrest;
-    var hipWR = skelG * this._legR.Hrest;
-    this._hipAboveHolderW = 0.5f * ((hipWL.Y - this.Position.Y) + (hipWR.Y - this.Position.Y));
+    this.HipRiseW = Mathf.Sqrt(Mathf.Max(dStand * dStand - horizHipAnkle * horizHipAnkle, MinHipRiseSq));
+    var hipWL = skelG * this.LegL.Hrest;
+    var hipWR = skelG * this.LegR.Hrest;
+    this.HipAboveHolderW = 0.5f * ((hipWL.Y - this.Position.Y) + (hipWR.Y - this.Position.Y));
     // Stride budget: with the hips riding hipRiseW above the soles,
     // a planted foot can sit at most sqrt(reach^2 - hipRise^2) of
     // horizontal offset from the hip before the leg is bone-straight
@@ -111,19 +111,19 @@ public partial class RiderWalker : Node3D
     // blow this budget at run speed under the pendulum stride -
     // both feet at the extremes, neither touching (owner report,
     // 2026-11-16). The 0.97 keeps a whisker of bend in reserve.
-    this._strideBudgetW = StrideBudgetReserve * Mathf.Sqrt(Mathf.Max(reachW * reachW - this._hipRiseW * this._hipRiseW, MinStrideBudgetSq));
-    Dbg.Print($"{this._cfg.Label} reachW={reachW:F3} dStand={dStand:F3} hipRiseW={this._hipRiseW:F3} hipAboveHolderW={this._hipAboveHolderW:F3}");
+    this.StrideBudgetW = StrideBudgetReserve * Mathf.Sqrt(Mathf.Max(reachW * reachW - this.HipRiseW * this.HipRiseW, MinStrideBudgetSq));
+    Dbg.Print($"{this.Cfg.Label} reachW={reachW:F3} dStand={dStand:F3} hipRiseW={this.HipRiseW:F3} hipAboveHolderW={this.HipAboveHolderW:F3}");
   }
 
   private void SetupLeg(Leg leg, string hipName, string kneeName, string ankleName,
       Transform3D skelG, Transform3D holderG, float groundY)
   {
-    leg.Hip = this._skel.FindBone(hipName);
-    leg.Knee = this._skel.FindBone(kneeName);
-    leg.Ankle = this._skel.FindBone(ankleName);
-    var rh = this._skel.GetBoneGlobalRest(leg.Hip);
-    var rk = this._skel.GetBoneGlobalRest(leg.Knee);
-    var ra = this._skel.GetBoneGlobalRest(leg.Ankle);
+    leg.Hip = this.Skel.FindBone(hipName);
+    leg.Knee = this.Skel.FindBone(kneeName);
+    leg.Ankle = this.Skel.FindBone(ankleName);
+    var rh = this.Skel.GetBoneGlobalRest(leg.Hip);
+    var rk = this.Skel.GetBoneGlobalRest(leg.Knee);
+    var ra = this.Skel.GetBoneGlobalRest(leg.Ankle);
     leg.Hrest = rh.Origin; leg.Krest = rk.Origin; leg.Arest = ra.Origin;
     leg.HrestBasis = rh.Basis; leg.KrestBasis = rk.Basis;
     leg.L1 = (leg.Krest - leg.Hrest).Length();
@@ -150,21 +150,21 @@ public partial class RiderWalker : Node3D
     leg.PlantBasisW = FootBasisAt(leg.SoleTarget, 0f);
     leg.CurBasisW = leg.PlantBasisW;
     leg.SolvedSoleWorld = leg.SoleTarget;
-    Dbg.Print($"{this._cfg.Label} leg {leg.Name}: L1={leg.L1:F2} L2={leg.L2:F2} pole={leg.PoleSk} homeLocal={leg.HomeLocal} plant={leg.SoleTarget}");
+    Dbg.Print($"{this.Cfg.Label} leg {leg.Name}: L1={leg.L1:F2} L2={leg.L2:F2} pole={leg.PoleSk} homeLocal={leg.HomeLocal} plant={leg.SoleTarget}");
   }
 
   // Debug: world positions of a leg's joints (gait audits).
   public (string, Vector3, Vector3, Vector3, bool, float)[] DebugLegJoints()
   {
     var o = new (string, Vector3, Vector3, Vector3, bool, float)[2];
-    var legs = new[] { this._legL, this._legR };
-    var gt = this._skel.GlobalTransform;
+    var legs = new[] { this.LegL, this.LegR };
+    var gt = this.Skel.GlobalTransform;
     for (int i = 0; i < 2; i++)
     {
       o[i] = (legs[i].Name,
-                gt * this._skel.GetBoneGlobalPose(legs[i].Hip).Origin,
-                gt * this._skel.GetBoneGlobalPose(legs[i].Knee).Origin,
-                gt * this._skel.GetBoneGlobalPose(legs[i].Ankle).Origin,
+                gt * this.Skel.GetBoneGlobalPose(legs[i].Hip).Origin,
+                gt * this.Skel.GetBoneGlobalPose(legs[i].Knee).Origin,
+                gt * this.Skel.GetBoneGlobalPose(legs[i].Ankle).Origin,
                 legs[i].Planted, legs[i].StepT);
     }
 
@@ -173,14 +173,14 @@ public partial class RiderWalker : Node3D
 
   public void SetDrive(float legsYaw, float targetSpeed)
   {
-    this._legsYaw = legsYaw;
-    this._targetSpeed = targetSpeed;
+    this.LegsYaw = legsYaw;
+    this.TargetSpeed = targetSpeed;
   }
 
   // Hard placement for test choreography: feet re-plant at home slots.
   public void Teleport(Vector3 pos, float legsYaw)
   {
-    this._rootPos = pos;
+    this.RootPos = pos;
     // A teleport that asks for height (staging a rider ON
     // a deck) must ground against that height: the feet
     // plant via GroundHere, which keys on the CURRENT sole
@@ -191,24 +191,24 @@ public partial class RiderWalker : Node3D
     // beneath it, root Y -0.6 instead of 22.)
     if (pos.Y > this.SoleLevel)
     {
-      foreach (var leg in new[] { this._legL, this._legR })
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
         leg.SoleTarget = new Vector3(leg.SoleTarget.X, pos.Y, leg.SoleTarget.Z);
       }
     }
 
-    this._legsYaw = legsYaw;
-    this._prevYaw = legsYaw;
-    this._speed = 0f;
-    this._jumpH = 0f; this._jumpVel = 0f; this._thrustHeld = false; this.Thrusting = false; this._freezeLegs = false;
-    this._targetSpeed = 0f;
-    this._fallT = -1f;
-    this._fallAmt = 0f;
-    this._joltEnv = 0f;
-    this._sway = Vector3.Zero;
-    this._bob = 0f;
-    this._upEased = Vector3.Up;
-    foreach (var leg in new[] { this._legL, this._legR })
+    this.LegsYaw = legsYaw;
+    this.PrevYaw = legsYaw;
+    this.Speed = 0f;
+    this.JumpH = 0f; this.JumpVel = 0f; this.ThrustHeld = false; this.Thrusting = false; this.FreezeLegs = false;
+    this.TargetSpeed = 0f;
+    this.FallT = -1f;
+    this.FallAmt = 0f;
+    this.JoltEnv = 0f;
+    this.Sway = Vector3.Zero;
+    this.Bob = 0f;
+    this.UpEased = Vector3.Up;
+    foreach (var leg in new[] { this.LegL, this.LegR })
     {
       leg.StepT = -1f;
       leg.Planted = true;
@@ -218,24 +218,24 @@ public partial class RiderWalker : Node3D
       leg.CurBasisW = leg.PlantBasisW;
       leg.HasPrev = false;
     }
-    this._groundY = this.DesiredRootY();
-    this._rootPos.Y = this._groundY;
+    this.GroundY = this.DesiredRootY();
+    this.RootPos = new Vector3(this.RootPos.X, this.GroundY, this.RootPos.Z);
     this.RefreshPose();
   }
 
   // Collision push-out: move the root horizontally; planted feet stay.
   public void ApplyRootXZ(Vector2 xz)
   {
-    var delta = new Vector3(xz.X - this._rootPos.X, 0f, xz.Y - this._rootPos.Z);
+    var delta = new Vector3(xz.X - this.RootPos.X, 0f, xz.Y - this.RootPos.Z);
     if (delta.LengthSquared() < MinPushLengthSq)
     {
       return;
     }
 
-    this._rootPos += delta;
-    this._holderXf = new Transform3D(this._holderXf.Basis, this._holderXf.Origin + delta);
-    this.Transform = this._holderXf;
-    this._skelGlobal = this._holderXf * this._chain;
+    this.RootPos += delta;
+    this.HolderXf = new Transform3D(this.HolderXf.Basis, this.HolderXf.Origin + delta);
+    this.Transform = this.HolderXf;
+    this.SkelGlobal = this.HolderXf * this.Chain;
     this.SolveAll();
   }
 

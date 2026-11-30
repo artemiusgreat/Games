@@ -24,30 +24,30 @@ public partial class RiderWalker : Node3D
 
   public void StepFrame(double delta)
   {
-    if (!this._ready)
+    if (!this.Built)
     {
       return;
     }
 
     if (this.Halted) { this.SolveAll(); return; }
-    if (this._fallT >= 0f)
+    if (this.FallT >= 0f)
     {
       const float FallSeconds = 0.5f; // the tip-over takes half a second
-      this._fallT += (float)delta;
-      float t = this._fallT;
-      if (t < FallSeconds) { float u = t / FallSeconds; this._fallAmt = u * u; }
+      this.FallT += (float)delta;
+      float t = this.FallT;
+      if (t < FallSeconds) { float u = t / FallSeconds; this.FallAmt = u * u; }
       else
       {
-        this._fallAmt = 1f; // down for good - no rise, ever
+        this.FallAmt = 1f; // down for good - no rise, ever
       }
     }
-    this._acc += Mathf.Min(delta, MaxFrameDelta);
+    this.Acc += Mathf.Min(delta, MaxFrameDelta);
     const float h = 1f / 120f;
     int guard = 0;
-    while (this._acc >= h && guard++ < MaxGaitSubsteps)
+    while (this.Acc >= h && guard++ < MaxGaitSubsteps)
     {
       this.GaitStep(h);
-      this._acc -= h;
+      this.Acc -= h;
     }
   }
 
@@ -58,7 +58,7 @@ public partial class RiderWalker : Node3D
     return r;
   }
 
-  public bool AnySwinging => this._legL.StepT >= 0f || this._legR.StepT >= 0f;
+  public bool AnySwinging => this.LegL.StepT >= 0f || this.LegR.StepT >= 0f;
 
   // ---------- gait ----------
 
@@ -96,20 +96,20 @@ public partial class RiderWalker : Node3D
 
   private Vector3 HomeSlot(Leg leg, Vector3 rootXZ)
   {
-    var off = this._rootBasis * new Vector3(leg.HomeLocal.X * this._scaleF, 0f, leg.HomeLocal.Y * this._scaleF);
+    var off = this.RootBasis * new Vector3(leg.HomeLocal.X * this.ScaleF, 0f, leg.HomeLocal.Y * this.ScaleF);
     return new Vector3(rootXZ.X + off.X, 0f, rootXZ.Z + off.Z);
   }
 
-  private Leg Other(Leg leg) => leg == this._legL ? this._legR : this._legL;
+  private Leg Other(Leg leg) => leg == this.LegL ? this.LegR : this.LegL;
 
   // The walker's yaw (facing) frame: origin at the root, axes
   // from the legs yaw alone (no terrain tilt). Home slots and
   // swing paths are defined in this frame.
-  private Basis YawBasis() => Basis.Identity.Rotated(Vector3.Up, this._legsYaw + Mathf.Pi);
+  private Basis YawBasis() => Basis.Identity.Rotated(Vector3.Up, this.LegsYaw + Mathf.Pi);
 
   private void BeginStep(Leg leg)
   {
-    var vel = HeadingVec(this._legsYaw) * this._speed;
+    var vel = HeadingVec(this.LegsYaw) * this.Speed;
     // Pendulum stride (owner, 2026-11-16): the plant point
     // is the home slot of the root predicted ahead so that,
     // after the swing's own step-time of root travel, the
@@ -122,8 +122,8 @@ public partial class RiderWalker : Node3D
     // stayed fixed, so at run speed the legs reached ~4.7u
     // ahead but lifted only ~2.0u behind (measured,
     // STRIDEDBG): thrown forward, no pendulum.
-    float demand = Mathf.Abs(this._speed) * this._cfg.StepTime * 0.5f;
-    float trail = Mathf.Min(demand, this._strideBudgetW);
+    float demand = Mathf.Abs(this.Speed) * this.Cfg.StepTime * 0.5f;
+    float trail = Mathf.Min(demand, this.StrideBudgetW);
     // Capped-stride cadence (owner playtest 2026-11-16):
     // when the budget caps the trail, the stance phase
     // shortens to 2*trail/speed but the swing still took the
@@ -135,11 +135,11 @@ public partial class RiderWalker : Node3D
     // speed, like a runner's - restoring the symmetric
     // pendulum. Uncapped (walk, crawl, turns): StepTime
     // exactly as before.
-    leg.StepDur = (trail < demand - StrideCapSlack && Mathf.Abs(this._speed) > MinDriveSpeed)
-        ? Mathf.Min(this._cfg.StepTime, 2f * trail / Mathf.Abs(this._speed))
-        : this._cfg.StepTime;
-    float predT = leg.StepDur + (Mathf.Abs(this._speed) > MinDriveSpeed ? trail / Mathf.Abs(this._speed) : 0f);
-    var predRoot = this._rootPos + vel * predT;
+    leg.StepDur = (trail < demand - StrideCapSlack && Mathf.Abs(this.Speed) > MinDriveSpeed)
+        ? Mathf.Min(this.Cfg.StepTime, 2f * trail / Mathf.Abs(this.Speed))
+        : this.Cfg.StepTime;
+    float predT = leg.StepDur + (Mathf.Abs(this.Speed) > MinDriveSpeed ? trail / Mathf.Abs(this.Speed) : 0f);
+    var predRoot = this.RootPos + vel * predT;
     var home = this.HomeSlot(leg, predRoot);
     leg.StepFrom = leg.SoleTarget;
     leg.StepTo = new Vector3(home.X, GroundHere(home.X, home.Z), home.Z);
@@ -163,10 +163,10 @@ public partial class RiderWalker : Node3D
     // substep, so the foot travels a clean in-frame line while
     // the body rotates under it.
     var inv = this.YawBasis().Inverse();
-    leg.StepFromLocal = inv * (leg.StepFrom - this._rootPos);
-    leg.StepToLocal = inv * (leg.StepTo - this._rootPos);
+    leg.StepFromLocal = inv * (leg.StepFrom - this.RootPos);
+    leg.StepToLocal = inv * (leg.StepTo - this.RootPos);
     leg.StepBasisFrom = leg.CurBasisW;
-    leg.StepBasisTo = FootBasisAt(leg.StepTo, this._legsYaw);
+    leg.StepBasisTo = FootBasisAt(leg.StepTo, this.LegsYaw);
     leg.StepT = 0f;
     leg.Planted = false;
   }
@@ -179,7 +179,7 @@ public partial class RiderWalker : Node3D
     }
 
     float prev = leg.StepT;
-    leg.StepT += h / (leg.StepDur > MinStepDuration ? leg.StepDur : this._cfg.StepTime);
+    leg.StepT += h / (leg.StepDur > MinStepDuration ? leg.StepDur : this.Cfg.StepTime);
     float t = Mathf.Clamp(leg.StepT, 0f, 1f);
     float e = t * t * (3f - 2f * t);
     // Swing path: forward and vertical ride the original
@@ -195,11 +195,11 @@ public partial class RiderWalker : Node3D
     // stride at run speed \u2014 the digitigrade legs spread
     // enormously in run mode. Forward must stay world-anchored.)
     var pos = leg.StepFrom.Lerp(leg.StepTo, e);
-    pos.Y += Mathf.Sin(Mathf.Pi * t) * this._cfg.StepLift;
+    pos.Y += Mathf.Sin(Mathf.Pi * t) * this.Cfg.StepLift;
     var yawB = this.YawBasis();
-    var rel = yawB.Inverse() * (pos - this._rootPos);
+    var rel = yawB.Inverse() * (pos - this.RootPos);
     rel.X = leg.StepFromLocal.X + (leg.StepToLocal.X - leg.StepFromLocal.X) * e;
-    pos = this._rootPos + yawB * rel;
+    pos = this.RootPos + yawB * rel;
     leg.SoleTarget = pos;
     if (t >= 1f)
     {
@@ -218,11 +218,11 @@ public partial class RiderWalker : Node3D
     {
       leg.StepT = -1f;
       leg.Planted = true;
-      leg.StepBasisTo = FootBasisAt(leg.StepTo, this._legsYaw); // refresh: the yaw may have turned during the step
+      leg.StepBasisTo = FootBasisAt(leg.StepTo, this.LegsYaw); // refresh: the yaw may have turned during the step
       leg.SoleTarget = leg.StepTo;
       leg.PlantBasisW = leg.StepBasisTo;
       leg.CurBasisW = leg.StepBasisTo;
-      this._steps++;
+      this.Steps++;
       this.LastPlantPos = leg.StepTo;
       this.LastPlantBasis = leg.PlantBasisW;
     }
@@ -234,11 +234,11 @@ public partial class RiderWalker : Node3D
 
     this.GaitSpeed(h);
     this.GaitCohesion(h);
-    var stepping = this._legR.StepT >= 0f ? this._legR : null;
-    if (this._legL.StepT >= 0f) { stepping = this._legL; }
-    if (stepping == null && this._fallT < 0f && !this._freezeLegs)
+    var stepping = this.LegR.StepT >= 0f ? this.LegR : null;
+    if (this.LegL.StepT >= 0f) { stepping = this.LegL; }
+    if (stepping == null && this.FallT < 0f && !this.FreezeLegs)
     {
-      bool settling = Mathf.Abs(this._targetSpeed) < MinDriveSpeed && Mathf.Abs(this._speed) < SettleSpeedThreshold && this._yawRate < SettleYawRateThreshold;
+      bool settling = Mathf.Abs(this.TargetSpeed) < MinDriveSpeed && Mathf.Abs(this.Speed) < SettleSpeedThreshold && this.YawRate < SettleYawRateThreshold;
       // Pendulum pair to BeginStep's plant lead: a planted
       // foot lifts once it trails half a stride cycle
       // behind its home (lag measured against the CURRENT
@@ -246,17 +246,17 @@ public partial class RiderWalker : Node3D
       // StepThreshold made the trail speed-independent).
       // The 0.65 floor keeps crawl and turn-in-place steps
       // from shrinking to shuffles.
-      float threshold = settling ? SettleStepThreshold : Mathf.Min(Mathf.Max(TrailFloor, this._speed * this._cfg.StepTime * 0.5f),
-        Mathf.Max(this._strideBudgetW, TrailFloor));
+      float threshold = settling ? SettleStepThreshold : Mathf.Min(Mathf.Max(TrailFloor, this.Speed * this.Cfg.StepTime * 0.5f),
+        Mathf.Max(this.StrideBudgetW, TrailFloor));
       Leg best = null; float bestLag = threshold;
-      foreach (var leg in new[] { this._legL, this._legR })
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
         if (!leg.Planted || !this.Other(leg).Planted)
         {
           continue;
         }
 
-        var home = this.HomeSlot(leg, this._rootPos);
+        var home = this.HomeSlot(leg, this.RootPos);
         float lag = new Vector2(leg.SoleTarget.X - home.X, leg.SoleTarget.Z - home.Z).Length();
         if (lag > bestLag) { bestLag = lag; best = leg; }
       }
@@ -271,16 +271,16 @@ public partial class RiderWalker : Node3D
         this.BeginStep(best);
       }
     }
-    this.AdvanceLeg(this._legL, h);
-    this.AdvanceLeg(this._legR, h);
+    this.AdvanceLeg(this.LegL, h);
+    this.AdvanceLeg(this.LegR, h);
     // Dynamic ground (owner: Harbor lift pads): a surface
     // moving under a planted foot carries the foot with
     // it - up always, down when the gap is small (a
     // descending pad). Static ground re-samples identical,
     // so ordinary walking is untouched.
-    if (!this._freezeLegs)
+    if (!this.FreezeLegs)
     {
-      foreach (var leg in new[] { this._legL, this._legR })
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
         if (!leg.Planted)
         {
@@ -300,7 +300,7 @@ public partial class RiderWalker : Node3D
     // with the rider's throttled speed.
 
     this.UpdateRoot(h);
-    if (this._freezeLegs)
+    if (this.FreezeLegs)
     {
       // The hang pose (owner, 2026-11-11 round 5): each
       // sole sits directly under its hip, a touch below
@@ -313,13 +313,13 @@ public partial class RiderWalker : Node3D
       // rigid carry of the liftoff pose is REMOVED: it
       // fed DesiredRootY and pumped the root's ground
       // reference to 'outer space' - see UpdateRoot.)
-      float st = this._skelGlobal.Basis.X.Length();
-      foreach (var leg in new[] { this._legL, this._legR })
+      float st = this.SkelGlobal.Basis.X.Length();
+      foreach (var leg in new[] { this.LegL, this.LegR })
       {
-        var hipW = this._skelGlobal * leg.Hrest;
+        var hipW = this.SkelGlobal * leg.Hrest;
         float drop = (leg.L1 + leg.L2) * st + leg.AnkleAboveSoleW + HangDropExtra;
         leg.SoleTarget = new Vector3(hipW.X, hipW.Y - drop, hipW.Z);
-        leg.PlantBasisW = FlatFootBasis(this._legsYaw);
+        leg.PlantBasisW = FlatFootBasis(this.LegsYaw);
         leg.CurBasisW = leg.PlantBasisW;
       }
     }
@@ -331,7 +331,7 @@ public partial class RiderWalker : Node3D
   {
     // Thruster flight, integrated per substep like the gait:
     // burn climbs and drains, otherwise gravity rules.
-    this.Thrusting = this._thrustHeld && this.JumpJets && this.JumpCharge > 0f && this._fallT < 0f;
+    this.Thrusting = this.ThrustHeld && this.JumpJets && this.JumpCharge > 0f && this.FallT < 0f;
     // Thruster flight: the legs hang (owner, 2026-11-11
     // rounds 4-5: no stepping while thrusters are in use,
     // and in the air the legs hang straight). The latch
@@ -339,36 +339,36 @@ public partial class RiderWalker : Node3D
     // cancels any step in progress, no new steps start,
     // and both soles are pinned to the hang pose (set
     // after UpdateRoot, below).
-    if (this.Thrusting && !this._freezeLegs)
+    if (this.Thrusting && !this.FreezeLegs)
     {
-      this._freezeLegs = true;
-      foreach (var leg in new[] { this._legL, this._legR }) { leg.StepT = -1f; leg.Planted = true; }
+      this.FreezeLegs = true;
+      foreach (var leg in new[] { this.LegL, this.LegR }) { leg.StepT = -1f; leg.Planted = true; }
     }
-    else if (!this.Thrusting && this._jumpH <= 0f)
+    else if (!this.Thrusting && this.JumpH <= 0f)
     {
-      this._freezeLegs = false;
+      this.FreezeLegs = false;
     }
 
     if (this.Thrusting)
     {
       this.JumpCharge = Mathf.Max(0f, this.JumpCharge - h / ThrustBurnSeconds);
-      this._jumpVel = Mathf.Min(this._jumpVel + ThrustAccel * h, ThrustClimbSpeed);
+      this.JumpVel = Mathf.Min(this.JumpVel + ThrustAccel * h, ThrustClimbSpeed);
     }
-    else if (this._jumpH > 0f)
+    else if (this.JumpH > 0f)
     {
-      this._jumpVel = Mathf.Max(this._jumpVel - FallGravity * h, FallTerminalSpeed);
+      this.JumpVel = Mathf.Max(this.JumpVel - FallGravity * h, FallTerminalSpeed);
     }
     else
     {
-      this._jumpVel = 0f;
+      this.JumpVel = 0f;
     }
 
-    if (this._jumpH > 0f || this._jumpVel > 0f)
+    if (this.JumpH > 0f || this.JumpVel > 0f)
     {
-      this._jumpH += this._jumpVel * h;
-      if (this._jumpH <= 0f) { this._jumpH = 0f; this._jumpVel = 0f; }
+      this.JumpH += this.JumpVel * h;
+      if (this.JumpH <= 0f) { this.JumpH = 0f; this.JumpVel = 0f; }
     }
-    if (!this._thrustHeld && this.JumpCharge < 1f)
+    if (!this.ThrustHeld && this.JumpCharge < 1f)
     {
       // recharge is gated on the KEY, not on thrust: it starts the moment SPACE is released - ground or air (owner round 22) - and a held key on empty tanks
       // stays dead instead of sputtering
@@ -378,12 +378,12 @@ public partial class RiderWalker : Node3D
 
   private void GaitSpeed(float h)
   {
-    this._yawRate = Mathf.Abs(WrapAngle(this._legsYaw - this._prevYaw)) / h;
-    this._prevYaw = this._legsYaw;
+    this.YawRate = Mathf.Abs(WrapAngle(this.LegsYaw - this.PrevYaw)) / h;
+    this.PrevYaw = this.LegsYaw;
 
-    float tgt = this._fallT >= 0f ? 0f : this._targetSpeed * this.SpeedFactor;
-    float dv = this._cfg.Accel * h;
-    if (Mathf.Abs(tgt) < Mathf.Abs(this._speed) - BrakeDetectEpsilon)
+    float tgt = this.FallT >= 0f ? 0f : this.TargetSpeed * this.SpeedFactor;
+    float dv = this.Cfg.Accel * h;
+    if (Mathf.Abs(tgt) < Mathf.Abs(this.Speed) - BrakeDetectEpsilon)
     {
       // Braking (owner, 2026-10-31): no inertia - a stop from
       // ANY speed completes within one second, whatever the
@@ -399,40 +399,40 @@ public partial class RiderWalker : Node3D
       // mech used to accelerate (the duel's limp-reverse
       // phase caught exactly that).
       // Acceleration still uses the spec's Accel.
-      this._brakeV = Mathf.Max(this._brakeV, Mathf.Max(Mathf.Abs(this._speed) * BrakeOvershootFactor, this._cfg.Accel));
-      dv = this._brakeV * h;
+      this.BrakeV = Mathf.Max(this.BrakeV, Mathf.Max(Mathf.Abs(this.Speed) * BrakeOvershootFactor, this.Cfg.Accel));
+      dv = this.BrakeV * h;
     }
     else
     {
-      this._brakeV = 0f;
+      this.BrakeV = 0f;
     }
 
-    this._speed = Mathf.MoveToward(this._speed, tgt, dv);
+    this.Speed = Mathf.MoveToward(this.Speed, tgt, dv);
   }
 
   private void GaitCohesion(float h)
   {
-    var vel = HeadingVec(this._legsYaw) * this._speed;
-    var rootXZ = new Vector2(this._rootPos.X, this._rootPos.Z);
-    if (this._cohInit)
+    var vel = HeadingVec(this.LegsYaw) * this.Speed;
+    var rootXZ = new Vector2(this.RootPos.X, this.RootPos.Z);
+    if (this.CohInit)
     {
       float spd = vel.Length();
       if (spd > MinDriveSpeed)
       {
-        this._cohWinNet += (rootXZ - this._cohPrev).Dot(new Vector2(vel.X, vel.Z) / spd); // signed: snap-back subtracts
-        this._cohWinWant += spd * h;
+        this.CohWinNet += (rootXZ - this.CohPrev).Dot(new Vector2(vel.X, vel.Z) / spd); // signed: snap-back subtracts
+        this.CohWinWant += spd * h;
       }
-      this._cohWinT += h;
-      if (this._cohWinT >= CohesionWindowSeconds)
+      this.CohWinT += h;
+      if (this.CohWinT >= CohesionWindowSeconds)
       {
-        this._cohRatio = this._cohWinWant > CohesionMinWant ? Mathf.Clamp(this._cohWinNet / this._cohWinWant, 0f, 1f) : 1f;
-        this._cohWinNet = 0f; this._cohWinWant = 0f; this._cohWinT = 0f;
+        this.CohRatio = this.CohWinWant > CohesionMinWant ? Mathf.Clamp(this.CohWinNet / this.CohWinWant, 0f, 1f) : 1f;
+        this.CohWinNet = 0f; this.CohWinWant = 0f; this.CohWinT = 0f;
       }
     }
-    this._cohPrev = rootXZ; this._cohInit = true;
-    bool cohBlocked = this._cohRatio < CohesionBlockedRatio && Mathf.Abs(this._targetSpeed) > MinDriveSpeed && this._fallT < 0f;
-    this._cohBlockT = cohBlocked ? this._cohBlockT + h : 0f;
-    this._rootPos += vel * h;
+    this.CohPrev = rootXZ; this.CohInit = true;
+    bool cohBlocked = this.CohRatio < CohesionBlockedRatio && Mathf.Abs(this.TargetSpeed) > MinDriveSpeed && this.FallT < 0f;
+    this.CohBlockT = cohBlocked ? this.CohBlockT + h : 0f;
+    this.RootPos += vel * h;
 
   }
 
