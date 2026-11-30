@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using System.Collections.Generic;
 
 namespace Titans;
@@ -169,11 +170,13 @@ public partial class Titans
     var w = a.Walker;
     var to = new Vector3(point.X - w.RootPos.X, 0f, point.Z - w.RootPos.Z);
     float dist = to.Length();
-    if (dist < FormationStopDist) { w.SetDrive(a.Yaw, 0f); return; }
+    if (dist < FormationStopDist)
+    {
+      Titans.ApplyDriveCommand(w, a.Parts, a.Spec, RiderCommand.Neutral, dt,
+          NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: false);
+      return;
+    }
     float yawTo = RiderWalker.YawOf(to.Normalized());
-    float dy = RiderWalker.WrapAngle(yawTo - a.Yaw);
-    float yaw = a.Yaw + Mathf.Clamp(dy, -NpcTurnRate * dt, NpcTurnRate * dt);
-    a.Yaw = yaw;
     float pace = PaceFor(a.Spec, dist);
     // Hold the universal separation (owner, 2026-11-15):
     // never steer into another rider's space, the leader's
@@ -184,18 +187,26 @@ public partial class Titans
     // around the rider at the boundary instead of halting
     // nose-first: the station may lie straight past him.
     const float SidestepAngle = 1.35f; // yaw offset tried on each side when the way ahead is blocked
-    if (this.RiderAhead(w, yaw))
+    // The sidestep used to SNAP the legs yaw to the offset
+    // in one tick; on the command path (step 3, phase 4d)
+    // the offset names the desired yaw and the shared
+    // steering clamp arcs the legs onto it - the avoidance
+    // is the same, the turn is the standard NPC turn.
+    float desiredYaw = yawTo;
+    float turnedYaw = a.Yaw + DriveMath.TurnStep(
+        DriveMath.TurnAxisToward(yawTo, a.Yaw, NpcTurnRate, dt), NpcTurnRate, 1f, dt);
+    if (this.RiderAhead(w, turnedYaw))
     {
-      if (!this.RiderAhead(w, yaw + SidestepAngle)) { yaw += SidestepAngle; a.Yaw = yaw; }
-      else if (!this.RiderAhead(w, yaw - SidestepAngle)) { yaw -= SidestepAngle; a.Yaw = yaw; }
+      if (!this.RiderAhead(w, turnedYaw + SidestepAngle)) { desiredYaw = yawTo + SidestepAngle; }
+      else if (!this.RiderAhead(w, turnedYaw - SidestepAngle)) { desiredYaw = yawTo - SidestepAngle; }
       else
       {
         pace = 0f;
       }
     }
-    w.SetDrive(yaw, pace);
-    TrackTorso(w, a.Parts, yaw, yawTo, dt);
-    w.TorsoPitch = 0f;
+    var cmd = Titans.AiDriveCommand(desiredYaw, a.Yaw, pace, a.Spec.MaxSpeed, yawTo, dt);
+    a.Yaw = Titans.ApplyDriveCommand(w, a.Parts, a.Spec, cmd, dt,
+        NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
 
   private void UpdateAlliesAI(float dt)
