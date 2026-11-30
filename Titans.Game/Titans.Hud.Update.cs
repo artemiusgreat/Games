@@ -394,6 +394,7 @@ public partial class Titans
       // forever). Enemy2 was already refreshed here;
       // Player and Enemy now are too.
       this.Radar.Player = this.Player;
+      this.Radar.Reach = this.WeaponReach();
       this.Radar.Enemy = this.Enemy;
       this.Radar.EnemyDown = this.EnemyDead;
       this.Radar.Enemy2 = this.Foe0?.Walker;

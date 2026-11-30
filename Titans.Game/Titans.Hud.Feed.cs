@@ -10,6 +10,24 @@ namespace Titans;
 public partial class Titans
 {
 
+  // The radar's weapon-reach filter (owner, 2026-11-30):
+  // the longest Range among the player's fitted weapons,
+  // over the four loadout buckets. Zero when unarmed -
+  // the radar then plots no contacts at all.
+  private float WeaponReach()
+  {
+    float reach = 0f;
+    foreach (var bucket in new[] { this.GunsEnergy, this.GunsBallistic, this.PodGunsL, this.PodGunsR })
+    {
+      foreach (var g in bucket)
+      {
+        reach = Mathf.Max(reach, g.Def.Range);
+      }
+    }
+
+    return reach;
+  }
+
 
   // The pause dialogs (Esc leave, F1 team) release the
   // mouse while they are up; when one closes back into a

@@ -17,8 +17,9 @@ namespace Titans;
 // ticks around the rim every 10 degrees (major at 30). NO
 // numbers anywhere (owner: 'remove numbers, they are fake
 // anyway'). The player is a fixed up-triangle in the center,
-// contacts are clamped to the rim - allies SkyBlue, enemies
-// OrangeRed (owner, 2026-11-27); buildings are NOT shown
+// contacts are clamped to the rim - allies blue, enemies
+// OrangeRed (owner, 2026-11-27; blue at his word, 2026-11-30,
+// was SkyBlue); buildings are NOT shown
 // (owner). Pure presentation - it reads
 // walker positions each redraw and owns no state.
 public partial class RadarView : Control
@@ -29,7 +30,7 @@ public partial class RadarView : Control
   public RiderWalker Enemy2 { get; set; }
   public bool Enemy2Down { get; set; }
   // Story teammates (owner, teams stage): friendly contacts
-  // in SkyBlue. Refreshed by the HUD each
+  // in blue. Refreshed by the HUD each
   // frame like the enemy references (walkers are rebuilt on
   // lab swaps and leader changes).
   public List<(RiderWalker W, bool Down)> Allies { get; }
@@ -48,11 +49,18 @@ public partial class RadarView : Control
   // just inside the rim instead of clamped on it).
   public float Range { get; set; }
 
+  // Weapon-reach filter (owner, 2026-11-30): a contact is
+  // plotted only while it is within this reach - the HUD
+  // sets it each frame to the longest Range among the
+  // player's fitted weapons. The default is unfiltered.
+  public float Reach { get; set; }
+
   public RadarView()
   {
     this.Allies = new();
     this.Foes = new();
     this.Range = 160f;
+    this.Reach = float.MaxValue;
   }
 
   // Scope palette (named once; the grid alphas derive
@@ -60,7 +68,7 @@ public partial class RadarView : Control
   private static readonly Color ScopeInkColor = new(0.45f, 0.9f, 0.95f);
   private static readonly Color PanelColor = new(0.03f, 0.06f, 0.09f, 0.5f);
   private static readonly Color EnemyContactColor = new(Colors.OrangeRed, 0.95f);
-  private static readonly Color FriendlyColor = new(Colors.SkyBlue, 0.95f);
+  private static readonly Color FriendlyColor = new(Colors.Blue, 0.95f);
   private static readonly Color HeightDeepColor = new(0.05f, 0.10f, 0.13f);
   private static readonly Color HeightMidColor = new(0.13f, 0.23f, 0.22f);
   private static readonly Color HeightCrestColor = new(0.42f, 0.48f, 0.42f);
@@ -84,6 +92,14 @@ public partial class RadarView : Control
   private const int CardinalLabelFontSize = 10;
   private const float CardinalLabelAlpha = 0.95f;
   private const float CardinalLabelBoxWidth = 12f; // letters centre on their rim point over this draw width
+  // Outer dressing (owner, 2026-11-30): a second ring
+  // outside the rim and brackets in the panel corners, so
+  // the square panel does not read empty around the scope.
+  private const float OuterRingGap = 6f;       // the decorative ring sits this far outside the rim
+  private const float OuterRingAlpha = 0.30f;
+  private const float CornerBracketInset = 5f;
+  private const float CornerBracketLength = 12f;
+  private const float CornerBracketAlpha = 0.45f;
 
   // Heightmap underlay (owner ask, 2026-11-20): a semi-
   // transparent relief of the current world's heightfield
@@ -196,7 +212,13 @@ public partial class RadarView : Control
       return;
     }
 
-    var d = this.ScopeOf(w.RootPos) * px;
+    var sc = this.ScopeOf(w.RootPos);
+    if (sc.Length() > this.Reach)
+    {
+      return; // beyond weapon reach: not plotted (owner, 2026-11-30)
+    }
+
+    var d = sc * px;
     if (d.Length() > maxOff)
     {
       d = d.Normalized() * maxOff; // clamp to the rim
@@ -263,7 +285,12 @@ public partial class RadarView : Control
       var rim = c + dir * half;
       bool maj = deg % MajorTickDeg == 0;
       this.DrawLine(rim, rim - dir * (maj ? MajorTickLength : TickLength), new Color(ink, maj ? MajorTickAlpha : TickAlpha), maj ? MajorTickWidth : 1f);
+      if (maj)
+      {
+        this.DrawLine(rim, rim + dir * OuterRingGap, new Color(ink, MajorTickAlpha), MajorTickWidth);
+      }
     }
+    this.DrawPanelDressing(c, half, ink);
     // Cardinal markers just inside the rim (letters, not
     // numbers), riding to wherever each world side falls
     // under the current heading (owner, 2026-11-27: N, E,
@@ -302,7 +329,7 @@ public partial class RadarView : Control
     {
       this.DrawContact(fw, fdown, c, px, half - ContactRimInset);
     }
-    // Friendly contacts in SkyBlue.
+    // Friendly contacts in blue.
     foreach (var (aw, adown) in this.Allies)
     {
       this.DrawContact(aw, adown, c, px, half - ContactRimInset, FriendlyColor);
@@ -316,6 +343,29 @@ public partial class RadarView : Control
             c + new Vector2(-5f, 6f)
         };
     this.DrawPolygon(pts, new[] { FriendlyColor });
+  }
+
+  // Panel dressing (owner, 2026-11-30): the decorative
+  // outer ring around the scope, bridged to the rim by
+  // the major bearing ticks, and the corner brackets
+  // that frame the square panel.
+  private void DrawPanelDressing(Vector2 c, float half, Color ink)
+  {
+    float W = this.Size.X, H = this.Size.Y;
+    this.DrawArc(c, half + OuterRingGap, 0f, Mathf.Tau, RingSegments, new Color(ink, OuterRingAlpha), 1f);
+    // Corner brackets on the square panel (owner,
+    // 2026-11-30): the corners carry hardware marks so
+    // the panel reads as an instrument frame, not a void.
+    var bracketCol = new Color(ink, CornerBracketAlpha);
+    float bi = CornerBracketInset, bl = CornerBracketLength;
+    this.DrawLine(new Vector2(bi, bi + bl), new Vector2(bi, bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(bi, bi), new Vector2(bi + bl, bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(W - bi - bl, bi), new Vector2(W - bi, bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(W - bi, bi), new Vector2(W - bi, bi + bl), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(bi, H - bi - bl), new Vector2(bi, H - bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(bi, H - bi), new Vector2(bi + bl, H - bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(W - bi - bl, H - bi), new Vector2(W - bi, H - bi), bracketCol, 1.5f);
+    this.DrawLine(new Vector2(W - bi, H - bi - bl), new Vector2(W - bi, H - bi), bracketCol, 1.5f);
   }
 
   private void DrawHeightmapUnderlay(Vector2 c, float half)
