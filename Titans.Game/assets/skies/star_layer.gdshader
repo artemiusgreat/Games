@@ -10,6 +10,10 @@ shader_type sky;
 
 uniform sampler2D panorama : source_color, filter_linear_mipmap, repeat_disable;
 uniform float star_brightness : hint_range(0.0, 3.0) = 1.0;
+// Driven by the game (owner, 2026-11-30): the sniper FOV
+// zoom counter-scale, so the star field keeps its unzoomed
+// apparent scale inside the scope. 1.0 = unzoomed.
+uniform float star_scale : hint_range(0.5, 8.0) = 1.0;
 
 vec3 hash33(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -64,8 +68,8 @@ void sky() {
 	vec3 col = texture(panorama, uv).rgb;
 	// Sparser fields (owner, 2026-11-13): roughly half the first
 	// cut's densities at every scale.
-	col += star_layer(dir, 120.0, 0.14, 0.30) * star_brightness; // faint background field
-	col += star_layer(dir, 46.0, 0.24, 0.60) * star_brightness;  // main field
-	col += star_layer(dir, 21.0, 0.10, 1.10) * star_brightness;  // sparse bright stars
+	col += star_layer(dir, 120.0 * star_scale, 0.14, 0.30) * star_brightness; // faint background field
+	col += star_layer(dir, 46.0 * star_scale, 0.24, 0.60) * star_brightness;  // main field
+	col += star_layer(dir, 21.0 * star_scale, 0.10, 1.10) * star_brightness;  // sparse bright stars
 	COLOR = col;
 }
