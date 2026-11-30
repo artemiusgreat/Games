@@ -1,6 +1,6 @@
+using Stateless;
 using System;
 using System.Collections.Generic;
-using Stateless;
 
 namespace Titans.Core;
 
