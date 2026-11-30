@@ -57,4 +57,18 @@ public partial class Titans
 
     return yaw;
   }
+
+  // The NPC steering idiom as a command (step 3, phase
+  // 4c): turn toward the desired yaw at the NPC clamp,
+  // drive at the pace as a fraction of the chassis cap,
+  // torso on the target bearing. The brains (patrol
+  // points, the range game, formation stations, the
+  // orders layer) decide desiredYaw / speed / torsoYaw;
+  // the emission is this one shape for every NPC.
+  private static RiderCommand AiDriveCommand(float desiredYaw, float currentYaw, float speed, float maxSpeed, float torsoYaw, float dt)
+  {
+    float turn = DriveMath.TurnAxisToward(desiredYaw, currentYaw, NpcTurnRate, dt);
+    float throttle = DriveMath.ThrottleFor(speed, maxSpeed);
+    return new RiderCommand(throttle, turn, torsoYaw, 0f, false, 0, false);
+  }
 }

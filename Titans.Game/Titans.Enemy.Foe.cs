@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -24,12 +25,12 @@ public partial class Titans
       if (!this.GuardGate(this._foe.Walker, ref this._foe.Engaged, this._foe.Alerted))
       {
         this._foeTargetW = null;
-        this.PatrolMove(this._foe.Walker, this._foe.Parts, PadWorld(2), ref this._foe.Yaw,
+        this.PatrolMove(this._foe.Walker, this._foe.Parts, this._foe.Spec, PadWorld(2), ref this._foe.Yaw,
                     ref this._foe.Patrol, ref this._foe.PatrolT, Mathf.Min(this._foe.Spec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
       this._foeTargetW = this.NearestTeamWalker(this._foe.Walker.RootPos) ?? this._player;
-      UpdateFoeMovement(this._foe.Walker, this._foe.Parts,
+      UpdateFoeMovement(this._foe.Walker, this._foe.Parts, this._foe.Spec,
                 PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(this._foeTargetW.RootPos)),
                 ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, this._foeTargetW, delta);
       return;
@@ -38,7 +39,7 @@ public partial class Titans
     this._foeTargetW = target;
     float pace = target != null ? PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(target.RootPos))
         : Mathf.Min(this._foe.Spec.MaxSpeed, EnemyMaxSpeed);
-    UpdateFoeMovement(this._foe.Walker, this._foe.Parts, pace,
+    UpdateFoeMovement(this._foe.Walker, this._foe.Parts, this._foe.Spec, pace,
             ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, target, delta);
   }
 
@@ -51,11 +52,16 @@ public partial class Titans
   // once it is gone). A downed foe has a leg gone, so it limps -
   // the walker's SpeedFactor throttles its drive - and keeps
   // playing.
-  private static void UpdateFoeMovement(RiderWalker w, RiderParts parts, float pace,
+  private static void UpdateFoeMovement(RiderWalker w, RiderParts parts, RiderSpec spec, float pace,
       ref float yaw, ref float orbitDir, ref float orbitTimer,
       RiderWalker target, float delta)
   {
-    if (target == null) { w.SetDrive(yaw, 0f); return; }
+    if (target == null)
+    {
+      Titans.ApplyDriveCommand(w, parts, spec, RiderCommand.Neutral, delta,
+          NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: false);
+      return;
+    }
     var toT = target.RootPos - w.RootPos;
     float dist = new Vector2(toT.X, toT.Z).Length();
     float yawTo = RiderWalker.YawOf(toT.Normalized());
@@ -75,12 +81,9 @@ public partial class Titans
       desiredYaw = yawTo + orbitDir * Mathf.Pi / 2f;
       spd = pace * OrbitSpeedFactor;
     }
-    float dy = RiderWalker.WrapAngle(desiredYaw - yaw);
-    float maxTurn = NpcTurnRate * delta;
-    yaw += Mathf.Clamp(dy, -maxTurn, maxTurn);
-    w.SetDrive(yaw, spd);
-    TrackTorso(w, parts, yaw, yawTo, delta);
-    w.TorsoPitch = 0f;
+    var cmd = Titans.AiDriveCommand(desiredYaw, yaw, spd, spec.MaxSpeed, yawTo, delta);
+    yaw = Titans.ApplyDriveCommand(w, parts, spec, cmd, delta,
+        NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
 
   // Torso tracking: snaps to the target bearing while the head

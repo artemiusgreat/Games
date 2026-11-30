@@ -11,21 +11,6 @@ namespace Titans.Tests;
 // walks at 0.55.
 public class DriveMathTests
 {
-  private static float Wrap(float a)
-  {
-    while (a > MathF.PI)
-    {
-      a -= MathF.Tau;
-    }
-
-    while (a < -MathF.PI)
-    {
-      a += MathF.Tau;
-    }
-
-    return a;
-  }
-
   [Fact]
   public void TurnStepScalesWithLegFactorForThePlayer()
   {
@@ -39,9 +24,9 @@ public class DriveMathTests
   {
     // A full radian of bearing error at the NPC rate is a
     // full-axis turn; a small error is proportional.
-    Assert.Equal(1f, DriveMath.TurnAxisToward(1f, 0f, 0.7f, 0.1f, Wrap), 3);
-    Assert.Equal(-1f, DriveMath.TurnAxisToward(-1f, 0f, 0.7f, 0.1f, Wrap), 3);
-    Assert.Equal(0.035f / 0.07f, DriveMath.TurnAxisToward(0.035f, 0f, 0.7f, 0.1f, Wrap), 3);
+    Assert.Equal(1f, DriveMath.TurnAxisToward(1f, 0f, 0.7f, 0.1f), 3);
+    Assert.Equal(-1f, DriveMath.TurnAxisToward(-1f, 0f, 0.7f, 0.1f), 3);
+    Assert.Equal(0.035f / 0.07f, DriveMath.TurnAxisToward(0.035f, 0f, 0.7f, 0.1f), 3);
   }
 
   [Fact]
@@ -51,8 +36,8 @@ public class DriveMathTests
     // short way around is positive, never the long way
     // through zero. A 0.1 rad gap saturates the 0.07 step;
     // a 0.02 rad gap is proportional.
-    Assert.Equal(1f, DriveMath.TurnAxisToward(-MathF.PI + 0.05f, MathF.PI - 0.05f, 0.7f, 0.1f, Wrap), 3);
-    Assert.Equal(0.02f / 0.07f, DriveMath.TurnAxisToward(-MathF.PI + 0.01f, MathF.PI - 0.01f, 0.7f, 0.1f, Wrap), 3);
+    Assert.Equal(1f, DriveMath.TurnAxisToward(-MathF.PI + 0.05f, MathF.PI - 0.05f, 0.7f, 0.1f), 3);
+    Assert.Equal(0.02f / 0.07f, DriveMath.TurnAxisToward(-MathF.PI + 0.01f, MathF.PI - 0.01f, 0.7f, 0.1f), 3);
   }
 
   [Fact]

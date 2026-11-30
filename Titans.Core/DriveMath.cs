@@ -24,14 +24,31 @@ public static class DriveMath
     return axis * turnRate * legFactor * deltaSeconds;
   }
 
+  // Wrap an angle to [-pi, pi]: the same while-loop wrap
+  // the game's RiderWalker.WrapAngle performs, so a Core
+  // steering decision and the game's own math agree at the
+  // seam bit for bit.
+  public static float WrapAngle(float a)
+  {
+    while (a > MathF.PI)
+    {
+      a -= MathF.Tau;
+    }
+
+    while (a < -MathF.PI)
+    {
+      a += MathF.Tau;
+    }
+
+    return a;
+  }
+
   // The steering axis that turns the legs from the current
   // yaw toward a desired yaw at the controller's rate: the
   // NPC brains' rate-capped clamp, expressed as a command
   // axis (the fraction of this tick's full turn step the
-  // bearing error needs, saturated at 1). wrap is the
-  // caller's angle wrapper (the game passes its own so the
-  // seam stays exact at the +-pi seam).
-  public static float TurnAxisToward(float desiredYaw, float currentYaw, float turnRate, float deltaSeconds, Func<float, float> wrap)
+  // bearing error needs, saturated at 1).
+  public static float TurnAxisToward(float desiredYaw, float currentYaw, float turnRate, float deltaSeconds)
   {
     float step = turnRate * deltaSeconds;
     if (step <= 0f)
@@ -39,7 +56,7 @@ public static class DriveMath
       return 0f;
     }
 
-    float dy = wrap(desiredYaw - currentYaw);
+    float dy = WrapAngle(desiredYaw - currentYaw);
     return Math.Clamp(dy / step, -1f, 1f);
   }
 

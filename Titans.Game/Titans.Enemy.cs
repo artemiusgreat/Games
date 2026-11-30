@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -154,7 +155,7 @@ public partial class Titans
   // plateau disc, stroll to it, pick another. The torso faces
   // the walk direction; weapons stay silent (gunnery is gated
   // on the same latch).
-  private void PatrolMove(RiderWalker w, RiderParts parts, Vector3 home,
+  private void PatrolMove(RiderWalker w, RiderParts parts, RiderSpec spec, Vector3 home,
       ref float yaw, ref Vector3 point, ref float timer, float pace, float delta)
   {
     timer -= delta;
@@ -171,20 +172,28 @@ public partial class Titans
     }
     var to = new Vector3(tgt.X - flat.X, 0f, tgt.Y - flat.Y);
     float dist = to.Length();
-    if (dist < PatrolStopDist) { w.SetDrive(yaw, 0f); return; }
-    float yawTo = RiderWalker.YawOf(to.Normalized());
-    float dy = RiderWalker.WrapAngle(yawTo - yaw);
-    yaw += Mathf.Clamp(dy, -NpcTurnRate * delta, NpcTurnRate * delta);
-    float spd = dist > PatrolArriveDist ? pace : 0f;
-    // Hold the universal separation (owner, 2026-11-15).
-    if (spd > 0f && this.RiderAhead(w, yaw))
+    if (dist < PatrolStopDist)
     {
-      spd = 0f;
+      // Stopped at the point: no drive, and the torso is
+      // not re-tracked (the standing behaviour).
+      Titans.ApplyDriveCommand(w, parts, spec, RiderCommand.Neutral, delta,
+          NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: false);
+      return;
+    }
+    float yawTo = RiderWalker.YawOf(to.Normalized());
+    float spd = dist > PatrolArriveDist ? pace : 0f;
+    var cmd = Titans.AiDriveCommand(yawTo, yaw, spd, spec.MaxSpeed, yawTo, delta);
+    // Hold the universal separation (owner, 2026-11-15):
+    // the check reads the yaw this command turns to, as
+    // the hand-rolled steering did.
+    float turnedYaw = yaw + DriveMath.TurnStep(cmd.Turn, NpcTurnRate, 1f, delta);
+    if (spd > 0f && this.RiderAhead(w, turnedYaw))
+    {
+      cmd = Titans.AiDriveCommand(yawTo, yaw, 0f, spec.MaxSpeed, yawTo, delta);
     }
 
-    w.SetDrive(yaw, spd);
-    TrackTorso(w, parts, yaw, yawTo, delta);
-    w.TorsoPitch = 0f;
+    yaw = Titans.ApplyDriveCommand(w, parts, spec, cmd, delta,
+        NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
 
   // The foe's current victim: nearest living opponent, re-picked
@@ -283,12 +292,12 @@ public partial class Titans
       if (!this.GuardGate(this._enemy, ref this._foe0Engaged, this._foe0Alerted))
       {
         this._foe0TargetW = null;
-        this.PatrolMove(this._enemy, this._partsEnemy, PadWorld(1), ref this._enemyYaw,
+        this.PatrolMove(this._enemy, this._partsEnemy, this._enemySpec, PadWorld(1), ref this._enemyYaw,
                     ref this._foe0Patrol, ref this._foe0PatrolT, Mathf.Min(this._enemySpec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
       this._foe0TargetW = this.NearestTeamWalker(this._enemy.RootPos) ?? this._player;
-      UpdateFoeMovement(this._enemy, this._partsEnemy,
+      UpdateFoeMovement(this._enemy, this._partsEnemy, this._enemySpec,
           PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(this._foe0TargetW.RootPos)),
                 ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, this._foe0TargetW, delta);
       return;
@@ -296,7 +305,7 @@ public partial class Titans
     var (target, _, _) = this.PickTarget(this._enemy, this._foe0TargetW, ref this._foe0ThinkT, delta);
     this._foe0TargetW = target;
     float pace0 = target != null ? PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
-    UpdateFoeMovement(this._enemy, this._partsEnemy, pace0,
+    UpdateFoeMovement(this._enemy, this._partsEnemy, this._enemySpec, pace0,
             ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, target, delta);
   }
 }

@@ -249,7 +249,7 @@ public partial class Titans
       {
         a.TargetW = tgt;
         float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-        UpdateFoeMovement(a.Walker, a.Parts, pace,
+        UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                     ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
         if (a.Cd <= 0f && EnsureBallistic(a))
         {
@@ -309,7 +309,7 @@ public partial class Titans
       if (!this.GuardGate(a.Walker, ref a.Engaged, a.Alerted))
       {
         a.TargetW = null;
-        this.PatrolMove(a.Walker, a.Parts, a.GuardHome, ref a.Yaw,
+        this.PatrolMove(a.Walker, a.Parts, a.Spec, a.GuardHome, ref a.Yaw,
                     ref a.Patrol, ref a.PatrolT, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
         continue;
       }
@@ -321,7 +321,7 @@ public partial class Titans
 
       a.TargetW = tgt;
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      UpdateFoeMovement(a.Walker, a.Parts, pace,
+      UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
       if (a.Cd <= 0f && EnsureBallistic(a))
       {
@@ -359,7 +359,7 @@ public partial class Titans
       a.TargetW = tgt;
       if (tgt == null) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      UpdateFoeMovement(a.Walker, a.Parts, pace,
+      UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
       if (a.Cd <= 0f && EnsureBallistic(a))
       {
