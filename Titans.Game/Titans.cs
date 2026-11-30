@@ -121,8 +121,8 @@ public partial class Titans : Node3D
   private PhotoPhase CurrentPhotoPhase;
   private float PhotoT, FpsSum;
   private ulong WarmStart; // photo-mode shader warmup (lab): wall-clock start, 0 = not begun
-                            // Warmup camera poses (owner, 2026-11-27: an enum, not a
-                            // bare index - Done ends the sweep).
+                           // Warmup camera poses (owner, 2026-11-27: an enum, not a
+                           // bare index - Done ends the sweep).
   private enum WarmPose { Overhead, Ground, Vista, Lab, Done }
   private WarmPose CurrentWarmPose;
   // The warmup poses' framing (rider-relative offsets) and
@@ -181,9 +181,9 @@ public partial class Titans : Node3D
   private float CdLaser, CdAc, CdLrm, CdEnemy;
   private WeaponComponent EnemyWeapon; // foe 0's gunnery clock (step 3, phase 4e); CdEnemy remains only as the no-weapon fallback clock
   private int WeaponSel; // index into Groups (the player's lab-assigned firing groups)
-                          // RiderLab loadout (owner): the equipped weapon defs drive damage,
-                          // cooldowns, salvo composition and knockdown weight. Defaults equal
-                          // the original fixed fit, so every harness number is unchanged.
+                         // RiderLab loadout (owner): the equipped weapon defs drive damage,
+                         // cooldowns, salvo composition and knockdown weight. Defaults equal
+                         // the original fixed fit, so every harness number is unchanged.
   private LoadoutState Loadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]);
   private LoadoutState EnemyLoadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[1]);
 

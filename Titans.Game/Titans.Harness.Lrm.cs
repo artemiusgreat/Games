@@ -247,10 +247,10 @@ public partial class Titans
     this.Enemy.Teleport(ep, 0f);
     this.HpPlayer = InvulnerableHp; // the target shoots back (shared combat step) - keep the shooter whole
     this.PartsPlayer.RestoreAll(); // and the pods intact, so every case fires a full salvo
-                                    // The target must be whole too (found 2026-11-25):
-                                    // cases 0-3 deal ~400 damage, so by the homing cases
-                                    // he was DEAD - and a lock correctly refuses to track
-                                    // a corpse, which read as homing not working.
+                                   // The target must be whole too (found 2026-11-25):
+                                   // cases 0-3 deal ~400 damage, so by the homing cases
+                                   // he was DEAD - and a lock correctly refuses to track
+                                   // a corpse, which read as homing not working.
     this.HpEnemy = InvulnerableHp; this.EnemyDead = false;
     this.PartsEnemy.RestoreAll();
     Dbg.Print($"LRMPROBE stage case={(int)c} player={pp} enemy={ep}");

@@ -45,11 +45,11 @@ public partial class RiderLab : Control
   private Label Speed;
   private readonly System.Collections.Generic.Dictionary<PartId, SlotPanel> Slots = new();
   private WeaponId? SelectedWeapon; // click-to-assign path
-                                     // Live slot anchors (owner): viewport position of each
-                                     // hardpoint's part on the rider, projected from the 3D view
-                                     // every frame - the paperdoll dots track the real parts at
-                                     // any window size, instead of fixed fractions that drifted
-                                     // when the screen was resized.
+                                    // Live slot anchors (owner): viewport position of each
+                                    // hardpoint's part on the rider, projected from the 3D view
+                                    // every frame - the paperdoll dots track the real parts at
+                                    // any window size, instead of fixed fractions that drifted
+                                    // when the screen was resized.
   public System.Func<PartId, Vector2?> AnchorProjector { get; set; }
   public System.Func<Vector2?> CenterProjector { get; set; }
   private PaperdollArea Paperdoll;
