@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using System.Collections.Generic;
 using System.Linq;
 using Titans.Definitions;
@@ -36,7 +37,10 @@ public partial class Titans
     public int Team;      // Story: 0 (the player's team). Tournament: the bracket team index
     public WeaponDef DefBallistic;
     public PartId? BallisticSlot;
-    public float Cd;
+    // The gunnery cooldown clock (step 3, phase 4e): a
+    // Core WeaponComponent for the picked ballistic,
+    // synced by EnsureBallistic. Null until the first pick.
+    public WeaponComponent Weapon;
     public float Yaw = Mathf.Pi;
     public float OrbitDir = 1f;
     public float OrbitTimer;

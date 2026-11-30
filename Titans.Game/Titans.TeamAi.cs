@@ -262,11 +262,11 @@ public partial class Titans
         float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
         UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                     ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-        if (a.Cd <= 0f && EnsureBallistic(a))
+        if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
         {
           this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                         a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                        () => { a.Cd = a.DefBallistic?.Cooldown ?? NpcFallbackCooldown; this._allyShots++; });
+                        () => { a.Weapon?.StartCooldown(); this._allyShots++; });
         }
       }
       else
@@ -334,11 +334,11 @@ public partial class Titans
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
       UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if (a.Cd <= 0f && EnsureBallistic(a))
+      if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Cd = a.DefBallistic?.Cooldown ?? NpcFallbackCooldown; this._allyShots++; });
+                    () => { a.Weapon?.StartCooldown(); this._allyShots++; });
       }
     }
   }
@@ -372,11 +372,11 @@ public partial class Titans
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
       UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
                 ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if (a.Cd <= 0f && EnsureBallistic(a))
+      if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Cd = a.DefBallistic?.Cooldown ?? NpcFallbackCooldown; this._bracketShots++; });
+                    () => { a.Weapon?.StartCooldown(); this._bracketShots++; });
       }
     }
   }

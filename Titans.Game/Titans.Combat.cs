@@ -54,7 +54,7 @@ public partial class Titans : Node3D
       this._foe.Hp = this._foe.Spec.MaxHp;
       this._foe.Dead = false;
       this._foe.Alerted = false;
-      this._foe.Cd = 0f;
+      this._foe.Weapon?.Reset();
       this._foe.DroopT = 0f;
       this._foe.Parts.RestoreAll();
       this.SyncLegConsequences(this._foe.Walker, this._foe.Parts);
@@ -70,6 +70,7 @@ public partial class Titans : Node3D
     this._denyLaserT = this._denyAcT = this._denyLrmT = this._hudFlickerT = 0f;
     this._lastDenied = DenyKind.None;
     this._cdLaser = this._cdAc = this._cdLrm = this._cdEnemy = 0f;
+    this._enemyWeapon?.Reset();
     this._weaponSel = 0;
     foreach (var grp in this._groups)
     {
@@ -170,14 +171,15 @@ public partial class Titans : Node3D
     this._cdAc = Mathf.Max(this._cdAc - dt, 0f);
     this._cdLrm = Mathf.Max(this._cdLrm - dt, 0f);
     this._cdEnemy = Mathf.Max(this._cdEnemy - dt, 0f);
+    this._enemyWeapon?.Tick(dt);
     if (this._foe != null)
     {
-      this._foe.Cd = Mathf.Max(this._foe.Cd - dt, 0f);
+      this._foe.Weapon?.Tick(dt);
     }
 
     foreach (var a in this._allies)
     {
-      a.Cd = Mathf.Max(a.Cd - dt, 0f);
+      a.Weapon?.Tick(dt);
     }
 
     foreach (var grp in this._groups)

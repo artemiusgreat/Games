@@ -178,6 +178,7 @@ public partial class Titans : Node3D
   private float _hpPlayer = 260f, _hpEnemy = 340f;
   private bool _playerDead, _enemyDead;
   private float _cdLaser, _cdAc, _cdLrm, _cdEnemy;
+  private WeaponComponent _enemyWeapon; // foe 0's gunnery clock (step 3, phase 4e); _cdEnemy remains only as the no-weapon fallback clock
   private int _weaponSel; // index into _groups (the player's lab-assigned firing groups)
                           // RiderLab loadout (owner): the equipped weapon defs drive damage,
                           // cooldowns, salvo composition and knockdown weight. Defaults equal
@@ -202,7 +203,10 @@ public partial class Titans : Node3D
     public bool Dead;
     public WeaponDef DefBallistic;
     public PartId? BallisticSlot;
-    public float Cd;
+    // The gunnery cooldown clock (step 3, phase 4e): a
+    // Core WeaponComponent for the picked ballistic,
+    // synced by EnsureBallistic. Null until the first pick.
+    public WeaponComponent Weapon;
     public float Yaw = Mathf.Pi;
     public float OrbitDir = 1f;
     public float OrbitTimer;

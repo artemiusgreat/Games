@@ -44,4 +44,11 @@ public sealed class WeaponComponent
   {
     this.CooldownRemaining = 0f;
   }
+
+  // Adopt a running clock (a re-picked weapon inheriting
+  // the cooldown its predecessor had left).
+  public void RestoreCooldown(float remainingSeconds)
+  {
+    this.CooldownRemaining = Math.Max(remainingSeconds, 0f);
+  }
 }

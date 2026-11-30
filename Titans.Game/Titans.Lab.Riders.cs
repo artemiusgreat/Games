@@ -1,4 +1,5 @@
 using Godot;
+using Titans.Core;
 using Titans.Definitions;
 
 namespace Titans;
@@ -367,6 +368,7 @@ public partial class Titans
     var eb = SlotOf(this._enemySpec, WeaponSlotType.Ballistic);
     this._enemyBallisticSlot = eb;
     this._defEnemyBallistic = eb == null ? null : this._enemyLoadout.FirstDef(eb.Value);
+    this._enemyWeapon = this._defEnemyBallistic == null ? null : new WeaponComponent(this._defEnemyBallistic);
     Dbg.Print($"LAB loadout energy={this._defEnergy?.Id} ballistic={this._defBallistic?.Id} podL={this._defPodL?.Id} podR={this._defPodR?.Id}"
       + $" total={this._loadout.TotalWeaponWeight:F0}t");
   }

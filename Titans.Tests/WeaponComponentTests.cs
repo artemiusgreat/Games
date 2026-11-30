@@ -42,6 +42,17 @@ public class WeaponComponentTests
   }
 
   [Fact]
+  public void RestoreCooldownAdoptsARunningClock()
+  {
+    var gun = new WeaponComponent(WeaponCatalog.Autocannon);
+    gun.RestoreCooldown(0.5f);
+    Assert.False(gun.Ready);
+    Assert.Equal(0.5f, gun.CooldownRemaining, 3);
+    gun.RestoreCooldown(-1f);
+    Assert.True(gun.Ready);
+  }
+
+  [Fact]
   public void ClocksArePerWeapon()
   {
     var fast = new WeaponComponent(WeaponCatalog.MachineGun);

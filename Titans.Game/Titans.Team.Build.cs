@@ -331,7 +331,7 @@ public partial class Titans
       a.Hp = a.Spec.MaxHp;
       a.Dead = false;
       a.Alerted = false;
-      a.Cd = 0f;
+      a.Weapon?.Reset();
       a.DroopT = 0f;
       a.TargetW = null;
       a.Parts.RestoreAll();

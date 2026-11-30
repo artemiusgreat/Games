@@ -52,7 +52,6 @@ public partial class Titans
   private const float RetreatSpeedFactor = 0.5f; // the range game: walk-out pace vs full pace
   private const float OrbitSpeedFactor = 0.7f; // the range game: in-band orbit pace vs full pace
   private const float OrbitFlipSeconds = 6f; // the orbit reverses direction this often
-  private const float FoeFallbackCooldown = 0.85f; // the second foe seat's own no-def cooldown (differs from NpcFallbackCooldown by design)
   private const float GunneryAimHeight = 7.6f; // gunnery aims this far above the target's root (chest)
   private const float FallbackMuzzleSpeed = 420f; // shell speed when the shooter has no weapon def
   private const float FallbackShellDamage = 18f, FallbackShellWeight = 16f; // shell payload when there is no def
@@ -139,16 +138,49 @@ public partial class Titans
 
   private static bool EnsureBallistic(Ally a)
   {
-    if (PickBallistic(a.Spec, a.Loadout, a.Parts, out var s, out var w)) { a.BallisticSlot = s; a.DefBallistic = w; return true; }
+    if (PickBallistic(a.Spec, a.Loadout, a.Parts, out var s, out var w))
+    {
+      a.BallisticSlot = s; a.DefBallistic = w;
+      a.Weapon = Titans.SyncWeapon(a.Weapon, w);
+      return true;
+    }
+
     a.DefBallistic = null;
     return false;
   }
 
   private static bool EnsureBallistic(Foe f)
   {
-    if (PickBallistic(f.Spec, f.Loadout, f.Parts, out var s, out var w)) { f.BallisticSlot = s; f.DefBallistic = w; return true; }
+    if (PickBallistic(f.Spec, f.Loadout, f.Parts, out var s, out var w))
+    {
+      f.BallisticSlot = s; f.DefBallistic = w;
+      f.Weapon = Titans.SyncWeapon(f.Weapon, w);
+      return true;
+    }
+
     f.DefBallistic = null;
     return false;
+  }
+
+  // The record's cooldown clock as a Core WeaponComponent
+  // (step 3, phase 4e): created on the first pick, kept
+  // while the pick stands, and replaced - with its
+  // remaining time inherited - when a broken mount forces
+  // a re-pick to a different weapon.
+  private static WeaponComponent SyncWeapon(WeaponComponent current, WeaponDef def)
+  {
+    if (current != null && current.Def == def)
+    {
+      return current;
+    }
+
+    var next = new WeaponComponent(def);
+    if (current != null)
+    {
+      next.RestoreCooldown(current.CooldownRemaining);
+    }
+
+    return next;
   }
 
   // Walk a slow circuit of the home base: pick a point on the

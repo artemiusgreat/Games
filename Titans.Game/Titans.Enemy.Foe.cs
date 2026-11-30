@@ -122,7 +122,7 @@ public partial class Titans
       return;
     }
 
-    if (this._cdEnemy > 0f)
+    if (this._cdEnemy > 0f || (this._enemyWeapon != null && !this._enemyWeapon.Ready))
     {
       return;
     }
@@ -153,14 +153,16 @@ public partial class Titans
     this.UpdateFoeGunnery(this._enemy, this._partsEnemy, this._defEnemyBallistic, this._enemyBallisticSlot,
             Roles.Enemy, tag, target, vel, () =>
             {
-              this._cdEnemy = this._defEnemyBallistic?.Cooldown ?? NpcFallbackCooldown;
+              if (this._enemyWeapon != null) { this._enemyWeapon.StartCooldown(); }
+              else { this._cdEnemy = NpcFallbackCooldown; }
+
               this._enemyShots++;
             });
   }
 
   private void UpdateFoeGunnery()
   {
-    if (this._foe.Dead || this._foe.Cd > 0f)
+    if (this._foe.Dead || (this._foe.Weapon != null && !this._foe.Weapon.Ready))
     {
       return;
     }
@@ -197,7 +199,7 @@ public partial class Titans
       (target, vel, tag) = t;
     }
     this.UpdateFoeGunnery(this._foe.Walker, this._foe.Parts, this._foe.DefBallistic, this._foe.BallisticSlot,
-            Roles.Foe, tag, target, vel, () => { this._foe.Cd = this._foe.DefBallistic?.Cooldown ?? FoeFallbackCooldown; this._foeShots++; });
+            Roles.Foe, tag, target, vel, () => { this._foe.Weapon?.StartCooldown(); this._foeShots++; });
   }
 
   // Cannon gunnery, shared: range + line-of-sight gated, leads
