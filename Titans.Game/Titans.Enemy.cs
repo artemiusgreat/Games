@@ -57,10 +57,10 @@ public partial class Titans
   private const float FallbackShellDamage = 18f, FallbackShellWeight = 16f; // shell payload when there is no def
   private const float NpcCannonSfxRate = 0.78f; // NPC cannon report playback rate
   private const float NpcCannonFlashSize = 0.5f, NpcCannonFlashLife = 0.08f; // NPC muzzle flash
-  private bool _foe0Engaged;
-  private bool _foe0Alerted;
-  private Vector3 _foe0Patrol;
-  private float _foe0PatrolT;
+  private bool Foe0Engaged;
+  private bool Foe0Alerted;
+  private Vector3 Foe0Patrol;
+  private float Foe0PatrolT;
 
   private static Vector3 PadWorld(int i)
   {
@@ -195,8 +195,8 @@ public partial class Titans
     var tgt = new Vector2(point.X, point.Z);
     if (timer <= 0f || flat.DistanceTo(tgt) < PatrolArriveDist)
     {
-      float a = (float)this._rng.NextDouble() * Mathf.Tau;
-      float r = PatrolRadius * Mathf.Sqrt((float)this._rng.NextDouble());
+      float a = (float)this.Rng.NextDouble() * Mathf.Tau;
+      float r = PatrolRadius * Mathf.Sqrt((float)this.Rng.NextDouble());
       point = home + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
       point.Y = Main.HeightAt(point.X, point.Z);
       timer = PatrolPointSeconds;
@@ -262,14 +262,14 @@ public partial class Titans
       float d = self.RootPos.DistanceSquaredTo(cand.RootPos);
       if (d < bd) { bd = d; best = cand; }
     }
-    Scan(this._player);
-    Scan(this._enemy);
-    if (this._foe != null)
+    Scan(this.Player);
+    Scan(this.Enemy);
+    if (this.Foe0 != null)
     {
-      Scan(this._foe.Walker);
+      Scan(this.Foe0.Walker);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       Scan(a.Walker);
     }
@@ -279,65 +279,65 @@ public partial class Titans
 
   private bool IsDead(RiderWalker w)
   {
-    if (w == this._player) { return this._playerDead; }
-    if (this._foe != null && w == this._foe.Walker) { return this._foe.Dead; }
+    if (w == this.Player) { return this.PlayerDead; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return this.Foe0.Dead; }
     if (this.AllyOf(w) is { } da) { return da.Dead; }
-    return this._enemyDead;
+    return this.EnemyDead;
   }
 
   private Vector3 VelOf(RiderWalker w)
   {
-    if (w == this._player) { return this._playerVel; }
-    if (this._foe != null && w == this._foe.Walker) { return this._foe.Vel; }
+    if (w == this.Player) { return this.PlayerVel; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return this.Foe0.Vel; }
     if (this.AllyOf(w) is { } va) { return va.Vel; }
-    return this._enemyVel;
+    return this.EnemyVel;
   }
 
   private string TagOf(RiderWalker w)
   {
-    if (w == this._player) { return Roles.Player; }
-    if (this._foe != null && w == this._foe.Walker) { return Roles.Foe; }
+    if (w == this.Player) { return Roles.Player; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return Roles.Foe; }
     if (this.AllyOf(w) is { } ta) { return ta.Role; }
     return Roles.Enemy;
   }
 
   private RiderWalker WalkerOf(RiderParts parts)
   {
-    if (parts == this._partsPlayer) { return this._player; }
-    if (this._foe != null && parts == this._foe.Parts) { return this._foe.Walker; }
+    if (parts == this.PartsPlayer) { return this.Player; }
+    if (this.Foe0 != null && parts == this.Foe0.Parts) { return this.Foe0.Walker; }
     if (this.AllyOfParts(parts) is { } wa) { return wa.Walker; }
-    return this._enemy;
+    return this.Enemy;
   }
 
   private RiderParts PartsOf(RiderWalker w)
   {
-    if (w == this._player) { return this._partsPlayer; }
-    if (this._foe != null && w == this._foe.Walker) { return this._foe.Parts; }
+    if (w == this.Player) { return this.PartsPlayer; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return this.Foe0.Parts; }
     if (this.AllyOf(w) is { } pa) { return pa.Parts; }
-    return this._partsEnemy;
+    return this.PartsEnemy;
   }
 
   private void UpdateEnemyAI(float delta)
   {
     if (WorldConfig.IsMission)
     {
-      if (!this.GuardGate(this._enemy, ref this._foe0Engaged, this._foe0Alerted))
+      if (!this.GuardGate(this.Enemy, ref this.Foe0Engaged, this.Foe0Alerted))
       {
-        this._foe0TargetW = null;
-        this.PatrolMove(this._enemy, this._partsEnemy, this._enemySpec, PadWorld(1), ref this._enemyYaw,
-                    ref this._foe0Patrol, ref this._foe0PatrolT, Mathf.Min(this._enemySpec.MaxSpeed, EnemyMaxSpeed), delta);
+        this.Foe0TargetW = null;
+        this.PatrolMove(this.Enemy, this.PartsEnemy, this.EnemySpec, PadWorld(1), ref this.EnemyYaw,
+                    ref this.Foe0Patrol, ref this.Foe0PatrolT, Mathf.Min(this.EnemySpec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
-      this._foe0TargetW = this.NearestTeamWalker(this._enemy.RootPos) ?? this._player;
-      UpdateFoeMovement(this._enemy, this._partsEnemy, this._enemySpec,
-          PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(this._foe0TargetW.RootPos)),
-                ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, this._foe0TargetW, delta);
+      this.Foe0TargetW = this.NearestTeamWalker(this.Enemy.RootPos) ?? this.Player;
+      UpdateFoeMovement(this.Enemy, this.PartsEnemy, this.EnemySpec,
+          PaceFor(this.EnemySpec, this.Enemy.RootPos.DistanceTo(this.Foe0TargetW.RootPos)),
+                ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, this.Foe0TargetW, delta);
       return;
     }
-    var (target, _, _) = this.PickTarget(this._enemy, this._foe0TargetW, ref this._foe0ThinkT, delta);
-    this._foe0TargetW = target;
-    float pace0 = target != null ? PaceFor(this._enemySpec, this._enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
-    UpdateFoeMovement(this._enemy, this._partsEnemy, this._enemySpec, pace0,
-            ref this._enemyYaw, ref this._orbitDir, ref this._orbitTimer, target, delta);
+    var (target, _, _) = this.PickTarget(this.Enemy, this.Foe0TargetW, ref this.Foe0ThinkT, delta);
+    this.Foe0TargetW = target;
+    float pace0 = target != null ? PaceFor(this.EnemySpec, this.Enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
+    UpdateFoeMovement(this.Enemy, this.PartsEnemy, this.EnemySpec, pace0,
+            ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, target, delta);
   }
 }

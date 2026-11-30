@@ -21,7 +21,7 @@ public partial class Titans
   // Leaving the match sets the mode itself afterwards.
   private void RecaptureMouse()
   {
-    if (this._test || this._labOpen || this._playerDead)
+    if (this.Test || this.LabOpen || this.PlayerDead)
     {
       return;
     }
@@ -35,7 +35,7 @@ public partial class Titans
     var rows = new System.Collections.Generic.List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)>();
     foreach (var m in this.TeamMembers())
     {
-      rows.Add((m.Spec.Name, m.Spec.MaxHp > 0f ? m.Hp / m.Spec.MaxHp : 0f, m.Dead, m.Slot == this._leaderSlot, m.Slot));
+      rows.Add((m.Spec.Name, m.Spec.MaxHp > 0f ? m.Hp / m.Spec.MaxHp : 0f, m.Dead, m.Slot == this.LeaderSlot, m.Slot));
     }
 
     rows.Sort((x, y) => x.Slot.CompareTo(y.Slot));
@@ -58,7 +58,7 @@ public partial class Titans
     {
       if (denyT > 0f)
       {
-        fg.BgColor = Mathf.Sin((float)this._simT * DenyFlashFrequency) > 0f ? CdDeny : CdDead;
+        fg.BgColor = Mathf.Sin((float)this.SimT * DenyFlashFrequency) > 0f ? CdDeny : CdDead;
       }
       else if (destroyed)
       {
@@ -76,17 +76,17 @@ public partial class Titans
   // dispatcher): when CheckMissionEnd has ended the
   // mission, put the end screen up - pause the sim, free
   // the mouse. Before 2026-11-29 nothing consumed
-  // _missionDone in live play at all.
+  // MissionDone in live play at all.
   private void ShowMissionEndIfDone()
   {
-    if (!this._missionDone || this._endDialog == null || this._endDialog.Visible)
+    if (!this.MissionDone || this.EndDialog == null || this.EndDialog.Visible)
     {
       return;
     }
 
     Input.MouseMode = Input.MouseModeEnum.Visible;
     this.GetTree().Paused = true;
-    this._endDialog.Open(this._missionWon);
+    this.EndDialog.Open(this.MissionWon);
   }
 
   private void OnLeaveConfirmed()
@@ -112,21 +112,21 @@ public partial class Titans
   // map is its whole point.
   private void UpdateTargetFrame()
   {
-    if (this._targetFrame == null)
+    if (this.CurrentTargetFrame == null)
     {
       return;
     }
 
-    bool show = this._panelHealth.Visible && !this._labOpen && this._cam != null;
+    bool show = this.PanelHealth.Visible && !this.LabOpen && this.Cam != null;
     RiderWalker w = null; RiderSpec spec = null; bool dead = true;
     var tlist = this.OpposingTargets();
     if (tlist.Count > 0)
     {
       this.PickTargetIdx(tlist);
-      var t = tlist[this._targetIdx];
+      var t = tlist[this.TargetIdx];
       w = t.W; spec = t.Spec; dead = t.Dead;
     }
-    if (!show || w == null || spec == null || dead) { this._targetFrame.Show = false; this._targetFrame.QueueRedraw(); return; }
+    if (!show || w == null || spec == null || dead) { this.CurrentTargetFrame.Show = false; this.CurrentTargetFrame.QueueRedraw(); return; }
     var org = w.RootPos;
     float r = spec.Radius, hgt = spec.Height;
     var vp = this.GetViewport().GetVisibleRect().Size;
@@ -137,24 +137,24 @@ public partial class Titans
           org.X + ((i & 1) == 0 ? -r : r),
           org.Y + ((i & 4) == 0 ? 0f : hgt),
           org.Z + ((i & 2) == 0 ? -r : r));
-      if (this._cam.IsPositionBehind(corner)) { this._targetFrame.Show = false; this._targetFrame.QueueRedraw(); return; }
-      var sp = this._cam.UnprojectPosition(corner);
+      if (this.Cam.IsPositionBehind(corner)) { this.CurrentTargetFrame.Show = false; this.CurrentTargetFrame.QueueRedraw(); return; }
+      var sp = this.Cam.UnprojectPosition(corner);
       minX = Mathf.Min(minX, sp.X); maxX = Mathf.Max(maxX, sp.X);
       minY = Mathf.Min(minY, sp.Y); maxY = Mathf.Max(maxY, sp.Y);
     }
     const float OffscreenMargin = 40f;
     if (maxX < -OffscreenMargin || minX > vp.X + OffscreenMargin || maxY < -OffscreenMargin || minY > vp.Y + OffscreenMargin)
-    { this._targetFrame.Show = false; this._targetFrame.QueueRedraw(); return; }
+    { this.CurrentTargetFrame.Show = false; this.CurrentTargetFrame.QueueRedraw(); return; }
     float pad = TargetFramePad;
-    this._targetFrame.Box = new Rect2(
+    this.CurrentTargetFrame.Box = new Rect2(
             Mathf.Clamp(minX - pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin), Mathf.Clamp(minY - pad, TargetFrameTopMargin,
               vp.Y - TargetFrameScreenMargin),
             Mathf.Clamp(maxX + pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin) - Mathf.Clamp(minX - pad, TargetFrameScreenMargin,
               vp.X - TargetFrameScreenMargin),
             Mathf.Clamp(maxY + pad, TargetFrameScreenMargin, vp.Y - TargetFrameScreenMargin) - Mathf.Clamp(minY - pad, TargetFrameTopMargin,
               vp.Y - TargetFrameScreenMargin));
-    this._targetFrame.Show = true;
-    this._targetFrame.QueueRedraw();
+    this.CurrentTargetFrame.Show = true;
+    this.CurrentTargetFrame.QueueRedraw();
   }
 
   // Team-command feed (owner, 2026-11-21): the only lines it
@@ -164,19 +164,19 @@ public partial class Titans
   // feed was removed on 2026-11-20 and stays removed.
   private void AddFeed(string text)
   {
-    this._feed.Add((text, FeedLifetimeSeconds));
-    while (this._feed.Count > FeedMaxLines)
+    this.Feed.Add((text, FeedLifetimeSeconds));
+    while (this.Feed.Count > FeedMaxLines)
     {
-      this._feed.RemoveAt(0);
+      this.Feed.RemoveAt(0);
     }
     // Every order announces itself (owner, 2026-11-24):
     // posting a line is what makes the feed visible -
     // a reset used to hide the label for good, and no
     // live path ever showed it again, so orders after
     // an R went nowhere visible.
-    if (this._feedLabel != null)
+    if (this.FeedLabel != null)
     {
-      this._feedLabel.Visible = true;
+      this.FeedLabel.Visible = true;
     }
   }
 

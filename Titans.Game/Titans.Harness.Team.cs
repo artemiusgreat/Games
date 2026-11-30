@@ -12,12 +12,12 @@ public partial class Titans
 
   private void UpdateTeamTest(float dt)
   {
-    this._teamT += dt;
-    if (!this._teamStaged)
+    this.TeamT += dt;
+    if (!this.TeamStaged)
     {
-      this._teamStaged = true;
-      if (this._allies.Count != 2) { this.TeamFail($"expected 2 allies from the seeded roster, got {this._allies.Count}"); return; }
-      Dbg.Print($"TEAMTEST staged: leader slot {this._leaderSlot} {this._playerSpec.Id}, allies {this._allies[0].Spec.Id} + {this._allies[1].Spec.Id}");
+      this.TeamStaged = true;
+      if (this.Allies.Count != 2) { this.TeamFail($"expected 2 allies from the seeded roster, got {this.Allies.Count}"); return; }
+      Dbg.Print($"TEAMTEST staged: leader slot {this.LeaderSlot} {this.PlayerSpec.Id}, allies {this.Allies[0].Spec.Id} + {this.Allies[1].Spec.Id}");
       // FORM phase first (owner, 2026-11-15): the
       // leader stands still at the home pad, both
       // followers start AHEAD of him - ally 0 dead ahead,
@@ -29,55 +29,55 @@ public partial class Titans
       var dir = eBase - hBase; dir.Y = 0; dir = dir.Normalized();
       float face = RiderWalker.YawOf(dir);
       var pPos = hBase; pPos.Y = Main.HeightAt(pPos.X, pPos.Z);
-      this._player.Teleport(pPos, face);
-      this._playerYaw = face;
-      this._teamPlayerHome = this._player.RootPos;
-      this._teamMinSep = TeamMinSepUnmeasured;
+      this.Player.Teleport(pPos, face);
+      this.PlayerYaw = face;
+      this.TeamPlayerHome = this.Player.RootPos;
+      this.TeamMinSep = TeamMinSepUnmeasured;
       var rgt = new Vector3(-dir.Z, 0, dir.X);
       var ap0 = pPos + dir * TeamAllyAhead0; ap0.Y = Main.HeightAt(ap0.X, ap0.Z);
-      this._allies[0].Walker.Teleport(ap0, face + Mathf.Pi);
-      this._allies[0].Yaw = face + Mathf.Pi;
-      this._allies[0].PrevRoot = this._allies[0].Walker.RootPos;
+      this.Allies[0].Walker.Teleport(ap0, face + Mathf.Pi);
+      this.Allies[0].Yaw = face + Mathf.Pi;
+      this.Allies[0].PrevRoot = this.Allies[0].Walker.RootPos;
       var ap1 = pPos + dir * TeamAllyAhead1 + rgt * TeamAllySide1; ap1.Y = Main.HeightAt(ap1.X, ap1.Z);
-      this._allies[1].Walker.Teleport(ap1, face + Mathf.Pi);
-      this._allies[1].Yaw = face + Mathf.Pi;
-      this._allies[1].PrevRoot = this._allies[1].Walker.RootPos;
-      this._teamPhase = TeamPhase.Forming;
+      this.Allies[1].Walker.Teleport(ap1, face + Mathf.Pi);
+      this.Allies[1].Yaw = face + Mathf.Pi;
+      this.Allies[1].PrevRoot = this.Allies[1].Walker.RootPos;
+      this.CurrentTeamPhase = TeamPhase.Forming;
       return;
     }
     this.PassCommandIfNeeded();
     this.UpdateEnemyAI(dt);
-    if (this._foe != null)
+    if (this.Foe0 != null)
     {
       this.UpdateFoeAI(dt);
     }
 
     this.UpdateAlliesAI(dt);
-    this._player.SetDrive(this._playerYaw, 0f);
+    this.Player.SetDrive(this.PlayerYaw, 0f);
 
-    if (this._teamPhase == TeamPhase.Forming)
+    if (this.CurrentTeamPhase == TeamPhase.Forming)
     {
       this.TeamForming();
     }
 
-    if (this._teamPhase == TeamPhase.Fight && this._teamT > TeamFightSeconds)
+    if (this.CurrentTeamPhase == TeamPhase.Fight && this.TeamT > TeamFightSeconds)
     {
       this.TeamFight();
     }
-    else if (this._teamPhase == TeamPhase.Hold && this._teamT > TeamHoldSeconds)
+    else if (this.CurrentTeamPhase == TeamPhase.Hold && this.TeamT > TeamHoldSeconds)
     {
-      var now = this._allies[0].Walker.RootPos + this._allies[1].Walker.RootPos;
-      float drift = (now - this._teamHoldPos).Length();
-      Dbg.Print($"TEAMTEST hold: drift={drift:F2} shots {this._teamHoldShots}->{this._allyShots}");
+      var now = this.Allies[0].Walker.RootPos + this.Allies[1].Walker.RootPos;
+      float drift = (now - this.TeamHoldPos).Length();
+      Dbg.Print($"TEAMTEST hold: drift={drift:F2} shots {this.TeamHoldShots}->{this.AllyShots}");
       if (drift > TeamHoldDriftMax) { this.TeamFail("FULL STOP did not freeze the team"); return; }
-      if (this._allyShots != this._teamHoldShots) { this.TeamFail("allies fired under FULL STOP"); return; }
+      if (this.AllyShots != this.TeamHoldShots) { this.TeamFail("allies fired under FULL STOP"); return; }
       Dbg.Print("TEAMTEST HOLD PASS full stop froze movement and fire");
-      this._teamPhase = TeamPhase.PassSetup;
+      this.CurrentTeamPhase = TeamPhase.PassSetup;
     }
-    else if (this._teamPhase == TeamPhase.PassSetup)
+    else if (this.CurrentTeamPhase == TeamPhase.PassSetup)
     {
       Ally want = null;
-      foreach (var a in this._allies)
+      foreach (var a in this.Allies)
       {
         if (!a.Dead && (want == null || a.Slot < want.Slot))
         {
@@ -86,38 +86,38 @@ public partial class Titans
       }
 
       if (want == null) { this.TeamFail("no living ally to take command"); return; }
-      this._teamWantSlot = want.Slot;
-      this._teamWantSpec = want.Spec.Id;
-      this.ApplyDamage(this._player, TeamKillDamage, DummyHit(this._player, Roles.Player), Roles.Enemy);
-      if (!this._playerDead) { this.TeamFail("leader death did not register"); return; }
-      this._teamPhase = TeamPhase.PassCheck; // the pass lands at the top of the next frame
+      this.TeamWantSlot = want.Slot;
+      this.TeamWantSpec = want.Spec.Id;
+      this.ApplyDamage(this.Player, TeamKillDamage, DummyHit(this.Player, Roles.Player), Roles.Enemy);
+      if (!this.PlayerDead) { this.TeamFail("leader death did not register"); return; }
+      this.CurrentTeamPhase = TeamPhase.PassCheck; // the pass lands at the top of the next frame
     }
-    else if (this._teamPhase == TeamPhase.PassCheck)
+    else if (this.CurrentTeamPhase == TeamPhase.PassCheck)
     {
-      if (this._leaderSlot != this._teamWantSlot || this._playerSpec.Id != this._teamWantSpec)
+      if (this.LeaderSlot != this.TeamWantSlot || this.PlayerSpec.Id != this.TeamWantSpec)
       {
-        this.TeamFail($"command pass wrong: leaderSlot={this._leaderSlot} spec={this._playerSpec.Id}, wanted {this._teamWantSlot}/{this._teamWantSpec}"
+        this.TeamFail($"command pass wrong: leaderSlot={this.LeaderSlot} spec={this.PlayerSpec.Id}, wanted {this.TeamWantSlot}/{this.TeamWantSpec}"
         + $""); return;
       }
-      if (this._playerDead) { this.TeamFail("the new leader is still flagged dead"); return; }
-      Dbg.Print($"TEAMTEST PASS PASS command passed to slot {this._leaderSlot} ({this._playerSpec.Id})");
-      this._teamDialog?.Open(this.TeamRows());
+      if (this.PlayerDead) { this.TeamFail("the new leader is still flagged dead"); return; }
+      Dbg.Print($"TEAMTEST PASS PASS command passed to slot {this.LeaderSlot} ({this.PlayerSpec.Id})");
+      this.TeamDialog?.Open(this.TeamRows());
       this.QueueCapture("/tmp/team_screen.png", CaptureTags.TeamScreen, CamMode.Chase);
-      this._teamPhase = TeamPhase.End;
+      this.CurrentTeamPhase = TeamPhase.End;
     }
-    else if (this._teamPhase == TeamPhase.End && this._teamT > TeamEndSeconds)
+    else if (this.CurrentTeamPhase == TeamPhase.End && this.TeamT > TeamEndSeconds)
     {
-      if (!this._enemyDead)
+      if (!this.EnemyDead)
       {
-        this.ApplyDamage(this._enemy, TeamKillDamage, DummyHit(this._enemy, Roles.Enemy), Roles.Player);
+        this.ApplyDamage(this.Enemy, TeamKillDamage, DummyHit(this.Enemy, Roles.Enemy), Roles.Player);
       }
 
-      if (this._foe != null && !this._foe.Dead)
+      if (this.Foe0 != null && !this.Foe0.Dead)
       {
-        this.ApplyDamage(this._foe.Walker, TeamKillDamage, DummyHit(this._foe.Walker, Roles.Foe), Roles.Player);
+        this.ApplyDamage(this.Foe0.Walker, TeamKillDamage, DummyHit(this.Foe0.Walker, Roles.Foe), Roles.Player);
       }
 
-      if (!this._missionDone) { this.TeamFail("mission did not complete with both defenders down and the team standing"); return; }
+      if (!this.MissionDone) { this.TeamFail("mission did not complete with both defenders down and the team standing"); return; }
       Dbg.Print("TEAMTEST END PASS mission completed on the team rule");
       Dbg.Print("TEAMTEST DONE");
       this.GetTree().Quit(0);
@@ -126,21 +126,21 @@ public partial class Titans
 
   private void TeamForming()
   {
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
-      this._teamMinSep = Mathf.Min(this._teamMinSep, FlatDist(a.Walker.RootPos, this._player.RootPos));
+      this.TeamMinSep = Mathf.Min(this.TeamMinSep, FlatDist(a.Walker.RootPos, this.Player.RootPos));
     }
 
-    if (this._teamT > TeamFormSeconds)
+    if (this.TeamT > TeamFormSeconds)
     {
-      float drift = FlatDist(this._player.RootPos, this._teamPlayerHome);
-      float need = this._player.CollisionRadius + RiderBody.Gap - TeamSepSlack
-          + Mathf.Min(this._allies[0].Walker.CollisionRadius, this._allies[1].Walker.CollisionRadius);
-      float d0 = FlatDist(this._allies[0].Walker.RootPos, this._player.RootPos);
-      float d1 = FlatDist(this._allies[1].Walker.RootPos, this._player.RootPos);
-      Dbg.Print($"TEAMTEST form: drift={drift:F2} minSep={this._teamMinSep:F2} (need >= {need:F2}) allyDist={d0:F1}/{d1:F1}");
+      float drift = FlatDist(this.Player.RootPos, this.TeamPlayerHome);
+      float need = this.Player.CollisionRadius + RiderBody.Gap - TeamSepSlack
+          + Mathf.Min(this.Allies[0].Walker.CollisionRadius, this.Allies[1].Walker.CollisionRadius);
+      float d0 = FlatDist(this.Allies[0].Walker.RootPos, this.Player.RootPos);
+      float d1 = FlatDist(this.Allies[1].Walker.RootPos, this.Player.RootPos);
+      Dbg.Print($"TEAMTEST form: drift={drift:F2} minSep={this.TeamMinSep:F2} (need >= {need:F2}) allyDist={d0:F1}/{d1:F1}");
       if (drift > TeamFormDriftMax) { this.TeamFail("a follower displaced the stationary leader"); return; }
-      if (this._teamMinSep < need) { this.TeamFail("a follower closed inside the universal separation"); return; }
+      if (this.TeamMinSep < need) { this.TeamFail("a follower closed inside the universal separation"); return; }
       if (d0 > TeamFormReachMax || d1 > TeamFormReachMax) { this.TeamFail("followers did not reach the formation"); return; }
       Dbg.Print("TEAMTEST FORM PASS followers formed up without touching the leader");
       // Re-stage the fight (the original staging).
@@ -149,9 +149,9 @@ public partial class Titans
       var dir = hBase - eBase; dir.Y = 0; dir = dir.Normalized();
       var pPos = eBase + dir * TeamFightPlayerOffset; pPos.Y = Main.HeightAt(pPos.X, pPos.Z);
       float face = RiderWalker.YawOf(-dir);
-      this._player.Teleport(pPos, face);
-      this._playerYaw = face;
-      foreach (var a in this._allies)
+      this.Player.Teleport(pPos, face);
+      this.PlayerYaw = face;
+      foreach (var a in this.Allies)
       {
         var ap = eBase + dir * TeamFightAllyOffset + new Vector3(-dir.Z, 0, dir.X) * (a.Slot == 1 ? -TeamFightAllySide : TeamFightAllySide);
         ap.Y = Main.HeightAt(ap.X, ap.Z);
@@ -159,28 +159,28 @@ public partial class Titans
         a.Yaw = face;
         a.PrevRoot = a.Walker.RootPos;
       }
-      this._teamAllyHome0 = this._allies[0].Walker.RootPos;
-      this._teamAllyHome1 = this._allies[1].Walker.RootPos;
-      this._teamPhase = TeamPhase.Fight;
-      this._teamT = 0f;
+      this.TeamAllyHome0 = this.Allies[0].Walker.RootPos;
+      this.TeamAllyHome1 = this.Allies[1].Walker.RootPos;
+      this.CurrentTeamPhase = TeamPhase.Fight;
+      this.TeamT = 0f;
     }
   }
 
   private void TeamFight()
   {
-    float m0 = FlatDist(this._allies[0].Walker.RootPos, this._teamAllyHome0);
-    float m1 = FlatDist(this._allies[1].Walker.RootPos, this._teamAllyHome1);
-    Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this._allyShots} enemyShots={this._enemyShots} engaged={this._foe0Engaged}"
-      + $" hpE={this._hpEnemy:F0} hpF={(this._foe?.Hp ?? -1):F0} teamHp={this._hpPlayer:F0}/{this._allies[0].Hp:F0}/{this._allies[1].Hp:F0}");
+    float m0 = FlatDist(this.Allies[0].Walker.RootPos, this.TeamAllyHome0);
+    float m1 = FlatDist(this.Allies[1].Walker.RootPos, this.TeamAllyHome1);
+    Dbg.Print($"TEAMTEST fight: allyMoved={m0:F1}/{m1:F1} allyShots={this.AllyShots} enemyShots={this.EnemyShots} engaged={this.Foe0Engaged}"
+      + $" hpE={this.HpEnemy:F0} hpF={(this.Foe0?.Hp ?? -1):F0} teamHp={this.HpPlayer:F0}/{this.Allies[0].Hp:F0}/{this.Allies[1].Hp:F0}");
     if (m0 + m1 <= TeamFightMoveMin) { this.TeamFail("allies did not move to engage"); return; }
-    if (this._allyShots <= 0) { this.TeamFail("allies never fired"); return; }
-    if (!this._foe0Engaged) { this.TeamFail("defender never engaged the team"); return; }
+    if (this.AllyShots <= 0) { this.TeamFail("allies never fired"); return; }
+    if (!this.Foe0Engaged) { this.TeamFail("defender never engaged the team"); return; }
     Dbg.Print("TEAMTEST FIGHT PASS allies closed and fired; the defender engaged the team");
     this.QueueCapture("/tmp/team_fight.png", CaptureTags.TeamFight, CamMode.Chase);
     this.SetTeamOrder(TeamOrder.Hold);
-    this._teamHoldPos = this._allies[0].Walker.RootPos + this._allies[1].Walker.RootPos;
-    this._teamHoldShots = this._allyShots;
-    this._teamPhase = TeamPhase.Hold;
+    this.TeamHoldPos = this.Allies[0].Walker.RootPos + this.Allies[1].Walker.RootPos;
+    this.TeamHoldShots = this.AllyShots;
+    this.CurrentTeamPhase = TeamPhase.Hold;
   }
 
 
@@ -190,7 +190,7 @@ public partial class Titans
 
   // ---------- Tournament bracket probe (Stage D3) ----------
 
-  private float _bracketT;
+  private float BracketT;
   private enum BracketPhase { Fight, End }
   private const float BracketTimeoutSeconds = 150f;
   private const float BracketAnchorTolerance = 20f;
@@ -198,11 +198,11 @@ public partial class Titans
   private const float BracketNpcOffsetX = 30f;
   private const float BracketMoveMin = 2f;
   private const float BracketKillDamage = 99999f;
-  private BracketPhase _bracketPhase;
-  private bool _bracketStaged;
-  private Vector3 _bracketNpcHome;
-  private Ally _bracketNpc;   // Medea, team 3 (index 2)
-  private Ally _bracketFriend; // Demeter, team 1 (index 0)
+  private BracketPhase CurrentBracketPhase;
+  private bool BracketStaged;
+  private Vector3 BracketNpcHome;
+  private Ally BracketNpc;   // Medea, team 3 (index 2)
+  private Ally BracketFriend; // Demeter, team 1 (index 0)
 
   private void BracketFail(string why)
   {
@@ -268,8 +268,8 @@ public partial class Titans
   // ---------- Deploy rebuild probe (owner's bug, 2026-11-14) ----------
 
   private const float DeployTimeoutSeconds = 60f;
-  private float _deployT;
-  private bool _deployStaged;
+  private float DeployT;
+  private bool DeployStaged;
 
 
 
@@ -282,8 +282,8 @@ public partial class Titans
   // and fire; killing the leader passes command to the first
   // living ally; killing both defenders completes the mission
   // on the team rule.
-  private float _teamT;
-  private bool _teamStaged;
+  private float TeamT;
+  private bool TeamStaged;
   private enum TeamPhase { Forming = -1, Fight, Hold, PassSetup, PassCheck, End }
   private const float TeamKillDamage = 99999f;
   private const float TeamMinSepUnmeasured = 9999f;
@@ -302,12 +302,12 @@ public partial class Titans
   private const float TeamHoldSeconds = 31f;
   private const float TeamHoldDriftMax = 2.5f;
   private const float TeamEndSeconds = 35f;
-  private TeamPhase _teamPhase;
-  private Vector3 _teamAllyHome0, _teamAllyHome1, _teamHoldPos;
-  private Vector3 _teamPlayerHome;
-  private float _teamMinSep;
-  private int _teamHoldShots, _teamWantSlot;
-  private RiderId _teamWantSpec;
+  private TeamPhase CurrentTeamPhase;
+  private Vector3 TeamAllyHome0, TeamAllyHome1, TeamHoldPos;
+  private Vector3 TeamPlayerHome;
+  private float TeamMinSep;
+  private int TeamHoldShots, TeamWantSlot;
+  private RiderId TeamWantSpec;
 
 
 
@@ -322,9 +322,9 @@ public partial class Titans
   private const float FfaEnemyX = 52f;
   private const float FfaEnemyZ = -30f;
   private const float FfaFoeX = -52f;
-  private double _ffaT;
-  private bool _ffaStaged;
-  private Vector3 _ffaHome0, _ffaHome1;
+  private double FfaT;
+  private bool FfaStaged;
+  private Vector3 FfaHome0, FfaHome1;
 
   // --view-shot: the owner's hilltop case - the player low at
   // the mesa foot, a foe standing on the top. Round 27 form:
@@ -332,7 +332,7 @@ public partial class Titans
   // above it); then the wide pitch sweeps its full travel and
   // the foe's chest must cross the screen center; AFTER frame
   // captured at the crossing pitch, crosshair on the foe.
-  private float _viewT;
+  private float ViewT;
   private enum ViewStage { NotStarted = -1, Stage, BeforeCapture, Sweep, HoldBest, CaptureAfter }
   private const float ViewStageSeconds = 0.6f;
   private const float ViewPlayerZ = 58f; // the player stands at the mesa foot
@@ -344,8 +344,8 @@ public partial class Titans
   private const float ViewAfterSeconds = 0.4f;
   private const float ViewBestUnmeasured = 1e9f;
   private const float ViewChestHeightFactor = 0.68f;
-  private ViewStage _viewStage = ViewStage.NotStarted;
-  private float _viewPitch, _viewBest, _viewBestPitch;
+  private ViewStage CurrentViewStage = ViewStage.NotStarted;
+  private float ViewPitch, ViewBest, ViewBestPitch;
   // --point-test (owner, 2026-11-01: "lookup is clamped - I
   // couldn't point the reticle at the top of the hill"): a
   // player simulation. The foe stands on the mesa top; the
@@ -360,7 +360,7 @@ public partial class Titans
   // found the close-steep dead zone that decided round 27.)
   private static readonly float[] PointRanges = { 80f, 65f, 58f, 45f, 35f, 26f };
   private static readonly float[] PointRangesClose = { 24f, 21f, 18f, 16f };
-  private float[] ActivePointRanges => this._pointClose ? PointRangesClose : PointRanges;
+  private float[] ActivePointRanges => this.PointClose ? PointRangesClose : PointRanges;
   private const int PointStageNone = -1; // no stand staged yet / stand finished
   private const int PointStageDone = -99; // all stands measured
   private const float PointSettleSeconds = 0.25f;
@@ -376,7 +376,7 @@ public partial class Titans
   private const float PointBestUnmeasured = 1e9f; // best-miss sentinel before any sample
   private const float PointFoeCloseZ = 11f;
   private const float PointFoeOffsetZ = 10f;
-  private int _pointNext;
+  private int PointNext;
 
 
   // --boom-shot (round 28, owner: "the player's rider should
@@ -393,8 +393,8 @@ public partial class Titans
   private const float BoomShotCapPitch = 1.35f;
   private const float BoomShotCapTolerance = 0.01f;
   private const float BoomShotSkirtZ = 45f;
-  private BoomStage _boomStage = BoomStage.NotStarted;
-  private float _boomT, _boomPitch;
+  private BoomStage CurrentBoomStage = BoomStage.NotStarted;
+  private float BoomT, BoomPitch;
 
   // --flipbook-test (Freelancer explosion prototype): stage the
   // player on the flats, fire one rocket-sized and one death-sized
@@ -416,8 +416,8 @@ public partial class Titans
   private const float FlipDeathRadius = 10f;
   private const float FlipDeathLife = 1.2f;
   private const float FlipLateSeconds = 0.75f;
-  private FlipStage _flipStage = FlipStage.NotStarted;
-  private float _flipT;
+  private FlipStage CurrentFlipStage = FlipStage.NotStarted;
+  private float FlipT;
 
   // --boom-check (round 28 follow-up, owner repeated "the
   // player's rider should be always visible" after the boom
@@ -445,9 +445,9 @@ public partial class Titans
   private const float LagTreeMaxCenterY = 12f;
   private const float LagTreeStageGap = 0.5f;
   private const float LagTreeVerdictSeconds = 0.5f;
-  private LagStage _lagStage = LagStage.NotStarted;
-  private float _lagT;
-  private Destructible _lagTree;
+  private LagStage CurrentLagStage = LagStage.NotStarted;
+  private float LagT;
+  private Destructible LagTree;
 
 
   // --brake-test: the owner's no-inertia rule (2026-10-31) -
@@ -460,7 +460,7 @@ public partial class Titans
   // Brake subjects in order: a light chassis, then the heavy
   // one whose spec Accel used to glide 5+ seconds.
   private static readonly RiderId[] BrakeSubjects = { RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id };
-  private int _brakeSubject;
+  private int BrakeSubject;
   private const float ParkedEnemyZ = -100f; // where idle fixtures park the enemy, off every lane
   private const float BrakeRunSpeed = 12.6f;
   private const float BrakeReleaseSpeed = 12.5f;
@@ -469,8 +469,8 @@ public partial class Titans
   private const float BrakePassSeconds = 1.05f;
   private const float BrakeStageX = 22f;
   private const float BrakeStageZ = 24f;
-  private BrakeStage _brakeStage = BrakeStage.NotStarted;
-  private float _brakeT;
+  private BrakeStage CurrentBrakeStage = BrakeStage.NotStarted;
+  private float BrakeT;
 
 
 

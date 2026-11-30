@@ -12,9 +12,9 @@ public partial class Titans
 
   private void UpdateStoneShot(float dt)
   {
-    this._ssT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    if (this._ssPhase == StoneShotPhase.Search && this._ssT > SsStageSeconds)
+    this.SsT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    if (this.SsPhase == StoneShotPhase.Search && this.SsT > SsStageSeconds)
     {
       // A BROAD face, not the single steepest cell: the
       // first staging picked a 76-degree needle remnant
@@ -77,75 +77,75 @@ public partial class Titans
         camPos.Y = camGround;
       }
 
-      this._stoneCamPos = camPos;
-      this._stoneCamTarget = best + up * StoneCamTargetUp;
+      this.StoneCamPos = camPos;
+      this.StoneCamTarget = best + up * StoneCamTargetUp;
       Dbg.Print($"STONESHOT point={best} h={bh:F0} weakest-slope={Mathf.RadToDeg(Mathf.Atan(bs)):F1}deg cam={camPos}");
       this.QueueCapture(ProofDir + "stone.png", "stone", CamMode.Stone, () => this.GetTree().Quit());
-      this._ssPhase = StoneShotPhase.Captured;
+      this.SsPhase = StoneShotPhase.Captured;
     }
   }
 
   private void UpdateBoomShot(float dt)
   {
-    this._aimPoint = this.TorsoAimPoint();
-    this._boomT += dt;
-    if (this._boomStage < BoomStage.Flats)
+    this.AimPoint = this.TorsoAimPoint();
+    this.BoomT += dt;
+    if (this.CurrentBoomStage < BoomStage.Flats)
     {
-      this._boomStage = BoomStage.Flats;
-      this._boomT = 0f;
-      this._boomPitch = BoomShotPitchStart;
+      this.CurrentBoomStage = BoomStage.Flats;
+      this.BoomT = 0f;
+      this.BoomPitch = BoomShotPitchStart;
       this.StageFlatsTrio();
-      this._player.SetDrive(0f, 0f);
-      this._player.TorsoTwist = 0f;
-      this._hpPlayer = InvulnerableHp;
+      this.Player.SetDrive(0f, 0f);
+      this.Player.TorsoTwist = 0f;
+      this.HpPlayer = InvulnerableHp;
       Dbg.Print("BOOMSHOT staged: sweep on the flats (0,85), then the skirt (0,45)");
       return;
     }
-    if (this._pendingPath != null || this._capturing)
+    if (this.PendingPath != null || this.Capturing)
     {
       return;
     }
 
-    if (this._boomStage <= BoomStage.Skirt)
+    if (this.CurrentBoomStage <= BoomStage.Skirt)
     {
-      if (this._boomT < BoomShotGateSeconds)
+      if (this.BoomT < BoomShotGateSeconds)
       {
         return;
       }
 
-      this._boomT = 0f;
-      this._player.AimPitchWide = this._boomPitch;
-      this._player.TorsoPitch = this._boomPitch;
+      this.BoomT = 0f;
+      this.Player.AimPitchWide = this.BoomPitch;
+      this.Player.TorsoPitch = this.BoomPitch;
       this.UpdateCamera(0f);
       var vp = this.GetViewport().GetVisibleRect().Size;
-      var head = this._cam.UnprojectPosition(this._player.RootPos + Vector3.Up * this._playerSpec.Height);
-      var feet = this._cam.UnprojectPosition(this._player.RootPos);
+      var head = this.Cam.UnprojectPosition(this.Player.RootPos + Vector3.Up * this.PlayerSpec.Height);
+      var feet = this.Cam.UnprojectPosition(this.Player.RootPos);
       bool headIn = head.X > 0f && head.X < vp.X && head.Y > 0f && head.Y < vp.Y
-        && !this._cam.IsPositionBehind(this._player.RootPos + Vector3.Up * this._playerSpec.Height);
-      bool feetIn = feet.X > 0f && feet.X < vp.X && feet.Y > 0f && feet.Y < vp.Y && !this._cam.IsPositionBehind(this._player.RootPos);
-      Dbg.Print($"BOOMSWEEP stand={(this._boomStage == BoomStage.Flats ? "flats" : "skirt")} pitch={this._boomPitch:F2} head=({head.X:F0},{head.Y:F0}"
-        + $") feet=({feet.X:F0},{feet.Y:F0}) headIn={headIn} feetIn={feetIn} camPos={this._cam.GlobalPosition}");
-      if (this._boomStage == BoomStage.Flats)
+        && !this.Cam.IsPositionBehind(this.Player.RootPos + Vector3.Up * this.PlayerSpec.Height);
+      bool feetIn = feet.X > 0f && feet.X < vp.X && feet.Y > 0f && feet.Y < vp.Y && !this.Cam.IsPositionBehind(this.Player.RootPos);
+      Dbg.Print($"BOOMSWEEP stand={(this.CurrentBoomStage == BoomStage.Flats ? "flats" : "skirt")} pitch={this.BoomPitch:F2} head=({head.X:F0},{head.Y:F0}"
+        + $") feet=({feet.X:F0},{feet.Y:F0}) headIn={headIn} feetIn={feetIn} camPos={this.Cam.GlobalPosition}");
+      if (this.CurrentBoomStage == BoomStage.Flats)
       {
         string cap = null;
-        if (Mathf.Abs(this._boomPitch + BoomShotCapPitch) < BoomShotCapTolerance) { cap = "down"; }
-        else if (Mathf.Abs(this._boomPitch) < BoomShotCapTolerance) { cap = "level"; }
-        else if (Mathf.Abs(this._boomPitch - BoomShotCapPitch) < BoomShotCapTolerance) { cap = "up"; }
+        if (Mathf.Abs(this.BoomPitch + BoomShotCapPitch) < BoomShotCapTolerance) { cap = "down"; }
+        else if (Mathf.Abs(this.BoomPitch) < BoomShotCapTolerance) { cap = "level"; }
+        else if (Mathf.Abs(this.BoomPitch - BoomShotCapPitch) < BoomShotCapTolerance) { cap = "up"; }
         if (cap != null)
         {
           this.QueueCapture($"{ProofDir}boom_{cap}.png", $"{CaptureTags.Boom}{cap}", CamMode.Chase);
         }
       }
-      this._boomPitch += BoomShotPitchStep;
-      if (this._boomPitch > BoomShotPitchEnd)
+      this.BoomPitch += BoomShotPitchStep;
+      if (this.BoomPitch > BoomShotPitchEnd)
       {
-        this._boomStage++;
-        this._boomPitch = BoomShotPitchStart;
-        if (this._boomStage == BoomStage.Skirt)
+        this.CurrentBoomStage++;
+        this.BoomPitch = BoomShotPitchStart;
+        if (this.CurrentBoomStage == BoomStage.Skirt)
         {
-          this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, BoomShotSkirtZ), BoomShotSkirtZ), 0f);
-          this._player.SetDrive(0f, 0f);
-          this._player.TorsoTwist = 0f;
+          this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, BoomShotSkirtZ), BoomShotSkirtZ), 0f);
+          this.Player.SetDrive(0f, 0f);
+          this.Player.TorsoTwist = 0f;
         }
         else { Dbg.Print("BOOMSHOT DONE"); this.GetTree().Quit(); }
       }
@@ -154,153 +154,153 @@ public partial class Titans
 
   private void UpdateViewShot(float dt)
   {
-    this._aimPoint = this.TorsoAimPoint(); // live play refreshes the aim every frame; the staging must too
-    this._viewT += dt;
-    if (this._viewStage < ViewStage.Stage)
+    this.AimPoint = this.TorsoAimPoint(); // live play refreshes the aim every frame; the staging must too
+    this.ViewT += dt;
+    if (this.CurrentViewStage < ViewStage.Stage)
     {
-      this._viewStage = ViewStage.Stage;
-      this._viewT = 0f;
-      this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, ViewPlayerZ), ViewPlayerZ), 0f);
-      this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, ViewEnemyZ), ViewEnemyZ), 0f);
-      this._player.SetDrive(0f, 0f);
-      this._player.TorsoTwist = 0f;
-      this._player.TorsoPitch = 0f;
-      this._player.AimPitchWide = 0f; // looking level: the crosshair rests on the flats
-      this._hpPlayer = InvulnerableHp;
+      this.CurrentViewStage = ViewStage.Stage;
+      this.ViewT = 0f;
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, ViewPlayerZ), ViewPlayerZ), 0f);
+      this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, ViewEnemyZ), ViewEnemyZ), 0f);
+      this.Player.SetDrive(0f, 0f);
+      this.Player.TorsoTwist = 0f;
+      this.Player.TorsoPitch = 0f;
+      this.Player.AimPitchWide = 0f; // looking level: the crosshair rests on the flats
+      this.HpPlayer = InvulnerableHp;
       Dbg.Print("VIEWSHOT staged: player at the mesa foot, foe on the top, view level");
       return;
     }
-    if (this._pendingPath != null || this._capturing)
+    if (this.PendingPath != null || this.Capturing)
     {
       return;
     }
 
-    var chest = this._enemy.RootPos + Vector3.Up * (this._enemySpec.Height * ViewChestHeightFactor);
+    var chest = this.Enemy.RootPos + Vector3.Up * (this.EnemySpec.Height * ViewChestHeightFactor);
     var vp = this.GetViewport().GetVisibleRect().Size;
     var ctr = vp * 0.5f;
-    if (this._viewStage == ViewStage.Stage && this._viewT > ViewStageSeconds)
+    if (this.CurrentViewStage == ViewStage.Stage && this.ViewT > ViewStageSeconds)
     {
-      this._viewStage = ViewStage.BeforeCapture;
-      var scr = this._cam.UnprojectPosition(chest);
+      this.CurrentViewStage = ViewStage.BeforeCapture;
+      var scr = this.Cam.UnprojectPosition(chest);
       Dbg.Print($"VIEWSHOT BEFORE foe chest screen=({scr.X:F0},{scr.Y:F0}) center=({ctr.X:F0},{ctr.Y:F0})");
       this.QueueCapture(ProofDir + "view_hilltop_before.png", CaptureTags.VBefore, CamMode.Chase, () =>
             {
-              this._viewPitch = ViewPitchStart;
-              this._viewBest = ViewBestUnmeasured;
-              this._viewBestPitch = 0f;
-              this._viewStage = ViewStage.Sweep;
-              this._viewT = 0f;
+              this.ViewPitch = ViewPitchStart;
+              this.ViewBest = ViewBestUnmeasured;
+              this.ViewBestPitch = 0f;
+              this.CurrentViewStage = ViewStage.Sweep;
+              this.ViewT = 0f;
             });
     }
-    else if (this._viewStage == ViewStage.Sweep)
+    else if (this.CurrentViewStage == ViewStage.Sweep)
     {
       // The mouse sweeps its full travel: the foe's chest
       // must cross the screen center (the crosshair) at some
       // pitch - the round-27 acceptance for the owner's
       // hilltop case.
-      this._player.AimPitchWide = this._viewPitch;
-      this._player.TorsoPitch = this._viewPitch;
-      if (!this._cam.IsPositionBehind(chest))
+      this.Player.AimPitchWide = this.ViewPitch;
+      this.Player.TorsoPitch = this.ViewPitch;
+      if (!this.Cam.IsPositionBehind(chest))
       {
-        float d = (this._cam.UnprojectPosition(chest) - ctr).Length();
-        if (d < this._viewBest) { this._viewBest = d; this._viewBestPitch = this._viewPitch; }
+        float d = (this.Cam.UnprojectPosition(chest) - ctr).Length();
+        if (d < this.ViewBest) { this.ViewBest = d; this.ViewBestPitch = this.ViewPitch; }
       }
-      this._viewPitch += ViewPitchStep;
-      if (this._viewPitch > ViewPitchEnd)
+      this.ViewPitch += ViewPitchStep;
+      if (this.ViewPitch > ViewPitchEnd)
       {
-        this._viewStage = ViewStage.HoldBest;
-        this._viewT = 0f;
-        this._player.AimPitchWide = this._viewBestPitch;
-        this._player.TorsoPitch = this._viewBestPitch;
-        Dbg.Print($"VIEWSHOT SWEEP bestCenterMiss={this._viewBest:F0}px at pitch {this._viewBestPitch:F2}");
-        Dbg.Print(this._viewBest <= ViewReachableTolerance
+        this.CurrentViewStage = ViewStage.HoldBest;
+        this.ViewT = 0f;
+        this.Player.AimPitchWide = this.ViewBestPitch;
+        this.Player.TorsoPitch = this.ViewBestPitch;
+        Dbg.Print($"VIEWSHOT SWEEP bestCenterMiss={this.ViewBest:F0}px at pitch {this.ViewBestPitch:F2}");
+        Dbg.Print(this.ViewBest <= ViewReachableTolerance
             ? "VIEWSHOT PASS the hilltop foe crosses the center crosshair"
             : "VIEWSHOT FAIL the hilltop foe never reaches the crosshair");
       }
     }
-    else if (this._viewStage == ViewStage.HoldBest && this._viewT > ViewAfterSeconds)
+    else if (this.CurrentViewStage == ViewStage.HoldBest && this.ViewT > ViewAfterSeconds)
     {
-      this._viewStage = ViewStage.CaptureAfter;
+      this.CurrentViewStage = ViewStage.CaptureAfter;
       this.QueueCapture(ProofDir + "view_hilltop.png", CaptureTags.VAfter, CamMode.Chase, () => this.GetTree().Quit());
     }
   }
 
   private void UpdateBeamShot(float dt)
   {
-    this._bsT += dt;
-    if (this._bsPhase == BeamPhase.Stage && this._bsT > BsStageSeconds)
+    this.BsT += dt;
+    if (this.BsPhase == BeamPhase.Stage && this.BsT > BsStageSeconds)
     {
       this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
-      if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
-      this._labOpen = false;
-      if (this._labLight != null)
+      if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
+      this.LabOpen = false;
+      if (this.LabLight != null)
       {
-        this._labLight.Visible = false;
+        this.LabLight.Visible = false;
       }
 
-      this.SetHudPanelsVisible(true); if (this._radar != null)
+      this.SetHudPanelsVisible(true); if (this.Radar != null)
       {
-        this._radar.Visible = true;
+        this.Radar.Visible = true;
       }
 
-      var ahead = this._player.RootPos + RiderWalker.HeadingVec(this._player.TorsoYawWorld) * BsEnemyAhead;
+      var ahead = this.Player.RootPos + RiderWalker.HeadingVec(this.Player.TorsoYawWorld) * BsEnemyAhead;
       ahead.Y = Main.HeightAt(ahead.X, ahead.Z);
-      this._enemy.Teleport(ahead, this._player.TorsoYawWorld + Mathf.Pi);
-      this._bsPhase = BeamPhase.PpcFire; this._bsT = 0;
+      this.Enemy.Teleport(ahead, this.Player.TorsoYawWorld + Mathf.Pi);
+      this.BsPhase = BeamPhase.PpcFire; this.BsT = 0;
     }
-    else if (this._bsPhase == BeamPhase.PpcFire && this._bsT > BsFireSeconds)
+    else if (this.BsPhase == BeamPhase.PpcFire && this.BsT > BsFireSeconds)
     {
-      var aim = this._enemy.RootPos + Vector3.Up * BsAimHeight;
-      var ppc = this._gunsEnergy.FindAll(g => g.Def.Beam == BeamKind.Ppc);
-      Dbg.Print($"BEAMSHOT ppc guns={ppc.Count} energy guns={this._gunsEnergy.Count}");
+      var aim = this.Enemy.RootPos + Vector3.Up * BsAimHeight;
+      var ppc = this.GunsEnergy.FindAll(g => g.Def.Beam == BeamKind.Ppc);
+      Dbg.Print($"BEAMSHOT ppc guns={ppc.Count} energy guns={this.GunsEnergy.Count}");
       if (ppc.Count > 0)
       {
         this.FireLaserVolley(aim, ppc);
       }
 
-      this._bsPhase = BeamPhase.PpcFrame; this._bsT = 0;
+      this.BsPhase = BeamPhase.PpcFrame; this.BsT = 0;
     }
-    else if (this._bsPhase == BeamPhase.PpcFrame && this._bsT > BsFrameSeconds)
+    else if (this.BsPhase == BeamPhase.PpcFrame && this.BsT > BsFrameSeconds)
     {
       this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_ppc.png");
-      var aim = this._enemy.RootPos + Vector3.Up * BsAimHeight;
-      var las = this._gunsEnergy.FindAll(g => g.Def.Beam != BeamKind.Ppc);
+      var aim = this.Enemy.RootPos + Vector3.Up * BsAimHeight;
+      var las = this.GunsEnergy.FindAll(g => g.Def.Beam != BeamKind.Ppc);
       if (las.Count > 0)
       {
         this.FireLaserVolley(aim, las);
       }
 
-      this._bsPhase = BeamPhase.LaserFrameAndLongStage; this._bsT = 0;
+      this.BsPhase = BeamPhase.LaserFrameAndLongStage; this.BsT = 0;
     }
-    else if (this._bsPhase == BeamPhase.LaserFrameAndLongStage && this._bsT > BsFrameSeconds)
+    else if (this.BsPhase == BeamPhase.LaserFrameAndLongStage && this.BsT > BsFrameSeconds)
     {
       this.BeamLaserFrame();
     }
-    else if (this._bsPhase == BeamPhase.LongFire && this._bsT > BsLongFireSeconds)
+    else if (this.BsPhase == BeamPhase.LongFire && this.BsT > BsLongFireSeconds)
     {
       // Reproduce TorsoAimPoint's parallel state
       // exactly as the input loop hands it to the
       // volley: aim point = the 220u point on the axis,
-      // _farConverge = where the crosshair really rests.
-      var chest = this._enemy.RootPos + Vector3.Up * (this._enemy.Height * LockTrackHeightFraction);
-      var camPos = this._cam.GlobalPosition;
-      this._aimDir = (chest - camPos).Normalized();
-      this._farConverge = camPos.DistanceTo(chest);
-      this._aimParallel = true;
-      float hpBefore = this._hpEnemy;
+      // FarConverge = where the crosshair really rests.
+      var chest = this.Enemy.RootPos + Vector3.Up * (this.Enemy.Height * LockTrackHeightFraction);
+      var camPos = this.Cam.GlobalPosition;
+      this.AimDir = (chest - camPos).Normalized();
+      this.FarConverge = camPos.DistanceTo(chest);
+      this.AimParallel = true;
+      float hpBefore = this.HpEnemy;
       // ARM guns only: their muzzles sit ~4.5u off the
       // axis, so the pre-fix volley straddles the target
       // at this range (the owner's repro exactly) while
       // a torso gun rides the axis and hits either way.
-      var arm = this._gunsEnergy.FindAll(g => g.Slot == PartId.ArmL || g.Slot == PartId.ArmR);
-      this.FireLaserVolley(camPos + this._aimDir * Aim.ConvergenceRange, arm);
-      Dbg.Print($"BEAMSHOT LONG range={this._farConverge:F0} rootDist={this._player.RootPos.DistanceTo(this._enemy.RootPos):F0} "
-        + $"armGuns={arm.Count} hp {hpBefore:F0} -> {this._hpEnemy:F0} {(this._hpEnemy < hpBefore ? "HIT" : "MISS")}");
-      this._aimParallel = false;
-      this._bsPhase = BeamPhase.LongFrame; this._bsT = 0;
+      var arm = this.GunsEnergy.FindAll(g => g.Slot == PartId.ArmL || g.Slot == PartId.ArmR);
+      this.FireLaserVolley(camPos + this.AimDir * Aim.ConvergenceRange, arm);
+      Dbg.Print($"BEAMSHOT LONG range={this.FarConverge:F0} rootDist={this.Player.RootPos.DistanceTo(this.Enemy.RootPos):F0} "
+        + $"armGuns={arm.Count} hp {hpBefore:F0} -> {this.HpEnemy:F0} {(this.HpEnemy < hpBefore ? "HIT" : "MISS")}");
+      this.AimParallel = false;
+      this.BsPhase = BeamPhase.LongFrame; this.BsT = 0;
     }
-    else if (this._bsPhase == BeamPhase.LongFrame && this._bsT > BsFrameSeconds)
+    else if (this.BsPhase == BeamPhase.LongFrame && this.BsT > BsFrameSeconds)
     {
       this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_long.png");
       Dbg.Print("BEAMSHOT DONE");
@@ -324,12 +324,12 @@ public partial class Titans
     // the terrain along its whole length.
     var stageDir = Vector3.Zero;
     var far = Vector3.Zero;
-    var origin = this._player.RootPos + Vector3.Up * (this._player.Height * LockTrackHeightFraction);
+    var origin = this.Player.RootPos + Vector3.Up * (this.Player.Height * LockTrackHeightFraction);
     for (int k = 0; k < BsScanBearings && stageDir == Vector3.Zero; k++)
     {
       var d = RiderWalker.HeadingVec(k / (float)BsScanBearings * Mathf.Tau);
-      var fp = this._player.RootPos + d * BsLongDistance;
-      var dest = new Vector3(fp.X, Main.HeightAt(fp.X, fp.Z) + this._enemy.Height * LockTrackHeightFraction, fp.Z);
+      var fp = this.Player.RootPos + d * BsLongDistance;
+      var dest = new Vector3(fp.X, Main.HeightAt(fp.X, fp.Z) + this.Enemy.Height * LockTrackHeightFraction, fp.Z);
       bool clear = true;
       for (int s = 1; s < BsScanSteps && clear; s++)
       {
@@ -344,24 +344,24 @@ public partial class Titans
     if (stageDir == Vector3.Zero)
     {
       Dbg.Print("BEAMSHOT LONG no clear 500u sightline from spawn");
-      this._bsPhase = BeamPhase.LongFrame; this._bsT = 0;
+      this.BsPhase = BeamPhase.LongFrame; this.BsT = 0;
       return;
     }
-    this._player.Teleport(this._player.RootPos, RiderWalker.YawOf(stageDir));
+    this.Player.Teleport(this.Player.RootPos, RiderWalker.YawOf(stageDir));
     far.Y = Main.HeightAt(far.X, far.Z);
-    this._enemy.Teleport(far, RiderWalker.YawOf(-stageDir));
-    this._bsPhase = BeamPhase.LongFire; this._bsT = 0;
+    this.Enemy.Teleport(far, RiderWalker.YawOf(-stageDir));
+    this.BsPhase = BeamPhase.LongFire; this.BsT = 0;
   }
 
   private void UpdateControlsShot(float dt)
   {
-    this._csT += dt;
-    if (this._csT > CsDialogSeconds && this._csT <= CsDialogSeconds + dt && this._controlsDialog != null)
+    this.CsT += dt;
+    if (this.CsT > CsDialogSeconds && this.CsT <= CsDialogSeconds + dt && this.ControlsDialog != null)
     {
-      this._controlsDialog.Open();
+      this.ControlsDialog.Open();
     }
 
-    if (this._csT > CsCaptureSeconds)
+    if (this.CsT > CsCaptureSeconds)
     {
       var img = this.GetViewport().GetTexture().GetImage();
       img.SavePng(ProofDir + "controls.png");

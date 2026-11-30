@@ -38,7 +38,7 @@ public partial class TeamSelectScreen : Control
 
   private VBoxContainer _teamRows, _riderRows;
   private Label _riderHead, _teamCount, _riderCount;
-  private readonly Random _rng = new();
+  private readonly Random Rng = new();
 
   public override void _Ready()
   {
@@ -222,15 +222,15 @@ public partial class TeamSelectScreen : Control
   private void RandomizeBracket()
   {
     var mine = TeamRoster.Tourney[0][0];
-    int teamCount = this._rng.Next(TeamRoster.MinTeams, TeamRoster.MaxTeams + 1);
+    int teamCount = this.Rng.Next(TeamRoster.MinTeams, TeamRoster.MaxTeams + 1);
     TeamRoster.Tourney.Clear();
     for (int t = 0; t < teamCount; t++)
     {
       var team = new System.Collections.Generic.List<TeamMember>();
-      int riders = this._rng.Next(1, 4);
+      int riders = this.Rng.Next(1, 4);
       for (int r = 0; r < riders; r++)
       {
-        team.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[this._rng.Next(RiderSpecs.AvailableRiders.Length)]));
+        team.Add(TeamRoster.Make(RiderSpecs.AvailableRiders[this.Rng.Next(RiderSpecs.AvailableRiders.Length)]));
       }
 
       TeamRoster.Tourney.Add(team);

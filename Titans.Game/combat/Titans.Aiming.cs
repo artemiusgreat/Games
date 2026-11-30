@@ -24,8 +24,8 @@ public partial class Titans
   // steep (measured round 26 follow-up: a top-edge target could
   // not be pointed at inside ~18u), which a center crosshair
   // cannot have by construction.
-  private Vector3 _aimPoint;
-  private Vector3 _aimFrom, _aimDir;
+  private Vector3 AimPoint;
+  private Vector3 AimFrom, AimDir;
   // True when the crosshair rests on something BEYOND the
   // 220u convergence cast (a Mission sightline, open sky):
   // there is no hit point to converge on, so ballistic shells
@@ -33,11 +33,11 @@ public partial class Titans
   // on the 220u far point - converging there makes them cross
   // the sight line at 220u and diverge above it beyond,
   // sailing over far targets (owner's repro at 500u+).
-  private bool _aimParallel;
+  private bool AimParallel;
   // Where far shells converge: the distance of whatever the
   // crosshair rests on, from the long cast below (the same
   // reach as the HUD rangefinder), or 1500u for open sky.
-  private float _farConverge = Aim.FarRange;
+  private float FarConverge = Aim.FarRange;
   // The one aim direction: the mouse's world yaw and the
   // effective pitch (the wide mouse pitch when the player has
   // taken it past the torso clamp, else the torso's own pitch -
@@ -46,8 +46,8 @@ public partial class Titans
   // use this, so they can never disagree about where "aim" is.
   private Vector3 AimDirWorld()
   {
-    float yaw = this._player.TorsoYawWorld;
-    float p = float.IsNaN(this._player.AimPitchWide) ? this._player.TorsoPitch : this._player.AimPitchWide;
+    float yaw = this.Player.TorsoYawWorld;
+    float p = float.IsNaN(this.Player.AimPitchWide) ? this.Player.TorsoPitch : this.Player.AimPitchWide;
     var h = RiderWalker.HeadingVec(yaw);
     return new Vector3(h.X * Mathf.Cos(p), Mathf.Sin(p), h.Z * Mathf.Cos(p));
   }
@@ -56,20 +56,20 @@ public partial class Titans
   // for the two-sided rule (never a surface on the camera
   // side of the player; a blocking surface in the line of
   // fire).
-  private readonly System.Collections.Generic.HashSet<string> _team0Ids = new();
-  private System.Collections.Generic.HashSet<string> Team0Ids()
+  private readonly System.Collections.Generic.HashSet<string> Team0Ids = new();
+  private System.Collections.Generic.HashSet<string> RefreshTeam0Ids()
   {
-    this._team0Ids.Clear();
-    this._team0Ids.Add(Roles.Player);
-    foreach (var a in this._allies)
+    this.Team0Ids.Clear();
+    this.Team0Ids.Add(Roles.Player);
+    foreach (var a in this.Allies)
     {
       if (a.Team == 0)
       {
-        this._team0Ids.Add(a.Role);
+        this.Team0Ids.Add(a.Role);
       }
     }
 
-    return this._team0Ids;
+    return this.Team0Ids;
   }
 
   // The aim cast's team rule (owner, 2026-11-23, both halves
@@ -85,13 +85,13 @@ public partial class Titans
   // himself along the ray, recast with the team ignored.
   private HitModel.Result AimRay(Vector3 from, Vector3 dir, float range, float inflate = 0f)
   {
-    var hit = this._hit.Ray(from, dir, range, Roles.Player, inflate);
-    if (hit.Hit && this.Team0Ids().Contains(hit.Target))
+    var hit = this.Hit.Ray(from, dir, range, Roles.Player, inflate);
+    if (hit.Hit && this.RefreshTeam0Ids().Contains(hit.Target))
     {
-      float playerT = (this._player.RootPos - from).Dot(dir);
+      float playerT = (this.Player.RootPos - from).Dot(dir);
       if (hit.T < playerT)
       {
-        return this._hit.Ray(from, dir, range, Roles.Player, inflate, this.Team0Ids());
+        return this.Hit.Ray(from, dir, range, Roles.Player, inflate, this.RefreshTeam0Ids());
       }
     }
     return hit;
@@ -100,11 +100,11 @@ public partial class Titans
   private Vector3 TorsoAimPoint()
   {
     var dir = this.AimDirWorld();
-    var from = this._player.BoneWorldPos(Bones.Torso) + dir * (this._player.CollisionRadius + AimOriginClearance);
-    this._aimFrom = from;
-    this._aimDir = dir;
-    this._aimParallel = false;
-    this._reticlePoint = from + dir * AimDepth;
+    var from = this.Player.BoneWorldPos(Bones.Torso) + dir * (this.Player.CollisionRadius + AimOriginClearance);
+    this.AimFrom = from;
+    this.AimDir = dir;
+    this.AimParallel = false;
+    this.ReticlePoint = from + dir * AimDepth;
     // Round 27: converge on the point UNDER THE CROSSHAIR -
     // a ray from the CAMERA along the aim axis (the direction
     // the chase camera is looking). Its first hit of ANY kind
@@ -113,14 +113,14 @@ public partial class Titans
     // shot converges on the far point of the axis itself.
     // Live play always runs the chase camera; harness proof
     // poses keep the chest logic below.
-    if (this._camMode == CamMode.Chase)
+    if (this.CamMode == CamMode.Chase)
     {
-      var camPos = this._cam.GlobalPosition;
+      var camPos = this.Cam.GlobalPosition;
       var viewHit = this.AimRay(camPos, dir, Aim.ConvergenceRange);
-      this._aimTarget = viewHit.Hit ? viewHit.Target : "";
-      this._reticlePoint = viewHit.Hit ? viewHit.Point : camPos + dir * Aim.ConvergenceRange;
-      this._aimParallel = !viewHit.Hit;
-      if (this._aimParallel)
+      this.AimTarget = viewHit.Hit ? viewHit.Target : "";
+      this.ReticlePoint = viewHit.Hit ? viewHit.Point : camPos + dir * Aim.ConvergenceRange;
+      this.AimParallel = !viewHit.Hit;
+      if (this.AimParallel)
       {
         // The crosshair rests past the weapon cast:
         // find how far it actually rests (1500u cast,
@@ -128,20 +128,20 @@ public partial class Titans
         // converge on THAT point and land on the
         // crosshair at mission ranges.
         var farHit = this.AimRay(camPos, dir, Aim.FarRange);
-        this._farConverge = farHit.Hit ? farHit.T : Aim.FarRange;
+        this.FarConverge = farHit.Hit ? farHit.T : Aim.FarRange;
       }
-      return this._reticlePoint;
+      return this.ReticlePoint;
     }
     // Fallback (round 11): the chest ray's RIDER/PROP hit within
     // ChestHitAcceptRange, else the free AimDepth point.
     var hit = this.AimRay(from, dir, ChestRayRange);
-    this._aimTarget = hit.Hit ? hit.Target : "";
+    this.AimTarget = hit.Hit ? hit.Target : "";
     if (hit.Hit && hit.T <= ChestHitAcceptRange && (hit.Target == Roles.Enemy || hit.Target == Roles.Foe || hit.Target == Roles.Prop))
     {
       return hit.Point;
     }
 
-    return this._reticlePoint;
+    return this.ReticlePoint;
   }
 
   // The reticle rides a fixed-depth point on the aim ray - AND
@@ -159,8 +159,8 @@ public partial class Titans
   // above him. When the torso points behind the camera (deep
   // twist), the projection mirrors - flip through the center and
   // clamp to the screen edge.
-  private string _aimTarget = "";
-  private Vector3 _reticlePoint;
+  private string AimTarget = "";
+  private Vector3 ReticlePoint;
   private const float AimDepth = 40f;
   // The aim origin sits this far ahead of the rider's own
   // collision cylinder (owner, 2026-11-25: anchor-relative,
@@ -177,10 +177,10 @@ public partial class Titans
   {
     // Center crosshair (round 27): the reticle is the viewport
     // center, always - the camera axis is the aim, so there is
-    // no world point left to project. (_reticlePoint still
+    // no world point left to project. (ReticlePoint still
     // tracks the convergence point for the weapon code.)
     var vp = this.GetViewport().GetVisibleRect().Size;
-    this._cross.ReticlePos = vp * 0.5f;
+    this.Cross.ReticlePos = vp * 0.5f;
   }
 
 }

@@ -10,7 +10,7 @@ public partial class Titans
 {
   // Sniper view state (RMB toggles; see the chase branch of
   // UpdateCamera and the mouse-look scaling in Player input).
-  private bool _sniper;
+  private bool Sniper;
   private const float SniperFov = 16f;
   private const string DuelChaseCapture = "res://proof/duel_chase.png"; // harness capture output
   private const float BaseFov = 70f;               // the chase camera's normal field of view
@@ -161,9 +161,9 @@ public partial class Titans
   {
     // The hero light rides over the player rider so it
     // reads in any shadow (owner, 2026-11-11).
-    if (this._heroLight != null && this._player != null)
+    if (this.HeroLight != null && this.Player != null)
     {
-      this._heroLight.GlobalPosition = this._player.RootPos + new Vector3(0f, HeroLightHeight, 0f);
+      this.HeroLight.GlobalPosition = this.Player.RootPos + new Vector3(0f, HeroLightHeight, 0f);
     }
 
     // The lab owns the camera while it is open (owner's
@@ -175,7 +175,7 @@ public partial class Titans
     // computed for a camera nobody saw through, and the
     // deck, aligned to that phantom basis, sloped against
     // the chase view that was actually rendered.
-    if (this._labOpen)
+    if (this.LabOpen)
     {
       return;
     }
@@ -206,7 +206,7 @@ public partial class Titans
     // the frame - the owner's report.) Centered, no
     // sideways offset (owner, round 12); distances scale
     // with the chassis height, as before.
-    float k = this._playerSpec.Height / ReferenceChassisHeight;
+    float k = this.PlayerSpec.Height / ReferenceChassisHeight;
     var aimDir = this.AimDirWorld();
     // The anchor rides higher as |pitch| grows (up to
     // +0.22 heights at the +-1.35 cap): the torso pitches
@@ -214,7 +214,7 @@ public partial class Titans
     // otherwise crowd the crosshair the boom is centered
     // on. Level framing (ramp ~0) is untouched.
     float upRamp = Mathf.Abs(aimDir.Y) / AimPitchCapSin;
-    var anchor = this._player.RootPos + Vector3.Up * (this._playerSpec.Height * (AnchorHeightFactor + AnchorPitchLiftFactor * upRamp));
+    var anchor = this.Player.RootPos + Vector3.Up * (this.PlayerSpec.Height * (AnchorHeightFactor + AnchorPitchLiftFactor * upRamp));
     // Boom length: the full 26k while it fits. A steep
     // up-pitch swings the boom down behind the rider;
     // where the full boom would sink it into the ground,
@@ -263,7 +263,7 @@ public partial class Titans
     // still moving - jittery aim. The aim state is set
     // directly by the input events; the camera now
     // is too.
-    this._cam.GlobalPosition = target;
+    this.Cam.GlobalPosition = target;
     // Center-crosshair aiming (owner's pick, round 27):
     // the camera looks along the aim direction itself
     // (AimDirWorld - the mouse's yaw/pitch), so the fixed
@@ -276,10 +276,10 @@ public partial class Titans
     // 26 (a top-edge target unpointable inside ~18u)
     // cannot occur. Pitch is capped at +-1.35 rad, well
     // clear of the vertical LookAt singularity.
-    var lookTarget = this._cam.GlobalPosition + aimDir;
-    if (this._cam.GlobalPosition.DistanceSquaredTo(lookTarget) > MinLookStepSq)
+    var lookTarget = this.Cam.GlobalPosition + aimDir;
+    if (this.Cam.GlobalPosition.DistanceSquaredTo(lookTarget) > MinLookStepSq)
     {
-      this._cam.LookAt(lookTarget, Vector3.Up);
+      this.Cam.LookAt(lookTarget, Vector3.Up);
     }
     // Sniper view (owner, 2026-11-22, MechWarrior-style):
     // RMB toggles a narrow 16-degree FOV on the same boom -
@@ -287,15 +287,15 @@ public partial class Titans
     // stays true; the ease keeps the zoom from snapping.
     if (delta > 0f)
     {
-      float fovT = this._sniper ? SniperFov : BaseFov;
-      this._cam.Fov = Mathf.Lerp(this._cam.Fov, fovT, 1f - Mathf.Exp(-FovEaseRate * delta));
+      float fovT = this.Sniper ? SniperFov : BaseFov;
+      this.Cam.Fov = Mathf.Lerp(this.Cam.Fov, fovT, 1f - Mathf.Exp(-FovEaseRate * delta));
     }
-    if (delta > 0f && this._shake > ShakeMinAmplitude)
+    if (delta > 0f && this.Shake > ShakeMinAmplitude)
     {
-      this._cam.GlobalPosition += new Vector3(
-                  (float)this._rng.NextDouble() * 2f - 1f,
-                  (float)this._rng.NextDouble() * (ShakeVerticalJitter * 2f) - ShakeVerticalJitter,
-                  (float)this._rng.NextDouble() * 2f - 1f) * (this._shake * ShakeAmplitude);
+      this.Cam.GlobalPosition += new Vector3(
+                  (float)this.Rng.NextDouble() * 2f - 1f,
+                  (float)this.Rng.NextDouble() * (ShakeVerticalJitter * 2f) - ShakeVerticalJitter,
+                  (float)this.Rng.NextDouble() * 2f - 1f) * (this.Shake * ShakeAmplitude);
     }
   }
 

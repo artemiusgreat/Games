@@ -11,19 +11,19 @@ public partial class Titans
 
   private void CollectFieldRiders()
   {
-    this._fieldRiders.Clear();
-    this._fieldRiders.Add(this._player);
-    this._fieldRiders.Add(this._enemy);
-    if (this._foe != null)
+    this.FieldRiders.Clear();
+    this.FieldRiders.Add(this.Player);
+    this.FieldRiders.Add(this.Enemy);
+    if (this.Foe0 != null)
     {
-      this._fieldRiders.Add(this._foe.Walker);
+      this.FieldRiders.Add(this.Foe0.Walker);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (a.Walker != null)
       {
-        this._fieldRiders.Add(a.Walker);
+        this.FieldRiders.Add(a.Walker);
       }
     }
   }
@@ -36,16 +36,16 @@ public partial class Titans
     // walked straight through the leader): every rider
     // resolves against the world, then every pair against
     // each other, under the same universal separation.
-    foreach (var w in this._fieldRiders)
+    foreach (var w in this.FieldRiders)
     {
       ResolveOne(w);
     }
 
-    for (int i = 0; i < this._fieldRiders.Count; i++)
+    for (int i = 0; i < this.FieldRiders.Count; i++)
     {
-      for (int j = i + 1; j < this._fieldRiders.Count; j++)
+      for (int j = i + 1; j < this.FieldRiders.Count; j++)
       {
-        this.ResolvePair(this._fieldRiders[i], this._fieldRiders[j]);
+        this.ResolvePair(this.FieldRiders[i], this.FieldRiders[j]);
       }
     }
   }
@@ -81,8 +81,8 @@ public partial class Titans
     }
 
     float push = min - dist;
-    if (wa == this._player) { b += d * push; wb.ApplyRootXZ(b); }
-    else if (wb == this._player) { a -= d * push; wa.ApplyRootXZ(a); }
+    if (wa == this.Player) { b += d * push; wb.ApplyRootXZ(b); }
+    else if (wb == this.Player) { a -= d * push; wa.ApplyRootXZ(a); }
     else
     {
       a -= d * push / 2f;
@@ -104,7 +104,7 @@ public partial class Titans
     var step = new Vector2(-Mathf.Sin(yaw), -Mathf.Cos(yaw));
     var p = new Vector2(w.RootPos.X, w.RootPos.Z);
     this.CollectFieldRiders();
-    foreach (var o in this._fieldRiders)
+    foreach (var o in this.FieldRiders)
     {
       if (this.RiderBlocks(w, o, p, step))
       {
@@ -153,7 +153,7 @@ public partial class Titans
     // trees survived being walked on - the NPC walkers of
     // story and bracket fights were never in this list).
     this.CollectFieldRiders();
-    foreach (var w in this._fieldRiders)
+    foreach (var w in this.FieldRiders)
     {
       if (this.IsDead(w))
       {
@@ -166,7 +166,7 @@ public partial class Titans
       }
 
       var wp = new Vector2(w.RootPos.X, w.RootPos.Z);
-      foreach (var d in this._destructibles)
+      foreach (var d in this.Destructibles)
       {
         if (d.Kind != DestrKind.Tree || d.State != DestrState.Intact)
         {
@@ -192,9 +192,9 @@ public partial class Titans
         }
 
         this.DestroyTree(d, StompSmokeSeconds);
-        if (w == this._player)
+        if (w == this.Player)
         {
-          this._shake = Mathf.Max(this._shake, StompShake);
+          this.Shake = Mathf.Max(this.Shake, StompShake);
         }
 
         Dbg.Print($"DUEL STOMP {this.TagOf(w)} crushed the tree at ({d.Center.X:F0},{d.Center.Z:F0})");

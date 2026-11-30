@@ -16,7 +16,7 @@ public partial class Titans
   // is polled from the OS each frame (GetKeyState,
   // VK_CAPITAL); elsewhere it is tracked from the
   // CapsLock key's own presses.
-  private bool _capsLockOn;
+  private bool CapsLockOn;
   private const int VkCapital = 0x14;              // Windows virtual-key code for Caps Lock
   private const float MouseYawSensitivity = 0.0030f;
   private const float MousePitchSensitivity = 0.0025f;
@@ -31,25 +31,25 @@ public partial class Titans
   {
     if (OS.HasFeature("windows"))
     {
-      this._capsLockOn = (GetKeyState(VkCapital) & 1) != 0; // VK_CAPITAL toggle bit
+      this.CapsLockOn = (GetKeyState(VkCapital) & 1) != 0; // VK_CAPITAL toggle bit
     }
   }
 
   public override void _Input(InputEvent @event)
   {
-    if (!this._built)
+    if (!this.Built)
     {
       return; // staged build in progress - the loading cover is up
     }
 
     if (!OS.HasFeature("windows") && @event is InputEventKey ck && ck.Pressed && !ck.Echo && ck.Keycode == Key.Capslock)
     {
-      this._capsLockOn = !this._capsLockOn;
+      this.CapsLockOn = !this.CapsLockOn;
     }
     // While the RiderLab is open the mouse belongs to the GUI: the
     // click-to-capture below would hide the cursor the moment a
     // drag starts and kill drag-and-drop (owner's bug report).
-    if (this._labOpen)
+    if (this.LabOpen)
     {
       return;
     }
@@ -64,8 +64,8 @@ public partial class Titans
       // Sniper view toggle (owner, 2026-11-22; moved
       // from T to RMB at the owner's word, 2026-11-25):
       // the FOV ease and the mouse-look scaling ride on
-      // _sniper. A press toggles, as T did.
-      this._sniper = !this._sniper;
+      // Sniper. A press toggles, as T did.
+      this.Sniper = !this.Sniper;
       if (Input.MouseMode != Input.MouseModeEnum.Captured)
       {
         Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -88,8 +88,8 @@ public partial class Titans
   // the stop.
   private void MaintainTorsoWorldYaw()
   {
-    this._player.TorsoTwist = RiderWalker.WrapAngle(this._torsoWorldYaw - this._playerYaw);
-    this._torsoWorldYaw = this._playerYaw + this._player.TorsoTwist;
+    this.Player.TorsoTwist = RiderWalker.WrapAngle(this.TorsoWorldYaw - this.PlayerYaw);
+    this.TorsoWorldYaw = this.PlayerYaw + this.Player.TorsoTwist;
   }
 
   private void UpdatePlayerInput(float delta)
@@ -121,10 +121,10 @@ public partial class Titans
     else if (d) { turn = -1f; }
     // Run mode: SHIFT held, or Caps Lock on (owner round
     // 6); W only - the speed ladder never runs in reverse.
-    bool run = (shift || this._capsLockOn) && w;
-    int group = this._groups.Count > 0 && this._weaponSel < this._groups.Count
-        ? this._groups[this._weaponSel].Num : 0;
-    return new RiderCommand(throttle, turn, this._torsoWorldYaw, 0f, fire, group, space, run);
+    bool run = (shift || this.CapsLockOn) && w;
+    int group = this.Groups.Count > 0 && this.WeaponSel < this.Groups.Count
+        ? this.Groups[this.WeaponSel].Num : 0;
+    return new RiderCommand(throttle, turn, this.TorsoWorldYaw, 0f, fire, group, space, run);
   }
 
   // Apply the player's command through the shared drive
@@ -136,8 +136,8 @@ public partial class Titans
   // paths first).
   private void ApplyPlayerCommand(in RiderCommand cmd, float delta)
   {
-    this._running = cmd.RunHeld;
-    this._playerYaw = Titans.ApplyDriveCommand(this._player, this._partsPlayer, this._playerSpec, cmd, delta,
+    this.Running = cmd.RunHeld;
+    this.PlayerYaw = Titans.ApplyDriveCommand(this.Player, this.PartsPlayer, this.PlayerSpec, cmd, delta,
         TurnRate, legScaledTurn: true, torsoHeadLag: false, applyTorso: false);
   }
 
@@ -183,12 +183,12 @@ public partial class Titans
             continue;
           }
 
-          float d = this._player.RootPos.DistanceSquaredTo(cycS[i].W.RootPos);
+          float d = this.Player.RootPos.DistanceSquaredTo(cycS[i].W.RootPos);
           if (d < bd) { bd = d; best = i; }
         }
         if (best >= 0)
         {
-          this._targetIdx = best;
+          this.TargetIdx = best;
         }
       }
       else
@@ -199,7 +199,7 @@ public partial class Titans
         // the classic arena that is the two AI seats,
         // as before.
         var cyc = this.OpposingTargets();
-        int next = this._targetIdx;
+        int next = this.TargetIdx;
         for (int i = 0; i < cyc.Count; i++)
         {
           next = (next + 1) % cyc.Count;
@@ -208,19 +208,19 @@ public partial class Titans
             break;
           }
         }
-        this._targetIdx = next;
+        this.TargetIdx = next;
       }
       this.GetViewport().SetInputAsHandled();
       return;
     }
-    if (!this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest)
+    if (!this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest)
     {
       // Team orders (owner, teams stage step 5): SHIFT+1..5
       // command the NPC teammates. Intercepted before the
       // weapon-group keys below - a shifted number is an
       // order, not a group switch.
       if (@event is InputEventKey ok && ok.Pressed && !ok.Echo && ok.ShiftPressed
-          && WorldConfig.IsMission && this._allies.Count > 0)
+          && WorldConfig.IsMission && this.Allies.Count > 0)
       {
         TeamOrder? ord = ok.Keycode switch
         {
@@ -267,11 +267,11 @@ public partial class Titans
       // team screen are separated - the team screen is
       // F2, the controls screen F1, branches below).
       Input.MouseMode = Input.MouseModeEnum.Visible;
-      bool teamUp = (this._teamDialog != null && this._teamDialog.Visible)
-          || (this._controlsDialog != null && this._controlsDialog.Visible);
-      if (this._leaveDialog != null && !this._leaveDialog.Visible && !teamUp)
+      bool teamUp = (this.TeamDialog != null && this.TeamDialog.Visible)
+          || (this.ControlsDialog != null && this.ControlsDialog.Visible);
+      if (this.LeaveDialog != null && !this.LeaveDialog.Visible && !teamUp)
       {
-        this._leaveDialog.Open();
+        this.LeaveDialog.Open();
         this.GetTree().Paused = true;
       }
     }
@@ -285,15 +285,15 @@ public partial class Titans
       // dead in a Tournament where the player still
       // fields a team (owner's report): the screen opens
       // whenever the team has more than the driven rider.
-      bool leaveUp = this._leaveDialog != null && this._leaveDialog.Visible;
-      bool teamUp = this._teamDialog != null && this._teamDialog.Visible;
-      if (!leaveUp && !teamUp && this._teamDialog != null)
+      bool leaveUp = this.LeaveDialog != null && this.LeaveDialog.Visible;
+      bool teamUp = this.TeamDialog != null && this.TeamDialog.Visible;
+      if (!leaveUp && !teamUp && this.TeamDialog != null)
       {
         var rows = this.TeamRows();
         if (rows.Count > 1)
         {
           Input.MouseMode = Input.MouseModeEnum.Visible;
-          this._teamDialog.Open(rows);
+          this.TeamDialog.Open(rows);
           this.GetTree().Paused = true;
         }
       }
@@ -304,35 +304,35 @@ public partial class Titans
       // the game's key bindings. Same pause contract as
       // the other dialogs; F1 or Esc closes it (the
       // dialog's own input handler).
-      bool leaveUp = this._leaveDialog != null && this._leaveDialog.Visible;
-      bool teamUp = this._teamDialog != null && this._teamDialog.Visible;
-      bool ctlUp = this._controlsDialog != null && this._controlsDialog.Visible;
-      if (!leaveUp && !teamUp && !ctlUp && !this._labOpen && this._controlsDialog != null)
+      bool leaveUp = this.LeaveDialog != null && this.LeaveDialog.Visible;
+      bool teamUp = this.TeamDialog != null && this.TeamDialog.Visible;
+      bool ctlUp = this.ControlsDialog != null && this.ControlsDialog.Visible;
+      if (!leaveUp && !teamUp && !ctlUp && !this.LabOpen && this.ControlsDialog != null)
       {
         Input.MouseMode = Input.MouseModeEnum.Visible;
-        this._controlsDialog.Open();
+        this.ControlsDialog.Open();
         this.GetTree().Paused = true;
       }
     }
-    else if (@event is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !this._test)
+    else if (@event is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !this.Test)
     {
       // The mouse owns the torso's WORLD bearing (round 7);
       // MaintainTorsoWorldYaw turns it into a twist each frame.
       // In sniper view the look slows by the zoom ratio, so
       // fine aim stays controllable at 16 degrees.
-      float sensK = this._sniper ? SniperFov / BaseFov : 1f;
-      this._torsoWorldYaw -= mm.Relative.X * MouseYawSensitivity * sensK;
+      float sensK = this.Sniper ? SniperFov / BaseFov : 1f;
+      this.TorsoWorldYaw -= mm.Relative.X * MouseYawSensitivity * sensK;
       // The mouse target roams free (owner, round 13): the
       // wide aim pitch accumulates past the torso's mechanical
       // clamp, and the torso follows only as far as its stops
       // allow. Seeded from the torso on first motion.
-      if (float.IsNaN(this._player.AimPitchWide))
+      if (float.IsNaN(this.Player.AimPitchWide))
       {
-        this._player.AimPitchWide = this._player.TorsoPitch;
+        this.Player.AimPitchWide = this.Player.TorsoPitch;
       }
 
-      this._player.AimPitchWide = Mathf.Clamp(this._player.AimPitchWide - mm.Relative.Y * MousePitchSensitivity * sensK, -AimPitchCap, AimPitchCap);
-      this._player.TorsoPitch = this._player.AimPitchWide;
+      this.Player.AimPitchWide = Mathf.Clamp(this.Player.AimPitchWide - mm.Relative.Y * MousePitchSensitivity * sensK, -AimPitchCap, AimPitchCap);
+      this.Player.TorsoPitch = this.Player.AimPitchWide;
     }
   }
 
@@ -355,18 +355,18 @@ public partial class Titans
       };
       if (num > 0)
       {
-        int gi = this._groups.FindIndex(g => g.Num == num);
+        int gi = this.Groups.FindIndex(g => g.Num == num);
         if (gi >= 0)
         {
-          this._weaponSel = gi;
+          this.WeaponSel = gi;
         }
       }
     }
-    else if (@event is InputEventMouseButton wb && wb.Pressed && this._groups.Count > 0 &&
+    else if (@event is InputEventMouseButton wb && wb.Pressed && this.Groups.Count > 0 &&
              (wb.ButtonIndex == MouseButton.WheelUp || wb.ButtonIndex == MouseButton.WheelDown))
     {
       int d = wb.ButtonIndex == MouseButton.WheelDown ? 1 : -1;
-      this._weaponSel = (this._weaponSel + d + this._groups.Count) % this._groups.Count;
+      this.WeaponSel = (this.WeaponSel + d + this.Groups.Count) % this.Groups.Count;
     }
   }
 }

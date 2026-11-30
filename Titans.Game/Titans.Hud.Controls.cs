@@ -37,8 +37,8 @@ public partial class Titans
     private static readonly Color BandBorder = new(0.75f, 0.82f, 0.95f, 0.40f);
     private static readonly Color RowSeparatorColor = new(0.80f, 0.86f, 0.96f, 0.16f);
     private const float RowSeparatorHeight = 1f; // the hairline between binding rows
-    private ulong _openedAt;
-    private Control _root;
+    private ulong OpenedAt;
+    private Control Root;
 
     private static readonly (string Title, (string What, string Key)[] Items)[] Sections =
     {
@@ -93,8 +93,8 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      this._root = new Control { CustomMinimumSize = new Vector2(PanelMaxWidth, RootInitialHeight) };
-      center.AddChild(this._root);
+      this.Root = new Control { CustomMinimumSize = new Vector2(PanelMaxWidth, RootInitialHeight) };
+      center.AddChild(this.Root);
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -107,13 +107,13 @@ public partial class Titans
         BorderWidthTop = PopupBorderWidth,
         BorderWidthBottom = PopupBorderWidth
       });
-      this._root.AddChild(panel);
+      this.Root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
       v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
       v.AddThemeConstantOverride("separation", ContentSeparation);
-      this._root.AddChild(v);
+      this.Root.AddChild(v);
 
       var title = new Label { Text = "CONTROLS", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
@@ -129,12 +129,12 @@ public partial class Titans
 
     public void Open()
     {
-      this._openedAt = Time.GetTicksMsec();
+      this.OpenedAt = Time.GetTicksMsec();
       // Fit the panel to the screen (owner): capped at
       // the design size, never closer than 32px to the
       // edges; the list scrolls when the cap bites.
       var vs = this.GetViewportRect().Size;
-      this._root.CustomMinimumSize = new Vector2(
+      this.Root.CustomMinimumSize = new Vector2(
                 Mathf.Min(PanelMaxWidth, vs.X - ViewportMarginX),
                 Mathf.Min(PanelMaxHeight, vs.Y - ViewportMarginY));
       this.Visible = true;
@@ -147,7 +147,7 @@ public partial class Titans
         return;
       }
 
-      if (Time.GetTicksMsec() - this._openedAt < OpeningKeyGuardMsec)
+      if (Time.GetTicksMsec() - this.OpenedAt < OpeningKeyGuardMsec)
       {
         return; // the opening key
       }
@@ -257,7 +257,7 @@ public partial class Titans
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
       frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
-      this._root.AddChild(frame);
+      this.Root.AddChild(frame);
     }
 
   }

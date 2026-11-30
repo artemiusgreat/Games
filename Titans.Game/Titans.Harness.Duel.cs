@@ -86,16 +86,16 @@ public partial class Titans
 
   private void SetPhase(DuelPhase p)
   {
-    this._phase = p;
-    this._phaseT = 0;
-    this._stallTimer = 0f;
-    Dbg.Print($"DUEL phase={(int)p} t={this._simT:F2}");
+    this.Phase = p;
+    this.PhaseT = 0;
+    this.StallTimer = 0f;
+    Dbg.Print($"DUEL phase={(int)p} t={this.SimT:F2}");
   }
 
   private void UpdateTest(float delta)
   {
-    this._phaseT += delta;
-    switch (this._phase)
+    this.PhaseT += delta;
+    switch (this.Phase)
     {
       case DuelPhase.Settle: // settle
         this.DuelSettle(delta);
@@ -123,11 +123,11 @@ public partial class Titans
 
   private void DuelSettle(float delta)
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (!this._labChecked)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (!this.LabChecked)
     {
-      this._labChecked = true;
+      this.LabChecked = true;
       // RiderLab rules, exercised on the pure data layer:
       // weight cap and slot type must both refuse.
       var lab = new LoadoutState();
@@ -190,16 +190,16 @@ public partial class Titans
       // verify the duel follows - parts layout, pools
       // and equipped defs all follow the spec.
       this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
-      if (this._playerSpec.Id != RiderSpecs.AvailableRiders[1].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[0].Id
-          || !Mathf.IsZeroApprox(this._hpPlayer - RiderSpecs.AvailableRiders[1].MaxHp)
-          || !Mathf.IsZeroApprox(this._hpEnemy - RiderSpecs.AvailableRiders[0].MaxHp)
-          || this._defBallistic?.Id != WeaponId.HeavyCannon
-          || !this._partsEnemy.Alive(PartId.PodL))
+      if (this.PlayerSpec.Id != RiderSpecs.AvailableRiders[1].Id || this.EnemySpec.Id != RiderSpecs.AvailableRiders[0].Id
+          || !Mathf.IsZeroApprox(this.HpPlayer - RiderSpecs.AvailableRiders[1].MaxHp)
+          || !Mathf.IsZeroApprox(this.HpEnemy - RiderSpecs.AvailableRiders[0].MaxHp)
+          || this.DefBallistic?.Id != WeaponId.HeavyCannon
+          || !this.PartsEnemy.Alive(PartId.PodL))
       {
-        Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this._hpPlayer}/{this._hpEnemy}, def {this._defBallistic?.Id}"
+        Dbg.Err($"DUEL FAIL: rider selection swap wrong (hp {this.HpPlayer}/{this.HpEnemy}, def {this.DefBallistic?.Id}"
         + $")"); this.GetTree().Quit(1); return;
       }
-      this._selStage = SelectionStage.HoldingSwap; this._selHoldT = 0f;
+      this.SelStage = SelectionStage.HoldingSwap; this.SelHoldT = 0f;
       Dbg.Print("LABTEST SELECTION swapped to Hector player; holding across live frames (HUD must survive a pod-less chassis)");
     }
     // Keep the swapped chassis deployed across many real
@@ -210,23 +210,23 @@ public partial class Titans
     // camera in the live game while this test stayed
     // green). If UpdateHud throws now, the frame aborts
     // before UpdateTest and this hold never completes.
-    if (this._selStage == SelectionStage.HoldingSwap)
+    if (this.SelStage == SelectionStage.HoldingSwap)
     {
-      this._selHoldT += delta;
-      if (this._selHoldT > SelHoldSeconds)
+      this.SelHoldT += delta;
+      if (this.SelHoldT > SelHoldSeconds)
       {
         this.SetRiderSelection(RiderSpecs.AvailableRiders[0].Id, RiderSpecs.AvailableRiders[1].Id);
-        if (this._playerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this._enemySpec.Id != RiderSpecs.AvailableRiders[1].Id
-            || !Mathf.IsZeroApprox(this._hpPlayer - RiderSpecs.AvailableRiders[0].MaxHp)
-            || !Mathf.IsZeroApprox(this._hpEnemy - RiderSpecs.AvailableRiders[1].MaxHp)
-            || this._defEnergy?.Id != WeaponId.LargeLaser)
+        if (this.PlayerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this.EnemySpec.Id != RiderSpecs.AvailableRiders[1].Id
+            || !Mathf.IsZeroApprox(this.HpPlayer - RiderSpecs.AvailableRiders[0].MaxHp)
+            || !Mathf.IsZeroApprox(this.HpEnemy - RiderSpecs.AvailableRiders[1].MaxHp)
+            || this.DefEnergy?.Id != WeaponId.LargeLaser)
         { Dbg.Err("DUEL FAIL: rider selection restore wrong"); this.GetTree().Quit(1); return; }
-        this._selStage = SelectionStage.Restored;
+        this.SelStage = SelectionStage.Restored;
         Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults "
           + "restored");
       }
     }
-    if (this._phaseT > SettlePhaseSeconds && this._selStage != SelectionStage.HoldingSwap)
+    if (this.PhaseT > SettlePhaseSeconds && this.SelStage != SelectionStage.HoldingSwap)
     {
       this.SetPhase(DuelPhase.EnemyWalk);
     }
@@ -234,60 +234,60 @@ public partial class Titans
 
   private void DuelEnemyWalk()
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, DuelWalkSpeed);
-    if (this._enemy.ConsumeStepMidCross() && this._phaseT > StrideGateSeconds)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, DuelWalkSpeed);
+    if (this.Enemy.ConsumeStepMidCross() && this.PhaseT > StrideGateSeconds)
     {
-      if (this._strideShot == StrideShot.None)
+      if (this.CurrentStrideShot == StrideShot.None)
       {
-        this._strideShot = StrideShot.Contact;
-        Dbg.Print($"DUEL {this._enemySpec.Name} CONTACT analytic {this._enemy.FootReport(false)}");
-        Dbg.Print($"DUEL {this._enemySpec.Name} CONTACT engine   {this._enemy.FootReport(true)}");
+        this.CurrentStrideShot = StrideShot.Contact;
+        Dbg.Print($"DUEL {this.EnemySpec.Name} CONTACT analytic {this.Enemy.FootReport(false)}");
+        Dbg.Print($"DUEL {this.EnemySpec.Name} CONTACT engine   {this.Enemy.FootReport(true)}");
         this.QueueCapture(ProofDir + "duel_hector_stride.png", CaptureTags.Stride, CamMode.EnemySide);
       }
-      else if (this._strideShot == StrideShot.Contact)
+      else if (this.CurrentStrideShot == StrideShot.Contact)
       {
-        this._strideShot = StrideShot.Main;
+        this.CurrentStrideShot = StrideShot.Main;
         this.QueueCapture(ProofDir + "duel_main.png", CaptureTags.Main, CamMode.Wide, () =>
                     {
                       this.SetPhase(DuelPhase.Twist);
-                      this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
-                      this._player.TorsoTwist = TwistStagedAngle;
+                      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
+                      this.Player.TorsoTwist = TwistStagedAngle;
                     });
       }
     }
-    if (this._phaseT > StrideTimeoutSeconds) { Dbg.Err("DUEL FAIL: enemy stride shots missing"); this.GetTree().Quit(1); }
+    if (this.PhaseT > StrideTimeoutSeconds) { Dbg.Err("DUEL FAIL: enemy stride shots missing"); this.GetTree().Quit(1); }
   }
 
   private void DuelTwist()
   {
-    this._player.SetDrive(0f, DuelWalkSpeed);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._phaseT > TwistLogSeconds && !this._twistLogged)
+    this.Player.SetDrive(0f, DuelWalkSpeed);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.PhaseT > TwistLogSeconds && !this.TwistLogged)
     {
-      this._twistLogged = true;
-      float legs = this._player.LegsYaw;
-      float torso = this._player.EngineTorsoYaw();
+      this.TwistLogged = true;
+      float legs = this.Player.LegsYaw;
+      float torso = this.Player.EngineTorsoYaw();
       float rel = Mathf.RadToDeg(RiderWalker.WrapAngle(torso - legs));
       Dbg.Print($"DUEL TWIST legsYaw={Mathf.RadToDeg(legs):F1}deg torsoWorldYaw(engine)={Mathf.RadToDeg(torso):F1}deg relative={rel:F1}"
-        + $"deg twistCmd={Mathf.RadToDeg(this._player.TorsoTwist):F1}deg");
+        + $"deg twistCmd={Mathf.RadToDeg(this.Player.TorsoTwist):F1}deg");
       this.QueueCapture(ProofDir + "duel_torso_twist.png", "twist", CamMode.Twist, () =>
                 {
                   this.SetPhase(DuelPhase.Stomp);
-                  this._player.TorsoTwist = 0f;
-                  this._player.Teleport(new Vector3(StompTreeX, Main.HeightAt(StompTreeX, StompPlayerStartZ), StompPlayerStartZ), 0f);
-                  this._minTreeSep = UnmeasuredSeparation;
-                  this._lastPlayerPos = this._player.RootPos;
+                  this.Player.TorsoTwist = 0f;
+                  this.Player.Teleport(new Vector3(StompTreeX, Main.HeightAt(StompTreeX, StompPlayerStartZ), StompPlayerStartZ), 0f);
+                  this.MinTreeSep = UnmeasuredSeparation;
+                  this.LastPlayerPos = this.Player.RootPos;
                 });
     }
   }
 
   private void StompTrackSeparation()
   {
-    float sep = new Vector2(this._player.RootPos.X - StompTreeX, this._player.RootPos.Z - StompTreeZ).Length();
-    this._minTreeSep = Mathf.Min(this._minTreeSep, sep);
+    float sep = new Vector2(this.Player.RootPos.X - StompTreeX, this.Player.RootPos.Z - StompTreeZ).Length();
+    this.MinTreeSep = Mathf.Min(this.MinTreeSep, sep);
     Destructible treeD = null;
-    foreach (var d in this._destructibles)
+    foreach (var d in this.Destructibles)
     {
       if (d.Kind == DestrKind.Tree && Mathf.Abs(d.Center.X - StompTreeX) < StompTreeMatchTolerance
         && Mathf.Abs(d.Center.Z - StompTreeZ) < StompTreeMatchTolerance)
@@ -296,61 +296,61 @@ public partial class Titans
       }
     }
 
-    if (treeD != null && treeD.State != DestrState.Intact && this._minTreeSep < StompCrushSeparation)
+    if (treeD != null && treeD.State != DestrState.Intact && this.MinTreeSep < StompCrushSeparation)
     {
-      Dbg.Print($"DUEL STOMP PASS tree crushed underfoot (minSep={this._minTreeSep:F2}), rider walks through");
+      Dbg.Print($"DUEL STOMP PASS tree crushed underfoot (minSep={this.MinTreeSep:F2}), rider walks through");
       this.QueueCapture(ProofDir + "duel_collision_prop.png", "prop", CamMode.Prop, () =>
                   {
                     this.SetPhase(DuelPhase.HeadOn);
-                    this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnPlayerStartZ), HeadOnPlayerStartZ), 0f);
-                    this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnEnemyStartZ), HeadOnEnemyStartZ), Mathf.Pi);
-                    this._minRiderSep = UnmeasuredSeparation;
+                    this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnPlayerStartZ), HeadOnPlayerStartZ), 0f);
+                    this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnEnemyStartZ), HeadOnEnemyStartZ), Mathf.Pi);
+                    this.MinRiderSep = UnmeasuredSeparation;
                   });
     }
-    if (this._player.RootPos.Z < StompTreeApproachZ && (treeD == null || treeD.State == DestrState.Intact))
+    if (this.Player.RootPos.Z < StompTreeApproachZ && (treeD == null || treeD.State == DestrState.Intact))
     { Dbg.Err("DUEL FAIL: player passed the tree without stomping it"); this.GetTree().Quit(1); }
-    if (this._phaseT > StompTimeoutSeconds) { Dbg.Err("DUEL FAIL: stomp phase timeout"); this.GetTree().Quit(1); }
+    if (this.PhaseT > StompTimeoutSeconds) { Dbg.Err("DUEL FAIL: stomp phase timeout"); this.GetTree().Quit(1); }
   }
 
   private void DuelStomp()
   {
-    this._player.SetDrive(0f, StompChargeSpeed);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
+    this.Player.SetDrive(0f, StompChargeSpeed);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
     this.StompTrackSeparation();
   }
 
   private void HeadOnTrackSeparation(float delta)
   {
-    float dist = new Vector2(this._player.RootPos.X - this._enemy.RootPos.X,
-                             this._player.RootPos.Z - this._enemy.RootPos.Z).Length();
-    this._minRiderSep = Mathf.Min(this._minRiderSep, dist);
-    if (this._phaseT > HeadOnSettleSeconds)
+    float dist = new Vector2(this.Player.RootPos.X - this.Enemy.RootPos.X,
+                             this.Player.RootPos.Z - this.Enemy.RootPos.Z).Length();
+    this.MinRiderSep = Mathf.Min(this.MinRiderSep, dist);
+    if (this.PhaseT > HeadOnSettleSeconds)
     {
-      if (Mathf.Abs(dist - this._minRiderSep) < HeadOnSepDriftTolerance && dist <= this._player.CollisionRadius + this._enemy.CollisionRadius
+      if (Mathf.Abs(dist - this.MinRiderSep) < HeadOnSepDriftTolerance && dist <= this.Player.CollisionRadius + this.Enemy.CollisionRadius
         + RiderBody.Gap + HeadOnContactSlack)
       {
-        this._stallTimer += delta;
+        this.StallTimer += delta;
       }
       else
       {
-        this._stallTimer = 0f;
+        this.StallTimer = 0f;
       }
 
-      if (this._stallTimer > HeadOnStallSeconds)
+      if (this.StallTimer > HeadOnStallSeconds)
       {
-        Dbg.Print($"DUEL RIDER minSep={this._minRiderSep:F3} finalSep={dist:F3} sumRadii={this._player.CollisionRadius
-          + this._enemy.CollisionRadius:F2}");
+        Dbg.Print($"DUEL RIDER minSep={this.MinRiderSep:F3} finalSep={dist:F3} sumRadii={this.Player.CollisionRadius
+          + this.Enemy.CollisionRadius:F2}");
         this.QueueCapture(ProofDir + "duel_collision_rider.png", CaptureTags.Rider, CamMode.RiderSide);
         this.SetPhase(DuelPhase.PlayerLimp);
       }
     }
-    if (this._phaseT > HeadOnTimeoutSeconds) { Dbg.Err("DUEL FAIL: rider stall never detected"); this.GetTree().Quit(1); }
+    if (this.PhaseT > HeadOnTimeoutSeconds) { Dbg.Err("DUEL FAIL: rider stall never detected"); this.GetTree().Quit(1); }
   }
 
   private void DuelHeadOn(float delta)
   {
-    this._player.SetDrive(0f, HeadOnPlayerSpeed);
-    this._enemy.SetDrive(Mathf.Pi, DuelWalkSpeed);
+    this.Player.SetDrive(0f, HeadOnPlayerSpeed);
+    this.Enemy.SetDrive(Mathf.Pi, DuelWalkSpeed);
     this.HeadOnTrackSeparation(delta);
   }
 
@@ -360,66 +360,66 @@ public partial class Titans
     // forward, reverse and turning must all still answer
     // at limp throttle. Regression for the retired
     // legsOk gate that left the player permanently stuck.
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._phaseT > PlayerLimpTimeoutSeconds) { Dbg.Err("DUEL FAIL: playerlimp phase timeout"); this.GetTree().Quit(1); }
-    if (this._pLimpStep == PlayerLimpStep.Wreck && this._phaseT > LimpWreckGateSeconds)
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.PhaseT > PlayerLimpTimeoutSeconds) { Dbg.Err("DUEL FAIL: playerlimp phase timeout"); this.GetTree().Quit(1); }
+    if (this.PLimpStep == PlayerLimpStep.Wreck && this.PhaseT > LimpWreckGateSeconds)
     {
       this.ResetDuel();
-      this._partsPlayer.DamagePart(PartId.LegL, LimpWreckDamage);
-      if (this._partsPlayer.Alive(PartId.LegL)) { Dbg.Err("DUEL FAIL: player leg_L not wrecked"); this.GetTree().Quit(1); return; }
-      if (Mathf.Abs(this._player.SpeedFactor - LimpFactorExpected) > LimpFactorTolerance)
-      { Dbg.Err($"DUEL FAIL: limp factor {this._player.SpeedFactor:F2} != 0.55"); this.GetTree().Quit(1); return; }
-      this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
-      this._enemy.Teleport(new Vector3(LimpEnemyTeleportX, Main.HeightAt(LimpEnemyTeleportX, LimpEnemyTeleportZ), LimpEnemyTeleportZ), Mathf.Pi);
-      this._playerYaw = 0f; this._enemyYaw = Mathf.Pi;
-      this._pLimpStart = this._player.RootPos;
-      this._pLimpT0 = this._phaseT;
-      this._pLimpStep = PlayerLimpStep.Forward;
+      this.PartsPlayer.DamagePart(PartId.LegL, LimpWreckDamage);
+      if (this.PartsPlayer.Alive(PartId.LegL)) { Dbg.Err("DUEL FAIL: player leg_L not wrecked"); this.GetTree().Quit(1); return; }
+      if (Mathf.Abs(this.Player.SpeedFactor - LimpFactorExpected) > LimpFactorTolerance)
+      { Dbg.Err($"DUEL FAIL: limp factor {this.Player.SpeedFactor:F2} != 0.55"); this.GetTree().Quit(1); return; }
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
+      this.Enemy.Teleport(new Vector3(LimpEnemyTeleportX, Main.HeightAt(LimpEnemyTeleportX, LimpEnemyTeleportZ), LimpEnemyTeleportZ), Mathf.Pi);
+      this.PlayerYaw = 0f; this.EnemyYaw = Mathf.Pi;
+      this.PLimpStart = this.Player.RootPos;
+      this.PLimpT0 = this.PhaseT;
+      this.PLimpStep = PlayerLimpStep.Forward;
     }
-    else if (this._pLimpStep == PlayerLimpStep.Forward)
+    else if (this.PLimpStep == PlayerLimpStep.Forward)
     {
       this.ApplyPlayerInput(delta, true, false, false, false, false);
-      if (this._phaseT - this._pLimpT0 > LimpMeasureSeconds)
+      if (this.PhaseT - this.PLimpT0 > LimpMeasureSeconds)
       {
-        float fwd = this._pLimpStart.Z - this._player.RootPos.Z;
-        float spdNow = this._player.Speed;
+        float fwd = this.PLimpStart.Z - this.Player.RootPos.Z;
+        float spdNow = this.Player.Speed;
         if (fwd < LimpForwardMin || spdNow < LimpSpeedMin || spdNow > LimpSpeedMax)
         { Dbg.Err($"DUEL FAIL: limping player barely moved fwd={fwd:F2} spd={spdNow:F2}"); this.GetTree().Quit(1); return; }
         Dbg.Print($"DUEL PLAYERLIMP FWD fwd={fwd:F2} over {LimpMeasureSeconds:F0}s at spd={spdNow:F2} (limp 0.55x)");
-        this._pLimpStart = this._player.RootPos;
-        this._pLimpT0 = this._phaseT;
-        this._pLimpStep = PlayerLimpStep.Reverse;
+        this.PLimpStart = this.Player.RootPos;
+        this.PLimpT0 = this.PhaseT;
+        this.PLimpStep = PlayerLimpStep.Reverse;
       }
     }
-    else if (this._pLimpStep == PlayerLimpStep.Reverse)
+    else if (this.PLimpStep == PlayerLimpStep.Reverse)
     {
       this.ApplyPlayerInput(delta, false, true, false, false, false);
-      if (this._phaseT - this._pLimpT0 > LimpReverseSeconds)
+      if (this.PhaseT - this.PLimpT0 > LimpReverseSeconds)
       {
         // Net displacement is small because the step
         // starts at full forward speed: the walker first
         // coasts ~1u forward while decelerating through
         // zero. The crisp signals: net backward travel
         // AND a live negative drive speed at the end.
-        float rev = this._player.RootPos.Z - this._pLimpStart.Z;
-        if (rev < LimpReverseMin || this._player.Speed > LimpReverseSpeed)
-        { Dbg.Err($"DUEL FAIL: limping player cannot reverse rev={rev:F2} spd={this._player.Speed:F2}"); this.GetTree().Quit(1); return; }
-        Dbg.Print($"DUEL PLAYERLIMP REV rev={rev:F2} net over 2.2s (after the forward coast), spd={this._player.Speed:F2}");
-        this._pLimpYaw0 = this._playerYaw;
-        this._pLimpT0 = this._phaseT;
-        this._pLimpStep = PlayerLimpStep.Turn;
+        float rev = this.Player.RootPos.Z - this.PLimpStart.Z;
+        if (rev < LimpReverseMin || this.Player.Speed > LimpReverseSpeed)
+        { Dbg.Err($"DUEL FAIL: limping player cannot reverse rev={rev:F2} spd={this.Player.Speed:F2}"); this.GetTree().Quit(1); return; }
+        Dbg.Print($"DUEL PLAYERLIMP REV rev={rev:F2} net over 2.2s (after the forward coast), spd={this.Player.Speed:F2}");
+        this.PLimpYaw0 = this.PlayerYaw;
+        this.PLimpT0 = this.PhaseT;
+        this.PLimpStep = PlayerLimpStep.Turn;
       }
     }
-    else if (this._pLimpStep == PlayerLimpStep.Turn)
+    else if (this.PLimpStep == PlayerLimpStep.Turn)
     {
       this.ApplyPlayerInput(delta, false, false, true, false, false);
-      if (this._phaseT - this._pLimpT0 > LimpTurnSeconds)
+      if (this.PhaseT - this.PLimpT0 > LimpTurnSeconds)
       {
-        float gain = this._playerYaw - this._pLimpYaw0;
+        float gain = this.PlayerYaw - this.PLimpYaw0;
         if (gain < LimpTurnGainMin)
         { Dbg.Err($"DUEL FAIL: limping player cannot turn gain={gain:F3}"); this.GetTree().Quit(1); return; }
         Dbg.Print($"DUEL PLAYERLIMP PASS fwd+rev+turn all answer with leg_L wrecked (turn gain={gain:F3} in 0.6s)");
-        this._pLimpStep = PlayerLimpStep.Done;
+        this.PLimpStep = PlayerLimpStep.Done;
         this.ResetDuel();
         this.SetPhase(DuelPhase.Aim);
       }

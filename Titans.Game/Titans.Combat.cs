@@ -39,40 +39,40 @@ public partial class Titans : Node3D
 
   private void ResetDuel()
   {
-    this._feed.Clear(); // emptied, not hidden: the next order's AddFeed shows the feed again (2026-11-24)
-    this._hpPlayer = this._playerSpec.MaxHp;
-    this._hpEnemy = this._enemySpec.MaxHp;
-    this._playerDead = this._enemyDead = false;
-    this._targetIdx = -1; // a reset re-picks the nearest living foe
-    this._foe0Alerted = false; // a reset also clears what the defenders know
-    this._partsPlayer.RestoreAll();
-    this._partsEnemy.RestoreAll();
-    this.SyncLegConsequences(this._player, this._partsPlayer);
-    this.SyncLegConsequences(this._enemy, this._partsEnemy);
-    if (this._foe != null)
+    this.Feed.Clear(); // emptied, not hidden: the next order's AddFeed shows the feed again (2026-11-24)
+    this.HpPlayer = this.PlayerSpec.MaxHp;
+    this.HpEnemy = this.EnemySpec.MaxHp;
+    this.PlayerDead = this.EnemyDead = false;
+    this.TargetIdx = -1; // a reset re-picks the nearest living foe
+    this.Foe0Alerted = false; // a reset also clears what the defenders know
+    this.PartsPlayer.RestoreAll();
+    this.PartsEnemy.RestoreAll();
+    this.SyncLegConsequences(this.Player, this.PartsPlayer);
+    this.SyncLegConsequences(this.Enemy, this.PartsEnemy);
+    if (this.Foe0 != null)
     {
-      this._foe.Hp = this._foe.Spec.MaxHp;
-      this._foe.Dead = false;
-      this._foe.Alerted = false;
-      this._foe.Weapon?.Reset();
-      this._foe.DroopT = 0f;
-      this._foe.Parts.RestoreAll();
-      this.SyncLegConsequences(this._foe.Walker, this._foe.Parts);
-      this._foe.Walker.Halted = false;
-      this._foe.Walker.Droop = 0f;
-      this._foe.Walker.SetDarkened(false);
+      this.Foe0.Hp = this.Foe0.Spec.MaxHp;
+      this.Foe0.Dead = false;
+      this.Foe0.Alerted = false;
+      this.Foe0.Weapon?.Reset();
+      this.Foe0.DroopT = 0f;
+      this.Foe0.Parts.RestoreAll();
+      this.SyncLegConsequences(this.Foe0.Walker, this.Foe0.Parts);
+      this.Foe0.Walker.Halted = false;
+      this.Foe0.Walker.Droop = 0f;
+      this.Foe0.Walker.SetDarkened(false);
     }
-    this.ResetAllies(live: !this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest);
-    this._missionDone = false;
-    this._missionWon = false;
-    this._bracketDecided = false;
-    this._pendingLeaderPass = false;
-    this._denyLaserT = this._denyAcT = this._denyLrmT = this._hudFlickerT = 0f;
-    this._lastDenied = DenyKind.None;
-    this._cdLaser = this._cdAc = this._cdLrm = this._cdEnemy = 0f;
-    this._enemyWeapon?.Reset();
-    this._weaponSel = 0;
-    foreach (var grp in this._groups)
+    this.ResetAllies(live: !this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest);
+    this.MissionDone = false;
+    this.MissionWon = false;
+    this.BracketDecided = false;
+    this.PendingLeaderPass = false;
+    this.DenyLaserT = this.DenyAcT = this.DenyLrmT = this.HudFlickerT = 0f;
+    this.LastDenied = DenyKind.None;
+    this.CdLaser = this.CdAc = this.CdLrm = this.CdEnemy = 0f;
+    this.EnemyWeapon?.Reset();
+    this.WeaponSel = 0;
+    foreach (var grp in this.Groups)
     {
       grp.DenyT = 0f;
       foreach (var g in grp.Guns)
@@ -80,60 +80,60 @@ public partial class Titans : Node3D
         g.Component.Reset();
       }
     }
-    this._lrmQueue.Clear();
-    foreach (var p in this._shots)
+    this.LrmQueue.Clear();
+    foreach (var p in this.Shots)
     {
       p.QueueFree();
     }
 
-    this._shots.Clear();
-    this._lastPuff.Clear();
-    foreach (var (l, _) in this._dmgNums)
+    this.Shots.Clear();
+    this.LastPuff.Clear();
+    foreach (var (l, _) in this.DmgNums)
     {
       l.QueueFree();
     }
 
-    this._dmgNums.Clear();
-    this._player.Halted = false;
-    this._enemy.Halted = false;
-    this._player.Droop = 0f;
-    this._enemy.Droop = 0f;
-    this._playerDroopT = 0f;
-    this._enemyDroopT = 0f;
-    this._player.SetDarkened(false);
-    this._enemy.SetDarkened(false);
+    this.DmgNums.Clear();
+    this.Player.Halted = false;
+    this.Enemy.Halted = false;
+    this.Player.Droop = 0f;
+    this.Enemy.Droop = 0f;
+    this.PlayerDroopT = 0f;
+    this.EnemyDroopT = 0f;
+    this.Player.SetDarkened(false);
+    this.Enemy.SetDarkened(false);
     // Live resets return to the pads; the test suites keep
     // their calibrated center marks.
-    bool live = !this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest;
+    bool live = !this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest;
     if (live)
     {
-      this._player.Teleport(PadPos(Main.SpawnPads[0]), SpawnYaw(Main.SpawnPads[0]));
-      this._enemy.Teleport(PadPos(Main.SpawnPads[1]), SpawnYaw(Main.SpawnPads[1]));
-      this._playerYaw = SpawnYaw(Main.SpawnPads[0]);
-      this._enemyYaw = SpawnYaw(Main.SpawnPads[1]);
-      if (this._foe != null)
+      this.Player.Teleport(PadPos(Main.SpawnPads[0]), SpawnYaw(Main.SpawnPads[0]));
+      this.Enemy.Teleport(PadPos(Main.SpawnPads[1]), SpawnYaw(Main.SpawnPads[1]));
+      this.PlayerYaw = SpawnYaw(Main.SpawnPads[0]);
+      this.EnemyYaw = SpawnYaw(Main.SpawnPads[1]);
+      if (this.Foe0 != null)
       {
-        this._foe.Walker.Teleport(PadPos(Main.SpawnPads[2]), SpawnYaw(Main.SpawnPads[2]));
-        this._foe.Yaw = SpawnYaw(Main.SpawnPads[2]);
-        this._foe.Walker.TorsoTwist = 0f;
+        this.Foe0.Walker.Teleport(PadPos(Main.SpawnPads[2]), SpawnYaw(Main.SpawnPads[2]));
+        this.Foe0.Yaw = SpawnYaw(Main.SpawnPads[2]);
+        this.Foe0.Walker.TorsoTwist = 0f;
       }
     }
     else
     {
-      this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, 30f), 30f), 0f);
-      this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, -16f), -16f), Mathf.Pi);
-      this._playerYaw = 0f;
-      this._enemyYaw = Mathf.Pi;
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, 30f), 30f), 0f);
+      this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, -16f), -16f), Mathf.Pi);
+      this.PlayerYaw = 0f;
+      this.EnemyYaw = Mathf.Pi;
     }
-    this._player.AimPitchWide = float.NaN;
-    this._player.TorsoTwist = 0f;
-    this._player.TorsoPitch = 0f;
-    this._torsoWorldYaw = 0f;
-    this._enemy.TorsoTwist = 0f;
-    this._prevPlayerRoot = this._player.RootPos;
-    this._playerVel = Vector3.Zero;
-    this._banner.Visible = false;
-    this._bannerSub.Visible = false;
+    this.Player.AimPitchWide = float.NaN;
+    this.Player.TorsoTwist = 0f;
+    this.Player.TorsoPitch = 0f;
+    this.TorsoWorldYaw = 0f;
+    this.Enemy.TorsoTwist = 0f;
+    this.PrevPlayerRoot = this.Player.RootPos;
+    this.PlayerVel = Vector3.Zero;
+    this.Banner.Visible = false;
+    this.BannerSub.Visible = false;
     Dbg.Print("WPN RESET both riders restored to spawn, HP full");
   }
 
@@ -162,27 +162,27 @@ public partial class Titans : Node3D
 
   private void UpdateCombat(float dt)
   {
-    this._combatClock += dt;
+    this.CombatClock += dt;
     this.UpdateDestructibles(dt);
     this.StepEnvChunks(dt);
     this.StepImpactLights(dt);
     this.StepTimedFx(dt);
-    this._cdLaser = Mathf.Max(this._cdLaser - dt, 0f);
-    this._cdAc = Mathf.Max(this._cdAc - dt, 0f);
-    this._cdLrm = Mathf.Max(this._cdLrm - dt, 0f);
-    this._cdEnemy = Mathf.Max(this._cdEnemy - dt, 0f);
-    this._enemyWeapon?.Tick(dt);
-    if (this._foe != null)
+    this.CdLaser = Mathf.Max(this.CdLaser - dt, 0f);
+    this.CdAc = Mathf.Max(this.CdAc - dt, 0f);
+    this.CdLrm = Mathf.Max(this.CdLrm - dt, 0f);
+    this.CdEnemy = Mathf.Max(this.CdEnemy - dt, 0f);
+    this.EnemyWeapon?.Tick(dt);
+    if (this.Foe0 != null)
     {
-      this._foe.Weapon?.Tick(dt);
+      this.Foe0.Weapon?.Tick(dt);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       a.Weapon?.Tick(dt);
     }
 
-    foreach (var grp in this._groups)
+    foreach (var grp in this.Groups)
     {
       grp.DenyT = Mathf.Max(grp.DenyT - dt, 0f);
       foreach (var g in grp.Guns)
@@ -190,74 +190,74 @@ public partial class Titans : Node3D
         g.Component.Tick(dt);
       }
     }
-    this._denyLaserT = Mathf.Max(this._denyLaserT - dt, 0f);
-    this._denyAcT = Mathf.Max(this._denyAcT - dt, 0f);
-    this._denyLrmT = Mathf.Max(this._denyLrmT - dt, 0f);
-    this._hudFlickerT = Mathf.Max(this._hudFlickerT - dt, 0f);
+    this.DenyLaserT = Mathf.Max(this.DenyLaserT - dt, 0f);
+    this.DenyAcT = Mathf.Max(this.DenyAcT - dt, 0f);
+    this.DenyLrmT = Mathf.Max(this.DenyLrmT - dt, 0f);
+    this.HudFlickerT = Mathf.Max(this.HudFlickerT - dt, 0f);
     this.ProcessLrmQueue(dt);
-    for (int i = this._shots.Count - 1; i >= 0; i--)
+    for (int i = this.Shots.Count - 1; i >= 0; i--)
     {
-      var p = this._shots[i];
-      p.Step(dt, this._hit);
-      if (p.Dead) { this._shots.RemoveAt(i); this._lastPuff.Remove(p); p.QueueFree(); }
+      var p = this.Shots[i];
+      p.Step(dt, this.Hit);
+      if (p.Dead) { this.Shots.RemoveAt(i); this.LastPuff.Remove(p); p.QueueFree(); }
     }
-    this._shake = Mathf.Max(this._shake - dt * ShakeDecayRate, 0f);
-    for (int i = this._dmgNums.Count - 1; i >= 0; i--)
+    this.Shake = Mathf.Max(this.Shake - dt * ShakeDecayRate, 0f);
+    for (int i = this.DmgNums.Count - 1; i >= 0; i--)
     {
-      var (l, life0) = this._dmgNums[i];
+      var (l, life0) = this.DmgNums[i];
       float life = life0 - dt;
-      if (life <= 0f) { l.QueueFree(); this._dmgNums.RemoveAt(i); continue; }
+      if (life <= 0f) { l.QueueFree(); this.DmgNums.RemoveAt(i); continue; }
       l.GlobalPosition += Vector3.Up * DmgNumberRiseSpeed * dt;
       var m = l.Modulate;
       m.A = Mathf.Clamp(life / DmgNumberLifeSeconds, 0f, 1f);
       l.Modulate = m;
-      this._dmgNums[i] = (l, life);
+      this.DmgNums[i] = (l, life);
     }
-    for (int i = this._puffs.Count - 1; i >= 0; i--)
+    for (int i = this.Puffs.Count - 1; i >= 0; i--)
     {
-      float life = this._puffs[i].Life - dt;
-      if (life <= 0f) { this._puffs[i].Mi.QueueFree(); this._puffs.RemoveAt(i); }
+      float life = this.Puffs[i].Life - dt;
+      if (life <= 0f) { this.Puffs[i].Mi.QueueFree(); this.Puffs.RemoveAt(i); }
       else
       {
-        var mi = this._puffs[i].Mi;
+        var mi = this.Puffs[i].Mi;
         if (mi.MaterialOverride is StandardMaterial3D sm)
         {
           var c = sm.AlbedoColor;
           sm.AlbedoColor = new Color(c.R, c.G, c.B, PuffFadePeakAlpha * (life / PuffLife));
         }
-        this._puffs[i] = (mi, life);
+        this.Puffs[i] = (mi, life);
       }
     }
-    for (int i = this._sparks.Count - 1; i >= 0; i--)
+    for (int i = this.Sparks.Count - 1; i >= 0; i--)
     {
-      var (mi, vel, life) = this._sparks[i];
+      var (mi, vel, life) = this.Sparks[i];
       life -= dt;
-      if (life <= 0f) { mi.QueueFree(); this._sparks.RemoveAt(i); continue; }
+      if (life <= 0f) { mi.QueueFree(); this.Sparks.RemoveAt(i); continue; }
       vel.Y -= SparkGravity * dt;
       mi.GlobalPosition += vel * dt;
-      this._sparks[i] = (mi, vel, life);
+      this.Sparks[i] = (mi, vel, life);
     }
 
-    for (int i = this._fx.Count - 1; i >= 0; i--)
+    for (int i = this.Fx.Count - 1; i >= 0; i--)
     {
       // Lifetime is in seconds, but an FX node must also survive at
       // least 3 rendered frames: under a slow renderer a single
       // frame's dt can exceed a beam's whole 0.12s life and it
       // would be freed before ever being drawn.
-      float life = this._fx[i].Life - dt;
-      int frames = this._fx[i].Frames + 1;
-      if (life <= 0f && frames >= FxMinFrames) { this._fx[i].Node.QueueFree(); this._fx.RemoveAt(i); }
+      float life = this.Fx[i].Life - dt;
+      int frames = this.Fx[i].Frames + 1;
+      if (life <= 0f && frames >= FxMinFrames) { this.Fx[i].Node.QueueFree(); this.Fx.RemoveAt(i); }
       else
       {
-        this._fx[i] = (this._fx[i].Node, life, frames);
+        this.Fx[i] = (this.Fx[i].Node, life, frames);
       }
     }
-    if (!this._labOpen && !this._test && !this._terrainTest && !this._photoTest && ((!this._weaponsTest && !this._breakTest) || this._enemyMayFire))
+    if (!this.LabOpen && !this.Test && !this.TerrainTest && !this.PhotoTest && ((!this.WeaponsTest && !this.BreakTest) || this.EnemyMayFire))
     {
       this.UpdateEnemyGunnery();
     }
 
-    if (this._foe != null && !this._labOpen && !this._test && !this._terrainTest && !this._photoTest && !this._weaponsTest && !this._breakTest)
+    if (this.Foe0 != null && !this.LabOpen && !this.Test && !this.TerrainTest && !this.PhotoTest && !this.WeaponsTest && !this.BreakTest)
     {
       this.UpdateFoeGunnery();
     }

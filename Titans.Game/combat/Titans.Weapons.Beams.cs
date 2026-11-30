@@ -25,13 +25,13 @@ public partial class Titans
       return;
     }
 
-    this._beamsSpawned++;
+    this.BeamsSpawned++;
     var beam = WeaponFx.MakeBeam(a, b, col, width);
     this.AddChild(beam);
-    this._fx.Add((beam, life, 0));
+    this.Fx.Add((beam, life, 0));
     var glow = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
     this.AddChild(glow);
-    this._fx.Add((glow, life, 0));
+    this.Fx.Add((glow, life, 0));
   }
 
   // Legacy type volleys (FireLaser / FireAutocannon /
@@ -41,21 +41,21 @@ public partial class Titans
   // per group subset.
   private void FireLaser(Vector3 aimPoint)
   {
-    if (this._playerDead)
+    if (this.PlayerDead)
     {
       return;
     }
 
-    var fired = this._gunsEnergy.FindAll(g => this._partsPlayer.Alive(g.Slot));
+    var fired = this.GunsEnergy.FindAll(g => this.PartsPlayer.Alive(g.Slot));
     if (fired.Count == 0) { this.DenyWeapon(DenyKind.Laser); return; }
-    if (this._cdLaser > 0f)
+    if (this.CdLaser > 0f)
     {
       return;
     }
 
-    this._cdLaser = 0f; foreach (var g in fired)
+    this.CdLaser = 0f; foreach (var g in fired)
     {
-      this._cdLaser = Mathf.Max(this._cdLaser, g.Def.Cooldown);
+      this.CdLaser = Mathf.Max(this.CdLaser, g.Def.Cooldown);
     }
 
     this.FireLaserVolley(aimPoint, fired);
@@ -84,9 +84,9 @@ public partial class Titans
     // behind him (owner's repro, 2026-11-25 - the beam
     // rewrite dropped this rule; the other volleys kept
     // it, which is why only energy weapons missed).
-    if (this._aimParallel)
+    if (this.AimParallel)
     {
-      aimPoint = this._cam.GlobalPosition + this._aimDir * this._farConverge;
+      aimPoint = this.Cam.GlobalPosition + this.AimDir * this.FarConverge;
     }
 
     bool anyPpc = false;
@@ -102,7 +102,7 @@ public partial class Titans
       var mz = this.MuzzleForSlot(fired[i].Slot);
       bool ppc = fired[i].Def.Beam == BeamKind.Ppc;
       var toAim = aimPoint - mz;
-      var dir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
+      var dir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this.Player.TorsoYawWorld);
       var hit = this.AimRay(mz, dir, fired[i].Def.Range, LaserHitThickness);
       var beamEnd = hit.Hit ? hit.Point : mz + dir * fired[i].Def.Range;
       // Beam colours (owner, 2026-11-24; PPC reworked
@@ -119,7 +119,7 @@ public partial class Titans
 
       if (i == 0)
       {
-        this.PlaySfx(ppc ? this._sfxPpc : this._sfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
+        this.PlaySfx(ppc ? this.SfxPpc : this.SfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
       }
 
       this.SpawnFlash(mz, ppc ? PpcBeamColor : LaserMuzzleColor, MuzzleFlashSize, MuzzleFlashLife);
@@ -153,11 +153,11 @@ public partial class Titans
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       if (hit.Target == Roles.Enemy)
       {
-        this.ApplyDamage(this._enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+        this.ApplyDamage(this.Enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
       }
-      else if (hit.Target == Roles.Foe && this._foe != null)
+      else if (hit.Target == Roles.Foe && this.Foe0 != null)
       {
-        this.ApplyDamage(this._foe.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+        this.ApplyDamage(this.Foe0.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
       }
       else if (this.AllyByRole(hit.Target) is { } la)
       {
@@ -185,21 +185,21 @@ public partial class Titans
 
   private void FireAutocannon(Vector3 aimPoint)
   {
-    if (this._playerDead)
+    if (this.PlayerDead)
     {
       return;
     }
 
-    var fired = this._gunsBallistic.FindAll(g => this._partsPlayer.Alive(g.Slot));
+    var fired = this.GunsBallistic.FindAll(g => this.PartsPlayer.Alive(g.Slot));
     if (fired.Count == 0) { this.DenyWeapon(DenyKind.Autocannon); return; }
-    if (this._cdAc > 0f)
+    if (this.CdAc > 0f)
     {
       return;
     }
 
-    this._cdAc = 0f; foreach (var g in fired)
+    this.CdAc = 0f; foreach (var g in fired)
     {
-      this._cdAc = Mathf.Max(this._cdAc, g.Def.Cooldown);
+      this.CdAc = Mathf.Max(this.CdAc, g.Def.Cooldown);
     }
 
     this.FireCannonVolley(aimPoint, fired);
@@ -218,15 +218,15 @@ public partial class Titans
       var toAim = aimPoint - muzzle;
       // Converge on the aim point when the crosshair has
       // one within reach. When it rests beyond the cast
-      // (_aimParallel), converge on the point where it
+      // (AimParallel), converge on the point where it
       // actually rests (the long cast's distance, 1500u
       // for sky) instead of the 220u far point - shells
       // then land on the crosshair at any range instead
       // of crossing the sight line at 220u and sailing
       // over far targets.
-      var fallbackDir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this._player.TorsoYawWorld);
-      var dir = this._aimParallel
-          ? (this._cam.GlobalPosition + this._aimDir * this._farConverge - muzzle).Normalized()
+      var fallbackDir = toAim.Length() > MinAimDirLength ? toAim.Normalized() : RiderWalker.HeadingVec(this.Player.TorsoYawWorld);
+      var dir = this.AimParallel
+          ? (this.Cam.GlobalPosition + this.AimDir * this.FarConverge - muzzle).Normalized()
           : fallbackDir;
       // Shell speed lives on the weapon def (WeaponDef.cs:
       // MuzzleSpeed) - one place to tune it for every
@@ -237,7 +237,7 @@ public partial class Titans
       (float spd, float grav) = (def.MuzzleSpeed, 0f);
       var shell = this.SpawnProjectile(muzzle, dir * spd, grav, def.Damage, 0f, Roles.Player, rocket: false, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
-      this.PlaySfx(this._sfxCannon, muzzle, def.SfxPitch, def.SfxRate);
+      this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
       this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);
       Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
     }
@@ -250,7 +250,7 @@ public partial class Titans
   // both pods gone = the LRM is offline.
   // The salvo's staggered launch queue (0.07s between
   // rockets): FireLrmSalvo fills it, the frame step drains it.
-  private readonly System.Collections.Generic.List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> _lrmQueue = new();
+  private readonly System.Collections.Generic.List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> LrmQueue = new();
 
 
 }

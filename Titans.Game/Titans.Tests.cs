@@ -32,19 +32,19 @@ public partial class Titans : Node3D
 
   private void ProcessTests(float dt)
   {
-    if (this._viewShot)
+    if (this.ViewShot)
     {
       this.UpdateViewShot(dt);
       return;
     }
 
-    if (this._pointTest)
+    if (this.PointTest)
     {
       this.UpdatePointTest(dt);
       return;
     }
 
-    if (this._brakeTest)
+    if (this.BrakeTest)
     {
       this.UpdateBrakeTest(dt);
       return;
@@ -55,18 +55,18 @@ public partial class Titans : Node3D
       return;
     }
 
-    if (this._test)
+    if (this.Test)
     {
       this.UpdateTest(dt);
       return;
     }
 
-    if (this._gaitShot)
+    if (this.GaitShot)
     {
       this.UpdateGaitShot(dt); // dev capture rides the live branch (AI walks the enemy)
     }
 
-    if (this._labOpen)
+    if (this.LabOpen)
     {
       // The duel waits behind the RiderLab (owner's
       // report): while the lab is open the world is a
@@ -83,28 +83,28 @@ public partial class Titans : Node3D
     this.PassCommandIfNeeded();
     this.UpdatePlayerInput(dt);
     this.MaintainTorsoWorldYaw();
-    if (this.TickReady(this._enemy))
+    if (this.TickReady(this.Enemy))
     {
-      this.UpdateEnemyAI(this.TickDt(this._enemy, dt));
+      this.UpdateEnemyAI(this.TickDt(this.Enemy, dt));
     }
 
-    if (this._foe != null && this.TickReady(this._foe.Walker))
+    if (this.Foe0 != null && this.TickReady(this.Foe0.Walker))
     {
-      this.UpdateFoeAI(this.TickDt(this._foe.Walker, dt));
+      this.UpdateFoeAI(this.TickDt(this.Foe0.Walker, dt));
     }
 
     this.UpdateAlliesAI(dt);
     this.UpdateBracketAI(dt);
     this.UpdateGuardAI(dt);
-    this._aimPoint = this.TorsoAimPoint();
-    if (Input.MouseMode == Input.MouseModeEnum.Captured && !this._playerDead)
+    this.AimPoint = this.TorsoAimPoint();
+    if (Input.MouseMode == Input.MouseModeEnum.Captured && !this.PlayerDead)
     {
       // One trigger: the left mouse button fires the SELECTED
       // weapon (1/2/3 or wheel to switch - see the panel).
       // The trigger now arrives as the player command's
       // FireHeld (step 3, phase 4) - the same field an AI
       // controller sets for its rider.
-      var aim = this._aimPoint;
+      var aim = this.AimPoint;
       if (this.LivePlayerCommand().FireHeld)
       {
         this.FireSelected(aim);
@@ -115,91 +115,91 @@ public partial class Titans : Node3D
 
   private bool ProcessProbeTests(float dt)
   {
-    if (this._lrmProbe)
+    if (this.LrmProbe)
     {
       this.UpdateLrmProbe(dt);
       return true;
     }
 
-    else if (this._boneProbe)
+    else if (this.BoneProbe)
     {
       this.UpdateBoneProbe(dt);
       return true;
     }
 
-    else if (this._ppcProbe)
+    else if (this.PpcProbe)
     {
       this.UpdatePpcProbe(dt);
       return true;
     }
 
-    else if (this._debrisProbe)
+    else if (this.DebrisProbe)
     {
       this.UpdateDebrisProbe(dt);
       return true;
     }
 
-    else if (this._guardProbe)
+    else if (this.GuardProbe)
     {
       this.UpdateGuardProbe(dt);
       return true;
     }
 
-    else if (this._ffProbe)
+    else if (this.FfProbe)
     {
       this.UpdateFfProbe(dt);
       return true;
     }
 
-    else if (this._sfxProbe)
+    else if (this.SfxProbe)
     {
       this.UpdateSfxProbe(dt);
       return true;
     }
 
-    else if (this._targetProbe)
+    else if (this.TargetProbe)
     {
       this.UpdateTargetProbe(dt);
       return true;
     }
 
-    else if (this._feedProbe)
+    else if (this.FeedProbe)
     {
       this.UpdateFeedProbe(dt);
       return true;
     }
 
-    else if (this._ambientProbe)
+    else if (this.AmbientProbe)
     {
       this.UpdateAmbientProbe(dt);
       return true;
     }
 
-    else if (this._beamShot)
+    else if (this.BeamShot)
     {
       this.UpdateBeamShot(dt);
       return true;
     }
 
-    else if (this._bindingsProbe)
+    else if (this.BindingsProbe)
     {
       this.UpdateBindingsProbe(dt);
       return true;
     }
 
-    else if (this._stoneShot)
+    else if (this.StoneShot)
     {
       this.UpdateStoneShot(dt);
       return true;
     }
 
-    else if (this._controlsShot)
+    else if (this.ControlsShot)
     {
       this.UpdateControlsShot(dt);
       return true;
     }
 
-    else if (this._ffaTest)
+    else if (this.FfaTest)
     {
       this.UpdateFfaTest(dt);
       return true;
@@ -210,91 +210,91 @@ public partial class Titans : Node3D
 
   private bool ProcessShotTests(float dt)
   {
-    if (this._teamTest)
+    if (this.TeamTest)
     {
       this.UpdateTeamTest(dt);
       return true;
     }
 
-    else if (this._bracketTest)
+    else if (this.BracketTest)
     {
       this.UpdateBracketTest(dt);
       return true;
     }
 
-    else if (this._deployTest)
+    else if (this.DeployTest)
     {
       this.UpdateDeployTest(dt);
       return true;
     }
 
-    else if (this._freezeTest)
+    else if (this.FreezeTest)
     {
       this.UpdateFreezeTest(dt);
       return true;
     }
 
-    else if (this._missionTest)
+    else if (this.MissionTest)
     {
       this.UpdateMissionTest(dt);
       return true;
     }
 
-    else if (this._longshotTest)
+    else if (this.LongshotTest)
     {
       this.UpdateLongshotTest(dt);
       return true;
     }
 
-    else if (this._rangeTest)
+    else if (this.RangeTest)
     {
       this.UpdateRangeTest(dt);
       return true;
     }
 
-    else if (this._breakTest)
+    else if (this.BreakTest)
     {
       this.UpdateBreakTest(dt);
       return true;
     }
 
-    else if (this._weaponsTest)
+    else if (this.WeaponsTest)
     {
       this.UpdateWeaponsTest(dt);
       return true;
     }
 
-    else if (this._terrainTest)
+    else if (this.TerrainTest)
     {
       this.UpdateTerrainTest(dt);
       return true;
     }
 
-    else if (this._photoTest)
+    else if (this.PhotoTest)
     {
       this.UpdatePhotoTest(dt);
       return true;
     }
 
-    else if (this._grassShot)
+    else if (this.GrassShot)
     {
       this.UpdateGrassShot(dt);
       return true;
     }
 
-    else if (this._boomShot)
+    else if (this.BoomShot)
     {
       this.UpdateBoomShot(dt);
       return true;
     }
 
-    else if (this._flipbookTest)
+    else if (this.FlipbookTest)
     {
       this.UpdateFlipbookTest(dt);
       return true;
     }
 
-    else if (this._lagCheck)
+    else if (this.LagCheck)
     {
       this.UpdateLagCheck(dt);
       return true;

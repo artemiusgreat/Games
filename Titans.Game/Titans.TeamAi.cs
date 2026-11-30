@@ -45,12 +45,12 @@ public partial class Titans
   private const float FormationBackOffsetRear = 31f; // the third follower rides deeper
   private const float FormationStopDist = 7f;
 
-  private TeamOrder _teamOrder = TeamOrder.Follow;
-  private int _allyShots; // harness counter (the team test reads it)
+  private TeamOrder CurrentTeamOrder = TeamOrder.Follow;
+  private int AllyShots; // harness counter (the team test reads it)
 
   private void SetTeamOrder(TeamOrder o)
   {
-    this._teamOrder = o;
+    this.CurrentTeamOrder = o;
     Dbg.Print($"TEAM order={o}");
     this.AnnounceOrder(o); // the voice clip rides the feed line (owner, 2026-11-25)
   }
@@ -60,12 +60,12 @@ public partial class Titans
   // protect order anchors on him. Defaults to the first
   // living teammate; village guards never count - they
   // hold their posts, not the player's wing.
-  private Ally _companion;
+  private Ally Companion;
 
   private List<Ally> CompanionList()
   {
     var list = new List<Ally>();
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (a.Team == 0 && !a.Guard && a.Walker != null)
       {
@@ -79,14 +79,14 @@ public partial class Titans
   private Ally ActiveCompanion()
   {
     var list = this.CompanionList();
-    if (this._companion != null && !this._companion.Dead && list.Contains(this._companion))
+    if (this.Companion != null && !this.Companion.Dead && list.Contains(this.Companion))
     {
-      return this._companion;
+      return this.Companion;
     }
 
     foreach (var a in list)
     {
-      if (!a.Dead) { this._companion = a; return a; }
+      if (!a.Dead) { this.Companion = a; return a; }
     }
 
     return null;
@@ -102,8 +102,8 @@ public partial class Titans
 
     var cur = this.ActiveCompanion();
     int i = cur == null ? -1 : living.IndexOf(cur);
-    this._companion = living[(i + 1) % living.Count];
-    this.AddFeed("COMPANION: " + this._companion.Spec.Name.ToUpperInvariant());
+    this.Companion = living[(i + 1) % living.Count];
+    this.AddFeed("COMPANION: " + this.Companion.Spec.Name.ToUpperInvariant());
   }
 
   // Where the protect order anchors: the active companion,
@@ -111,7 +111,7 @@ public partial class Titans
   private Vector3 ProtectAnchor()
   {
     var c = this.ActiveCompanion();
-    return c != null ? c.Walker.RootPos : this._player.RootPos;
+    return c != null ? c.Walker.RootPos : this.Player.RootPos;
   }
 
   // The leader's Tab-selected enemy (the HUD's one active
@@ -153,14 +153,14 @@ public partial class Titans
   // ~34u (was ~17-22u / 22u).
   private Vector3 FormationPoint(Ally a)
   {
-    var f = new Vector3(-Mathf.Sin(this._playerYaw), 0f, -Mathf.Cos(this._playerYaw)); // leader forward
+    var f = new Vector3(-Mathf.Sin(this.PlayerYaw), 0f, -Mathf.Cos(this.PlayerYaw)); // leader forward
     var r = new Vector3(-f.Z, 0f, f.X);                                       // leader right
-    int idx = this._allies.IndexOf(a);
+    int idx = this.Allies.IndexOf(a);
     float side = 0f;
     if (idx == 0) { side = -FormationSideOffset; }
     else if (idx == 1) { side = FormationSideOffset; }
     float back = idx == 2 ? FormationBackOffsetRear : FormationBackOffset;
-    return this._player.RootPos + r * side - f * back;
+    return this.Player.RootPos + r * side - f * back;
   }
 
   // Walk to a point and stop there - the patrol steering
@@ -211,13 +211,13 @@ public partial class Titans
 
   private void UpdateAlliesAI(float dt)
   {
-    if (this._allies.Count == 0)
+    if (this.Allies.Count == 0)
     {
       return;
     }
 
     float dtFrame = dt;
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       // Ascent dormancy: a distant rider ticks at 5 Hz
       // with its accumulated step, or not at all.
@@ -242,14 +242,14 @@ public partial class Titans
       }
       // No living leader to take orders from (the command
       // pass is pending or the team is wiped): hold still.
-      if (this._playerDead) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
-      if (this._teamOrder == TeamOrder.Hold)
+      if (this.PlayerDead) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
+      if (this.CurrentTeamOrder == TeamOrder.Hold)
       {
         a.Walker.SetDrive(a.Yaw, 0f);
         a.TargetW = null;
         continue;
       }
-      RiderWalker tgt = this._teamOrder switch
+      RiderWalker tgt = this.CurrentTeamOrder switch
       {
         TeamOrder.Follow => this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange),
         TeamOrder.AttackTarget => this.ActiveTargetWalker() ?? this.NearestEnemyWalker(a.Walker.RootPos, AttackEngageRange),
@@ -266,7 +266,7 @@ public partial class Titans
         {
           this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                         a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                        () => { a.Weapon?.StartCooldown(); this._allyShots++; });
+                        () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
         }
       }
       else
@@ -275,12 +275,12 @@ public partial class Titans
         // Under the protect order the formation itself
         // re-anchors on the companion, not the leader.
         var fp = this.FormationPoint(a);
-        if (this._teamOrder == TeamOrder.ProtectCompanion)
+        if (this.CurrentTeamOrder == TeamOrder.ProtectCompanion)
         {
           var c = this.ActiveCompanion();
           if (c != null)
           {
-            fp = c.Walker.RootPos + (fp - this._player.RootPos);
+            fp = c.Walker.RootPos + (fp - this.Player.RootPos);
           }
         }
         this.MoveToward(a, fp, dt);
@@ -303,7 +303,7 @@ public partial class Titans
     }
 
     float dtFrame = dt;
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (!a.Guard)
       {
@@ -324,7 +324,7 @@ public partial class Titans
                     ref a.Patrol, ref a.PatrolT, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
         continue;
       }
-      var tgt = this.NearestTeamWalker(a.Walker.RootPos) ?? this._player;
+      var tgt = this.NearestTeamWalker(a.Walker.RootPos) ?? this.Player;
       if (tgt != a.TargetW)
       {
         Dbg.Print($"GUARD {a.Role} target -> {this.TagOf(tgt)}");
@@ -338,12 +338,12 @@ public partial class Titans
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this._allyShots++; });
+                    () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
       }
     }
   }
 
-  private int _bracketShots;
+  private int BracketShots;
 
   // Tournament hostile NPCs (Stage D3c): the seats' own
   // game with no leader to follow - PickTarget chooses the
@@ -358,7 +358,7 @@ public partial class Titans
       return;
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (a.Team == 0 || a.Walker == null)
       {
@@ -376,7 +376,7 @@ public partial class Titans
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this._bracketShots++; });
+                    () => { a.Weapon?.StartCooldown(); this.BracketShots++; });
       }
     }
   }

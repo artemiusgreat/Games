@@ -187,7 +187,7 @@ public partial class Titans
               Roughness = CrownRoughness }
         };
     float totalH;
-    if (this._photo || WorldConfig.Photoreal)
+    if (this.Photo || WorldConfig.Photoreal)
     {
       // Photoreal probe: a scanned tree model replaces the
       // procedural parts; cylinders + registration below are
@@ -262,7 +262,7 @@ public partial class Titans
         totalH = trunkH + TreeCanopyExtra;
       }
     }
-    this._map.AddChild(tree);
+    this.Map.AddChild(tree);
     this.RegisterTree(tree, pos, scale, totalH);
   }
   private static bool ScatterFree(Vector2 p, float clearR)
@@ -409,7 +409,7 @@ public partial class Titans
   // rosters that own those riders, not in the physics).
   // Rebuilt by the collision pass and the steering brake,
   // the two consumers; walkers only, in roster order.
-  private readonly System.Collections.Generic.List<RiderWalker> _fieldRiders = new();
+  private readonly System.Collections.Generic.List<RiderWalker> FieldRiders = new();
 
 
 
@@ -431,7 +431,7 @@ public partial class Titans
     // gone). The hit cylinder stays, so trees still block
     // shots and can be shot/burned.
     var treeCyl = new HitModel.PropCyl { P = new Vector2(pos.X, pos.Z), R = r, BaseY = pos.Y, Height = totalH * scale };
-    this._hit.Props.Add(treeCyl);
+    this.Hit.Props.Add(treeCyl);
     // The canopy is a collider too (owner, three reports): the
     // visible crown spans ~+-2u (branches + leaf blobs) but only
     // the 0.7u trunk collided, so shots through the leaves -
@@ -444,7 +444,7 @@ public partial class Titans
       BaseY = pos.Y + totalH * scale * CanopyBaseFraction,
       Height = totalH * scale * CanopyHeightFraction
     };
-    this._hit.Props.Add(canopyCyl);
+    this.Hit.Props.Add(canopyCyl);
     var td = new Destructible
     {
       Kind = DestrKind.Tree,
@@ -457,7 +457,7 @@ public partial class Titans
     };
     td.Cyls.Add(treeCyl);
     td.Cyls.Add(canopyCyl);
-    this._destructibles.Add(td);
+    this.Destructibles.Add(td);
   }
 
   // Grass tufts REMOVED (round 28, owner report 2026-11-01:

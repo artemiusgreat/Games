@@ -12,10 +12,10 @@ public partial class Titans
 
   private void UpdateLrmProbe(float dt)
   {
-    this._lrmT += dt;
-    if (this._lrmCase < LrmCase.FlatControl)
+    this.LrmT += dt;
+    if (this.CurrentLrmCase < LrmCase.FlatControl)
     {
-      this._lrmCase = LrmCase.FlatControl;
+      this.CurrentLrmCase = LrmCase.FlatControl;
       // AOT_HECTOR=1: run the same cases with a Hector
       // player - its pod_L is folded into the shoulder
       // mesh (no volumes of its own), the case that
@@ -25,33 +25,35 @@ public partial class Titans
       this.LrmStage(LrmCase.FlatControl);
       return;
     }
-    if (this._lrmT < (this._lrmCase == LrmCase.Acquisition ? LrmAcquisitionSettleSeconds : LrmSettleSeconds))
+    if (this.LrmT < (this.CurrentLrmCase == LrmCase.Acquisition ? LrmAcquisitionSettleSeconds : LrmSettleSeconds))
     {
       return; // settle after teleport (case 6 waits longer: the chase camera needs real frames to swing behind the player before the aim is staged from it)
     }
 
-    if (!this._lrmFired)
+    if (!this.LrmFired)
     {
       this.LrmFire();
     }
-    if ((this._lrmCase == LrmCase.HomingLocked || this._lrmCase == LrmCase.HomingControl || this._lrmCase == LrmCase.Acquisition) && this._lrmFired)
+    bool homingStage = this.CurrentLrmCase == LrmCase.HomingLocked || this.CurrentLrmCase == LrmCase.HomingControl
+      || this.CurrentLrmCase == LrmCase.Acquisition;
+    if (homingStage && this.LrmFired)
     {
       // 3.5 u/s over the ~2.1 s flight = ~7.4u of drift:
       // far outside the stale point's capsule + splash
       // for the control, well inside what tracking must
       // correct for the locked salvo.
-      var ep = this._enemy.RootPos + new Vector3(dt * LrmTargetWalkSpeed, 0f, 0f);
+      var ep = this.Enemy.RootPos + new Vector3(dt * LrmTargetWalkSpeed, 0f, 0f);
       ep.Y = Main.HeightAt(ep.X, ep.Z);
-      this._enemy.Teleport(ep, 0f);
+      this.Enemy.Teleport(ep, 0f);
     }
-    int launched = this._rocketsLaunched - this._lrmLaunched0;
-    int mine = this._lrmImpacts.Count - this._lrmImpactBase;
+    int launched = this.RocketsLaunched - this.LrmLaunched0;
+    int mine = this.LrmImpacts.Count - this.LrmImpactBase;
     // The queue must be EMPTY too: an early impact (a
     // rocket clipping the slope in its first steps) used
     // to complete the case at launched=1 while 15 rockets
     // were still queued, and they spilled into the next
     // case's counts (seen 2026-11-25, case 2 -> 3).
-    if ((mine >= launched && launched > 0 && this._lrmQueue.Count == 0) || this._lrmT > LrmCaseTimeoutSeconds)
+    if ((mine >= launched && launched > 0 && this.LrmQueue.Count == 0) || this.LrmT > LrmCaseTimeoutSeconds)
     {
       this.LrmVerdict(mine, launched);
     }
@@ -61,9 +63,9 @@ public partial class Titans
   {
     int onTarget = 0, onTerrain = 0, other = 0;
     float horiz = 0f, vert = 0f;
-    for (int ix = this._lrmImpactBase; ix < this._lrmImpacts.Count; ix++)
+    for (int ix = this.LrmImpactBase; ix < this.LrmImpacts.Count; ix++)
     {
-      var (target, point) = this._lrmImpacts[ix];
+      var (target, point) = this.LrmImpacts[ix];
       if (target == Roles.Enemy)
       {
         onTarget++;
@@ -71,47 +73,47 @@ public partial class Titans
       else if (target == Roles.Terrain)
       {
         onTerrain++;
-        horiz += new Vector2(point.X - this._lrmAim.X, point.Z - this._lrmAim.Z).Length();
-        vert += this._lrmAim.Y - point.Y;
+        horiz += new Vector2(point.X - this.LrmAim.X, point.Z - this.LrmAim.Z).Length();
+        vert += this.LrmAim.Y - point.Y;
       }
       else
       {
         other++;
       }
     }
-    Dbg.Print($"LRMPROBE case={(int)this._lrmCase} launched={launched} impacts={mine} enemy={onTarget} terrain={onTerrain} other={other}" +
+    Dbg.Print($"LRMPROBE case={(int)this.CurrentLrmCase} launched={launched} impacts={mine} enemy={onTarget} terrain={onTerrain} other={other}" +
         (onTerrain > 0 ? $" terrainHitsMeanShort={horiz / onTerrain:F1}u meanBelowAim={vert / onTerrain:F1}u" : "") +
-        $" aim={this._lrmAim} playerPos={this._player.RootPos} enemyPos={this._enemy.RootPos}");
-    if (this._lrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
+        $" aim={this.LrmAim} playerPos={this.Player.RootPos} enemyPos={this.Enemy.RootPos}");
+    if (this.CurrentLrmCase == LrmCase.HomingLocked && onTarget < launched / 2)
     { Dbg.Err($"LRMPROBE FAIL homing: locked salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
-    if (this._lrmCase == LrmCase.HomingControl && onTarget > 0)
+    if (this.CurrentLrmCase == LrmCase.HomingControl && onTarget > 0)
     {
       Dbg.Err($"LRMPROBE FAIL homing control: UNLOCKED salvo hit the moved enemy {onTarget}"
       + $"x - the aim point was stale, so any hit means the control is broken"); this.GetTree().Quit(1); return;
     }
-    if (this._lrmCase == LrmCase.Acquisition && onTarget < launched / 2)
+    if (this.CurrentLrmCase == LrmCase.Acquisition && onTarget < launched / 2)
     { Dbg.Err($"LRMPROBE FAIL acquisition-homing: reticle-acquired salvo hit the moved enemy only {onTarget}/{launched}"); this.GetTree().Quit(1); return; }
-    this._lrmCase++;
-    if (this._lrmCase > LrmCase.Acquisition) { Dbg.Print("LRMPROBE DONE"); this.GetTree().Quit(0); return; }
-    this.LrmStage(this._lrmCase);
+    this.CurrentLrmCase++;
+    if (this.CurrentLrmCase > LrmCase.Acquisition) { Dbg.Print("LRMPROBE DONE"); this.GetTree().Quit(0); return; }
+    this.LrmStage(this.CurrentLrmCase);
   }
 
   private void LrmFire()
   {
-    this._lrmFired = true;
-    this._lrmImpactBase = this._lrmImpacts.Count; // return-fire impacts don't count
-    this._lrmAim = this.EnemyAim();
-    this._cdLrm = 0f;
-    Dbg.Print($"LRMPROBE muzzleL={this.PodMuzzle(true)} muzzleR={this.PodMuzzle(false)} root={this._player.RootPos}");
+    this.LrmFired = true;
+    this.LrmImpactBase = this.LrmImpacts.Count; // return-fire impacts don't count
+    this.LrmAim = this.EnemyAim();
+    this.CdLrm = 0f;
+    Dbg.Print($"LRMPROBE muzzleL={this.PodMuzzle(true)} muzzleR={this.PodMuzzle(false)} root={this.Player.RootPos}");
     // Homing cases (owner, 2026-11-25): case 4 fires
     // with a lock on the enemy, case 5 without - in
     // both the enemy then walks sideways out of the
     // aim point, so only the locked salvo can hit.
-    if (this._lrmCase == LrmCase.Acquisition)
+    if (this.CurrentLrmCase == LrmCase.Acquisition)
     {
       this.LrmFireAcquisition();
     }
-    this.FireLrmSalvo(this._lrmAim, this._lrmCase == LrmCase.HomingLocked ? this._enemy : null);
+    this.FireLrmSalvo(this.LrmAim, this.CurrentLrmCase == LrmCase.HomingLocked ? this.Enemy : null);
   }
 
   private void LrmFireAcquisition()
@@ -122,7 +124,7 @@ public partial class Titans
     // asked. (Cases 4/5 hand the lock in, which is
     // how the 220u acquisition cap shipped
     // unnoticed in batch 22.)
-    this._camMode = CamMode.Chase;
+    this.CamMode = CamMode.Chase;
     // Survey first: this arena's plain undulates
     // +-15u and the mesa stands in the middle, so
     // most 226u chords have no line of sight at
@@ -161,30 +163,30 @@ public partial class Titans
       float ang = step * BearingSweepStep;
       var ePos = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)) * LrmSurveyRingRadius;
       ePos.Y = Main.HeightAt(ePos.X, ePos.Z);
-      this._enemy.Teleport(ePos, 0f);
-      var chest6 = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
+      this.Enemy.Teleport(ePos, 0f);
+      var chest6 = this.Enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
       for (int pass = 0; pass < 2; pass++)
       {
-        var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
+        var origin6 = pass == 0 ? this.Player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this.Cam.GlobalPosition;
         var from6 = chest6 - origin6;
-        this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
-        this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
+        this.Player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
+        this.Player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this.Player.LegsYaw;
         this.UpdateCamera(0f);
       }
       this.TorsoAimPoint();
-      var cast6 = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LrmSurveyCastRadius);
+      var cast6 = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LrmSurveyCastRadius);
       if (cast6.Hit && cast6.Target == Roles.Enemy && cast6.T > castT6)
       {
         var lkTry = this.AimLockWalker();
-        if (lkTry == this._enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
+        if (lkTry == this.Enemy) { castT6 = cast6.T; best6 = ePos; lk6 = lkTry; }
         var lockName = "other";
-        if (lkTry == this._enemy) { lockName = "ENEMY"; }
+        if (lkTry == this.Enemy) { lockName = "ENEMY"; }
         else if (lkTry == null) { lockName = "none"; }
         Dbg.Print($"LRMPROBE case=6 survey step={step} enemy={ePos} castT={cast6.T:F1} "
           + $"lock={lockName}");
       }
     }
-    if (lk6 != this._enemy)
+    if (lk6 != this.Enemy)
     { Dbg.Err("LRMPROBE FAIL acquisition: no clear sightline in the arena survey locked the enemy"); this.GetTree().Quit(1); return; }
     // The arena's longest clear cast measures
     // 218.4u (survey, 5-degree steps): the exact
@@ -200,36 +202,36 @@ public partial class Titans
     // argument, not new machinery.
     Dbg.Print($"LRMPROBE case=6 note: longest arena sightline castT={castT6:F1}u (old cap 220u)");
     // Re-stage the winning bearing and fire on it.
-    this._enemy.Teleport(best6, 0f);
-    this._lrmAim = this.EnemyAim();
-    var chest6w = this._enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
+    this.Enemy.Teleport(best6, 0f);
+    this.LrmAim = this.EnemyAim();
+    var chest6w = this.Enemy.RootPos + Vector3.Up * LrmSurveyChestHeight;
     for (int pass = 0; pass < 2; pass++)
     {
-      var origin6 = pass == 0 ? this._player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this._cam.GlobalPosition;
+      var origin6 = pass == 0 ? this.Player.RootPos + Vector3.Up * LrmSurveyOriginHeight : this.Cam.GlobalPosition;
       var from6 = chest6w - origin6;
-      this._player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
-      this._player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this._player.LegsYaw;
+      this.Player.AimPitchWide = Mathf.Atan2(from6.Y, new Vector2(from6.X, from6.Z).Length());
+      this.Player.TorsoTwist = Mathf.Atan2(-from6.X, -from6.Z) - this.Player.LegsYaw;
       this.UpdateCamera(0f);
     }
     this.TorsoAimPoint();
     lk6 = this.AimLockWalker();
     var fireLockName = "other";
-    if (lk6 == this._enemy) { fireLockName = "ENEMY"; }
+    if (lk6 == this.Enemy) { fireLockName = "ENEMY"; }
     else if (lk6 == null) { fireLockName = "none"; }
     Dbg.Print($"LRMPROBE case=6 firing: enemy={best6} castT={castT6:F1} "
       + $"lock={fireLockName}");
-    if (lk6 != this._enemy)
+    if (lk6 != this.Enemy)
     { Dbg.Err("LRMPROBE FAIL acquisition: the lock did not take on the re-staged winning bearing"); this.GetTree().Quit(1); return; }
-    this.FireLrmSalvo(this._lrmAim, lk6);
+    this.FireLrmSalvo(this.LrmAim, lk6);
   }
 
   private void LrmStage(LrmCase c)
   {
-    this._lrmT = 0f;
-    this._lrmFired = false;
-    this._lrmQueue.Clear(); // a staged case never inherits a previous salvo's tail
-    this._lrmImpacts.Clear();
-    this._lrmLaunched0 = this._rocketsLaunched;
+    this.LrmT = 0f;
+    this.LrmFired = false;
+    this.LrmQueue.Clear(); // a staged case never inherits a previous salvo's tail
+    this.LrmImpacts.Clear();
+    this.LrmLaunched0 = this.RocketsLaunched;
     (Vector3 pp, Vector3 ep) = c switch
     {
       LrmCase.FlatControl => (LrmFlatPlayerPos, LrmFlatEnemyPos),   // flat control, 40u
@@ -241,40 +243,40 @@ public partial class Titans
       // acquisition: lock via the REAL reticle path at 226u (past the old 220u cap; the arena's 115u world bound forbids a longer chord), target walks off
       _ => (LrmMesaPlayerPos, LrmLongEnemyPos),    // long, 110u (past the 75u solve cap)
     };
-    this._player.Teleport(pp, Mathf.Pi);
-    this._enemy.Teleport(ep, 0f);
-    this._hpPlayer = InvulnerableHp; // the target shoots back (shared combat step) - keep the shooter whole
-    this._partsPlayer.RestoreAll(); // and the pods intact, so every case fires a full salvo
+    this.Player.Teleport(pp, Mathf.Pi);
+    this.Enemy.Teleport(ep, 0f);
+    this.HpPlayer = InvulnerableHp; // the target shoots back (shared combat step) - keep the shooter whole
+    this.PartsPlayer.RestoreAll(); // and the pods intact, so every case fires a full salvo
                                     // The target must be whole too (found 2026-11-25):
                                     // cases 0-3 deal ~400 damage, so by the homing cases
                                     // he was DEAD - and a lock correctly refuses to track
                                     // a corpse, which read as homing not working.
-    this._hpEnemy = InvulnerableHp; this._enemyDead = false;
-    this._partsEnemy.RestoreAll();
+    this.HpEnemy = InvulnerableHp; this.EnemyDead = false;
+    this.PartsEnemy.RestoreAll();
     Dbg.Print($"LRMPROBE stage case={(int)c} player={pp} enemy={ep}");
   }
 
   private void UpdateFfProbe(float dt)
   {
-    this._ffT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    if (this._ffPhase == FfPhase.Stage && this._ffT > FfStageSeconds)
+    this.FfT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    if (this.CurrentFfPhase == FfPhase.Stage && this.FfT > FfStageSeconds)
     {
-      this._camMode = CamMode.Chase;
+      this.CamMode = CamMode.Chase;
       var home = PadWorld(0); home.Y = Main.HeightAt(home.X, home.Z);
-      this._player.Teleport(home, 0f);
-      this._hpPlayer = InvulnerableHp; this._hpEnemy = InvulnerableHp;
+      this.Player.Teleport(home, 0f);
+      this.HpPlayer = InvulnerableHp; this.HpEnemy = InvulnerableHp;
       var eSpot = home + new Vector3(0f, 0f, FfEnemyAheadZ); eSpot.Y = Main.HeightAt(eSpot.X, eSpot.Z);
-      this._enemy.Teleport(eSpot, Mathf.Pi);
+      this.Enemy.Teleport(eSpot, Mathf.Pi);
       var mSpot = home + new Vector3(0f, 0f, FfMateBehindZ); mSpot.Y = Main.HeightAt(mSpot.X, mSpot.Z);
-      this._ffMate = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "FF", 50, 0, mSpot, 0f, "FFMate");
-      this._ffMate.Hp = InvulnerableHp;
-      this._allies.Add(this._ffMate);
+      this.FfMate = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "FF", 50, 0, mSpot, 0f, "FFMate");
+      this.FfMate.Hp = InvulnerableHp;
+      this.Allies.Add(this.FfMate);
       this.RefreshHitCaps(); // a hand-made ally needs its hit capsule registered, like the roster-built ones
-      this._ffMateHp0 = this._ffMate.Hp; this._ffEnemyHp0 = this._hpEnemy;
-      this._ffPhase = FfPhase.ConstructLine; this._ffT = 0f;
+      this.FfMateHp0 = this.FfMate.Hp; this.FfEnemyHp0 = this.HpEnemy;
+      this.CurrentFfPhase = FfPhase.ConstructLine; this.FfT = 0f;
     }
-    else if (this._ffPhase == FfPhase.ConstructLine)
+    else if (this.CurrentFfPhase == FfPhase.ConstructLine)
     {
       // Construct the live-play geometry exactly: the
       // enemy stands on the camera->mate line, beyond
@@ -284,19 +286,19 @@ public partial class Titans
       // and a shallow ray to a far target passes over a
       // same-height rider's head - the bug needs the
       // steeper lines of real fights and slopes.)
-      var camPos = this._cam.GlobalPosition;
-      var mateChest = this._ffMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
+      var camPos = this.Cam.GlobalPosition;
+      var mateChest = this.FfMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
       var dirM = (mateChest - camPos).Normalized();
       var eSpot = camPos + dirM * FfLineEnemyDistance;
       eSpot.Y = Main.HeightAt(eSpot.X, eSpot.Z);
-      this._enemy.Teleport(eSpot, Mathf.Pi);
-      var mech = this._hit.Ray(camPos, dirM, FfMechanismCastRange, Roles.Player);
-      Dbg.Print($"FFPROBE mechanism cast through mate chest: target='{mech.Target}' (mate role '{this._ffMate.Role}')");
-      this._ffPhase = FfPhase.AimAndFireBehind; this._ffT = 0f;
+      this.Enemy.Teleport(eSpot, Mathf.Pi);
+      var mech = this.Hit.Ray(camPos, dirM, FfMechanismCastRange, Roles.Player);
+      Dbg.Print($"FFPROBE mechanism cast through mate chest: target='{mech.Target}' (mate role '{this.FfMate.Role}')");
+      this.CurrentFfPhase = FfPhase.AimAndFireBehind; this.FfT = 0f;
     }
-    else if (this._ffPhase == FfPhase.AimAndFireBehind)
+    else if (this.CurrentFfPhase == FfPhase.AimAndFireBehind)
     {
-      this.AimAxisAt(this._enemy.RootPos + Vector3.Up * FfAimHeight);
+      this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * FfAimHeight);
       // The harness camera parks ~18u over the player -
       // higher than the live chase boom - and from up
       // there the aim ray sails over a standing rider's
@@ -304,70 +306,70 @@ public partial class Titans
       // play (26u behind the torso heading, ~9.5u up)
       // before asking for the aim point.
       var hd = this.AimDirWorld(); hd.Y = 0f; hd = hd.Normalized();
-      this._cam.GlobalPosition = this._player.RootPos - hd * FfCameraBack + Vector3.Up * FfCameraUp;
+      this.Cam.GlobalPosition = this.Player.RootPos - hd * FfCameraBack + Vector3.Up * FfCameraUp;
       // The enemy stands on THIS camera's line through
       // the mate's chest, 55u out - in clear view past
       // him. (The far placement from the parked harness
       // camera ended behind a crest from here.)
-      var mateChest = this._ffMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
-      var dirM = (mateChest - this._cam.GlobalPosition).Normalized();
-      var eSpot = this._cam.GlobalPosition + dirM * FfFrontEnemyDistance;
+      var mateChest = this.FfMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
+      var dirM = (mateChest - this.Cam.GlobalPosition).Normalized();
+      var eSpot = this.Cam.GlobalPosition + dirM * FfFrontEnemyDistance;
       eSpot.Y = Main.HeightAt(eSpot.X, eSpot.Z);
-      this._enemy.Teleport(eSpot, Mathf.Pi);
-      this.AimAxisAt(this._enemy.RootPos + Vector3.Up * FfAimHeight);
+      this.Enemy.Teleport(eSpot, Mathf.Pi);
+      this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * FfAimHeight);
       var aim = this.TorsoAimPoint();
-      if (this._aimTarget == Roles.Enemy || this._ffT > FfAimTimeoutSeconds)
+      if (this.AimTarget == Roles.Enemy || this.FfT > FfAimTimeoutSeconds)
       {
-        Dbg.Print($"FFPROBE aim: target='{this._aimTarget}' reticle={aim} player={this._player.RootPos} mate={this._ffMate.Walker.RootPos}"
-          + $" cam={this._cam.GlobalPosition}");
-        this.FireSalvoVolley(aim, this._podGunsL, this._podGunsR);
-        this._ffPhase = FfPhase.ResolveBehind; this._ffT = 0f;
+        Dbg.Print($"FFPROBE aim: target='{this.AimTarget}' reticle={aim} player={this.Player.RootPos} mate={this.FfMate.Walker.RootPos}"
+          + $" cam={this.Cam.GlobalPosition}");
+        this.FireSalvoVolley(aim, this.PodGunsL, this.PodGunsR);
+        this.CurrentFfPhase = FfPhase.ResolveBehind; this.FfT = 0f;
       }
     }
-    else if (this._ffPhase == FfPhase.ResolveBehind && this._ffT > FfResolveSeconds)
+    else if (this.CurrentFfPhase == FfPhase.ResolveBehind && this.FfT > FfResolveSeconds)
     {
-      bool mateSafe = this._ffMate.Hp >= this._ffMateHp0 - FfHpTolerance;
-      bool enemyHit = this._hpEnemy < this._ffEnemyHp0 - FfHpTolerance;
-      Dbg.Print($"FFPROBE mate {this._ffMateHp0:F0} -> {this._ffMate.Hp:F0}; enemy {this._ffEnemyHp0:F0} -> {this._hpEnemy:F0}");
+      bool mateSafe = this.FfMate.Hp >= this.FfMateHp0 - FfHpTolerance;
+      bool enemyHit = this.HpEnemy < this.FfEnemyHp0 - FfHpTolerance;
+      Dbg.Print($"FFPROBE mate {this.FfMateHp0:F0} -> {this.FfMate.Hp:F0}; enemy {this.FfEnemyHp0:F0} -> {this.HpEnemy:F0}");
       Dbg.Print(mateSafe && enemyHit ? "FFPROBE PASS" : "FFPROBE FAIL");
-      this._ffCase1 = mateSafe && enemyHit;
+      this.FfCase1 = mateSafe && enemyHit;
       // Case 2 (owner's follow-up, same day): the mate in
       // FRONT, in the line of fire - now he must BLOCK:
       // the salvo stops on him and the enemy stays clean.
       var home = PadWorld(0); home.Y = Main.HeightAt(home.X, home.Z);
-      this._player.Teleport(home, 0f);
+      this.Player.Teleport(home, 0f);
       var mSpot = home + new Vector3(0f, 0f, FfMateFrontZ); mSpot.Y = Main.HeightAt(mSpot.X, mSpot.Z);
-      this._ffMate.Walker.Teleport(mSpot, 0f);
-      this._ffMate.Hp = InvulnerableHp; this._hpEnemy = InvulnerableHp;
-      this._ffMateHp0 = this._ffMate.Hp; this._ffEnemyHp0 = this._hpEnemy;
-      this._ffPhase = FfPhase.AimAndFireFront; this._ffT = 0f;
+      this.FfMate.Walker.Teleport(mSpot, 0f);
+      this.FfMate.Hp = InvulnerableHp; this.HpEnemy = InvulnerableHp;
+      this.FfMateHp0 = this.FfMate.Hp; this.FfEnemyHp0 = this.HpEnemy;
+      this.CurrentFfPhase = FfPhase.AimAndFireFront; this.FfT = 0f;
     }
-    else if (this._ffPhase == FfPhase.AimAndFireFront)
+    else if (this.CurrentFfPhase == FfPhase.AimAndFireFront)
     {
       var hd = this.AimDirWorld(); hd.Y = 0f; hd = hd.Normalized();
-      this._cam.GlobalPosition = this._player.RootPos - hd * FfCameraBack + Vector3.Up * FfCameraUp;
-      var mateChest = this._ffMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
-      var dirM = (mateChest - this._cam.GlobalPosition).Normalized();
-      var eSpot = this._cam.GlobalPosition + dirM * FfFrontLineDistance;
+      this.Cam.GlobalPosition = this.Player.RootPos - hd * FfCameraBack + Vector3.Up * FfCameraUp;
+      var mateChest = this.FfMate.Walker.RootPos + Vector3.Up * FfMateChestHeight;
+      var dirM = (mateChest - this.Cam.GlobalPosition).Normalized();
+      var eSpot = this.Cam.GlobalPosition + dirM * FfFrontLineDistance;
       eSpot.Y = Main.HeightAt(eSpot.X, eSpot.Z);
-      this._enemy.Teleport(eSpot, Mathf.Pi);
-      this.AimAxisAt(this._enemy.RootPos + Vector3.Up * FfAimHeight);
+      this.Enemy.Teleport(eSpot, Mathf.Pi);
+      this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * FfAimHeight);
       var aim = this.TorsoAimPoint();
-      if (this._aimTarget == this._ffMate.Role || this._ffT > FfAimTimeoutSeconds)
+      if (this.AimTarget == this.FfMate.Role || this.FfT > FfAimTimeoutSeconds)
       {
-        Dbg.Print($"FFPROBE2 aim: target='{this._aimTarget}' (mate role '{this._ffMate.Role}') reticle={aim} player={this._player.RootPos}"
-          + $" mate={this._ffMate.Walker.RootPos}");
-        this.FireSalvoVolley(aim, this._podGunsL, this._podGunsR);
-        this._ffPhase = FfPhase.ResolveFront; this._ffT = 0f;
+        Dbg.Print($"FFPROBE2 aim: target='{this.AimTarget}' (mate role '{this.FfMate.Role}') reticle={aim} player={this.Player.RootPos}"
+          + $" mate={this.FfMate.Walker.RootPos}");
+        this.FireSalvoVolley(aim, this.PodGunsL, this.PodGunsR);
+        this.CurrentFfPhase = FfPhase.ResolveFront; this.FfT = 0f;
       }
     }
-    else if (this._ffPhase == FfPhase.ResolveFront && this._ffT > FfResolveSeconds)
+    else if (this.CurrentFfPhase == FfPhase.ResolveFront && this.FfT > FfResolveSeconds)
     {
-      bool mateHit = this._ffMate.Hp < this._ffMateHp0 - FfHpTolerance;
-      bool enemyClean = this._hpEnemy >= this._ffEnemyHp0 - FfHpTolerance;
-      Dbg.Print($"FFPROBE2 mate {this._ffMateHp0:F0} -> {this._ffMate.Hp:F0}; enemy {this._ffEnemyHp0:F0} -> {this._hpEnemy:F0}");
+      bool mateHit = this.FfMate.Hp < this.FfMateHp0 - FfHpTolerance;
+      bool enemyClean = this.HpEnemy >= this.FfEnemyHp0 - FfHpTolerance;
+      Dbg.Print($"FFPROBE2 mate {this.FfMateHp0:F0} -> {this.FfMate.Hp:F0}; enemy {this.FfEnemyHp0:F0} -> {this.HpEnemy:F0}");
       Dbg.Print(mateHit && enemyClean ? "FFPROBE2 PASS" : "FFPROBE2 FAIL");
-      this.GetTree().Quit(this._ffCase1 && mateHit && enemyClean ? 0 : 1);
+      this.GetTree().Quit(this.FfCase1 && mateHit && enemyClean ? 0 : 1);
     }
   }
 

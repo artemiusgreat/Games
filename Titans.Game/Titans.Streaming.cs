@@ -26,11 +26,11 @@ namespace Titans;
 //    hides until the player closes in.
 public partial class Titans
 {
-  private readonly List<MeshInstance3D> _terrainChunks = new();
-  private readonly Dictionary<RiderWalker, float> _tickAcc = new();
-  private readonly Dictionary<RiderWalker, float> _tickNow = new();
-  private bool _streamingLive;
-  private float _streamAcc;
+  private readonly List<MeshInstance3D> TerrainChunks = new();
+  private readonly Dictionary<RiderWalker, float> TickAcc = new();
+  private readonly Dictionary<RiderWalker, float> TickNow = new();
+  private bool StreamingLive;
+  private float StreamAcc;
 
   private const float DormantRange = 500f;   // full rate inside this
   private const float FreezeRange = 1500f;   // = the longest weapon range (LRM)
@@ -50,9 +50,9 @@ public partial class Titans
   // construction.
   private void RegisterStreaming()
   {
-    int statics = this._map.RegisterStatics(this._terrainChunks);
-    Dbg.Print($"STREAMING ascent: {this._map.StreamedCount} streamed nodes " +
-             $"({this._terrainChunks.Count} terrain chunks, {statics} statics), " +
+    int statics = this.Map.RegisterStatics(this.TerrainChunks);
+    Dbg.Print($"STREAMING ascent: {this.Map.StreamedCount} streamed nodes " +
+             $"({this.TerrainChunks.Count} terrain chunks, {statics} statics), " +
              $"dormancy {DormantRange}u full / {FreezeRange}u freeze");
   }
 
@@ -60,27 +60,27 @@ public partial class Titans
   // branches never call it, so their worlds stay whole).
   private void UpdateStreaming(float dt)
   {
-    this._streamingLive = true;
-    this._tickNow.Clear();
-    var pp = new Vector2(this._player.RootPos.X, this._player.RootPos.Z);
-    this.DormCheck(this._enemy, pp, dt);
-    if (this._foe != null)
+    this.StreamingLive = true;
+    this.TickNow.Clear();
+    var pp = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);
+    this.DormCheck(this.Enemy, pp, dt);
+    if (this.Foe0 != null)
     {
-      this.DormCheck(this._foe.Walker, pp, dt);
+      this.DormCheck(this.Foe0.Walker, pp, dt);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       this.DormCheck(a.Walker, pp, dt);
     }
 
-    this._streamAcc += dt;
-    if (this._streamAcc < StreamPassInterval)
+    this.StreamAcc += dt;
+    if (this.StreamAcc < StreamPassInterval)
     {
       return;
     }
 
-    this._streamAcc = 0f;
+    this.StreamAcc = 0f;
     // Destroyed props stay gone (owner, 2026-11-22): this pass
     // used to re-show a collapsed building within a quarter
     // second - StartCollapse hides the node and removes its
@@ -90,7 +90,7 @@ public partial class Titans
     // is NOT in this set: its node must stay visible while it
     // shrinks, so only the finished states are pinned hidden.
     HashSet<Node3D> gone = null;
-    foreach (var d in this._destructibles)
+    foreach (var d in this.Destructibles)
     {
       if (d.State == DestrState.Gone)
       {
@@ -98,7 +98,7 @@ public partial class Titans
       }
     }
 
-    this._map.StepVisibility(pp, gone);
+    this.Map.StepVisibility(pp, gone);
   }
 
   private void DormCheck(RiderWalker w, Vector2 pp, float dt)
@@ -111,12 +111,12 @@ public partial class Titans
     float d = pp.DistanceTo(new Vector2(w.RootPos.X, w.RootPos.Z));
     if (d > FreezeRange)
     {
-      this._tickAcc.Remove(w);
+      this.TickAcc.Remove(w);
       w.Visible = false;
       return;
     }
     w.Visible = true;
-    if (d < DormantRange || this._sniper)
+    if (d < DormantRange || this.Sniper)
     {
       // Sniper view (owner, 2026-11-25): in the 5 Hz
       // band a far rider's walk reads as jitter under
@@ -124,19 +124,19 @@ public partial class Titans
       // is up every visible rider ticks at full frame
       // rate - the view is temporary and the rider
       // count is small.
-      this._tickNow[w] = dt;
-      this._tickAcc.Remove(w);
+      this.TickNow[w] = dt;
+      this.TickAcc.Remove(w);
       return;
     }
-    float acc = (this._tickAcc.TryGetValue(w, out var v) ? v : 0f) + dt;
+    float acc = (this.TickAcc.TryGetValue(w, out var v) ? v : 0f) + dt;
     if (acc >= DormantTick)
     {
-      this._tickNow[w] = acc;
-      this._tickAcc.Remove(w);
+      this.TickNow[w] = acc;
+      this.TickAcc.Remove(w);
     }
     else
     {
-      this._tickAcc[w] = acc;
+      this.TickAcc[w] = acc;
     }
   }
 
@@ -144,8 +144,8 @@ public partial class Titans
   // and the time step it should use when it does. Outside
   // the live ascent pass both are the plain frame values.
   private bool TickReady(RiderWalker w)
-      => !this._streamingLive || this._tickNow.ContainsKey(w);
+      => !this.StreamingLive || this.TickNow.ContainsKey(w);
 
   private float TickDt(RiderWalker w, float frameDt)
-      => this._streamingLive && this._tickNow.TryGetValue(w, out var v) ? v : frameDt;
+      => this.StreamingLive && this.TickNow.TryGetValue(w, out var v) ? v : frameDt;
 }

@@ -8,7 +8,7 @@ namespace Titans;
 // stays one partial class - see Titans.cs for the field block.
 public partial class Titans
 {
-  private static FontFile _hudFont; // IBM Plex Mono Medium, loaded once
+  private static FontFile HudFont; // IBM Plex Mono Medium, loaded once
 
   private static Label MakeLabel(int fontSize, Color col)
   {
@@ -17,10 +17,10 @@ public partial class Titans
     // (owner): every HUD label renders in Open Sans Semibold
     // (the game-wide font change, 2026-11-13 - it succeeds
     // Plex Mono Medium in this role).
-    _hudFont ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
-    if (_hudFont != null)
+    HudFont ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
+    if (HudFont != null)
     {
-      l.AddThemeFontOverride("font", _hudFont);
+      l.AddThemeFontOverride("font", HudFont);
     }
 
     l.AddThemeFontSizeOverride("font_size", fontSize);
@@ -40,7 +40,7 @@ public partial class Titans
   // Team HP rows inside the health panel (owner, 2026-11-14):
   // one compact name + bar block per NPC teammate, stacked
   // under the player's own block in the same idiom.
-  private readonly (Label Lab, ProgressBar Bar, VBoxContainer Box)[] _teamHpRows =
+  private readonly (Label Lab, ProgressBar Bar, VBoxContainer Box)[] TeamHpRows =
       new (Label, ProgressBar, VBoxContainer)[MaxTeamHpRows];
 
   private void BuildHud(CanvasLayer layer)
@@ -66,29 +66,29 @@ public partial class Titans
       layer.AddChild(p);
       return p;
     }
-    this._panelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, HudCyan);
-    this._panelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, HudCyan);
-    this._panelTarget = CornerPanel(Control.LayoutPreset.BottomRight, HudRed);
+    this.PanelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, HudCyan);
+    this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, HudCyan);
+    this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, HudRed);
 
     // Team-command feed, top-left: rides under the weapons
     // block (owner, 2026-11-21 - restored for team orders
     // only; the 2026-11-20 event feed stays removed).
-    this._feedLabel = MakeLabel(FeedFontSize, FeedTextColor);
-    this._feedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-    this._feedLabel.OffsetLeft = FeedLabelLeft; this._feedLabel.OffsetTop = FeedLabelTop;
-    this._feedLabel.OffsetRight = FeedLabelRight; this._feedLabel.OffsetBottom = FeedLabelBottom;
-    layer.AddChild(this._feedLabel);
+    this.FeedLabel = MakeLabel(FeedFontSize, FeedTextColor);
+    this.FeedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+    this.FeedLabel.OffsetLeft = FeedLabelLeft; this.FeedLabel.OffsetTop = FeedLabelTop;
+    this.FeedLabel.OffsetRight = FeedLabelRight; this.FeedLabel.OffsetBottom = FeedLabelBottom;
+    layer.AddChild(this.FeedLabel);
 
     // Loss messages (owner, 2026-11-25): NOT inside the
     // weapons panel - a free label under it, stacked
     // between the panel and the order feed; FitCornerPanels
     // positions it every frame.
-    this._lblWeaponStatus = MakeLabel(WeaponStatusFontSize, WeaponStatusColor);
-    this._lblWeaponStatus.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-    this._lblWeaponStatus.AutowrapMode = TextServer.AutowrapMode.Word;
-    this._lblWeaponStatus.OffsetLeft = FeedLabelLeft; this._lblWeaponStatus.OffsetTop = FeedLabelTop;
-    this._lblWeaponStatus.OffsetRight = FeedLabelRight; this._lblWeaponStatus.OffsetBottom = FeedLabelBottom;
-    layer.AddChild(this._lblWeaponStatus);
+    this.LblWeaponStatus = MakeLabel(WeaponStatusFontSize, WeaponStatusColor);
+    this.LblWeaponStatus.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+    this.LblWeaponStatus.AutowrapMode = TextServer.AutowrapMode.Word;
+    this.LblWeaponStatus.OffsetLeft = FeedLabelLeft; this.LblWeaponStatus.OffsetTop = FeedLabelTop;
+    this.LblWeaponStatus.OffsetRight = FeedLabelRight; this.LblWeaponStatus.OffsetBottom = FeedLabelBottom;
+    layer.AddChild(this.LblWeaponStatus);
 
     // Radar, top-right (owner): a SQUARE semi-transparent
     // panel the same width as the range/speed block below
@@ -238,8 +238,8 @@ public partial class Titans
 
   private void BuildRadar(CanvasLayer layer)
   {
-    this._panelRadar = new ChromePanel { Accent = HudCyan };
-    this._panelRadar.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+    this.PanelRadar = new ChromePanel { Accent = HudCyan };
+    this.PanelRadar.SetAnchorsPreset(Control.LayoutPreset.TopRight);
     var rsb = new StyleBoxFlat
     {
       BgColor = PanelFillTransparent,
@@ -248,28 +248,28 @@ public partial class Titans
       ContentMarginTop = PanelContentMarginY,
       ContentMarginBottom = PanelContentMarginY,
     };
-    this._panelRadar.AddThemeStyleboxOverride("panel", rsb);
-    layer.AddChild(this._panelRadar);
+    this.PanelRadar.AddThemeStyleboxOverride("panel", rsb);
+    layer.AddChild(this.PanelRadar);
     var radarBox = new VBoxContainer();
     radarBox.AddThemeConstantOverride("separation", RadarBoxSeparation);
-    this._panelRadar.AddChild(radarBox);
+    this.PanelRadar.AddChild(radarBox);
     radarBox.AddChild(PanelHeader("", IconKind.Radar, HudCyan)); // owner, 2026-11-27: no RADAR label - the icon alone heads the panel
-    this._radar = new RadarView
+    this.Radar = new RadarView
     {
-      Player = this._player,
-      Enemy = this._enemy,
+      Player = this.Player,
+      Enemy = this.Enemy,
       CustomMinimumSize = new Vector2(DashboardWidth, DashboardWidth),
       Range = WorldConfig.IsMission ? RadarMissionRange : RadarArenaRange
     };
-    this._radar.MouseFilter = Control.MouseFilterEnum.Ignore;
-    radarBox.AddChild(this._radar);
+    this.Radar.MouseFilter = Control.MouseFilterEnum.Ignore;
+    radarBox.AddChild(this.Radar);
     // No outer corner-bracket frame around the radar
     // (owner, 2026-11-11 round 4: 'remove one external
     // border around radar') - the panel's own border is
     // the only frame now.
-    this._targetFrame = new TargetFrame { MouseFilter = Control.MouseFilterEnum.Ignore };
-    this._targetFrame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-    layer.AddChild(this._targetFrame);
+    this.CurrentTargetFrame = new TargetFrame { MouseFilter = Control.MouseFilterEnum.Ignore };
+    this.CurrentTargetFrame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+    layer.AddChild(this.CurrentTargetFrame);
 
 
   }
@@ -281,13 +281,13 @@ public partial class Titans
     // the shared dashboard width (owner: all panels match the target block)
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
-    this._panelHealth.AddChild(leftBox);
+    this.PanelHealth.AddChild(leftBox);
     leftBox.AddChild(PanelHeader("STATUS", IconKind.Status, HudCyan));
     leftBox.AddChild(PanelDivider(HudCyan));
-    this._lblPlayerHp = MakeLabel(MainHealthFontSize, HealthTextColor);
-    leftBox.AddChild(this._lblPlayerHp);
-    this._barPlayer = MakeBar(HealthFillColor, new Vector2(DashboardWidth, MainBarHeight));
-    leftBox.AddChild(this._barPlayer);
+    this.LblPlayerHp = MakeLabel(MainHealthFontSize, HealthTextColor);
+    leftBox.AddChild(this.LblPlayerHp);
+    this.BarPlayer = MakeBar(HealthFillColor, new Vector2(DashboardWidth, MainBarHeight));
+    leftBox.AddChild(this.BarPlayer);
     var grid = new GridContainer { Columns = PartGridColumns };
     grid.AddThemeConstantOverride("h_separation", PartGridHSeparation);
     grid.AddThemeConstantOverride("v_separation", PartGridVSeparation);
@@ -306,12 +306,12 @@ public partial class Titans
       var bar = MakeBar(PartFillColor, new Vector2(PartBarWidth, PartBarHeight)); // 4 cells + gaps = the 300 dashboard width
       cell.AddChild(bar);
       grid.AddChild(cell);
-      this._partCells[id] = (lab, bar);
+      this.PartCells[id] = (lab, bar);
     }
     // Teammates under the player's own block (owner,
     // 2026-11-14): name line + pool bar each, filled per
     // frame in UpdateHud; hidden while the team is solo.
-    for (int i = 0; i < this._teamHpRows.Length; i++)
+    for (int i = 0; i < this.TeamHpRows.Length; i++)
     {
       var tbox = new VBoxContainer();
       tbox.AddThemeConstantOverride("separation", CompactRowSeparation);
@@ -321,7 +321,7 @@ public partial class Titans
       tbox.AddChild(tbar);
       tbox.Visible = false;
       leftBox.AddChild(tbox);
-      this._teamHpRows[i] = (tlab, tbar, tbox);
+      this.TeamHpRows[i] = (tlab, tbar, tbox);
     }
 
 
@@ -334,7 +334,7 @@ public partial class Titans
   {
     var midBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     midBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
-    this._panelWeapons.AddChild(midBox);
+    this.PanelWeapons.AddChild(midBox);
     midBox.AddChild(PanelHeader("WEAPONS", IconKind.Weapons, HudCyan));
     midBox.AddChild(PanelDivider(HudCyan));
     (Label, ProgressBar, TriMark) CdRow(string name)
@@ -394,40 +394,40 @@ public partial class Titans
       wmark.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wrow.AddChild(wmark);
       midBox.AddChild(wrow);
-      this._wpnGroupCells[wi] = gcell; this._wpnLabels[wi] = wlab;
-      this._wpnBars[wi] = wbar; this._wpnMarks[wi] = wmark; this._wpnRows[wi] = wrow;
+      this.WpnGroupCells[wi] = gcell; this.WpnLabels[wi] = wlab;
+      this.WpnBars[wi] = wbar; this.WpnMarks[wi] = wmark; this.WpnRows[wi] = wrow;
     }
     var rowThr = CdRow("Thrusters");
-    this._lblThr = rowThr.Item1; this._cdBarThr = rowThr.Item2;
+    this.LblThr = rowThr.Item1; this.CdBarThr = rowThr.Item2;
     // No controls hint line (owner: remove the introductory
     // text) - the panel ends at the THRUST row. The loss
     // messages moved OUT of the panel (owner, 2026-11-25):
-    // _lblWeaponStatus is a free label under it, built above.
+    // LblWeaponStatus is a free label under it, built above.
 
 
     // -- Right: target + own systems readouts.
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     rightBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
-    this._panelTarget.AddChild(rightBox);
+    this.PanelTarget.AddChild(rightBox);
     rightBox.AddChild(PanelHeader("TARGET", IconKind.Target, HudRed));
     rightBox.AddChild(PanelDivider(HudRed));
-    this._lblEnemyHp = MakeLabel(MainHealthFontSize, EnemyTextColor);
-    rightBox.AddChild(this._lblEnemyHp);
-    this._barEnemy = MakeBar(EnemyBarFillColor, new Vector2(DashboardWidth, MainBarHeight));
-    rightBox.AddChild(this._barEnemy);
+    this.LblEnemyHp = MakeLabel(MainHealthFontSize, EnemyTextColor);
+    rightBox.AddChild(this.LblEnemyHp);
+    this.BarEnemy = MakeBar(EnemyBarFillColor, new Vector2(DashboardWidth, MainBarHeight));
+    rightBox.AddChild(this.BarEnemy);
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).
-    this._lblFoeHp = MakeLabel(ReadoutFontSize, EnemyTextColor);
-    rightBox.AddChild(this._lblFoeHp);
-    this._barFoe = MakeBar(FoeBarFillColor, new Vector2(DashboardWidth, FoeBarHeight));
-    rightBox.AddChild(this._barFoe);
-    this._lblRange = MakeLabel(ReadoutFontSize, ReadoutTextColor);
-    rightBox.AddChild(this._lblRange);
-    this._lblReticle = MakeLabel(ReadoutFontSize, ReadoutTextColor);
-    rightBox.AddChild(this._lblReticle);
-    this._lblSpeed = MakeLabel(ReadoutFontSize, ReadoutTextColor);
-    rightBox.AddChild(this._lblSpeed);
+    this.LblFoeHp = MakeLabel(ReadoutFontSize, EnemyTextColor);
+    rightBox.AddChild(this.LblFoeHp);
+    this.BarFoe = MakeBar(FoeBarFillColor, new Vector2(DashboardWidth, FoeBarHeight));
+    rightBox.AddChild(this.BarFoe);
+    this.LblRange = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    rightBox.AddChild(this.LblRange);
+    this.LblReticle = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    rightBox.AddChild(this.LblReticle);
+    this.LblSpeed = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    rightBox.AddChild(this.LblSpeed);
     // No LEGS line in this panel (owner, 2026-11-22: the
     // "Legs: OK" readout is removed).
 
@@ -440,49 +440,49 @@ public partial class Titans
     // after the owner's reference: dark panel, white corner
     // brackets, white text, flat YES (dark) / NO (white)
     // buttons with NO as the safe default.
-    this._leaveDialog = new LeaveOverlay();
-    this._leaveDialog.LeaveRequested += this.OnLeaveConfirmed;
-    this._leaveDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
-    layer.AddChild(this._leaveDialog);
+    this.LeaveDialog = new LeaveOverlay();
+    this.LeaveDialog.LeaveRequested += this.OnLeaveConfirmed;
+    this.LeaveDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
+    layer.AddChild(this.LeaveDialog);
 
     // The mission-end screen: RETURN performs the same
     // exit as the leave popup's YES (OnLeaveConfirmed
     // unpauses first). No Hidden handler - it cannot be
     // dismissed any other way.
-    this._endDialog = new MissionEndOverlay();
-    this._endDialog.LeaveRequested += this.OnLeaveConfirmed;
-    layer.AddChild(this._endDialog);
+    this.EndDialog = new MissionEndOverlay();
+    this.EndDialog.LeaveRequested += this.OnLeaveConfirmed;
+    layer.AddChild(this.EndDialog);
 
     // The controls screen rides the same contract too.
-    this._controlsDialog = new ControlsOverlay();
-    this._controlsDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
-    layer.AddChild(this._controlsDialog);
+    this.ControlsDialog = new ControlsOverlay();
+    this.ControlsDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
+    layer.AddChild(this.ControlsDialog);
 
     // The team screen rides the same pause/unpause contract.
-    this._teamDialog = new TeamOverlay();
-    this._teamDialog.LeaderChosen += slot =>
+    this.TeamDialog = new TeamOverlay();
+    this.TeamDialog.LeaderChosen += slot =>
         {
           this.SetLeader(slot);
         };
-    this._teamDialog.LeaveRequested += this.OnLeaveConfirmed;
-    this._teamDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
-    layer.AddChild(this._teamDialog);
+    this.TeamDialog.LeaveRequested += this.OnLeaveConfirmed;
+    this.TeamDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
+    layer.AddChild(this.TeamDialog);
 
     // Death banner.
-    this._banner = MakeLabel(BannerFontSize, Colors.White);
-    this._banner.SetAnchorsPreset(Control.LayoutPreset.Center);
-    this._banner.OffsetLeft = -BannerHalfWidth; this._banner.OffsetTop = BannerTop;
-    this._banner.OffsetRight = BannerHalfWidth; this._banner.OffsetBottom = BannerBottom;
-    this._banner.HorizontalAlignment = HorizontalAlignment.Center;
-    this._banner.Visible = false;
-    layer.AddChild(this._banner);
-    this._bannerSub = MakeLabel(BannerSubFontSize, BannerSubTextColor);
-    this._bannerSub.Text = "press R to reset";
-    this._bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
-    this._bannerSub.OffsetLeft = -BannerHalfWidth; this._bannerSub.OffsetTop = BannerSubTop;
-    this._bannerSub.OffsetRight = BannerHalfWidth; this._bannerSub.OffsetBottom = BannerSubBottom;
-    this._bannerSub.HorizontalAlignment = HorizontalAlignment.Center;
-    this._bannerSub.Visible = false;
-    layer.AddChild(this._bannerSub);
+    this.Banner = MakeLabel(BannerFontSize, Colors.White);
+    this.Banner.SetAnchorsPreset(Control.LayoutPreset.Center);
+    this.Banner.OffsetLeft = -BannerHalfWidth; this.Banner.OffsetTop = BannerTop;
+    this.Banner.OffsetRight = BannerHalfWidth; this.Banner.OffsetBottom = BannerBottom;
+    this.Banner.HorizontalAlignment = HorizontalAlignment.Center;
+    this.Banner.Visible = false;
+    layer.AddChild(this.Banner);
+    this.BannerSub = MakeLabel(BannerSubFontSize, BannerSubTextColor);
+    this.BannerSub.Text = "press R to reset";
+    this.BannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
+    this.BannerSub.OffsetLeft = -BannerHalfWidth; this.BannerSub.OffsetTop = BannerSubTop;
+    this.BannerSub.OffsetRight = BannerHalfWidth; this.BannerSub.OffsetBottom = BannerSubBottom;
+    this.BannerSub.HorizontalAlignment = HorizontalAlignment.Center;
+    this.BannerSub.Visible = false;
+    layer.AddChild(this.BannerSub);
   }
 }

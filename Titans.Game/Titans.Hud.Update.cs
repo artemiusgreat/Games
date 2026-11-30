@@ -11,19 +11,19 @@ public partial class Titans
 
   private void UpdateHud()
   {
-    if (this._barPlayer == null)
+    if (this.BarPlayer == null)
     {
       return;
     }
 
     this.UpdateTargetFrame();
-    this._barPlayer.Value = this._hpPlayer / this._playerSpec.MaxHp;
-    this._lblPlayerHp.Text = $"{this._playerSpec.Name} - {this._hpPlayer:F0} HP";
+    this.BarPlayer.Value = this.HpPlayer / this.PlayerSpec.MaxHp;
+    this.LblPlayerHp.Text = $"{this.PlayerSpec.Name} - {this.HpPlayer:F0} HP";
     this.UpdateTeamHp();
     // Group aliveness (owner's lab groups): a group is
     // dead when every mounting part that carries it is lost.
-    var grpDead = new bool[this._groups.Count];
-    for (int gi = 0; gi < this._groups.Count; gi++)
+    var grpDead = new bool[this.Groups.Count];
+    for (int gi = 0; gi < this.Groups.Count; gi++)
     {
       grpDead[gi] = !this.WeaponAlive(gi);
     }
@@ -34,38 +34,38 @@ public partial class Titans
     // weapon group can reach that enemy.
     var foes = this.OpposingTargets();
     this.PickTargetIdx(foes); // a live pick stands; an empty/dead one becomes the nearest living foe
-    var tgt = foes[this._targetIdx];
+    var tgt = foes[this.TargetIdx];
     float tgtRange = tgt.W != null
-        ? new Vector2(tgt.W.RootPos.X - this._player.RootPos.X,
-                      tgt.W.RootPos.Z - this._player.RootPos.Z).Length()
+        ? new Vector2(tgt.W.RootPos.X - this.Player.RootPos.X,
+                      tgt.W.RootPos.Z - this.Player.RootPos.Z).Length()
         : float.MaxValue;
     float reach = 0f;
-    for (int gi = 0; gi < this._groups.Count; gi++)
+    for (int gi = 0; gi < this.Groups.Count; gi++)
     {
       if (grpDead[gi])
       {
         continue;
       }
 
-      foreach (var g in this._groups[gi].Guns)
+      foreach (var g in this.Groups[gi].Guns)
       {
-        if (this._partsPlayer.Alive(g.Slot))
+        if (this.PartsPlayer.Alive(g.Slot))
         {
           reach = Mathf.Max(reach, g.Def.Range);
         }
       }
     }
     bool tgtShown = tgt.W != null && !tgt.Dead && tgtRange <= reach;
-    this._lblEnemyHp.Visible = tgtShown;
-    this._barEnemy.Visible = tgtShown;
+    this.LblEnemyHp.Visible = tgtShown;
+    this.BarEnemy.Visible = tgtShown;
     if (tgtShown)
     {
-      this._lblEnemyHp.Text = $"{tgt.Spec.Name} - {tgt.Hp:F0} HP";
-      this._barEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
+      this.LblEnemyHp.Text = $"{tgt.Spec.Name} - {tgt.Hp:F0} HP";
+      this.BarEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
     }
     // The second foe's own readout is retired - one target only.
-    this._lblFoeHp.Visible = false;
-    this._barFoe.Visible = false;
+    this.LblFoeHp.Visible = false;
+    this.BarFoe.Visible = false;
     this.UpdateWeaponRowsHud();
     this.UpdateThrusterRow();
     this.UpdatePartCells();
@@ -75,34 +75,34 @@ public partial class Titans
 
   private void SetHudPanelsVisible(bool v)
   {
-    if (this._panelHealth != null)
+    if (this.PanelHealth != null)
     {
-      this._panelHealth.Visible = v;
+      this.PanelHealth.Visible = v;
     }
 
-    if (this._panelWeapons != null)
+    if (this.PanelWeapons != null)
     {
-      this._panelWeapons.Visible = v;
+      this.PanelWeapons.Visible = v;
     }
 
-    if (this._panelTarget != null)
+    if (this.PanelTarget != null)
     {
-      this._panelTarget.Visible = v;
+      this.PanelTarget.Visible = v;
     }
 
-    if (this._panelRadar != null)
+    if (this.PanelRadar != null)
     {
-      this._panelRadar.Visible = v;
+      this.PanelRadar.Visible = v;
     }
 
-    if (this._feedLabel != null)
+    if (this.FeedLabel != null)
     {
-      this._feedLabel.Visible = v;
+      this.FeedLabel.Visible = v;
     }
 
-    if (this._lblWeaponStatus != null)
+    if (this.LblWeaponStatus != null)
     {
-      this._lblWeaponStatus.Visible = v;
+      this.LblWeaponStatus.Visible = v;
     }
   }
 
@@ -112,48 +112,48 @@ public partial class Titans
   // rides under the weapons block.
   private void FitCornerPanels()
   {
-    if (this._panelWeapons == null)
+    if (this.PanelWeapons == null)
     {
       return;
     }
     // One width for every dashboard panel (owner): the
     // target block's - the narrowest - sets it; heights stay
     // per panel.
-    float w = this._panelTarget.GetCombinedMinimumSize().X;
-    var ws = this._panelWeapons.GetCombinedMinimumSize();
-    this._panelWeapons.OffsetLeft = PanelScreenMarginX; this._panelWeapons.OffsetTop = PanelScreenMarginY;
-    this._panelWeapons.OffsetRight = PanelScreenMarginX + w; this._panelWeapons.OffsetBottom = PanelScreenMarginY + ws.Y;
+    float w = this.PanelTarget.GetCombinedMinimumSize().X;
+    var ws = this.PanelWeapons.GetCombinedMinimumSize();
+    this.PanelWeapons.OffsetLeft = PanelScreenMarginX; this.PanelWeapons.OffsetTop = PanelScreenMarginY;
+    this.PanelWeapons.OffsetRight = PanelScreenMarginX + w; this.PanelWeapons.OffsetBottom = PanelScreenMarginY + ws.Y;
     // Loss lines under the panel (owner, 2026-11-25), the
     // order feed under them; with no losses the feed sits
     // exactly where it always did.
     float feedTop = PanelScreenMarginY + ws.Y + FeedTopGap;
-    if (this._lblWeaponStatus != null)
+    if (this.LblWeaponStatus != null)
     {
-      this._lblWeaponStatus.OffsetLeft = StatusLabelLeft;
-      this._lblWeaponStatus.OffsetRight = PanelScreenMarginX + w;
-      this._lblWeaponStatus.OffsetTop = PanelScreenMarginY + ws.Y + StatusTopGap;
-      float lh = this._lblWeaponStatus.GetCombinedMinimumSize().Y;
+      this.LblWeaponStatus.OffsetLeft = StatusLabelLeft;
+      this.LblWeaponStatus.OffsetRight = PanelScreenMarginX + w;
+      this.LblWeaponStatus.OffsetTop = PanelScreenMarginY + ws.Y + StatusTopGap;
+      float lh = this.LblWeaponStatus.GetCombinedMinimumSize().Y;
       if (lh > 0f)
       {
         feedTop = PanelScreenMarginY + ws.Y + StatusTopGap + lh + FeedAfterStatusGap;
       }
     }
-    if (this._feedLabel != null)
+    if (this.FeedLabel != null)
     {
-      this._feedLabel.OffsetTop = feedTop;
+      this.FeedLabel.OffsetTop = feedTop;
     }
 
-    var hs = this._panelHealth.GetCombinedMinimumSize();
-    this._panelHealth.OffsetLeft = PanelScreenMarginX; this._panelHealth.OffsetBottom = -PanelScreenMarginY;
-    this._panelHealth.OffsetRight = PanelScreenMarginX + w; this._panelHealth.OffsetTop = -PanelScreenMarginY - hs.Y;
-    var ts = this._panelTarget.GetCombinedMinimumSize();
-    this._panelTarget.OffsetRight = -PanelScreenMarginX; this._panelTarget.OffsetBottom = -PanelScreenMarginY;
-    this._panelTarget.OffsetLeft = -PanelScreenMarginX - w; this._panelTarget.OffsetTop = -PanelScreenMarginY - ts.Y;
-    if (this._panelRadar != null)
+    var hs = this.PanelHealth.GetCombinedMinimumSize();
+    this.PanelHealth.OffsetLeft = PanelScreenMarginX; this.PanelHealth.OffsetBottom = -PanelScreenMarginY;
+    this.PanelHealth.OffsetRight = PanelScreenMarginX + w; this.PanelHealth.OffsetTop = -PanelScreenMarginY - hs.Y;
+    var ts = this.PanelTarget.GetCombinedMinimumSize();
+    this.PanelTarget.OffsetRight = -PanelScreenMarginX; this.PanelTarget.OffsetBottom = -PanelScreenMarginY;
+    this.PanelTarget.OffsetLeft = -PanelScreenMarginX - w; this.PanelTarget.OffsetTop = -PanelScreenMarginY - ts.Y;
+    if (this.PanelRadar != null)
     {
-      var rs = this._panelRadar.GetCombinedMinimumSize();
-      this._panelRadar.OffsetRight = -PanelScreenMarginX; this._panelRadar.OffsetTop = PanelScreenMarginY;
-      this._panelRadar.OffsetLeft = -PanelScreenMarginX - rs.X; this._panelRadar.OffsetBottom = PanelScreenMarginY + rs.Y;
+      var rs = this.PanelRadar.GetCombinedMinimumSize();
+      this.PanelRadar.OffsetRight = -PanelScreenMarginX; this.PanelRadar.OffsetTop = PanelScreenMarginY;
+      this.PanelRadar.OffsetLeft = -PanelScreenMarginX - rs.X; this.PanelRadar.OffsetBottom = PanelScreenMarginY + rs.Y;
     }
   }
 
@@ -161,25 +161,25 @@ public partial class Titans
 
   private void UpdateDroop(float dt)
   {
-    if (this._foe != null && this._foe.Dead && this._foe.DroopT < 1f)
+    if (this.Foe0 != null && this.Foe0.Dead && this.Foe0.DroopT < 1f)
     {
-      this._foe.DroopT = Mathf.Min(this._foe.DroopT + dt / DroopDurationSeconds, 1f);
-      float t1 = this._foe.DroopT;
-      this._foe.Walker.Droop = DroopCurve(t1);
+      this.Foe0.DroopT = Mathf.Min(this.Foe0.DroopT + dt / DroopDurationSeconds, 1f);
+      float t1 = this.Foe0.DroopT;
+      this.Foe0.Walker.Droop = DroopCurve(t1);
     }
-    if (this._enemyDead && this._enemyDroopT < 1f)
+    if (this.EnemyDead && this.EnemyDroopT < 1f)
     {
-      this._enemyDroopT = Mathf.Min(this._enemyDroopT + dt / DroopDurationSeconds, 1f);
-      float t = this._enemyDroopT;
-      this._enemy.Droop = DroopCurve(t);
+      this.EnemyDroopT = Mathf.Min(this.EnemyDroopT + dt / DroopDurationSeconds, 1f);
+      float t = this.EnemyDroopT;
+      this.Enemy.Droop = DroopCurve(t);
     }
-    if (this._playerDead && this._playerDroopT < 1f)
+    if (this.PlayerDead && this.PlayerDroopT < 1f)
     {
-      this._playerDroopT = Mathf.Min(this._playerDroopT + dt / DroopDurationSeconds, 1f);
-      float t = this._playerDroopT;
-      this._player.Droop = DroopCurve(t);
+      this.PlayerDroopT = Mathf.Min(this.PlayerDroopT + dt / DroopDurationSeconds, 1f);
+      float t = this.PlayerDroopT;
+      this.Player.Droop = DroopCurve(t);
     }
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (!a.Dead || a.DroopT >= 1f)
       {
@@ -201,14 +201,14 @@ public partial class Titans
     // Team HP (owner, 2026-11-14): every NPC teammate of
     // the player's own team, in the player's own idiom.
     int ti = 0;
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
-      if (a.Team != 0 || ti >= this._teamHpRows.Length)
+      if (a.Team != 0 || ti >= this.TeamHpRows.Length)
       {
         continue;
       }
 
-      var (tlab, tbar, tbox) = this._teamHpRows[ti++];
+      var (tlab, tbar, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP";
       tlab.AddThemeColorOverride("font_color",
@@ -220,9 +220,9 @@ public partial class Titans
         tfill.BgColor = a.Dead ? CdDead : HealthFillColor;
       }
     }
-    for (; ti < this._teamHpRows.Length; ti++)
+    for (; ti < this.TeamHpRows.Length; ti++)
     {
-      this._teamHpRows[ti].Box.Visible = false;
+      this.TeamHpRows[ti].Box.Visible = false;
     }
   }
 
@@ -234,9 +234,9 @@ public partial class Titans
     // triangle rides the selected group's first live row.
     int wi = 0;
     bool markPlaced = false;
-    for (int gi = 0; gi < this._groups.Count && wi < MaxWeaponRows; gi++)
+    for (int gi = 0; gi < this.Groups.Count && wi < MaxWeaponRows; gi++)
     {
-      var grp = this._groups[gi];
+      var grp = this.Groups[gi];
       foreach (var gun in grp.Guns)
       {
         if (wi >= MaxWeaponRows)
@@ -244,22 +244,22 @@ public partial class Titans
           break;
         }
 
-        bool dead = !this._partsPlayer.Alive(gun.Slot);
-        bool sel = this._weaponSel == gi;
-        this._wpnRows[wi].Visible = true;
-        this._wpnGroupCells[wi].Text = grp.Num.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        this._wpnGroupCells[wi].AddThemeColorOverride("font_color",
+        bool dead = !this.PartsPlayer.Alive(gun.Slot);
+        bool sel = this.WeaponSel == gi;
+        this.WpnRows[wi].Visible = true;
+        this.WpnGroupCells[wi].Text = grp.Num.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        this.WpnGroupCells[wi].AddThemeColorOverride("font_color",
                     sel ? SelectedTextColor : GroupTextColor);
-        this._wpnLabels[wi].Text = gun.Def.Name;
+        this.WpnLabels[wi].Text = gun.Def.Name;
         float wfrac = gun.Def.Cooldown > 0f ? 1f - gun.Component.CooldownRemaining / gun.Def.Cooldown : 1f;
-        this.UpdateCdRow(this._wpnBars[wi], this._wpnLabels[wi], wfrac, dead, grp.DenyT);
+        this.UpdateCdRow(this.WpnBars[wi], this.WpnLabels[wi], wfrac, dead, grp.DenyT);
         if (sel && !dead)
         {
-          this._wpnLabels[wi].AddThemeColorOverride("font_color", MarkerTextColor);
+          this.WpnLabels[wi].AddThemeColorOverride("font_color", MarkerTextColor);
         }
 
         bool mark = sel && !markPlaced;
-        if (this._wpnMarks[wi].On != mark) { this._wpnMarks[wi].On = mark; this._wpnMarks[wi].QueueRedraw(); }
+        if (this.WpnMarks[wi].On != mark) { this.WpnMarks[wi].On = mark; this.WpnMarks[wi].QueueRedraw(); }
         if (mark)
         {
           markPlaced = true;
@@ -270,7 +270,7 @@ public partial class Titans
     }
     for (; wi < MaxWeaponRows; wi++)
     {
-      this._wpnRows[wi].Visible = false;
+      this.WpnRows[wi].Visible = false;
     }
   }
 
@@ -278,26 +278,26 @@ public partial class Titans
   {
     // Thrusters (owner): charge readout alongside the weapon
     // cooldowns - teal when the full jump charge is ready.
-    if (this._cdBarThr != null)
+    if (this.CdBarThr != null)
     {
-      bool fitted = this._player.JumpJets;
+      bool fitted = this.Player.JumpJets;
       // Thrusters line (owner, 2026-11-25): the label
       // reads exactly "Thrusters" - no dash, no state
       // symbols - and when thrusters are not fitted
       // the whole line (label + charge bar) is hidden.
-      this._lblThr.Visible = fitted;
-      this._cdBarThr.Visible = fitted;
+      this.LblThr.Visible = fitted;
+      this.CdBarThr.Visible = fitted;
       if (fitted)
       {
-        this._cdBarThr.Value = this._player.JumpCharge;
-        var tfg = this._cdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
+        this.CdBarThr.Value = this.Player.JumpCharge;
+        var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this._player.JumpCharge >= ThrusterFullChargeFraction ? ThrusterReadyColor : CdNormal;
+          tfg.BgColor = this.Player.JumpCharge >= ThrusterFullChargeFraction ? ThrusterReadyColor : CdNormal;
         }
 
-        this._lblThr.AddThemeColorOverride("font_color", CdLabelNormal);
-        this._lblThr.Text = "Thrusters";
+        this.LblThr.AddThemeColorOverride("font_color", CdLabelNormal);
+        this.LblThr.Text = "Thrusters";
       }
     }
 
@@ -306,9 +306,9 @@ public partial class Titans
   private void UpdatePartCells()
   {
     // Per-part status cells (player rider).
-    foreach (var (id, cell) in this._partCells)
+    foreach (var (id, cell) in this.PartCells)
     {
-      var part = this._partsPlayer.GetPart(id);
+      var part = this.PartsPlayer.GetPart(id);
       var cellBox = cell.Lab.GetParent() as Control;
       if (part == null) { if (cellBox != null) { cellBox.Visible = false; } continue; } // chassis lacks this part (Hector: no pods)
       if (cellBox != null)
@@ -342,16 +342,16 @@ public partial class Titans
   private void UpdateRangeReadout(TargetInfo tgt, float tgtRange)
   {
     bool liveTgt = tgt.W != null && !tgt.Dead;
-    if (this._camMode == CamMode.Chase && this._cam != null && !liveTgt && tgt.W == null)
+    if (this.CamMode == CamMode.Chase && this.Cam != null && !liveTgt && tgt.W == null)
     {
-      var rHit = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
-      this._lblRange.Text = rHit.Hit
-                ? $"TARGET RANGE: {Units.Km(this._player.RootPos.DistanceTo(rHit.Point))}"
+      var rHit = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
+      this.LblRange.Text = rHit.Hit
+                ? $"TARGET RANGE: {Units.Km(this.Player.RootPos.DistanceTo(rHit.Point))}"
                 : $"TARGET RANGE: {Units.KmVal(Aim.FarRange):0.##}+ km";
     }
     else
     {
-      this._lblRange.Text = !liveTgt ? "TARGET: DESTROYED" : $"TARGET RANGE: {Units.Km(tgtRange)}";
+      this.LblRange.Text = !liveTgt ? "TARGET: DESTROYED" : $"TARGET RANGE: {Units.Km(tgtRange)}";
     }
     // RANGE (owner, 2026-11-23): its own line under
     // TARGET RANGE - the reticle rangefinder, the
@@ -359,25 +359,25 @@ public partial class Titans
     // crosshair is on (terrain included). AimRay's
     // team rule applies: a mate on the camera side
     // does not block it, one in the line of fire does.
-    if (this._cam != null)
+    if (this.Cam != null)
     {
-      var pHit = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
-      this._lblReticle.Text = pHit.Hit
-                ? $"RANGE: {Units.Km(this._player.RootPos.DistanceTo(pHit.Point))}"
+      var pHit = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
+      this.LblReticle.Text = pHit.Hit
+                ? $"RANGE: {Units.Km(this.Player.RootPos.DistanceTo(pHit.Point))}"
                 : $"RANGE: {Units.KmVal(Aim.FarRange):0.##}+ km";
     }
     else
     {
-      this._lblReticle.Text = "RANGE: -";
+      this.LblReticle.Text = "RANGE: -";
     }
 
-    this._lblSpeed.Text = $"SPEED: {Units.Kmh(this._playerVel.Length())}" + (this._running && this._playerVel.Length() > RunIndicatorMinSpeed ? " - RUN" : "");
+    this.LblSpeed.Text = $"SPEED: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > RunIndicatorMinSpeed ? " - RUN" : "");
 
   }
 
   private void UpdateRadarAndStatus(bool[] grpDead)
   {
-    if (this._radar != null)
+    if (this.Radar != null)
     {
       // Refresh EVERY reference every frame (owner,
       // 2026-11-11 round 7: 'radar is still broken' -
@@ -390,77 +390,77 @@ public partial class Titans
       // plotted from the first walker, parked at spawn,
       // forever). Enemy2 was already refreshed here;
       // Player and Enemy now are too.
-      this._radar.Player = this._player;
-      this._radar.Enemy = this._enemy;
-      this._radar.EnemyDown = this._enemyDead;
-      this._radar.Enemy2 = this._foe?.Walker;
-      this._radar.Enemy2Down = this._foe?.Dead ?? true;
-      this._radar.Allies.Clear();
-      this._radar.Foes.Clear();
-      foreach (var a in this._allies)
+      this.Radar.Player = this.Player;
+      this.Radar.Enemy = this.Enemy;
+      this.Radar.EnemyDown = this.EnemyDead;
+      this.Radar.Enemy2 = this.Foe0?.Walker;
+      this.Radar.Enemy2Down = this.Foe0?.Dead ?? true;
+      this.Radar.Allies.Clear();
+      this.Radar.Foes.Clear();
+      foreach (var a in this.Allies)
       {
         if (a.Team == 0)
         {
-          this._radar.Allies.Add((a.Walker, a.Dead));
+          this.Radar.Allies.Add((a.Walker, a.Dead));
         }
         else
         {
-          this._radar.Foes.Add((a.Walker, a.Dead));
+          this.Radar.Foes.Add((a.Walker, a.Dead));
         }
       }
-      this._radar.QueueRedraw();
+      this.Radar.QueueRedraw();
     }
     var status = new System.Collections.Generic.List<string>();
-    for (int gi = 0; gi < this._groups.Count; gi++)
+    for (int gi = 0; gi < this.Groups.Count; gi++)
     {
       if (grpDead[gi])
       {
-        status.Add($"GROUP {this._groups[gi].Num} DESTROYED - ALL MOUNTS LOST");
+        status.Add($"GROUP {this.Groups[gi].Num} DESTROYED - ALL MOUNTS LOST");
       }
     }
     // Pod status: only for pods the chassis actually HAS (the
     // Hector carries a single rack - an absent right pod is not
     // a "lost" one). Wording follows the equipped pod weapon.
-    string podName = (this._defPodL ?? this._defPodR)?.ShortName ?? "LRM";
-    bool hasPodL = this._partsPlayer.Has(PartId.PodL), hasPodR = this._partsPlayer.Has(PartId.PodR);
+    string podName = (this.DefPodL ?? this.DefPodR)?.ShortName ?? "LRM";
+    bool hasPodL = this.PartsPlayer.Has(PartId.PodL), hasPodR = this.PartsPlayer.Has(PartId.PodR);
     int podRocketsL = 0, podRocketsR = 0;
-    foreach (var g in this._podGunsL)
+    foreach (var g in this.PodGunsL)
     {
       podRocketsL += g.Def.Rockets;
     }
 
-    foreach (var g in this._podGunsR)
+    foreach (var g in this.PodGunsR)
     {
       podRocketsR += g.Def.Rockets;
     }
 
-    if (this._defPodL != null && hasPodL && !this._partsPlayer.Alive(PartId.PodL) && (podRocketsR > 0 || !hasPodR))
+    if (this.DefPodL != null && hasPodL && !this.PartsPlayer.Alive(PartId.PodL) && (podRocketsR > 0 || !hasPodR))
     {
       status.Add($"{podName} DEGRADED - LEFT POD LOST ({podRocketsL} ROCKETS)");
     }
-    else if (this._defPodR != null && hasPodR && !this._partsPlayer.Alive(PartId.PodR) && (podRocketsL > 0 || !hasPodL))
+    else if (this.DefPodR != null && hasPodR && !this.PartsPlayer.Alive(PartId.PodR) && (podRocketsL > 0 || !hasPodL))
     {
       status.Add($"{podName} DEGRADED - RIGHT POD LOST ({podRocketsR} ROCKETS)");
     }
 
-    if (!this._partsPlayer.Alive(PartId.Head))
+    if (!this.PartsPlayer.Alive(PartId.Head))
     {
       status.Add("SENSORS DESTROYED");
     }
 
-    this._lblWeaponStatus.Text = string.Join("\n", status);
-    if (this._feedLabel != null)
+    this.LblWeaponStatus.Text = string.Join("\n", status);
+    if (this.FeedLabel != null)
     {
-      this._feedLabel.Text = string.Join("\n",
-                System.Linq.Enumerable.Select(this._feed, e => e.Text));
+      this.FeedLabel.Text = string.Join("\n",
+                System.Linq.Enumerable.Select(this.Feed, e => e.Text));
     }
 
     // Head-loss HUD disturbance: while the flicker timer runs, the
     // whole HUD stutters (seeded, visual only).
     float alpha = 1f;
-    if (this._hudFlickerT > 0f)
+    if (this.HudFlickerT > 0f)
     {
-      alpha = this._rng.NextDouble() < HudFlickerChance ? HudFlickerAlpha : 1f;
+      alpha = this.Rng.NextDouble() < HudFlickerChance ? HudFlickerAlpha : 1f;
     }
     // Sniper scope overlay (owner, 2026-11-23): shown
     // while the sniper view is on, replacing the plain
@@ -468,21 +468,21 @@ public partial class Titans
     // the camera's ease block is delta-gated and harness
     // cameras call it with delta 0, which left the scope
     // stuck hidden in captures.
-    if (this._scope != null)
+    if (this.Scope != null)
     {
-      bool show = this._sniper && !this._labOpen;
-      this._scope.Visible = show;
+      bool show = this.Sniper && !this.LabOpen;
+      this.Scope.Visible = show;
       if (show)
       {
-        this._cross.Visible = false;
+        this.Cross.Visible = false;
       }
-      else if (!this._labOpen && this._camMode == CamMode.Chase)
+      else if (!this.LabOpen && this.CamMode == CamMode.Chase)
       {
-        this._cross.Visible = true;
+        this.Cross.Visible = true;
       }
     }
 
-    foreach (var c in new Control[] { this._panelHealth, this._panelWeapons, this._panelTarget, this._feedLabel, this._cross })
+    foreach (var c in new Control[] { this.PanelHealth, this.PanelWeapons, this.PanelTarget, this.FeedLabel, this.Cross })
     {
       var m = c.Modulate;
       m.A = alpha;

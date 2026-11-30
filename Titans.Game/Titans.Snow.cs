@@ -85,15 +85,15 @@ public partial class Titans
   private static readonly Color PrintColor = new(0.40f, 0.48f, 0.68f, 0f); // alpha driven per-frame by the fade
   private static readonly Color FlakeColor = new(1f, 1f, 1f, 0.95f);
   private static readonly Color FlakeTint = new(0.96f, 0.98f, 1f); // flake RGB; alpha comes from the distance field
-  private MeshInstance3D[] _prints;
-  private StandardMaterial3D[] _printMats;
-  private float[] _printAge;
-  private int _printHead;
-  private readonly Dictionary<RiderWalker, int> _printStepsSeen = new();
-  private float _snowClock;
+  private MeshInstance3D[] Prints;
+  private StandardMaterial3D[] PrintMats;
+  private float[] PrintAge;
+  private int PrintHead;
+  private readonly Dictionary<RiderWalker, int> PrintStepsSeen = new();
+  private float SnowClock;
 
   // ---- Falling snow ----
-  private GpuParticles3D _snowfall;
+  private GpuParticles3D Snowfall;
 
   // Signed-distance rounded rect (p, centre, half-size,
   // corner radius) for the stamp shapes below.
@@ -146,9 +146,9 @@ public partial class Titans
   private void InitSnowFx()
   {
     var tex = PrintTexture();
-    this._prints = new MeshInstance3D[PrintPool];
-    this._printMats = new StandardMaterial3D[PrintPool];
-    this._printAge = new float[PrintPool];
+    this.Prints = new MeshInstance3D[PrintPool];
+    this.PrintMats = new StandardMaterial3D[PrintPool];
+    this.PrintAge = new float[PrintPool];
     var mesh = new PlaneMesh { Size = PrintPlaneSize };
     for (int i = 0; i < PrintPool; i++)
     {
@@ -165,16 +165,16 @@ public partial class Titans
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         NoDepthTest = false,
       };
-      this._printMats[i] = mat;
-      this._printAge[i] = PrintLife + 1f;
-      this._prints[i] = new MeshInstance3D
+      this.PrintMats[i] = mat;
+      this.PrintAge[i] = PrintLife + 1f;
+      this.Prints[i] = new MeshInstance3D
       {
         Mesh = mesh,
         MaterialOverride = mat,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         Visible = false,
       };
-      this.AddChild(this._prints[i]);
+      this.AddChild(this.Prints[i]);
     }
 
     // Falling snow: a world-space particle box that
@@ -204,7 +204,7 @@ public partial class Titans
         BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
       },
     };
-    this._snowfall = new GpuParticles3D
+    this.Snowfall = new GpuParticles3D
     {
       Amount = SnowAmount,
       Lifetime = SnowLifetime,
@@ -214,13 +214,13 @@ public partial class Titans
       VisibilityAabb = new Aabb(-SnowVisHalfExtent, -SnowVisBelow, -SnowVisHalfExtent, SnowVisHalfExtent * 2f, SnowVisBelow * 2f, SnowVisHalfExtent * 2f),
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
     };
-    this.AddChild(this._snowfall);
+    this.AddChild(this.Snowfall);
   }
 
   private void StampPrint(RiderWalker w)
   {
     Vector3 pos = w.LastPlantPos;
-    if (this._player != null && pos.DistanceTo(this._player.RootPos) > PrintStampRange)
+    if (this.Player != null && pos.DistanceTo(this.Player.RootPos) > PrintStampRange)
     {
       return;
     }
@@ -239,11 +239,11 @@ public partial class Titans
     var xAxis = n.Cross(-fwd).Normalized();
     var zAxis = xAxis.Cross(n).Normalized();
     var basis = new Basis(xAxis, n, zAxis);
-    int i = this._printHead;
-    this._printHead = (this._printHead + 1) % PrintPool;
-    this._printAge[i] = 0f;
-    this._prints[i].GlobalTransform = new Transform3D(basis, pos + n * PrintLift); // 0.05 clipped corners into slopes (owner, 2026-11-23)
-    this._prints[i].Visible = true;
+    int i = this.PrintHead;
+    this.PrintHead = (this.PrintHead + 1) % PrintPool;
+    this.PrintAge[i] = 0f;
+    this.Prints[i].GlobalTransform = new Transform3D(basis, pos + n * PrintLift); // 0.05 clipped corners into slopes (owner, 2026-11-23)
+    this.Prints[i].Visible = true;
   }
 
   // Per-frame snow update, beside StepSounds.
@@ -254,12 +254,12 @@ public partial class Titans
       return;
     }
 
-    if (this._prints == null)
+    if (this.Prints == null)
     {
       this.InitSnowFx();
     }
 
-    this._snowClock += dt;
+    this.SnowClock += dt;
 
     foreach (var w in this.SfxWalkers())
     {
@@ -268,32 +268,32 @@ public partial class Titans
         continue;
       }
 
-      if (!this._printStepsSeen.TryGetValue(w, out int seen)) { this._printStepsSeen[w] = w.Steps; continue; }
+      if (!this.PrintStepsSeen.TryGetValue(w, out int seen)) { this.PrintStepsSeen[w] = w.Steps; continue; }
       if (w.Steps == seen)
       {
         continue;
       }
 
-      this._printStepsSeen[w] = w.Steps;
+      this.PrintStepsSeen[w] = w.Steps;
       this.StampPrint(w);
     }
 
     for (int i = 0; i < PrintPool; i++)
     {
-      if (this._printAge[i] > PrintLife) { if (this._prints[i].Visible) { this._prints[i].Visible = false; } continue; }
-      this._printAge[i] += dt;
-      float fade = Mathf.Clamp((PrintLife - this._printAge[i]) / PrintFadeSeconds, 0f, 1f);
-      var c = this._printMats[i].AlbedoColor;
+      if (this.PrintAge[i] > PrintLife) { if (this.Prints[i].Visible) { this.Prints[i].Visible = false; } continue; }
+      this.PrintAge[i] += dt;
+      float fade = Mathf.Clamp((PrintLife - this.PrintAge[i]) / PrintFadeSeconds, 0f, 1f);
+      var c = this.PrintMats[i].AlbedoColor;
       c.A = PrintMaxAlpha * fade;
-      this._printMats[i].AlbedoColor = c;
+      this.PrintMats[i].AlbedoColor = c;
     }
 
-    if (this._snowfall != null)
+    if (this.Snowfall != null)
     {
-      this._snowfall.Emitting = !this._labOpen;
-      if (this._cam != null)
+      this.Snowfall.Emitting = !this.LabOpen;
+      if (this.Cam != null)
       {
-        this._snowfall.GlobalPosition = this._cam.GlobalPosition + Vector3.Up * SnowfallFollowHeight;
+        this.Snowfall.GlobalPosition = this.Cam.GlobalPosition + Vector3.Up * SnowfallFollowHeight;
       }
     }
   }

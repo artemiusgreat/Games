@@ -56,7 +56,7 @@ public partial class Titans : Node3D
 
   public override void _Process(double delta)
   {
-    if (!this._built)
+    if (!this.Built)
     {
       return; // staged build in progress - the loading cover is up
     }
@@ -64,28 +64,28 @@ public partial class Titans : Node3D
     this.ProcessProbesAndLab(delta);
     float dt = (float)delta;
 
-    if (!this._frozen)
+    if (!this.Frozen)
     {
-      this._simT += delta;
+      this.SimT += delta;
       this.ProcessTests(dt);
-      StepWalker(this._player, delta);
+      StepWalker(this.Player, delta);
       // While the lab is open only the showroom rider
       // steps (he settles into his stance on the deck);
       // every other walker stands frozen with the world
       // (owner's report: teammates walked the lab).
-      if (!this._labOpen)
+      if (!this.LabOpen)
       {
-        if (this.TickReady(this._enemy))
+        if (this.TickReady(this.Enemy))
         {
-          StepWalker(this._enemy, this.TickDt(this._enemy, (float)delta));
+          StepWalker(this.Enemy, this.TickDt(this.Enemy, (float)delta));
         }
 
-        if (this._foe != null && this._foe.Walker.IsReady && this.TickReady(this._foe.Walker))
+        if (this.Foe0 != null && this.Foe0.Walker.IsReady && this.TickReady(this.Foe0.Walker))
         {
-          StepWalker(this._foe.Walker, this.TickDt(this._foe.Walker, (float)delta));
+          StepWalker(this.Foe0.Walker, this.TickDt(this.Foe0.Walker, (float)delta));
         }
 
-        foreach (var a in this._allies)
+        foreach (var a in this.Allies)
         {
           if (a.Walker.IsReady && this.TickReady(a.Walker))
           {
@@ -98,35 +98,35 @@ public partial class Titans : Node3D
       this.StepSnowFx((float)delta);
       this.ThrusterSounds();
       this.StepAmbient((float)delta);
-      if (!this._labOpen)
+      if (!this.LabOpen)
       {
         this.ResolveCollisions();
         this.StompCheck();
       }
       this.EstimateVelocities(dt);
       this.UpdateDroop(dt);
-      this._partsPlayer.StepDebris(dt);
-      this._partsEnemy.StepDebris(dt);
-      if (this._foe != null)
+      this.PartsPlayer.StepDebris(dt);
+      this.PartsEnemy.StepDebris(dt);
+      if (this.Foe0 != null)
       {
-        this._foe.Parts.StepDebris(dt);
+        this.Foe0.Parts.StepDebris(dt);
       }
 
-      foreach (var a in this._allies)
+      foreach (var a in this.Allies)
       {
         a.Parts.StepDebris(dt);
       }
     }
-    for (int i = this._feed.Count - 1; i >= 0; i--)
+    for (int i = this.Feed.Count - 1; i >= 0; i--)
     {
-      float life = this._feed[i].Life - dt;
+      float life = this.Feed[i].Life - dt;
       if (life <= 0f)
       {
-        this._feed.RemoveAt(i);
+        this.Feed.RemoveAt(i);
       }
       else
       {
-        this._feed[i] = (this._feed[i].Text, life);
+        this.Feed[i] = (this.Feed[i].Text, life);
       }
     }
     this.UpdateHud();
@@ -134,13 +134,13 @@ public partial class Titans : Node3D
     // whatever state the rider is in (owner, 2026-11-15 - the
     // head-destroyed "sensor sway" drew a wandering figure-8
     // and was removed at his word).
-    if (!this._test && !this._weaponsTest && !this._breakTest && !this._terrainTest && !this._photoTest && !this._labOpen)
+    if (!this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest && !this.LabOpen)
     {
       this.UpdateReticle();
     }
 
-    this.UpdateCamera(this._frozen ? 0f : dt);
-    if (this._pendingPath != null && !this._capturing)
+    this.UpdateCamera(this.Frozen ? 0f : dt);
+    if (this.PendingPath != null && !this.Capturing)
     {
       _ = this.DoCapture();
     }

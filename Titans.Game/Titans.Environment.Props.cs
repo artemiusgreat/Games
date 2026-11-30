@@ -18,7 +18,7 @@ public partial class Titans
     // inflated entry point, then the tree canopy's edge.)
     Destructible best = null;
     float bestD = float.MaxValue;
-    foreach (var d in this._destructibles)
+    foreach (var d in this.Destructibles)
     {
       if (d.State != DestrState.Intact)
       {
@@ -60,7 +60,7 @@ public partial class Titans
   {
     foreach (var c in d.Cyls)
     {
-      this._hit.Props.Remove(c);
+      this.Hit.Props.Remove(c);
     }
   }
 
@@ -116,12 +116,12 @@ public partial class Titans
     // Destruction FX (round 7): a fire flash, an ember burst and
     // wooden splinters that scatter and settle - a hit tree goes
     // out with a burst of sparks, then smokes out.
-    this._envFxEvents++;
+    this.EnvFxEvents++;
     this.SpawnFlash(top, TreeFlashColor, TreeFlashRadius, TreeFlashLife);
     this.SpawnSparks(top, TreeSparkColor, TreeSparkCount, TreeSparkSpeed);
-    this._fxSparkBursts--; // tree embers are not a laser burst; keep the counters honest
+    this.FxSparkBursts--; // tree embers are not a laser burst; keep the counters honest
     this.SpawnImpactLight(top, TreeLightColor, TreeLightEnergy, TreeLightRange, TreeLightLife);
-    this.PlaySfx(this._sfxTree, d.Center, 0f);
+    this.PlaySfx(this.SfxTree, d.Center, 0f);
     this.SpawnChunks(top, SplinterCount, SplinterSizeMin, SplinterSizeMax, SplinterMat, SplinterUpMin, SplinterUpMax);
     this.SpawnBurst(top, FireParticleMat, TreeFireCount, TreeFireLifetime, TreeFireVelMin, TreeFireVelMax, FireBurstGravity, TreeFireMeshRadius,
       TreeFireScaleMin, TreeFireScaleMax);
@@ -130,14 +130,14 @@ public partial class Titans
     {
       var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (TreePuffBaseHeight + i * TreePuffStepHeight));
       this.AddChild(puff);
-      this._puffs.Add((puff, TreePuffLife));
+      this.Puffs.Add((puff, TreePuffLife));
     }
     Dbg.Print($"ENV tree at ({d.Center.X:F0},{d.Center.Z:F0}) DESTROYED");
   }
 
   private void UpdateDestructibles(float dt)
   {
-    foreach (var d in this._destructibles)
+    foreach (var d in this.Destructibles)
     {
       if (d.State == DestrState.SmokingOut) // tree destroyed: smoking out
       {
@@ -149,9 +149,9 @@ public partial class Titans
         {
           d.PuffAcc = 0f;
           var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (TreeSmokePuffBase + d.Height * TreeSmokePuffHeightFraction * u));
-          puff.Scale = Vector3.One * this._fxRng.RandfRange(TreeSmokePuffSizeMin, TreeSmokePuffSizeMax);
+          puff.Scale = Vector3.One * this.FxRng.RandfRange(TreeSmokePuffSizeMin, TreeSmokePuffSizeMax);
           this.AddChild(puff);
-          this._puffs.Add((puff, TreeSmokePuffLife));
+          this.Puffs.Add((puff, TreeSmokePuffLife));
         }
         d.FxAcc += dt;
         if (d.FxAcc > TreeSmokeFlashInterval)

@@ -15,38 +15,38 @@ public partial class Titans
 
   private void UpdateFlipbookTest(float dt)
   {
-    this._aimPoint = this.TorsoAimPoint();
-    this._flipT += dt;
-    if (this._flipStage < FlipStage.StageFireballs)
+    this.AimPoint = this.TorsoAimPoint();
+    this.FlipT += dt;
+    if (this.CurrentFlipStage < FlipStage.StageFireballs)
     {
-      this._flipStage = FlipStage.StageFireballs;
-      this._flipT = 0f;
+      this.CurrentFlipStage = FlipStage.StageFireballs;
+      this.FlipT = 0f;
       this.StageFlatsTrio();
-      this._player.SetDrive(0f, 0f);
-      this._player.TorsoTwist = 0f;
-      this._player.AimPitchWide = 0f;
-      this._player.TorsoPitch = 0f;
-      this._hpPlayer = InvulnerableHp;
+      this.Player.SetDrive(0f, 0f);
+      this.Player.TorsoTwist = 0f;
+      this.Player.AimPitchWide = 0f;
+      this.Player.TorsoPitch = 0f;
+      this.HpPlayer = InvulnerableHp;
       float gy = Main.HeightAt(0f, FlipRocketZ);
       this.SpawnFlipbookFireball(new Vector3(FlipRocketX, gy + FlipRocketHeight, FlipRocketZ), FlipRocketRadius, FlipRocketLife);
       this.SpawnFlipbookFireball(new Vector3(FlipDeathX, gy + FlipDeathHeight, FlipDeathZ), FlipDeathRadius, FlipDeathLife);
       Dbg.Print("FLIPBOOK staged: rocket + death fireballs ahead of the player");
       return;
     }
-    if (this._pendingPath != null || this._capturing)
+    if (this.PendingPath != null || this.Capturing)
     {
       return;
     }
 
-    if (this._flipStage == FlipStage.StageFireballs && this._flipT >= FlipMidSeconds)
+    if (this.CurrentFlipStage == FlipStage.StageFireballs && this.FlipT >= FlipMidSeconds)
     {
-      this._flipStage = FlipStage.MidCapture;
+      this.CurrentFlipStage = FlipStage.MidCapture;
       this.UpdateCamera(0f);
       this.QueueCapture(ProofDir + "flipbook_mid.png", CaptureTags.FlipMid, CamMode.Chase);
     }
-    else if (this._flipStage == FlipStage.MidCapture && this._flipT >= FlipLateSeconds)
+    else if (this.CurrentFlipStage == FlipStage.MidCapture && this.FlipT >= FlipLateSeconds)
     {
-      this._flipStage = FlipStage.LateCapture;
+      this.CurrentFlipStage = FlipStage.LateCapture;
       this.UpdateCamera(0f);
       this.QueueCapture(ProofDir + "flipbook_late.png", CaptureTags.FlipLate, CamMode.Chase, () => this.GetTree().Quit());
     }
@@ -54,32 +54,32 @@ public partial class Titans
 
   private void UpdateLagCheck(float dt)
   {
-    this._lagT += dt;
-    if (this._lagStage < LagStage.Setup)
+    this.LagT += dt;
+    if (this.CurrentLagStage < LagStage.Setup)
     {
-      this._lagStage = LagStage.Setup;
-      this._lagT = 0f;
+      this.CurrentLagStage = LagStage.Setup;
+      this.LagT = 0f;
       this.StageFlatsTrio();
-      this._player.SetDrive(0f, 0f);
-      this._player.TorsoTwist = 0f;
-      this._player.TorsoPitch = 0f;
-      this._player.AimPitchWide = 0f;
-      this._playerYaw = 0f;
-      this._torsoWorldYaw = 0f;
-      this._hpPlayer = InvulnerableHp;
+      this.Player.SetDrive(0f, 0f);
+      this.Player.TorsoTwist = 0f;
+      this.Player.TorsoPitch = 0f;
+      this.Player.AimPitchWide = 0f;
+      this.PlayerYaw = 0f;
+      this.TorsoWorldYaw = 0f;
+      this.HpPlayer = InvulnerableHp;
       this.UpdateCamera(0f); // settle exactly on the current boom target
-      this._torsoWorldYaw = LagFlickYaw;
+      this.TorsoWorldYaw = LagFlickYaw;
       this.MaintainTorsoWorldYaw();
-      this._player.AimPitchWide = LagFlickPitch;
-      this._player.TorsoPitch = LagFlickPitch;
+      this.Player.AimPitchWide = LagFlickPitch;
+      this.Player.TorsoPitch = LagFlickPitch;
       this.UpdateCamera(SimulatedFrameDelta); // ONE frame after the flick
-      var posA = this._cam.GlobalPosition;
+      var posA = this.Cam.GlobalPosition;
       this.UpdateCamera(0f);       // the exact target, by construction
-      var posB = this._cam.GlobalPosition;
+      var posB = this.Cam.GlobalPosition;
       float lag0 = posA.DistanceTo(posB);
-      this._cam.GlobalPosition = posA;
+      this.Cam.GlobalPosition = posA;
       int settle = 0;
-      while (settle < LagSettleFrameCap && this._cam.GlobalPosition.DistanceTo(posB) > LagSettleTolerance)
+      while (settle < LagSettleFrameCap && this.Cam.GlobalPosition.DistanceTo(posB) > LagSettleTolerance)
       {
         this.UpdateCamera(SimulatedFrameDelta);
         settle++;
@@ -90,23 +90,23 @@ public partial class Titans
       // 2026-11-20) and the prop circles with the
       // buildings (2026-11-27): the tree stomp verdict
       // stages directly from Setup now.
-      this._lagStage = LagStage.TreeRun;
-      this._lagT = 0f;
-      this._lagTree = null;
-      foreach (var d in this._destructibles)
+      this.CurrentLagStage = LagStage.TreeRun;
+      this.LagT = 0f;
+      this.LagTree = null;
+      foreach (var d in this.Destructibles)
       {
-        if (d.Kind == DestrKind.Tree && d.State == DestrState.Intact && d.Center.Y < LagTreeMaxCenterY) { this._lagTree = d; break; }
+        if (d.Kind == DestrKind.Tree && d.State == DestrState.Intact && d.Center.Y < LagTreeMaxCenterY) { this.LagTree = d; break; }
       }
 
-      if (this._lagTree != null)
+      if (this.LagTree != null)
       {
-        float off = this._player.CollisionRadius + this._lagTree.Radius + LagTreeStageGap;
-        var sp = new Vector3(this._lagTree.Center.X + off, 0f, this._lagTree.Center.Z);
+        float off = this.Player.CollisionRadius + this.LagTree.Radius + LagTreeStageGap;
+        var sp = new Vector3(this.LagTree.Center.X + off, 0f, this.LagTree.Center.Z);
         sp.Y = Main.HeightAt(sp.X, sp.Z);
-        this._player.Teleport(sp, 0f);
-        this._player.SetDrive(0f, 0f);
-        Dbg.Print($"LAGCHECK tree at ({this._lagTree.Center.X:F0},{this._lagTree.Center.Z:F0}) trunkR={this._lagTree.Radius:F2} stagedDist={off:F2}"
-          + $" oldTrigger={this._player.CollisionRadius + LagOldTriggerMargin:F2} bodyReach={this._player.CollisionRadius + this._lagTree.Radius:F2}");
+        this.Player.Teleport(sp, 0f);
+        this.Player.SetDrive(0f, 0f);
+        Dbg.Print($"LAGCHECK tree at ({this.LagTree.Center.X:F0},{this.LagTree.Center.Z:F0}) trunkR={this.LagTree.Radius:F2} stagedDist={off:F2}"
+          + $" oldTrigger={this.Player.CollisionRadius + LagOldTriggerMargin:F2} bodyReach={this.Player.CollisionRadius + this.LagTree.Radius:F2}");
       }
       else
       {
@@ -115,12 +115,12 @@ public partial class Titans
 
       return;
     }
-    if (this._lagStage == LagStage.TreeRun && this._lagT > LagTreeVerdictSeconds)
+    if (this.CurrentLagStage == LagStage.TreeRun && this.LagT > LagTreeVerdictSeconds)
     {
-      this._lagStage = LagStage.TreeVerdict;
-      var lagTreeVerdict = this._lagTree.State != DestrState.Intact ? "STOMPED at the staged distance" : "still standing";
-      Dbg.Print(this._lagTree != null
-          ? $"LAGCHECK TREE state={this._lagTree.State} {lagTreeVerdict}"
+      this.CurrentLagStage = LagStage.TreeVerdict;
+      var lagTreeVerdict = this.LagTree.State != DestrState.Intact ? "STOMPED at the staged distance" : "still standing";
+      Dbg.Print(this.LagTree != null
+          ? $"LAGCHECK TREE state={this.LagTree.State} {lagTreeVerdict}"
           : "LAGCHECK TREE skipped");
       Dbg.Print("LAGCHECK DONE");
       this.GetTree().Quit();
@@ -146,15 +146,15 @@ public partial class Titans
   private const int BsScanBearings = 24;
   private const int BsScanSteps = 20;
   private const float BsClearance = 1f;
-  private BeamPhase _bsPhase;
-  private double _bsT;
+  private BeamPhase BsPhase;
+  private double BsT;
 
 
 
   // ---------- Controls popup capture ----------
   private const float CsDialogSeconds = 1.5f;
   private const float CsCaptureSeconds = 2.6f;
-  private double _csT;
+  private double CsT;
 
 
   // ---------- Slope shot ----------
@@ -177,8 +177,8 @@ public partial class Titans
   private const float StoneCamUp = 40f;
   private const float StoneCamGroundClearance = 10f;
   private const float StoneCamTargetUp = 10f;
-  private StoneShotPhase _ssPhase;
-  private double _ssT;
+  private StoneShotPhase SsPhase;
+  private double SsT;
 
 
 

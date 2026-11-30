@@ -32,7 +32,7 @@ public partial class Titans : Node3D
 
   private void ProcessProbesAndLab(double delta)
   {
-    if (this._pointTest && this._pointHectorFirst && !this._pointSwapDone && this._player != null && this._player.IsReady)
+    if (this.PointTest && this.PointHectorFirst && !this.PointSwapDone && this.Player != null && this.Player.IsReady)
     {
       // Select Hector the way the owner does - in the lab,
       // before the duel starts (hectorcam's ritual). A
@@ -40,87 +40,87 @@ public partial class Titans : Node3D
       // entry from the old walker makes UpdateCombat throw
       // every frame and freezes the reticle/camera updates
       // downstream of it (found by this probe, 2026-11-01).
-      this._pointSwapDone = true;
+      this.PointSwapDone = true;
       this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
-      if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
-      this._labOpen = false;
-      if (this._labLight != null)
+      if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
+      this.LabOpen = false;
+      if (this.LabLight != null)
       {
-        this._labLight.Visible = false;
+        this.LabLight.Visible = false;
       }
 
-      this.SetHudPanelsVisible(true); this._radar.Visible = true;
-      if (this._feedLabel != null)
+      this.SetHudPanelsVisible(true); this.Radar.Visible = true;
+      if (this.FeedLabel != null)
       {
-        this._feedLabel.Visible = true;
+        this.FeedLabel.Visible = true;
       }
 
-      this._pointHector = true;
+      this.PointHector = true;
       Dbg.Print("POINTTEST selected Hector at start (lab path)");
     }
-    if (this._leaveShot && !this._leaveShotDone && this._player != null && this._player.IsReady)
+    if (this.LeaveShot && !this.LeaveShotDone && this.Player != null && this.Player.IsReady)
     {
       // Frame the exit popup over the live duel (proof only;
       // the pause itself is the Esc path's business).
-      this._leaveShotDone = true;
-      this.SetHudPanelsVisible(true); this._radar.Visible = true;
-      if (this._feedLabel != null)
+      this.LeaveShotDone = true;
+      this.SetHudPanelsVisible(true); this.Radar.Visible = true;
+      if (this.FeedLabel != null)
       {
-        this._feedLabel.Visible = true;
+        this.FeedLabel.Visible = true;
       }
 
-      this._leaveDialog.Open();
+      this.LeaveDialog.Open();
     }
-    if (this._leaveShot && this._leaveShotDone && !this._leaveShotSaved)
+    if (this.LeaveShot && this.LeaveShotDone && !this.LeaveShotSaved)
     {
-      this._leaveShotT += (float)delta;
-      if (this._leaveShotT > 0.6f)
+      this.LeaveShotT += (float)delta;
+      if (this.LeaveShotT > 0.6f)
       {
-        this._leaveShotSaved = true;
+        this.LeaveShotSaved = true;
         this.GetViewport().GetTexture().GetImage().SavePng("/tmp/leave_popup.png");
         Dbg.Print("LEAVESHOT saved");
         this.GetTree().Quit();
       }
     }
-    if (this._hectorCam && !this._hectorCamDone && this._player != null && this._player.IsReady)
+    if (this.HectorCam && !this.HectorCamDone && this.Player != null && this.Player.IsReady)
     {
-      this._hectorCamDone = true;
+      this.HectorCamDone = true;
       this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
-      if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
-      this._labOpen = false;
-      if (this._labLight != null)
+      if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
+      this.LabOpen = false;
+      if (this.LabLight != null)
       {
-        this._labLight.Visible = false;
+        this.LabLight.Visible = false;
       }
 
-      this.SetHudPanelsVisible(true); this._radar.Visible = true;
-      if (this._feedLabel != null)
+      this.SetHudPanelsVisible(true); this.Radar.Visible = true;
+      if (this.FeedLabel != null)
       {
-        this._feedLabel.Visible = true;
+        this.FeedLabel.Visible = true;
       }
 
       Dbg.Print("HECTORCAM swapped player to Hector and deployed");
     }
-    if (this._hectorCam && this._hectorCamDone && !this._labOpen)
+    if (this.HectorCam && this.HectorCamDone && !this.LabOpen)
     {
-      this._hectorCamT += (float)delta;
-      if (!this._hectorCamFired && this._hectorCamT > 1.2f)
+      this.HectorCamT += (float)delta;
+      if (!this.HectorCamFired && this.HectorCamT > 1.2f)
       {
-        this._hectorCamFired = true;
-        Dbg.Print($"HECTORCAM defs energy={this._defEnergy?.Id} ballistic={this._defBallistic?.Id} podL={this._defPodL?.Id} podR={this._defPodR?.Id}");
-        this.FireLaser(this._enemy.RootPos + Vector3.Up * 6f);
-        this.FireLrmSalvo(this._enemy.RootPos);
+        this.HectorCamFired = true;
+        Dbg.Print($"HECTORCAM defs energy={this.DefEnergy?.Id} ballistic={this.DefBallistic?.Id} podL={this.DefPodL?.Id} podR={this.DefPodR?.Id}");
+        this.FireLaser(this.Enemy.RootPos + Vector3.Up * 6f);
+        this.FireLrmSalvo(this.Enemy.RootPos);
       }
-      if (this._hectorCamT > 2.5f && this._camMode == CamMode.Chase)
+      if (this.HectorCamT > 2.5f && this.CamMode == CamMode.Chase)
       {
-        var back = -RiderWalker.HeadingVec(this._player.TorsoYawWorld);
-        var camRel = this._cam.GlobalPosition - this._player.RootPos;
-        Dbg.Print($"HECTORCAM legsYaw={this._player.LegsYaw:F2} torsoWorld={this._player.TorsoYawWorld:F2} engineTorso={this._player.EngineTorsoYaw():F2}"
+        var back = -RiderWalker.HeadingVec(this.Player.TorsoYawWorld);
+        var camRel = this.Cam.GlobalPosition - this.Player.RootPos;
+        Dbg.Print($"HECTORCAM legsYaw={this.Player.LegsYaw:F2} torsoWorld={this.Player.TorsoYawWorld:F2} engineTorso={this.Player.EngineTorsoYaw():F2}"
           + $" camBehind={camRel.Dot(back):F2} camSide={camRel.Dot(new Vector3(-back.Z, 0f, back.X)):F2}");
         this.QueueCapture(HectorChaseCapture, "hectorP", CamMode.Chase, () => this.GetTree().Quit());
-        this._hectorCamT = -999f;
+        this.HectorCamT = -999f;
       }
     }
 
@@ -134,31 +134,31 @@ public partial class Titans : Node3D
 
   private void ProcessLabShots()
   {
-    if (this._hectorLab && this._labOpen && this._lab != null)
+    if (this.HectorLab && this.LabOpen && this.Lab != null)
     {
-      this._hectorLab = false;
-      this.SetRiderSelection(RiderId.Hector, this._enemySpec.Id);
+      this.HectorLab = false;
+      this.SetRiderSelection(RiderId.Hector, this.EnemySpec.Id);
       Dbg.Print("HECTORLAB lab reopened on the Hector");
     }
 
-    if (this._labRiderId != null && this._labOpen && this._lab != null)
+    if (this.LabRiderId != null && this.LabOpen && this.Lab != null)
     {
-      var id = this._labRiderId.Value;
-      this._labRiderId = null;
-      this.SetRiderSelection(id, this._enemySpec.Id);
+      var id = this.LabRiderId.Value;
+      this.LabRiderId = null;
+      this.SetRiderSelection(id, this.EnemySpec.Id);
       Dbg.Print($"LABRIDER lab reopened on {id}");
     }
 
-    if (this._multiShot && this._labOpen && this._lab != null)
+    if (this.MultiShot && this.LabOpen && this.Lab != null)
     {
-      this._multiShot = false;
-      this._loadout.TryAssign(this._playerSpec, PartId.ArmL, WeaponCatalog.MediumLaser); // LL 5 + ML 3 = 8t = arm cap exactly
-      this._loadout.TryAssign(this._playerSpec, PartId.PodL, WeaponCatalog.Srm);          // LRM 10 + SRM 4 in one pod
-      this._loadout.TryAssign(this._playerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);  // AC 12 + HC 16 = 28 > 25 cap: must refuse
-      var err = this._loadout.Check(this._playerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);
-      this._lab.Refresh();
-      Dbg.Print($"MULTISHOT fitted arm_L={string.Join(",", this._loadout.WeaponsIn(PartId.ArmL))} "
-        + $"pod_L={string.Join(",", this._loadout.WeaponsIn(PartId.PodL))} arm_R refused: {err}");
+      this.MultiShot = false;
+      this.Loadout.TryAssign(this.PlayerSpec, PartId.ArmL, WeaponCatalog.MediumLaser); // LL 5 + ML 3 = 8t = arm cap exactly
+      this.Loadout.TryAssign(this.PlayerSpec, PartId.PodL, WeaponCatalog.Srm);          // LRM 10 + SRM 4 in one pod
+      this.Loadout.TryAssign(this.PlayerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);  // AC 12 + HC 16 = 28 > 25 cap: must refuse
+      var err = this.Loadout.Check(this.PlayerSpec, PartId.ArmR, WeaponCatalog.HeavyCannon);
+      this.Lab.Refresh();
+      Dbg.Print($"MULTISHOT fitted arm_L={string.Join(",", this.Loadout.WeaponsIn(PartId.ArmL))} "
+        + $"pod_L={string.Join(",", this.Loadout.WeaponsIn(PartId.PodL))} arm_R refused: {err}");
     }
 
     // The capture waits for BOTH wall time and a frame
@@ -166,40 +166,40 @@ public partial class Titans : Node3D
     // can take ~19s (shader compilation), so a wall-clock-only
     // trigger photographed frame 1 - before the recreated
     // lab's first _Process had run its live layout even once.
-    if (this._splatDump)
+    if (this.SplatDump)
     {
       this.UpdateSplatDump();
     }
 
-    if (this._slopeShot)
+    if (this.SlopeShot)
     {
       this.UpdateSlopeShot();
     }
 
-    if (this._standTest)
+    if (this.StandTest)
     {
       this.UpdateStandTest();
     }
 
-    if (this._labShot)
+    if (this.LabShot)
     {
-      this._labShotFrames++;
+      this.LabShotFrames++;
     }
 
-    if (this._labShot && this._lab != null && Time.GetTicksMsec() > 19500 && this._labShotFrames > 45 && !this._layoutDumped)
+    if (this.LabShot && this.Lab != null && Time.GetTicksMsec() > 19500 && this.LabShotFrames > 45 && !this.LayoutDumped)
     {
-      this._layoutDumped = true;
-      if (this._labEquipTab)
+      this.LayoutDumped = true;
+      if (this.LabEquipTab)
       {
-        this._lab.OpenOnEquipmentTab();
+        this.Lab.OpenOnEquipmentTab();
       }
 
-      Dbg.Print(this._lab.DumpLayout());
+      Dbg.Print(this.Lab.DumpLayout());
     }
 
-    if (this._labShot && Time.GetTicksMsec() > 20000 && this._labShotFrames > 50)
+    if (this.LabShot && Time.GetTicksMsec() > 20000 && this.LabShotFrames > 50)
     {
-      this._labShot = false;
+      this.LabShot = false;
       this.GetViewport().GetTexture().GetImage().SavePng("/tmp/lab_live.png");
       Dbg.Print("LABSHOT saved");
       this.GetTree().Quit();
@@ -209,13 +209,13 @@ public partial class Titans : Node3D
 
   private void ProcessLabFrame(double delta)
   {
-    if (this._player == null || !this._player.IsReady || this._enemy == null || !this._enemy.IsReady)
+    if (this.Player == null || !this.Player.IsReady || this.Enemy == null || !this.Enemy.IsReady)
     {
       return;
     }
 
 
-    if (this._labOpen)
+    if (this.LabOpen)
     {
       this.ProcessLabOpen(delta);
     }
@@ -226,14 +226,14 @@ public partial class Titans : Node3D
     // The loading cover stays up until the warmup sweep
     // has run (owner): the lab is revealed only in its
     // settled showroom framing, never mid-sweep.
-    if (this._labLoad != null)
+    if (this.LabLoad != null)
     {
       this.ProcessLabCover();
     }
 
-    if (this._labLoad != null && this._labLoad.Visible)
+    if (this.LabLoad != null && this.LabLoad.Visible)
     {
-      this._labLoadT += delta;
+      this.LabLoadT += delta;
     }
     // The duel waits behind the RiderLab: a showroom view
     // (owner, MW4-style) - the rider stands front three-
@@ -242,8 +242,8 @@ public partial class Titans : Node3D
     // replaces the orbit (the slow sway it once carried
     // is gone, owner 2026-11-25): the paperdoll mapping
     // only makes sense from the front.
-    this._labLight.Visible = true;
-    if (this._photo && this._warmPose < WarmPose.Done)
+    this.LabLight.Visible = true;
+    if (this.Photo && this.CurrentWarmPose < WarmPose.Done)
     {
       // Shader warmup (#6, photo mode only): while the lab
       // is up, sweep the camera through the duel's
@@ -255,49 +255,49 @@ public partial class Titans : Node3D
       // sweep completes on any hardware (a raw delta sum
       // was skipped entirely by llvmpipe's giant first
       // frames).
-      if (this._warmStart == 0)
+      if (this.WarmStart == 0)
       {
-        this._warmStart = Time.GetTicksMsec();
+        this.WarmStart = Time.GetTicksMsec();
       }
 
-      this._warmPoseFrames++;
-      ulong warmEl = Time.GetTicksMsec() - this._warmStart;
-      var wc = this._player.RootPos + Vector3.Up * LabCamCenterHeight;
+      this.WarmPoseFrames++;
+      ulong warmEl = Time.GetTicksMsec() - this.WarmStart;
+      var wc = this.Player.RootPos + Vector3.Up * LabCamCenterHeight;
       this.ProcessLabWarmPose(wc);
-      this._labLight.GlobalRotation = this._cam.GlobalRotation;
-      if (!this._warmFx && this._warmPose >= WarmPose.Ground)
+      this.LabLight.GlobalRotation = this.Cam.GlobalRotation;
+      if (!this.WarmFx && this.CurrentWarmPose >= WarmPose.Ground)
       {
-        this._warmFx = true;
+        this.WarmFx = true;
         var under = new Vector3(0f, -60f, 0f);
         this.SpawnBeam(under, under + new Vector3(6f, 2f, 0f), new Color(1f, 0.2f, 0.15f), 0.15f, 0.4f);
         this.SpawnExplosionFx(under + new Vector3(4f, 0f, 4f));
         this.SpawnImpactLight(under, new Color(1f, 0.6f, 0.3f), 3f, 12f, 0.4f);
         Dbg.Print("PHOTO warmup: camera sweep + underground FX burst");
       }
-      ulong sliceEnd = this._warmPose switch
+      ulong sliceEnd = this.CurrentWarmPose switch
       {
         WarmPose.Overhead => WarmOverheadSliceEndMs,
         WarmPose.Ground => WarmGroundSliceEndMs,
         WarmPose.Vista => WarmVistaSliceEndMs,
         _ => WarmLabSliceEndMs
       };
-      if (warmEl > sliceEnd && this._warmPoseFrames >= WarmMinFramesPerPose)
+      if (warmEl > sliceEnd && this.WarmPoseFrames >= WarmMinFramesPerPose)
       {
-        this._warmPose = (WarmPose)((int)this._warmPose
-        + 1); this._warmPoseFrames = 0;
+        this.CurrentWarmPose = (WarmPose)((int)this.CurrentWarmPose
+        + 1); this.WarmPoseFrames = 0;
       }
       return;
     }
-    float labK = this._playerSpec.Height / ReferenceChassisHeight; // showroom framing scales with the chassis, like the chase cam
-    var center = this._player.RootPos + Vector3.Up * (LabCamCenterHeight * labK);
-    var fwd = new Vector3(Mathf.Sin(this._player.LegsYaw), 0f, Mathf.Cos(this._player.LegsYaw));
+    float labK = this.PlayerSpec.Height / ReferenceChassisHeight; // showroom framing scales with the chassis, like the chase cam
+    var center = this.Player.RootPos + Vector3.Up * (LabCamCenterHeight * labK);
+    var fwd = new Vector3(Mathf.Sin(this.Player.LegsYaw), 0f, Mathf.Cos(this.Player.LegsYaw));
     // Static showroom camera (owner, 2026-11-25): the
     // slow sinusoidal sway that used to ride this angle
     // is gone - the frame is fixed, straight and level
     // with the horizon (LookAt on world Up, no roll).
     var viewDir = fwd.Rotated(Vector3.Up, LabCamViewAngle); // mostly in front of the rider, slightly to its side
-    this._cam.GlobalPosition = center + viewDir * (LabCamDistance * labK) + Vector3.Up * (LabCamHeight * labK);
-    this._cam.LookAt(center, Vector3.Up);
+    this.Cam.GlobalPosition = center + viewDir * (LabCamDistance * labK) + Vector3.Up * (LabCamHeight * labK);
+    this.Cam.LookAt(center, Vector3.Up);
     // Pan as a yaw around WORLD Up, premultiplied onto the
     // LookAt basis (owner's report, 2026-11-28: the stand
     // read tilted against the horizon): a local RotateY
@@ -307,20 +307,20 @@ public partial class Titans : Node3D
     // vector exactly level, and the pan still shifts the
     // rider right, centered under its slot panels (owner,
     // adjusted twice at his word).
-    var camBasis = new Basis(Vector3.Up, LabCamPanAngle) * this._cam.GlobalBasis;
-    this._cam.GlobalBasis = camBasis;
+    var camBasis = new Basis(Vector3.Up, LabCamPanAngle) * this.Cam.GlobalBasis;
+    this.Cam.GlobalBasis = camBasis;
     // Deck alignment (owner, 2026-11-25): the lab stand's
     // plate grid keeps its local X parallel to the camera's
     // right vector - the transverse seams are then level
     // with the horizon BY CONSTRUCTION, on every entry path
     // and rider. The yaw comes from the same basis value
     // just assigned, not a re-read of the camera node.
-    if (this._labDeck != null)
+    if (this.LabDeck != null)
     {
       var r = camBasis.X;
-      this._labDeck.Rotation = new Vector3(0f, Mathf.Atan2(-r.Z, r.X), 0f);
+      this.LabDeck.Rotation = new Vector3(0f, Mathf.Atan2(-r.Z, r.X), 0f);
     }
-    this._labLight.GlobalRotation = this._cam.GlobalRotation;
+    this.LabLight.GlobalRotation = this.Cam.GlobalRotation;
   }
 
 
@@ -332,31 +332,31 @@ public partial class Titans : Node3D
     // at empty terrain 620u from the rider for the
     // whole sweep, and the lab read as broken. The
     // rider is in frame at every pose now.
-    var pp = this._player.RootPos;
-    switch (this._warmPose)
+    var pp = this.Player.RootPos;
+    switch (this.CurrentWarmPose)
     {
       case WarmPose.Overhead:
-        this._cam.GlobalPosition = pp + WarmOverheadOffset;
-        this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
+        this.Cam.GlobalPosition = pp + WarmOverheadOffset;
+        this.Cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
         break;
       case WarmPose.Ground:
         var low = pp + WarmGroundOffset;
         low.Y = Main.HeightAt(low.X, low.Z) + WarmGroundEyeHeight;
-        this._cam.GlobalPosition = low;
-        this._cam.LookAt(pp + Vector3.Up * WarmGroundLookHeight, Vector3.Up);
+        this.Cam.GlobalPosition = low;
+        this.Cam.LookAt(pp + Vector3.Up * WarmGroundLookHeight, Vector3.Up);
         break;
       case WarmPose.Vista:
-        this._cam.GlobalPosition = pp + WarmVistaOffset;
-        this._cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
+        this.Cam.GlobalPosition = pp + WarmVistaOffset;
+        this.Cam.LookAt(pp + Vector3.Up * WarmLookHeight, Vector3.Up);
         break;
       default:
-        this._cam.GlobalPosition = wc + WarmLabOffset;
-        this._cam.LookAt(wc, Vector3.Up);
+        this.Cam.GlobalPosition = wc + WarmLabOffset;
+        this.Cam.LookAt(wc, Vector3.Up);
         break;
     }
   }
   private void ProcessLabCover()
   {
-    this._labLoad.Visible = this._photo && this._warmPose < WarmPose.Done;
+    this.LabLoad.Visible = this.Photo && this.CurrentWarmPose < WarmPose.Done;
   }
 }

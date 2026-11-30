@@ -15,7 +15,7 @@ public partial class Titans
   // impacts and explosions, and burning emitters that keep a wreck
   // smoking for seconds. Verified by captured frames at burst
   // peak this time, not by counters alone.
-  private int _fxParticles;
+  private int FxParticles;
 
   // FX palette and tuning (owner's refactor rules: look
   // values named once, feel values named at their exact
@@ -101,7 +101,7 @@ public partial class Titans
   private const float DeathBurstGravityY = -6f, DeathBurstMeshRadius = 0.2f;
   private const float DeathBurstScaleMin = 1f, DeathBurstScaleMax = 2.1f;
 
-  private readonly System.Collections.Generic.List<(Node3D Node, float Ttl, bool StopFirst)> _timedFx = new();
+  private readonly System.Collections.Generic.List<(Node3D Node, float Ttl, bool StopFirst)> TimedFx = new();
   // Round 20 (owner: the fire looked like "a couple of yellow
   // bubbles" - it WAS bubbles: the draw pass was a low-poly
   // SPHERE mesh in flat orange). Fire, smoke and dust are now
@@ -231,7 +231,7 @@ public partial class Titans
     this.AddChild(p);
     p.GlobalPosition = point;
     p.Emitting = true;
-    this._fxParticles++;
+    this.FxParticles++;
     return p;
   }
 
@@ -240,7 +240,7 @@ public partial class Titans
       float velMin, float velMax, Vector3 gravity, float meshRadius, float scaleMin, float scaleMax, float spread = DefaultBurstSpreadDeg)
   {
     var p = this.MakeParticles(point, mat, amount, lifetime, true, velMin, velMax, gravity, meshRadius, scaleMin, scaleMax, spread);
-    this._timedFx.Add((p, lifetime + BurstTailSeconds, false));
+    this.TimedFx.Add((p, lifetime + BurstTailSeconds, false));
   }
 
   // A wreck keeps burning: fire licking up for the given
@@ -253,32 +253,32 @@ public partial class Titans
   {
     var fire = this.MakeParticles(point, FireParticleMat, BurnAmount, BurnLifetime, false, BurnVelMin, BurnVelMax,
         new Vector3(0f, BurnRiseY, 0f), BurnMeshRadius, BurnScaleMin, BurnScaleMax, BurnSpread);
-    this._timedFx.Add((fire, seconds, true));
+    this.TimedFx.Add((fire, seconds, true));
   }
 
   private void StepTimedFx(float dt)
   {
-    for (int i = this._timedFx.Count - 1; i >= 0; i--)
+    for (int i = this.TimedFx.Count - 1; i >= 0; i--)
     {
-      var (n, ttl, stop) = this._timedFx[i];
+      var (n, ttl, stop) = this.TimedFx[i];
       ttl -= dt;
-      if (ttl > 0f) { this._timedFx[i] = (n, ttl, stop); continue; }
+      if (ttl > 0f) { this.TimedFx[i] = (n, ttl, stop); continue; }
       if (stop && n is GpuParticles3D gp)
       {
         gp.Emitting = false;
-        this._timedFx[i] = (n, BurnStopFadeSeconds, false);
+        this.TimedFx[i] = (n, BurnStopFadeSeconds, false);
         continue;
       }
       n.QueueFree();
-      this._timedFx.RemoveAt(i);
+      this.TimedFx.RemoveAt(i);
     }
   }
 
   // A brief real light at an impact or destruction - the one FX
   // that reads at any range (round 8: flashes and 0.14u puffs were
   // too small and short to see). Faded and freed by UpdateCombat.
-  private readonly System.Collections.Generic.List<(OmniLight3D Light, float Life, float Max, float Energy0)> _lights = new();
-  private int _fxLights;
+  private readonly System.Collections.Generic.List<(OmniLight3D Light, float Life, float Max, float Energy0)> Lights = new();
+  private int FxLights;
   private void SpawnImpactLight(Vector3 point, Color col, float energy, float range, float life)
   {
     var l = new OmniLight3D
@@ -290,19 +290,19 @@ public partial class Titans
     };
     this.AddChild(l);
     l.GlobalPosition = point;
-    this._lights.Add((l, life, life, energy));
-    this._fxLights++;
+    this.Lights.Add((l, life, life, energy));
+    this.FxLights++;
   }
 
   private void StepImpactLights(float dt)
   {
-    for (int i = this._lights.Count - 1; i >= 0; i--)
+    for (int i = this.Lights.Count - 1; i >= 0; i--)
     {
-      var (l, life, max, e0) = this._lights[i];
+      var (l, life, max, e0) = this.Lights[i];
       life -= dt;
-      if (life <= 0f) { l.QueueFree(); this._lights.RemoveAt(i); continue; }
+      if (life <= 0f) { l.QueueFree(); this.Lights.RemoveAt(i); continue; }
       l.LightEnergy = e0 * (life / max);
-      this._lights[i] = (l, life, max, e0);
+      this.Lights[i] = (l, life, max, e0);
     }
   }
 }

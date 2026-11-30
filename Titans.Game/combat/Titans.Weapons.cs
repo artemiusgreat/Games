@@ -22,7 +22,7 @@ public partial class Titans
     return bone + RiderWalker.HeadingVec(w.TorsoYawWorld) * ElbowMuzzleForward;
   }
 
-  private Vector3 PlayerMuzzle(bool left) => ElbowMuzzle(this._player, left);
+  private Vector3 PlayerMuzzle(bool left) => ElbowMuzzle(this.Player, left);
 
   // Where a fitted weapon fires from, by hardpoint: the waist
   // gun slot shoots from the waist gun, a chest mount from the
@@ -54,7 +54,7 @@ public partial class Titans
     return torso + right * GunMuzzleRight + fwd * GunMuzzleForward + Vector3.Up * GunMuzzleUp;
   }
 
-  private Vector3 EnemyMuzzle() => MuzzleFor(this._enemy, this._enemyBallisticSlot ?? PartId.ArmR);
+  private Vector3 EnemyMuzzle() => MuzzleFor(this.Enemy, this.EnemyBallisticSlot ?? PartId.ArmR);
 
   // Beam glow pass: the soft halo beam is this many times
   // wider than the core beam (owner, 2026-11-25: named
@@ -196,22 +196,22 @@ public partial class Titans
 
   private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, string kind = "")
   {
-    bool isPlayer = target == this._player;
-    bool isFoe = this._foe != null && target == this._foe.Walker;
+    bool isPlayer = target == this.Player;
+    bool isFoe = this.Foe0 != null && target == this.Foe0.Walker;
     var ally = isPlayer || isFoe ? null : this.AllyOf(target);
     bool isAlly = ally != null;
-    bool targetDead = this._enemyDead;
-    if (isPlayer) { targetDead = this._playerDead; }
-    else if (isFoe) { targetDead = this._foe.Dead; }
+    bool targetDead = this.EnemyDead;
+    if (isPlayer) { targetDead = this.PlayerDead; }
+    else if (isFoe) { targetDead = this.Foe0.Dead; }
     else if (isAlly) { targetDead = ally.Dead; }
     if (targetDead)
     {
       return;
     }
 
-    var parts = this._partsEnemy;
-    if (isPlayer) { parts = this._partsPlayer; }
-    else if (isFoe) { parts = this._foe.Parts; }
+    var parts = this.PartsEnemy;
+    if (isPlayer) { parts = this.PartsPlayer; }
+    else if (isFoe) { parts = this.Foe0.Parts; }
     else if (isAlly) { parts = ally.Parts; }
     // Damage routing (owner, 2026-11-03): EVERY hit burns the
     // main pool, whatever part it lands on - arms, legs, head,
@@ -225,15 +225,15 @@ public partial class Titans
     PartId partId = hit.Part != PartId.None
         ? hit.Part
         : parts.AttributePoint(hit.Point);
-    if (isPlayer) { this._playerDmgEvents++; this._playerDmgTotal += dmg; }
-    else if (!isFoe) { this._enemyDmgEvents++; this._enemyDmgTotal += dmg; }
-    float poolNow = this._hpEnemy;
-    if (isPlayer) { poolNow = this._hpPlayer; }
-    else if (isFoe) { poolNow = this._foe.Hp; }
+    if (isPlayer) { this.PlayerDmgEvents++; this.PlayerDmgTotal += dmg; }
+    else if (!isFoe) { this.EnemyDmgEvents++; this.EnemyDmgTotal += dmg; }
+    float poolNow = this.HpEnemy;
+    if (isPlayer) { poolNow = this.HpPlayer; }
+    else if (isFoe) { poolNow = this.Foe0.Hp; }
     else if (isAlly) { poolNow = ally.Hp; }
-    float poolMax = this._enemySpec.MaxHp;
-    if (isPlayer) { poolMax = this._playerSpec.MaxHp; }
-    else if (isFoe) { poolMax = this._foe.Spec.MaxHp; }
+    float poolMax = this.EnemySpec.MaxHp;
+    if (isPlayer) { poolMax = this.PlayerSpec.MaxHp; }
+    else if (isFoe) { poolMax = this.Foe0.Spec.MaxHp; }
     else if (isAlly) { poolMax = ally.Spec.MaxHp; }
     // Arm-break gate (owner, 2026-11-12; PartRules):
     // while the pool after this hit is still above the
@@ -254,11 +254,11 @@ public partial class Titans
     {
       if (isPlayer)
       {
-        this._hpPlayer = Mathf.Max(this._hpPlayer - poolDmg, 0f);
+        this.HpPlayer = Mathf.Max(this.HpPlayer - poolDmg, 0f);
       }
       else if (isFoe)
       {
-        this._foe.Hp = Mathf.Max(this._foe.Hp - poolDmg, 0f);
+        this.Foe0.Hp = Mathf.Max(this.Foe0.Hp - poolDmg, 0f);
       }
       else if (isAlly)
       {
@@ -266,12 +266,12 @@ public partial class Titans
       }
       else
       {
-        this._hpEnemy = Mathf.Max(this._hpEnemy - poolDmg, 0f);
+        this.HpEnemy = Mathf.Max(this.HpEnemy - poolDmg, 0f);
       }
     }
-    float hp = this._hpEnemy;
-    if (isPlayer) { hp = this._hpPlayer; }
-    else if (isFoe) { hp = this._foe.Hp; }
+    float hp = this.HpEnemy;
+    if (isPlayer) { hp = this.HpPlayer; }
+    else if (isFoe) { hp = this.Foe0.Hp; }
     else if (isAlly) { hp = ally.Hp; }
     var targetRole = Roles.Enemy;
     if (isPlayer) { targetRole = Roles.Player; }
@@ -286,7 +286,7 @@ public partial class Titans
     {
       if (isFoe)
       {
-        this._foe.Alerted = true;
+        this.Foe0.Alerted = true;
       }
       else if (isAlly && ally.Guard)
       {
@@ -294,7 +294,7 @@ public partial class Titans
       }
       else if (!isPlayer && !isAlly)
       {
-        this._foe0Alerted = true;
+        this.Foe0Alerted = true;
       }
     }
     this.OnDamaged(target, dmg, hit.Point, source, kind);
@@ -311,7 +311,7 @@ public partial class Titans
   {
     // During a death explosion every part breaks at once: no feed
     // spam, no per-part consequences (leg loss would re-enter Die).
-    if (this._exploding)
+    if (this.Exploding)
     {
       return;
     }
@@ -334,12 +334,12 @@ public partial class Titans
     {
       this.SyncLegConsequences(this.WalkerOf(parts), parts);
     }
-    else if (partId == PartId.Head && parts == this._partsPlayer)
+    else if (partId == PartId.Head && parts == this.PartsPlayer)
     {
-      this._hudFlickerT = HeadHitFlickerSeconds;
+      this.HudFlickerT = HeadHitFlickerSeconds;
     }
 
-    if (parts == this._partsPlayer)
+    if (parts == this.PartsPlayer)
     {
       this.AutoSwitchWeapon();
     }
@@ -348,14 +348,14 @@ public partial class Titans
 
   private bool WeaponAlive(int sel)
   {
-    if (sel < 0 || sel >= this._groups.Count)
+    if (sel < 0 || sel >= this.Groups.Count)
     {
       return false;
     }
 
-    foreach (var g in this._groups[sel].Guns)
+    foreach (var g in this.Groups[sel].Guns)
     {
-      if (this._partsPlayer.Alive(g.Slot))
+      if (this.PartsPlayer.Alive(g.Slot))
       {
         return true;
       }
@@ -392,12 +392,12 @@ public partial class Titans
     if (legs == LegCondition.BothWrecked)
     {
       w.LimpRoll = 0f;
-      Dbg.Print($"BRK {(w == this._player ? Roles.Player : Roles.Enemy)} both legs wrecked -> CRAWL (speedFactor 0.25)");
+      Dbg.Print($"BRK {(w == this.Player ? Roles.Player : Roles.Enemy)} both legs wrecked -> CRAWL (speedFactor 0.25)");
     }
     else if (legs == LegCondition.OneWrecked)
     {
       w.LimpRoll = lDead ? LimpRollAngle : -LimpRollAngle;
-      Dbg.Print($"BRK {(w == this._player ? Roles.Player : Roles.Enemy)} leg wrecked -> LIMP (speedFactor 0.55)");
+      Dbg.Print($"BRK {(w == this.Player ? Roles.Player : Roles.Enemy)} leg wrecked -> LIMP (speedFactor 0.55)");
     }
     else
     {
@@ -407,18 +407,18 @@ public partial class Titans
 
   private void Die(RiderWalker w)
   {
-    this.PlaySfx(this._sfxExplosion, w.RootPos + Vector3.Up * ExplosionSoundHeight, ExplosionSoundVolumeDb, ExplosionSoundPitch);
+    this.PlaySfx(this.SfxExplosion, w.RootPos + Vector3.Up * ExplosionSoundHeight, ExplosionSoundVolumeDb, ExplosionSoundPitch);
     w.Halted = true;
     w.SetDrive(w.LegsYaw, 0f);
     w.Host?.Machine.Fire(LocomotionTrigger.Die);
-    if (w == this._player) { this._playerDead = true; Dbg.Print("WPN DEATH PLAYER"); }
-    else if (this._foe != null && w == this._foe.Walker) { this._foe.Dead = true; Dbg.Print("WPN DEATH FOE"); }
+    if (w == this.Player) { this.PlayerDead = true; Dbg.Print("WPN DEATH PLAYER"); }
+    else if (this.Foe0 != null && w == this.Foe0.Walker) { this.Foe0.Dead = true; Dbg.Print("WPN DEATH FOE"); }
     else if (this.AllyOf(w) is { } da)
     {
       da.Dead = true;
       Dbg.Print($"WPN DEATH {da.Role}");
     }
-    else { this._enemyDead = true; Dbg.Print("WPN DEATH ENEMY"); }
+    else { this.EnemyDead = true; Dbg.Print("WPN DEATH ENEMY"); }
     this.OnDeath(w);
     // The driven rider is down but the team fights on:
     // command passes to a living teammate (owner, teams
@@ -426,9 +426,9 @@ public partial class Titans
     // drives). Deferred to the next frame: Die runs inside
     // damage resolution, and swapping the driven rider
     // re-enters ApplyLoadout.
-    if (w == this._player && WorldConfig.IsMission && this._allies.Any(a => !a.Dead && a.Team == 0))
+    if (w == this.Player && WorldConfig.IsMission && this.Allies.Any(a => !a.Dead && a.Team == 0))
     {
-      this._pendingLeaderPass = true;
+      this.PendingLeaderPass = true;
     }
 
     this.CheckMissionEnd();
@@ -442,24 +442,24 @@ public partial class Titans
   // pre-teams rule (the player must outlive the defenders).
   private void CheckMissionEnd()
   {
-    if (!WorldConfig.IsMission || this._missionDone)
+    if (!WorldConfig.IsMission || this.MissionDone)
     {
       return;
     }
     // The Ascent fields its defenders as guard records:
     // every one of them counts (on other contracts there
     // are none, and this reduces to the two seats).
-    bool defendersDead = this._enemyDead && (this._foe == null || this._foe.Dead)
-            && !this._allies.Any(a => a.Team == 1 && !a.Dead);
+    bool defendersDead = this.EnemyDead && (this.Foe0 == null || this.Foe0.Dead)
+            && !this.Allies.Any(a => a.Team == 1 && !a.Dead);
     if (defendersDead && this.TeamAlive)
     {
-      this._missionDone = true;
-      this._missionWon = true;
+      this.MissionDone = true;
+      this.MissionWon = true;
       StoryProgress.Complete(FlowMain.PlanetIndex, FlowMain.MissionIndex);
     }
     else if (!this.TeamAlive)
     {
-      this._missionDone = true;
+      this.MissionDone = true;
     }
   }
 

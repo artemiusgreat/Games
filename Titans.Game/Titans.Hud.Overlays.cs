@@ -29,8 +29,8 @@ public partial class Titans
     private static readonly Color ButtonLightPressed = new(0.78f, 0.78f, 0.8f);
 
     public event System.Action LeaveRequested;
-    private Button _noBtn;
-    private ulong _openedAt;
+    private Button NoBtn;
+    private ulong OpenedAt;
 
     public LeaveOverlay()
     {
@@ -90,9 +90,9 @@ public partial class Titans
       var yes = MakeBtn("YES", dark: true);
       yes.Pressed += () => LeaveRequested?.Invoke();
       row.AddChild(yes);
-      this._noBtn = MakeBtn("NO", dark: false);
-      this._noBtn.Pressed += () => this.Visible = false;
-      row.AddChild(this._noBtn);
+      this.NoBtn = MakeBtn("NO", dark: false);
+      this.NoBtn.Pressed += () => this.Visible = false;
+      row.AddChild(this.NoBtn);
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -124,9 +124,9 @@ public partial class Titans
 
     public void Open()
     {
-      this._openedAt = Time.GetTicksMsec();
+      this.OpenedAt = Time.GetTicksMsec();
       this.Visible = true;
-      this._noBtn.GrabFocus();
+      this.NoBtn.GrabFocus();
     }
 
     public override void _Input(InputEvent e)
@@ -138,7 +138,7 @@ public partial class Titans
       // The Esc that OPENED the popup reaches this handler
       // in the same dispatch (parent first, then children)
       // - ignore Esc for a beat after opening.
-      if (Time.GetTicksMsec() - this._openedAt < OpeningKeyGuardMsec)
+      if (Time.GetTicksMsec() - this.OpenedAt < OpeningKeyGuardMsec)
       {
         return;
       }
@@ -152,7 +152,7 @@ public partial class Titans
   }
 
   // The mission-end screen (2026-11-29): CheckMissionEnd
-  // has always SET _missionDone, but nothing in live play
+  // has always SET MissionDone, but nothing in live play
   // ever read it - a wiped team left the owner standing in
   // a dead world with a live cursor and no way forward but
   // the Esc menu (his report). Same idiom as the exit
@@ -168,8 +168,8 @@ public partial class Titans
     private const float SpacerHeight = 16f;
 
     public event System.Action LeaveRequested;
-    private readonly Label _title;
-    private readonly Label _sub;
+    private readonly Label Title;
+    private readonly Label Sub;
 
     public MissionEndOverlay()
     {
@@ -208,15 +208,15 @@ public partial class Titans
       v.AddThemeConstantOverride("separation", PopupContentSeparation);
       root.AddChild(v);
 
-      this._title = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-      this._title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      this._title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
-      this._title.AddThemeColorOverride("font_color", Colors.White);
-      v.AddChild(this._title);
-      this._sub = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-      this._sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
-      this._sub.AddThemeColorOverride("font_color", Colors.White);
-      v.AddChild(this._sub);
+      this.Title = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+      this.Title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
+      this.Title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      this.Title.AddThemeColorOverride("font_color", Colors.White);
+      v.AddChild(this.Title);
+      this.Sub = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+      this.Sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
+      this.Sub.AddThemeColorOverride("font_color", Colors.White);
+      v.AddChild(this.Sub);
       v.AddChild(new Control { CustomMinimumSize = new Vector2(0, SpacerHeight) });
 
       var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
@@ -233,8 +233,8 @@ public partial class Titans
 
     public void Open(bool won)
     {
-      this._title.Text = won ? "MISSION COMPLETE" : "TEAM DESTROYED";
-      this._sub.Text = won ? "All defenders are down. The contract is complete." : "Every rider on the team is destroyed.";
+      this.Title.Text = won ? "MISSION COMPLETE" : "TEAM DESTROYED";
+      this.Sub.Text = won ? "All defenders are down. The contract is complete." : "Every rider on the team is destroyed.";
       this.Visible = true;
     }
   }
@@ -255,8 +255,8 @@ public partial class Titans
   {
     public event System.Action<int> LeaderChosen;
     public event System.Action LeaveRequested;
-    private readonly VBoxContainer _rows;
-    private readonly Control _root;
+    private readonly VBoxContainer Rows;
+    private readonly Control Root;
     private const float BaseHeight = 210f; // the team panel's height before its rows
     private const float RowPitch = 60f;    // one member row: 52 face + 8 separation
                                            // Team popup geometry, row faces and text sizes (exact values).
@@ -282,7 +282,7 @@ public partial class Titans
     private static readonly Color RowHoverFace = new(0.14f, 0.18f, 0.26f, 0.98f);
     private static readonly Color RowPressedFace = new(0.20f, 0.17f, 0.08f, 0.98f);
     private static readonly Color RowTileFace = new(0.10f, 0.13f, 0.19f, 0.98f);
-    private ulong _openedAt;
+    private ulong OpenedAt;
 
     public TeamOverlay()
     {
@@ -299,8 +299,8 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      this._root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootInitialHeight) };
-      center.AddChild(this._root);
+      this.Root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootInitialHeight) };
+      center.AddChild(this.Root);
 
       var panel = new PanelContainer();
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -313,13 +313,13 @@ public partial class Titans
         BorderWidthTop = PopupBorderWidth,
         BorderWidthBottom = PopupBorderWidth
       });
-      this._root.AddChild(panel);
+      this.Root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
       v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
       v.AddThemeConstantOverride("separation", PopupContentSeparation);
-      this._root.AddChild(v);
+      this.Root.AddChild(v);
 
       var title = new Label { Text = "TEAM", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
@@ -335,9 +335,9 @@ public partial class Titans
       sub.AddThemeColorOverride("font_color", SubTextColor);
       v.AddChild(sub);
 
-      this._rows = new VBoxContainer();
-      this._rows.AddThemeConstantOverride("separation", RowsSeparation);
-      v.AddChild(this._rows);
+      this.Rows = new VBoxContainer();
+      this.Rows.AddThemeConstantOverride("separation", RowsSeparation);
+      v.AddChild(this.Rows);
 
       v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
       var row = new HBoxContainer();
@@ -356,12 +356,12 @@ public partial class Titans
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
       frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
-      this._root.AddChild(frame);
+      this.Root.AddChild(frame);
     }
 
     public void Open(System.Collections.Generic.List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)> members)
     {
-      foreach (var ch in this._rows.GetChildren())
+      foreach (var ch in this.Rows.GetChildren())
       {
         ch.QueueFree();
       }
@@ -443,10 +443,10 @@ public partial class Titans
         stateL.AddThemeColorOverride("font_color", m.Leader ? gold : dim);
         texts.AddChild(stateL);
         IgnoreMouse(b);
-        this._rows.AddChild(b);
+        this.Rows.AddChild(b);
       }
-      this._root.CustomMinimumSize = new Vector2(RootWidth, BaseHeight + members.Count * RowPitch);
-      this._openedAt = Time.GetTicksMsec();
+      this.Root.CustomMinimumSize = new Vector2(RootWidth, BaseHeight + members.Count * RowPitch);
+      this.OpenedAt = Time.GetTicksMsec();
       this.Visible = true;
     }
 
@@ -465,7 +465,7 @@ public partial class Titans
         return;
       }
 
-      if (Time.GetTicksMsec() - this._openedAt < OpeningKeyGuardMsec)
+      if (Time.GetTicksMsec() - this.OpenedAt < OpeningKeyGuardMsec)
       {
         return; // the opening key
       }

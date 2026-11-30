@@ -29,9 +29,9 @@ public partial class Titans
   // facing yaw 0 on the arena flats.
   private void StageFlatsTrio()
   {
-    this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, FlatsTrioPlayerZ), FlatsTrioPlayerZ), 0f);
-    this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, ParkedEnemyZ), ParkedEnemyZ), 0f);
-    this._foe.Walker.Teleport(new Vector3(FlatsFoeX, Main.HeightAt(FlatsFoeX, ParkedEnemyZ), ParkedEnemyZ), 0f);
+    this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, FlatsTrioPlayerZ), FlatsTrioPlayerZ), 0f);
+    this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, ParkedEnemyZ), ParkedEnemyZ), 0f);
+    this.Foe0.Walker.Teleport(new Vector3(FlatsFoeX, Main.HeightAt(FlatsFoeX, ParkedEnemyZ), ParkedEnemyZ), 0f);
   }
 
   // ---------- stand separation test (--stand-test) ----------
@@ -39,17 +39,17 @@ public partial class Titans
   // lab (each cycle re-enters OpenLab), then deploy and
   // count the stands. Exactly one may exist in the lab and
   // none may survive into the game world.
-  private bool _splatDump;
-  private bool _slopeShot; // --slope-shot: staged close views of the center relief
-  private int _slopeShotFrames; // --splat-dump: bake the terrain splat to proof/splat.png and quit
-  private bool _standTest;
+  private bool SplatDump;
+  private bool SlopeShot; // --slope-shot: staged close views of the center relief
+  private int SlopeShotFrames; // --splat-dump: bake the terrain splat to proof/splat.png and quit
+  private bool StandTest;
   private enum StandTestStage { FirstSwap, SecondSwap, Deploy, AfterDeploy }
   private const int StandFirstSwapFrame = 25;
   private const int StandSecondSwapFrame = 50;
   private const int StandDeployFrame = 75;
   private const int StandWorldBackFrame = 100;
-  private StandTestStage _standTestStage;
-  private int _standTestFrames;
+  private StandTestStage CurrentStandTestStage;
+  private int StandTestFrames;
 
 
 
@@ -59,16 +59,16 @@ public partial class Titans
 
   private void UpdateSlopeShot()
   {
-    this._slopeShotFrames++;
+    this.SlopeShotFrames++;
     // Wall time, not a frame count: on the software
     // rasterizer the first frames cost ~19s each, so a
     // 40-frame gate outlives any sane timeout.
-    if (this._slopeShotFrames < SlopeShotMinFrames || Time.GetTicksMsec() < SlopeShotWallMs)
+    if (this.SlopeShotFrames < SlopeShotMinFrames || Time.GetTicksMsec() < SlopeShotWallMs)
     {
       return;
     }
 
-    this._slopeShotFrames = SlopeShotFiredFrames; // fire once
+    this.SlopeShotFrames = SlopeShotFiredFrames; // fire once
     this.QueueCapture(ProofDir + "slope_vista.png", CaptureTags.SlopeVista, CamMode.SlopeVista, () =>
             this.QueueCapture(ProofDir + "slope_close.png", CaptureTags.SlopeClose, CamMode.SlopeClose));
   }

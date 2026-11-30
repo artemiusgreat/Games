@@ -10,12 +10,12 @@ namespace Titans;
 public partial class Titans
 {
 
-  private void BStep(BreakStep s)
+  private void SetBStep(BreakStep s)
   {
-    this._bStep = s;
-    this._bT0 = this._bPhaseT;
-    this._bFlag1 = false;
-    this._bCount1 = 0;
+    this.CurrentBStep = s;
+    this.BT0 = this.BPhaseT;
+    this.BFlag1 = false;
+    this.BCount1 = 0;
   }
 
   private void BFail(string msg)
@@ -26,17 +26,17 @@ public partial class Titans
 
   private void BSetup(Vector3 pPos, Vector3 ePos)
   {
-    this._player.Teleport(pPos, 0f);
-    this._enemy.Teleport(ePos, Mathf.Pi);
-    this._player.TorsoTwist = 0f;
-    this._player.TorsoPitch = 0f;
-    this._enemy.TorsoTwist = 0f;
-    this._enemy.TorsoPitch = 0f;
-    this._playerYaw = 0f;
-    this._enemyYaw = Mathf.Pi;
-    this._prevPlayerRoot = this._player.RootPos;
-    this._playerVel = Vector3.Zero;
-    this._enemyMayFire = false;
+    this.Player.Teleport(pPos, 0f);
+    this.Enemy.Teleport(ePos, Mathf.Pi);
+    this.Player.TorsoTwist = 0f;
+    this.Player.TorsoPitch = 0f;
+    this.Enemy.TorsoTwist = 0f;
+    this.Enemy.TorsoPitch = 0f;
+    this.PlayerYaw = 0f;
+    this.EnemyYaw = Mathf.Pi;
+    this.PrevPlayerRoot = this.Player.RootPos;
+    this.PlayerVel = Vector3.Zero;
+    this.EnemyMayFire = false;
   }
 
   // Harness damage through the real ApplyDamage path (attribution runs
@@ -45,15 +45,15 @@ public partial class Titans
   // player-death hit.
   private void CraftHit(RiderWalker target, PartId partId, float dmg)
   {
-    var parts = target == this._player ? this._partsPlayer : this._partsEnemy;
+    var parts = target == this.Player ? this.PartsPlayer : this.PartsEnemy;
     var hit = new HitModel.Result
     {
       Hit = true,
-      Target = target == this._player ? Roles.Player : Roles.Enemy,
+      Target = target == this.Player ? Roles.Player : Roles.Enemy,
       Zone = HitZone.Torso,
       Point = parts.PartAimPoint(partId)
     };
-    this.ApplyDamage(target, dmg, hit, target == this._player ? Roles.Enemy : Roles.Player);
+    this.ApplyDamage(target, dmg, hit, target == this.Player ? Roles.Enemy : Roles.Player);
   }
 
   // Craft via a real HitModel ray: needed for the TW head, whose
@@ -66,7 +66,7 @@ public partial class Titans
   // head box where it protrudes past the capsule, like a real shot.
   private void CraftRayHit(RiderWalker target, PartId partId, float dmg)
   {
-    var parts = target == this._player ? this._partsPlayer : this._partsEnemy;
+    var parts = target == this.Player ? this.PartsPlayer : this.PartsEnemy;
     var aim = parts.PartAimPoint(partId);
     Vector3 from;
     if (partId == PartId.Head)
@@ -79,22 +79,22 @@ public partial class Titans
       from = aim + Vector3.Up * CraftRayDropHeight;
     }
 
-    var res = this._hit.Ray(from, (aim - from).Normalized(), CraftRayLength, target == this._player ? Roles.Enemy : Roles.Player);
+    var res = this.Hit.Ray(from, (aim - from).Normalized(), CraftRayLength, target == this.Player ? Roles.Enemy : Roles.Player);
     Dbg.Print($"BRK CRAFTRAY {partId} hit={res.Hit} target={res.Target} part={res.Part} point={res.Point}");
     if (!res.Hit || res.Part != partId)
     {
       this.BFail($"craft ray for {partId} attributed '{res.Part}'");
       return;
     }
-    this.ApplyDamage(target, dmg, res, target == this._player ? Roles.Enemy : Roles.Player);
+    this.ApplyDamage(target, dmg, res, target == this.Player ? Roles.Enemy : Roles.Player);
   }
 
   private void UpdateBreakTest(float dt)
   {
-    this._bPhaseT += dt;
-    if (this._bPhaseT > BPhaseTimeoutSeconds) { this.BFail($"phase {(int)this._bPhase} timeout"); return; }
+    this.BPhaseT += dt;
+    if (this.BPhaseT > BPhaseTimeoutSeconds) { this.BFail($"phase {(int)this.BPhase} timeout"); return; }
 
-    switch (this._bPhase)
+    switch (this.BPhase)
     {
       case BreakPhase.Settle: // settle on the lane: TW (0,18) vs Hector (0,-12)
         this.BreakSettle();
@@ -131,9 +131,9 @@ public partial class Titans
 
   private void BreakSettle()
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._bPhaseT > BSettleSeconds)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.BPhaseT > BSettleSeconds)
     {
       this.SetBPhase(BreakPhase.Pod);
     }
@@ -142,70 +142,70 @@ public partial class Titans
   private void BreakPod()
   {
     // settles, then stays behind while the rider walks away
-    this._player.SetDrive(0f, this._bStep >= BreakStep.Fourth ? BrkWalkDriveSpeed : 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._bStep == BreakStep.First && this._bPhaseT > BPodFirstHitSeconds)
+    this.Player.SetDrive(0f, this.CurrentBStep >= BreakStep.Fourth ? BrkWalkDriveSpeed : 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.CurrentBStep == BreakStep.First && this.BPhaseT > BPodFirstHitSeconds)
     {
-      this.CraftHit(this._player, PartId.PodL, BPodHitDamage);
-      if (Mathf.Abs(this._partsPlayer.HpOf(PartId.PodL) - BPodHpAfterHit) > BTolerance)
+      this.CraftHit(this.Player, PartId.PodL, BPodHitDamage);
+      if (Mathf.Abs(this.PartsPlayer.HpOf(PartId.PodL) - BPodHpAfterHit) > BTolerance)
       {
-        this.BFail($"pod hp after 26 dmg = {this._partsPlayer.HpOf(PartId.PodL):F1} (want 19)");
+        this.BFail($"pod hp after 26 dmg = {this.PartsPlayer.HpOf(PartId.PodL):F1} (want 19)");
       }
 
       Dbg.Print("BRKTEST PODHP PASS part HP 45 -> 19 after one 26 hit");
-      this.BStep(BreakStep.Second);
+      this.SetBStep(BreakStep.Second);
     }
-    else if (this._bStep == BreakStep.Second && this.BStepT > BPodSecondHitSeconds)
+    else if (this.CurrentBStep == BreakStep.Second && this.BStepT > BPodSecondHitSeconds)
     {
-      this.CraftHit(this._player, PartId.PodL, BPodHitDamage);
-      if (this._partsPlayer.Alive(PartId.PodL))
+      this.CraftHit(this.Player, PartId.PodL, BPodHitDamage);
+      if (this.PartsPlayer.Alive(PartId.PodL))
       {
         this.BFail("pod_L alive after 52 total damage");
       }
 
-      if (this._partsPlayer.DebrisOf(PartId.PodL) == null)
+      if (this.PartsPlayer.DebrisOf(PartId.PodL) == null)
       {
         this.BFail("pod_L debris missing");
       }
 
       Dbg.Print("BRKTEST PODBREAK PASS pod_L broke at <= 0 HP, debris spawned");
-      this.BStep(BreakStep.Third);
+      this.SetBStep(BreakStep.Third);
     }
-    else if (this._bStep == BreakStep.Third)
+    else if (this.CurrentBStep == BreakStep.Third)
     {
       // Mid-fall frame at ~0.3s of debris age (the piece
       // leaves at +2.8 u/s up, then falls ~11u: at 0.3s it
       // is visibly airborne and clear of the torso).
-      if (!this._bFlag1 && this.BStepT > BPodDebrisSeconds)
+      if (!this.BFlag1 && this.BStepT > BPodDebrisSeconds)
       {
-        this._bFlag1 = true;
+        this.BFlag1 = true;
         this.QueueCapture(ProofDir + "break_pod_fall.png", CaptureTags.BPodFall, CamMode.BrkPlayer);
       }
-      var d = this._partsPlayer.DebrisOf(PartId.PodL);
+      var d = this.PartsPlayer.DebrisOf(PartId.PodL);
       if (d != null && d.Settled)
       {
-        if (!this._partsPlayer.DebrisRestOk(PartId.PodL, BrkDebrisRestTolerance, out float minY, out float gY))
+        if (!this.PartsPlayer.DebrisRestOk(PartId.PodL, BrkDebrisRestTolerance, out float minY, out float gY))
         {
           this.BFail($"pod debris rest off: lowestCornerY={minY:F3} terrainThere={gY:F3}");
         }
 
         Dbg.Print($"BRKTEST DEBRISREST PASS pod_L lowest corner on terrain (y={minY:F3} vs {gY:F3})");
-        this._bVec1 = d.Node.GlobalPosition;
-        this._bV1 = this._player.RootPos.DistanceTo(this._bVec1);
-        this._camFocus = this._bVec1;
-        this.BStep(BreakStep.Fourth);
+        this.BVec1 = d.Node.GlobalPosition;
+        this.BV1 = this.Player.RootPos.DistanceTo(this.BVec1);
+        this.CamFocus = this.BVec1;
+        this.SetBStep(BreakStep.Fourth);
       }
       else if (this.BStepT > BPodDebrisTimeoutSeconds)
       {
         this.BFail("pod debris never settled");
       }
     }
-    else if (this._bStep == BreakStep.Fourth && this.BStepT > BPodWalkSeconds)
+    else if (this.CurrentBStep == BreakStep.Fourth && this.BStepT > BPodWalkSeconds)
     {
-      this._player.SetDrive(0f, 0f);
-      var d = this._partsPlayer.DebrisOf(PartId.PodL);
-      float drift = d.Node.GlobalPosition.DistanceTo(this._bVec1);
-      float away = this._player.RootPos.DistanceTo(d.Node.GlobalPosition) - this._bV1;
+      this.Player.SetDrive(0f, 0f);
+      var d = this.PartsPlayer.DebrisOf(PartId.PodL);
+      float drift = d.Node.GlobalPosition.DistanceTo(this.BVec1);
+      float away = this.Player.RootPos.DistanceTo(d.Node.GlobalPosition) - this.BV1;
       if (drift > BDebrisDriftMax)
       {
         this.BFail($"debris moved with the rider: drift={drift:F3}");
@@ -224,42 +224,42 @@ public partial class Titans
 
   private void BreakSalvo()
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._bStep == BreakStep.First)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.CurrentBStep == BreakStep.First)
     {
-      this.BStep(BreakStep.Second);
-      this._bCount1 = this._rocketsLaunched;
+      this.SetBStep(BreakStep.Second);
+      this.BCount1 = this.RocketsLaunched;
       this.FireLrmSalvo(this.EnemyAim());
     }
-    else if (this._bStep == BreakStep.Second && this.BStepT > BSalvoVerdictSeconds)
+    else if (this.CurrentBStep == BreakStep.Second && this.BStepT > BSalvoVerdictSeconds)
     {
-      int n = this._rocketsLaunched - this._bCount1;
+      int n = this.RocketsLaunched - this.BCount1;
       if (n != 4)
       {
         this.BFail($"salvo with pod_L gone = {n} rockets (want 4)");
       }
 
       Dbg.Print("BRKTEST SALVO4 PASS one pod lost -> 4 rockets");
-      this.CraftHit(this._player, PartId.PodR, BPodHitDamage);
-      this.CraftHit(this._player, PartId.PodR, BPodHitDamage);
-      if (this._partsPlayer.Alive(PartId.PodR))
+      this.CraftHit(this.Player, PartId.PodR, BPodHitDamage);
+      this.CraftHit(this.Player, PartId.PodR, BPodHitDamage);
+      if (this.PartsPlayer.Alive(PartId.PodR))
       {
         this.BFail("pod_R alive after 52 damage");
       }
 
-      this.BStep(BreakStep.Third);
-      this._bCount1 = this._rocketsLaunched;
-      this._lastDenied = DenyKind.None;
+      this.SetBStep(BreakStep.Third);
+      this.BCount1 = this.RocketsLaunched;
+      this.LastDenied = DenyKind.None;
       this.FireLrmSalvo(this.EnemyAim());
-      if (this._lastDenied != DenyKind.Lrm)
+      if (this.LastDenied != DenyKind.Lrm)
       {
         this.BFail("LRM not denied with both pods gone");
       }
     }
-    else if (this._bStep == BreakStep.Third && this.BStepT > BDenyCheckSeconds)
+    else if (this.CurrentBStep == BreakStep.Third && this.BStepT > BDenyCheckSeconds)
     {
-      if (this._rocketsLaunched != this._bCount1)
+      if (this.RocketsLaunched != this.BCount1)
       {
         this.BFail("denied LRM still launched rockets");
       }
@@ -273,56 +273,56 @@ public partial class Titans
 
   private void BreakGun()
   {
-    this._player.SetDrive(0f, 0f);
-    if (this._bStep == BreakStep.First)
+    this.Player.SetDrive(0f, 0f);
+    if (this.CurrentBStep == BreakStep.First)
     {
-      this._enemyMayFire = true;
-      this._enemy.SetDrive(Mathf.Pi, 0f);
-      if (this._enemyShots >= 2)
+      this.EnemyMayFire = true;
+      this.Enemy.SetDrive(Mathf.Pi, 0f);
+      if (this.EnemyShots >= 2)
       {
-        this.BStep(BreakStep.Second);
+        this.SetBStep(BreakStep.Second);
       }
-      else if (this._bPhaseT > BGunPreBreakSeconds)
+      else if (this.BPhaseT > BGunPreBreakSeconds)
       {
-        this.BFail($"hector fired only {this._enemyShots} shots pre-break");
+        this.BFail($"hector fired only {this.EnemyShots} shots pre-break");
       }
     }
-    else if (this._bStep == BreakStep.Second)
+    else if (this.CurrentBStep == BreakStep.Second)
     {
-      this._enemy.SetDrive(Mathf.Pi, 0f);
-      if (this._cdAc <= 0f)
+      this.Enemy.SetDrive(Mathf.Pi, 0f);
+      if (this.CdAc <= 0f)
       {
-        this.FireAutocannon(this._partsEnemy.PartAimPoint(PartId.Gun));
+        this.FireAutocannon(this.PartsEnemy.PartAimPoint(PartId.Gun));
       }
 
-      if (!this._partsEnemy.Alive(PartId.Gun))
+      if (!this.PartsEnemy.Alive(PartId.Gun))
       {
-        Dbg.Print($"BRKTEST GUNBREAK PASS hector waist gun destroyed by real AC fire (partHp logs above), hectorShots so far={this._enemyShots}");
-        this.BStep(BreakStep.Third);
-        this._bCount1 = this._enemyShots;
+        Dbg.Print($"BRKTEST GUNBREAK PASS hector waist gun destroyed by real AC fire (partHp logs above), hectorShots so far={this.EnemyShots}");
+        this.SetBStep(BreakStep.Third);
+        this.BCount1 = this.EnemyShots;
       }
       else if (this.BStepT > BGunBreakTimeoutSeconds)
       {
         this.BFail("hector waist gun never broke under AC fire");
       }
     }
-    else if (this._bStep == BreakStep.Third)
+    else if (this.CurrentBStep == BreakStep.Third)
     {
-      this._enemy.SetDrive(Mathf.Pi, BGunEnemyDriveSpeed);
-      if (this.BStepT > BGunSilenceStageSeconds && !this._bFlag1)
+      this.Enemy.SetDrive(Mathf.Pi, BGunEnemyDriveSpeed);
+      if (this.BStepT > BGunSilenceStageSeconds && !this.BFlag1)
       {
-        this._bFlag1 = true;
+        this.BFlag1 = true;
         this.QueueCapture(ProofDir + "break_hector_nogun.png", CaptureTags.BNoGun, CamMode.BrkTarget);
       }
       if (this.BStepT > BGunSilenceSeconds)
       {
-        if (this._enemyShots != this._bCount1)
+        if (this.EnemyShots != this.BCount1)
         {
-          this.BFail($"hector waist gun fired after its loss: {this._bCount1} -> {this._enemyShots}");
+          this.BFail($"hector waist gun fired after its loss: {this.BCount1} -> {this.EnemyShots}");
         }
 
-        Dbg.Print($"BRKTEST GUNPASS PASS hector waist gun silent for 5.5s after its loss (shots flat at {this._enemyShots})");
-        this._enemyMayFire = false;
+        Dbg.Print($"BRKTEST GUNPASS PASS hector waist gun silent for 5.5s after its loss (shots flat at {this.EnemyShots})");
+        this.EnemyMayFire = false;
         this.ResetDuel();
         this.BSetup(TestMarkPlayer, TestMarkEnemy);
         this.SetBPhase(BreakPhase.PlayerArm);
@@ -420,16 +420,16 @@ public partial class Titans
 
   private void SetBPhase(BreakPhase p)
   {
-    this._bPhase = p;
-    this._bPhaseT = 0;
-    this._bStep = BreakStep.First;
-    this._bT0 = 0;
-    this._bFlag1 = false;
-    Dbg.Print($"BRKTEST phase={(int)p} t={this._simT:F2}");
+    this.BPhase = p;
+    this.BPhaseT = 0;
+    this.CurrentBStep = BreakStep.First;
+    this.BT0 = 0;
+    this.BFlag1 = false;
+    Dbg.Print($"BRKTEST phase={(int)p} t={this.SimT:F2}");
   }
 
 
-  private float BStepT => (float)(this._bPhaseT - this._bT0);
+  private float BStepT => (float)(this.BPhaseT - this.BT0);
 
 
 

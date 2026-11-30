@@ -44,7 +44,7 @@ public partial class Titans : Node3D
   {
     if (arg == "--duel-test")
     {
-      this._test = true;
+      this.Test = true;
     }
 
     if (arg == "--mission")
@@ -52,99 +52,99 @@ public partial class Titans : Node3D
       WorldConfig.Mode = WorldConfig.MapMode.Mission; // must land before BuildTerrain below
     }
 
-    if (arg == "--mission-test") { this._missionTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--mission-test") { this.MissionTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--mission-test" && EnvVars.Value(EnvVars.TerraTest) == "14")
     {
-      this._freezeTest = true;
+      this.FreezeTest = true;
     }
 
-    if (arg == "--longshot-test") { this._longshotTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--range-test") { this._rangeTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--longshot-test") { this.LongshotTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--range-test") { this.RangeTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--weapons-test")
     {
-      this._weaponsTest = true;
+      this.WeaponsTest = true;
     }
 
     if (arg == "--breakable-test")
     {
-      this._breakTest = true;
+      this.BreakTest = true;
     }
 
     if (arg == "--terrain-test")
     {
-      this._terrainTest = true;
+      this.TerrainTest = true;
     }
 
     if (arg == "--lab-shot")
     {
-      this._labShot = true;
+      this.LabShot = true;
     }
 
     if (arg == "--stand-test")
     {
-      this._standTest = true;
+      this.StandTest = true;
     }
 
     if (arg == "--splat-dump")
     {
-      this._splatDump = true;
+      this.SplatDump = true;
     }
 
     if (arg == "--slope-shot")
     {
-      this._slopeShot = true;
+      this.SlopeShot = true;
     }
 
     if (arg == "--lab-tab=equip")
     {
-      this._labEquipTab = true;
+      this.LabEquipTab = true;
     }
 
     if (arg == "--photo")
     {
-      this._photo = true;
+      this.Photo = true;
     }
 
-    if (arg == "--photo-test") { this._photo = true; this._photoTest = true; }
-    if (arg == "--grass-shot") { this._photo = true; this._grassShot = true; }
+    if (arg == "--photo-test") { this.Photo = true; this.PhotoTest = true; }
+    if (arg == "--grass-shot") { this.Photo = true; this.GrassShot = true; }
     if (arg == "--boom-shot")
     {
-      this._boomShot = true;
+      this.BoomShot = true;
     }
 
     if (arg == "--flipbook-test")
     {
-      this._flipbookTest = true;
+      this.FlipbookTest = true;
     }
 
     if (arg == "--leave-shot")
     {
-      this._leaveShot = true;
+      this.LeaveShot = true;
     }
 
     if (arg == "--lag-check")
     {
-      this._lagCheck = true;
+      this.LagCheck = true;
     }
 
     if (arg == "--gait-shot")
     {
-      this._gaitShot = true;
+      this.GaitShot = true;
     }
 
     if (arg == "--hector-cam")
     {
-      this._hectorCam = true;
+      this.HectorCam = true;
     }
 
     if (arg == "--multifit-shot")
     {
-      this._multiShot = true;
+      this.MultiShot = true;
     }
 
     if (arg == "--hector-lab")
     {
-      this._hectorLab = true;
+      this.HectorLab = true;
     }
 
 
@@ -152,7 +152,7 @@ public partial class Titans : Node3D
     if (arg.StartsWith("--enemy-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--enemy-rider=".Length), true,
       out var er))
     {
-      this._enemySpec = RiderSpecs.ById(er);
+      this.EnemySpec = RiderSpecs.ById(er);
     }
 
   }
@@ -162,79 +162,79 @@ public partial class Titans : Node3D
     if (arg.StartsWith("--lab-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--lab-rider=".Length), true,
       out var lr))
     {
-      this._labRiderId = lr;
+      this.LabRiderId = lr;
     }
 
     if (arg.StartsWith("--player-rider=", System.StringComparison.Ordinal) && System.Enum.TryParse<RiderId>(arg.Substring("--player-rider=".Length), true,
       out var pr))
     {
-      this._playerSpec = RiderSpecs.ById(pr);
+      this.PlayerSpec = RiderSpecs.ById(pr);
     }
 
 
     if (arg == "--ffa-test")
     {
-      this._ffaTest = true;
+      this.FfaTest = true;
     }
 
-    if (arg == "--team-test") { this._teamTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--bracket-test") { this._bracketTest = true; WorldConfig.Mode = WorldConfig.MapMode.Tournament; }
-    if (arg == "--deploy-test") { this._deployTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--team-test") { this.TeamTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--bracket-test") { this.BracketTest = true; WorldConfig.Mode = WorldConfig.MapMode.Tournament; }
+    if (arg == "--deploy-test") { this.DeployTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--lrm-probe")
     {
-      this._lrmProbe = true;
+      this.LrmProbe = true;
     }
 
     if (arg == "--bone-probe")
     {
-      this._boneProbe = true;
+      this.BoneProbe = true;
     }
 
-    if (arg == "--ppc-probe") { this._ppcProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--debris-probe") { this._debrisProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--guard-probe") { this._guardProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--ff-probe") { this._ffProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--sfx-probe") { this._sfxProbe = true; }
-    if (arg == "--target-probe") { this._targetProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--feed-probe") { this._feedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--ambient-probe") { this._ambientProbe = true; }
-    if (arg == "--beam-shot") { this._beamShot = true; }
-    if (arg == "--bindings-probe") { this._bindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--stone-shot") { this._stoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
-    if (arg == "--controls-shot") { this._controlsShot = true; }
+    if (arg == "--ppc-probe") { this.PpcProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--debris-probe") { this.DebrisProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--guard-probe") { this.GuardProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--ff-probe") { this.FfProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--sfx-probe") { this.SfxProbe = true; }
+    if (arg == "--target-probe") { this.TargetProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--feed-probe") { this.FeedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--ambient-probe") { this.AmbientProbe = true; }
+    if (arg == "--beam-shot") { this.BeamShot = true; }
+    if (arg == "--bindings-probe") { this.BindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--stone-shot") { this.StoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--controls-shot") { this.ControlsShot = true; }
     if (arg == "--view-shot")
     {
-      this._viewShot = true;
+      this.ViewShot = true;
     }
 
     if (arg == "--point-test")
     {
-      this._pointTest = true;
+      this.PointTest = true;
     }
 
     if (arg == "--point-hector")
     {
-      this._pointHectorFirst = true;
+      this.PointHectorFirst = true;
     }
 
     if (arg == "--point-center")
     {
-      this._pointCenter = true;
+      this.PointCenter = true;
     }
 
     if (arg == "--point-walk")
     {
-      this._pointWalk = true;
+      this.PointWalk = true;
     }
 
     if (arg == "--point-close")
     {
-      this._pointClose = true;
+      this.PointClose = true;
     }
 
     if (arg == "--brake-test")
     {
-      this._brakeTest = true;
+      this.BrakeTest = true;
     }
 
     if (arg.StartsWith("--team-seed=", System.StringComparison.Ordinal))
@@ -261,14 +261,14 @@ public partial class Titans : Node3D
     // Diagnostics gate (owner, 2026-11-22): gameplay Dbg
     // lines print only in a test/shot mode or with
     // AOT_VERBOSE set - normal play stays quiet.
-    Dbg.On = this._test || this._weaponsTest || this._breakTest || this._missionTest || this._terrainTest || this._lagCheck
-        || this._labShot || this._photo || this._photoTest || this._ffaTest || this._teamTest || this._bracketTest
-        || this._deployTest || this._pointTest || this._longshotTest || this._rangeTest || this._standTest || this._ppcProbe
-        || this._debrisProbe || this._guardProbe || this._ffProbe || this._sfxProbe || this._targetProbe || this._feedProbe
-        || this._ambientProbe || this._beamShot || this._controlsShot || this._bindingsProbe || this._stoneShot || this._boneProbe
-        || this._brakeTest || this._lrmProbe || this._gaitShot || this._viewShot || this._flipbookTest || this._grassShot || this._boomShot || this._leaveShot
+    Dbg.On = this.Test || this.WeaponsTest || this.BreakTest || this.MissionTest || this.TerrainTest || this.LagCheck
+        || this.LabShot || this.Photo || this.PhotoTest || this.FfaTest || this.TeamTest || this.BracketTest
+        || this.DeployTest || this.PointTest || this.LongshotTest || this.RangeTest || this.StandTest || this.PpcProbe
+        || this.DebrisProbe || this.GuardProbe || this.FfProbe || this.SfxProbe || this.TargetProbe || this.FeedProbe
+        || this.AmbientProbe || this.BeamShot || this.ControlsShot || this.BindingsProbe || this.StoneShot || this.BoneProbe
+        || this.BrakeTest || this.LrmProbe || this.GaitShot || this.ViewShot || this.FlipbookTest || this.GrassShot || this.BoomShot || this.LeaveShot
         || OS.HasEnvironment("AOT_VERBOSE");
-    if (this._bracketTest)
+    if (this.BracketTest)
     {
       SeedBracketTest();
     }
@@ -279,7 +279,7 @@ public partial class Titans : Node3D
     if (WorldConfig.IsMission)
     {
       TeamRoster.EnsureStory();
-      this._enemyTeam = 1; this._foeTeam = 1; // both defenders guard the same side
+      this.EnemyTeam = 1; this.FoeTeam = 1; // both defenders guard the same side
       bool playerArg = false;
       foreach (var arg in OS.GetCmdlineUserArgs())
       {
@@ -292,8 +292,8 @@ public partial class Titans : Node3D
       if (!playerArg)
       {
         var m0 = TeamRoster.Story[TeamRoster.StorySlot];
-        this._playerSpec = m0.Spec;
-        this._loadout = m0.Loadout;
+        this.PlayerSpec = m0.Spec;
+        this.Loadout = m0.Loadout;
       }
     }
     else if (!this.AnyHarness)
@@ -308,7 +308,7 @@ public partial class Titans : Node3D
       // formed 1v1 stays a 1v1. Explicit --player-rider /
       // --enemy-rider arguments outrank the bracket.
       TeamRoster.EnsureTourney();
-      this._bracketActive = true;
+      this.BracketActive = true;
       bool pArg = false, eArg = false;
       foreach (var arg in OS.GetCmdlineUserArgs())
       {
@@ -326,29 +326,29 @@ public partial class Titans : Node3D
       if (!pArg)
       {
         var m = TeamRoster.Tourney[0][0];
-        this._playerSpec = m.Spec; this._loadout = m.Loadout;
+        this.PlayerSpec = m.Spec; this.Loadout = m.Loadout;
       }
       if (!eArg)
       {
-        this._seatEnemyMember = TeamRoster.Tourney[1][0];
-        this._enemySpec = this._seatEnemyMember.Spec; this._enemyLoadout = this._seatEnemyMember.Loadout;
+        this.SeatEnemyMember = TeamRoster.Tourney[1][0];
+        this.EnemySpec = this.SeatEnemyMember.Spec; this.EnemyLoadout = this.SeatEnemyMember.Loadout;
       }
-      this._enemyTeam = 1;
-      this._foeMember = null; this._foeMemberTeam = 2;
-      for (int t = 1; t < TeamRoster.Tourney.Count && this._foeMember == null; t++)
+      this.EnemyTeam = 1;
+      this.FoeMember = null; this.FoeMemberTeam = 2;
+      for (int t = 1; t < TeamRoster.Tourney.Count && this.FoeMember == null; t++)
       {
         for (int s = 0; s < TeamRoster.Tourney[t].Count; s++)
         {
           var m = TeamRoster.Tourney[t][s];
-          if (m == this._seatEnemyMember)
+          if (m == this.SeatEnemyMember)
           {
             continue;
           }
 
-          this._foeMember = m; this._foeMemberTeam = t; break;
+          this.FoeMember = m; this.FoeMemberTeam = t; break;
         }
       }
-      this._foeTeam = this._foeMemberTeam;
+      this.FoeTeam = this.FoeMemberTeam;
     }
   }
 

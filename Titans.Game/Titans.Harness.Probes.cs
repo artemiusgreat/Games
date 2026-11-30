@@ -15,22 +15,22 @@ public partial class Titans
 
   private void UpdateBoneProbe(float dt)
   {
-    this._boneT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    if (this._boneT < BoneSettleSeconds)
+    this.BoneT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    if (this.BoneT < BoneSettleSeconds)
     {
       return;
     }
 
-    this._boneT = 0f;
-    this._boneIdx++;
-    if (this._boneIdx >= RiderSpecs.AvailableRiders.Length)
+    this.BoneT = 0f;
+    this.BoneIdx++;
+    if (this.BoneIdx >= RiderSpecs.AvailableRiders.Length)
     {
       Dbg.Print("BONEPROBE DONE");
       this.GetTree().Quit(0);
       return;
     }
-    var spec = RiderSpecs.AvailableRiders[this._boneIdx];
+    var spec = RiderSpecs.AvailableRiders[this.BoneIdx];
     this.SetRiderSelection(spec.Id, RiderSpecs.AvailableRiders[0].Id);
     // Bone census (owner, 2026-11-25): logic names bones
     // generically (Bones constants) - EVERY rider must
@@ -38,16 +38,16 @@ public partial class Titans
     // silently rider-specific. A missing bone fails here.
     foreach (var bn in Bones.All)
     {
-      if (!this._player.HasBone(bn))
+      if (!this.Player.HasBone(bn))
       { Dbg.Err($"BONEPROBE FAIL: {spec.Id} is missing bone {bn} - the shared-armature contract is broken"); this.GetTree().Quit(1); return; }
     }
 
-    var root = this._player.RootPos;
-    var h = RiderWalker.HeadingVec(this._player.LegsYaw);
+    var root = this.Player.RootPos;
+    var h = RiderWalker.HeadingVec(this.Player.LegsYaw);
     var right = new Vector3(-h.Z, 0f, h.X);
-    var off = this._player.BoneWorldPos(Bones.Torso) - root;
+    var off = this.Player.BoneWorldPos(Bones.Torso) - root;
     var muzzles = new System.Text.StringBuilder();
-    foreach (var g in this._gunsEnergy)
+    foreach (var g in this.GunsEnergy)
     {
       var mo = this.MuzzleForSlot(g.Slot) - root;
       muzzles.Append(System.Globalization.CultureInfo.InvariantCulture, $" {g.Slot}:lat{mo.Dot(right):F2}");
@@ -77,32 +77,32 @@ public partial class Titans
 
   private void UpdateBindingsProbe(float dt)
   {
-    this._bpT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    if (this._bpPhase == BindingsPhase.Stage && this._bpT > BpStageSeconds)
+    this.BpT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    if (this.BpPhase == BindingsPhase.Stage && this.BpT > BpStageSeconds)
     {
       var home = PadWorld(0); home.Y = Main.HeightAt(home.X, home.Z);
-      this._player.Teleport(home, 0f);
+      this.Player.Teleport(home, 0f);
       var s1 = home + new Vector3(BpMate1OffsetX, 0f, 0f); s1.Y = Main.HeightAt(s1.X, s1.Z);
       var s2 = home + new Vector3(BpMate2OffsetX, 0f, 0f); s2.Y = Main.HeightAt(s2.X, s2.Z);
-      this._bpMate1 = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "BP1", 60, 0, s1, 0f, "BPMate1");
-      this._bpMate2 = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[0]), Roles.AllyPrefix + "BP2", 61, 0, s2, 0f, "BPMate2");
-      this._allies.Add(this._bpMate1); this._allies.Add(this._bpMate2);
+      this.BpMate1 = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "BP1", 60, 0, s1, 0f, "BPMate1");
+      this.BpMate2 = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[0]), Roles.AllyPrefix + "BP2", 61, 0, s2, 0f, "BPMate2");
+      this.Allies.Add(this.BpMate1); this.Allies.Add(this.BpMate2);
       var living = this.CompanionList().FindAll(a => !a.Dead);
       Dbg.Print($"BINDPROBE staged: companions={living.Count} first={(living.Count > 0 ? living[0].Spec.Name : "-")}");
       SendKey(Key.Tab, ctrl: true);
-      this._bpPhase = BindingsPhase.CycleOne; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.CycleOne; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.CycleOne && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.CycleOne && this.BpT > BpStepSeconds)
     {
       var living = this.CompanionList().FindAll(a => !a.Dead);
       var cur = this.ActiveCompanion();
       Dbg.Print($"BINDPROBE ctrl+tab#1 -> companion={(cur != null ? cur.Spec.Name : "null")} (expect living[1] of {living.Count})");
       if (living.Count < 2 || cur != living[1]) { Dbg.Print("BINDPROBE FAIL companion cycle 1"); this.GetTree().Quit(1); return; }
       SendKey(Key.Tab, ctrl: true);
-      this._bpPhase = BindingsPhase.CycleTwo; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.CycleTwo; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.CycleTwo && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.CycleTwo && this.BpT > BpStepSeconds)
     {
       var living = this.CompanionList().FindAll(a => !a.Dead);
       var cur = this.ActiveCompanion();
@@ -110,9 +110,9 @@ public partial class Titans
       Dbg.Print($"BINDPROBE ctrl+tab#2 -> companion={(cur != null ? cur.Spec.Name : "null")} (expect living[{expect}])");
       if (cur != living[expect]) { Dbg.Print("BINDPROBE FAIL companion cycle 2"); this.GetTree().Quit(1); return; }
       SendKey(Key.Tab, shift: true);
-      this._bpPhase = BindingsPhase.ClosestEnemy; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.ClosestEnemy; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.ClosestEnemy && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.ClosestEnemy && this.BpT > BpStepSeconds)
     {
       var cyc = this.OpposingTargets();
       int best = -1; float bd = float.MaxValue;
@@ -123,52 +123,52 @@ public partial class Titans
           continue;
         }
 
-        float d = this._player.RootPos.DistanceSquaredTo(cyc[i].W.RootPos);
+        float d = this.Player.RootPos.DistanceSquaredTo(cyc[i].W.RootPos);
         if (d < bd) { bd = d; best = i; }
       }
       var tgt = this.ActiveTargetWalker();
-      Dbg.Print($"BINDPROBE shift+tab -> targetIdx={this._targetIdx} expect={best} dist={(tgt != null ? this._player.RootPos.DistanceTo(tgt.RootPos) : -1f):F1}"
+      Dbg.Print($"BINDPROBE shift+tab -> targetIdx={this.TargetIdx} expect={best} dist={(tgt != null ? this.Player.RootPos.DistanceTo(tgt.RootPos) : -1f):F1}"
         + $"");
-      if (best < 0 || this._targetIdx != best) { Dbg.Print("BINDPROBE FAIL closest enemy"); this.GetTree().Quit(1); return; }
+      if (best < 0 || this.TargetIdx != best) { Dbg.Print("BINDPROBE FAIL closest enemy"); this.GetTree().Quit(1); return; }
       SendKey(Key.Key4, shift: true);
-      this._bpPhase = BindingsPhase.OrderStop; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.OrderStop; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.OrderStop && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.OrderStop && this.BpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE shift+4 -> order={this._teamOrder} (expect Hold)");
-      if (this._teamOrder != TeamOrder.Hold) { Dbg.Print("BINDPROBE FAIL order 4"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"BINDPROBE shift+4 -> order={this.CurrentTeamOrder} (expect Hold)");
+      if (this.CurrentTeamOrder != TeamOrder.Hold) { Dbg.Print("BINDPROBE FAIL order 4"); this.GetTree().Quit(1); return; }
       SendKey(Key.Key5, shift: true);
-      this._bpPhase = BindingsPhase.OrderProtect; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.OrderProtect; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.OrderProtect && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.OrderProtect && this.BpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE shift+5 -> order={this._teamOrder} (expect ProtectCompanion); anchor={this.ProtectAnchor()}"
+      Dbg.Print($"BINDPROBE shift+5 -> order={this.CurrentTeamOrder} (expect ProtectCompanion); anchor={this.ProtectAnchor()}"
         + $" companion={(this.ActiveCompanion() != null ? this.ActiveCompanion().Walker.RootPos.ToString() : "null")}");
-      if (this._teamOrder != TeamOrder.ProtectCompanion) { Dbg.Print("BINDPROBE FAIL order 5"); this.GetTree().Quit(1); return; }
+      if (this.CurrentTeamOrder != TeamOrder.ProtectCompanion) { Dbg.Print("BINDPROBE FAIL order 5"); this.GetTree().Quit(1); return; }
       // Sniper view moved T -> RMB (owner, 2026-11-25):
       // RMB toggles it on, T must do nothing, RMB again
       // toggles it off - all through the real _Input.
       SendMouse(MouseButton.Right);
-      this._bpPhase = BindingsPhase.SniperOn; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.SniperOn; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.SniperOn && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.SniperOn && this.BpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE rmb#1 -> sniper={this._sniper} (expect True)");
-      if (!this._sniper) { Dbg.Print("BINDPROBE FAIL sniper on RMB"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"BINDPROBE rmb#1 -> sniper={this.Sniper} (expect True)");
+      if (!this.Sniper) { Dbg.Print("BINDPROBE FAIL sniper on RMB"); this.GetTree().Quit(1); return; }
       SendKey(Key.T);
-      this._bpPhase = BindingsPhase.SniperTKey; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.SniperTKey; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.SniperTKey && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.SniperTKey && this.BpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE T -> sniper={this._sniper} (expect True - T is unbound)");
-      if (!this._sniper) { Dbg.Print("BINDPROBE FAIL T still toggles sniper"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"BINDPROBE T -> sniper={this.Sniper} (expect True - T is unbound)");
+      if (!this.Sniper) { Dbg.Print("BINDPROBE FAIL T still toggles sniper"); this.GetTree().Quit(1); return; }
       SendMouse(MouseButton.Right);
-      this._bpPhase = BindingsPhase.SniperOff; this._bpT = 0f;
+      this.BpPhase = BindingsPhase.SniperOff; this.BpT = 0f;
     }
-    else if (this._bpPhase == BindingsPhase.SniperOff && this._bpT > BpStepSeconds)
+    else if (this.BpPhase == BindingsPhase.SniperOff && this.BpT > BpStepSeconds)
     {
-      Dbg.Print($"BINDPROBE rmb#2 -> sniper={this._sniper} (expect False)");
-      bool ok = !this._sniper;
+      Dbg.Print($"BINDPROBE rmb#2 -> sniper={this.Sniper} (expect False)");
+      bool ok = !this.Sniper;
       Dbg.Print(ok ? "BINDPROBE PASS" : "BINDPROBE FAIL sniper off RMB");
       this.GetTree().Quit(ok ? 0 : 1);
     }
@@ -193,11 +193,11 @@ public partial class Titans
   private const float PpcCheckSeconds = 0.6f;
   private const float PpcHpTolerance = 0.01f;
   private const float PpcAimHeight = 7.6f;
-  private PpcPhase _ppcPhase;
-  private double _ppcT;
-  private int _ppcTry;
-  private float _ppcHp0;
-  private float _ppcCastT;
+  private PpcPhase CurrentPpcPhase;
+  private double PpcT;
+  private int PpcTry;
+  private float PpcHp0;
+  private float PpcCastT;
 
 
 
@@ -223,8 +223,8 @@ public partial class Titans
   private const float DbSlopeProbeOffset = 3f;
   private const float DbBreakDamage = 100000f;
   private const float DbWalkDriveSpeed = 0.55f;
-  private DebrisPhase _dbPhase;
-  private double _dbT;
+  private DebrisPhase DbPhase;
+  private double DbT;
 
 
 
@@ -252,10 +252,10 @@ public partial class Titans
   private const float GpLosStepSize = 6f;
   private const float GpLosClearance = 0.75f;
   private const float GpAlertDamage = 5f;
-  private GuardPhase _gpPhase;
-  private double _gpT;
-  private Ally _gpGuard, _gpMate, _gpGuard2;
-  private int _gpShots0;
+  private GuardPhase GpPhase;
+  private double GpT;
+  private Ally GpGuard, GpMate, GpGuard2;
+  private int GpShots0;
 
 
 
@@ -275,9 +275,9 @@ public partial class Titans
   private enum BindingsPhase { Stage, CycleOne, CycleTwo, ClosestEnemy, OrderStop, OrderProtect, SniperOn, SniperTKey, SniperOff }
   private const float BpStageSeconds = 1.2f;
   private const float BpStepSeconds = 0.4f;
-  private BindingsPhase _bpPhase;
-  private double _bpT;
-  private Ally _bpMate1, _bpMate2;
+  private BindingsPhase BpPhase;
+  private double BpT;
+  private Ally BpMate1, BpMate2;
 
 
 
@@ -295,9 +295,9 @@ public partial class Titans
   // torso bone's offset in rider-local space (lateral /
   // forward / height above the root), plus each fitted
   // energy muzzle's lateral offset for scale.
-  private double _boneT;
+  private double BoneT;
   private const float BoneSettleSeconds = 0.6f;
-  private int _boneIdx = -1;
+  private int BoneIdx = -1;
 
 
   // ---------- Friendly-fire aim probe ----------
@@ -326,11 +326,11 @@ public partial class Titans
   private const float FfCameraUp = 9.5f;
   private const float FfFrontEnemyDistance = 55f;
   private const float FfFrontLineDistance = 110f;
-  private FfPhase _ffPhase;
-  private double _ffT;
-  private Ally _ffMate;
-  private float _ffMateHp0, _ffEnemyHp0;
-  private bool _ffCase1;
+  private FfPhase CurrentFfPhase;
+  private double FfT;
+  private Ally FfMate;
+  private float FfMateHp0, FfEnemyHp0;
+  private bool FfCase1;
 
 
 
@@ -365,12 +365,12 @@ public partial class Titans
   private static Vector3 LrmAcquisitionPlayerPos => new(110f, Main.HeightAt(110f, 30f), 30f);
   private static Vector3 LrmAcquisitionEnemyPos => new(-95f, Main.HeightAt(-95f, -65f), -65f);
   private static Vector3 LrmLongEnemyPos => new(0f, Main.HeightAt(0f, -100f), -100f);
-  private LrmCase _lrmCase = LrmCase.NotStarted;
-  private bool _lrmFired;
-  private int _lrmImpactBase;
-  private double _lrmT;
-  private int _lrmLaunched0;
-  private Vector3 _lrmAim;
+  private LrmCase CurrentLrmCase = LrmCase.NotStarted;
+  private bool LrmFired;
+  private int LrmImpactBase;
+  private double LrmT;
+  private int LrmLaunched0;
+  private Vector3 LrmAim;
 
 
 
@@ -384,7 +384,7 @@ public partial class Titans
   // harness replaces the live step, so the probe steps
   // StepAmbient itself: at rest the wind must sit at its
   // field level and the servo at the floor; with the
-  // player at full walk speed (fed into _playerVel, the
+  // player at full walk speed (fed into PlayerVel, the
   // field the live step maintains) the servo must rise.
   private enum AmbientPhase { Rest, Walking }
   private const float AmbStepSeconds = 0.05f;
@@ -395,9 +395,9 @@ public partial class Titans
   private const float AmbWindDbMax = -35f;
   private const float AmbRestServoMaxDb = -50f;
   private const float AmbWalkServoMinDb = -25f;
-  private AmbientPhase _ambPhase;
-  private double _ambT;
-  private float _ambRestServo;
+  private AmbientPhase AmbPhase;
+  private double AmbT;
+  private float AmbRestServo;
 
 
 
@@ -413,8 +413,8 @@ public partial class Titans
   private enum FeedPhase { ResetOrder, CheckReset, CheckWing }
   private const double FpResetSeconds = 2.5;
   private const double FpCheckSeconds = 0.6;
-  private FeedPhase _fpPhase;
-  private double _fpT;
+  private FeedPhase FpPhase;
+  private double FpT;
 
 
 
@@ -431,10 +431,10 @@ public partial class Titans
   private const double TgtAfterKillSeconds = 2.0;
   private const float TgtNearRangeMax = 1000f;
   private const float TgtRangeSlack = 1f;
-  private TargetPhase _tgtPhase;
-  private double _tgtT;
-  private int _tgtFirstIdx = -2;
-  private float _tgtFirstRange;
+  private TargetPhase TgtPhase;
+  private double TgtT;
+  private int TgtFirstIdx = -2;
+  private float TgtFirstRange;
 
 
 
@@ -455,8 +455,8 @@ public partial class Titans
   private const double SfxStepSeconds = 0.3;
   private const int SfxLaserBurstCount = 12;
   private const int SfxBurstCount = 24;
-  private SfxPhase _sfxPhase;
-  private double _sfxT;
+  private SfxPhase CurrentSfxPhase;
+  private double SfxT;
 
 
 

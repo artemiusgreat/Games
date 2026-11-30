@@ -15,47 +15,47 @@ public partial class Titans
 
   private void ProcessLrmQueue(float dt)
   {
-    for (int i = this._lrmQueue.Count - 1; i >= 0; i--)
+    for (int i = this.LrmQueue.Count - 1; i >= 0; i--)
     {
-      var q = this._lrmQueue[i];
+      var q = this.LrmQueue[i];
       q.Delay -= dt;
-      if (q.Delay <= 0f) { this._lrmQueue.RemoveAt(i); this.LaunchRocket(q.Aim, q.Left, q.Def, q.Lock); }
+      if (q.Delay <= 0f) { this.LrmQueue.RemoveAt(i); this.LaunchRocket(q.Aim, q.Left, q.Def, q.Lock); }
       else
       {
-        this._lrmQueue[i] = q;
+        this.LrmQueue[i] = q;
       }
     }
   }
 
   private void FireLrmSalvo(Vector3 aimPoint, RiderWalker lockTarget = null)
   {
-    if (this._playerDead)
+    if (this.PlayerDead)
     {
       return;
     }
 
-    bool podL = this._podGunsL.Count > 0 && this._partsPlayer.Alive(this._podGunsL[0].Slot);
-    bool podR = this._podGunsR.Count > 0 && this._partsPlayer.Alive(this._podGunsR[0].Slot);
+    bool podL = this.PodGunsL.Count > 0 && this.PartsPlayer.Alive(this.PodGunsL[0].Slot);
+    bool podR = this.PodGunsR.Count > 0 && this.PartsPlayer.Alive(this.PodGunsR[0].Slot);
     if (!podL && !podR) { this.DenyWeapon(DenyKind.Lrm); return; }
-    if (this._cdLrm > 0f)
+    if (this.CdLrm > 0f)
     {
       return;
     }
 
-    this._cdLrm = 0f;
-    foreach (var g in this._podGunsL)
+    this.CdLrm = 0f;
+    foreach (var g in this.PodGunsL)
     {
-      this._cdLrm = Mathf.Max(this._cdLrm, g.Def.Cooldown);
+      this.CdLrm = Mathf.Max(this.CdLrm, g.Def.Cooldown);
     }
 
-    foreach (var g in this._podGunsR)
+    foreach (var g in this.PodGunsR)
     {
-      this._cdLrm = Mathf.Max(this._cdLrm, g.Def.Cooldown);
+      this.CdLrm = Mathf.Max(this.CdLrm, g.Def.Cooldown);
     }
 
     this.FireSalvoVolley(aimPoint,
-            podL ? this._podGunsL : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
-            podR ? this._podGunsR : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
+            podL ? this.PodGunsL : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
+            podR ? this.PodGunsR : new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>(),
             lockTarget);
   }
 
@@ -67,9 +67,9 @@ public partial class Titans
     // Past the close cast, the salvo solves onto the point
     // the crosshair actually rests on (the far cast's point);
     // LaunchRocket clamps it to each pack's own Range.
-    if (this._aimParallel)
+    if (this.AimParallel)
     {
-      aimPoint = this._cam.GlobalPosition + this._aimDir * this._farConverge;
+      aimPoint = this.Cam.GlobalPosition + this.AimDir * this.FarConverge;
     }
 
     bool podL = podLGuns.Count > 0, podR = podRGuns.Count > 0;
@@ -91,10 +91,10 @@ public partial class Titans
     var plan = SalvoPlan.Order(leftDefs, rightDefs, SalvoStagger);
     foreach (var shot in plan)
     {
-      this._lrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget));
+      this.LrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget));
     }
 
-    this.PlaySfx(this._sfxRocket, this.PodMuzzle(podL), RocketLaunchVolumeDb);
+    this.PlaySfx(this.SfxRocket, this.PodMuzzle(podL), RocketLaunchVolumeDb);
     Dbg.Print($"WPN LRM salvo queued ({plan.Count} rockets, pods L={podL} R={podR})");
   }
 
@@ -110,13 +110,13 @@ public partial class Titans
     // whose pod_L is folded into the shoulder mesh, salvoed
     // into the slope at its own feet). The torso-bone
     // fallback below is the sane shoulder spot for such pods.
-    if (this._partsPlayer != null && this._partsPlayer.PartHasVolumes(id))
+    if (this.PartsPlayer != null && this.PartsPlayer.PartHasVolumes(id))
     {
-      return this._partsPlayer.PartCenterWorld(id) + Vector3.Up * PodMuzzleLift;
+      return this.PartsPlayer.PartCenterWorld(id) + Vector3.Up * PodMuzzleLift;
     }
 
-    var torso = this._player.BoneWorldPos(Bones.Torso);
-    var fwd = RiderWalker.HeadingVec(this._player.TorsoYawWorld);
+    var torso = this.Player.BoneWorldPos(Bones.Torso);
+    var fwd = RiderWalker.HeadingVec(this.Player.TorsoYawWorld);
     var right = new Vector3(-fwd.Z, 0f, fwd.X);
     return torso + right * (left ? -PodFallbackSide : PodFallbackSide) + Vector3.Up * PodFallbackUp + fwd * PodFallbackForward;
   }
@@ -126,8 +126,8 @@ public partial class Titans
   // shots land near the center of the cone.
   private Vector3 ApplyInaccuracy(Vector3 dir, float maxDeg)
   {
-    float theta = Mathf.DegToRad(maxDeg) * Mathf.Sqrt((float)this._rng.NextDouble());
-    float phi = (float)(this._rng.NextDouble() * Mathf.Tau);
+    float theta = Mathf.DegToRad(maxDeg) * Mathf.Sqrt((float)this.Rng.NextDouble());
+    float phi = (float)(this.Rng.NextDouble() * Mathf.Tau);
     var side = dir.Cross(Mathf.Abs(dir.Y) < SpreadUpDotLimit ? Vector3.Up : Vector3.Right).Normalized();
     var up2 = side.Cross(dir).Normalized();
     var axis = (side * Mathf.Cos(phi) + up2 * Mathf.Sin(phi)).Normalized();
@@ -139,9 +139,9 @@ public partial class Titans
   // lock's tracking closure.)
   private bool WalkerAlive(RiderWalker w)
   {
-    if (w == this._player) { return !this._playerDead; }
-    if (w == this._enemy) { return !this._enemyDead; }
-    if (this._foe != null && w == this._foe.Walker) { return !this._foe.Dead; }
+    if (w == this.Player) { return !this.PlayerDead; }
+    if (w == this.Enemy) { return !this.EnemyDead; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return !this.Foe0.Dead; }
     if (this.AllyOf(w) is { } a) { return !a.Dead; }
     return false;
   }
@@ -153,14 +153,14 @@ public partial class Titans
   private RiderWalker AimLockWalker()
   {
     // Fast path: the rider the reticle already names.
-    var w = this.LockWalkerForRole(this._aimTarget);
+    var w = this.LockWalkerForRole(this.AimTarget);
     if (w != null)
     {
       return w;
     }
     // LRM reach (owner, 2026-11-25: "LRM don't seem to
     // follow the target after it's moved"): the cast
-    // that fills _aimTarget (TorsoAimPoint) only reaches
+    // that fills AimTarget (TorsoAimPoint) only reaches
     // Aim.ConvergenceRange = 220u, so at real LRM ranges
     // no lock was EVER acquired in live play - the
     // batch-22 probe passed the lock in directly and
@@ -170,15 +170,15 @@ public partial class Titans
     // achievable by hand at 1000u+. First hit wins:
     // terrain or a teammate in the line blocks the lock
     // exactly as it blocks the shot (AimRay's team rule).
-    var hit = this.AimRay(this._cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LockCastInflate);
+    var hit = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange, LockCastInflate);
     return this.LockWalkerForRole(hit.Hit ? hit.Target : "");
   }
 
   private RiderWalker LockWalkerForRole(string role)
   {
     RiderWalker w = null;
-    if (role == Roles.Enemy) { w = this._enemy; }
-    else if (role == Roles.Foe && this._foe != null) { w = this._foe.Walker; }
+    if (role == Roles.Enemy) { w = this.Enemy; }
+    else if (role == Roles.Foe && this.Foe0 != null) { w = this.Foe0.Walker; }
     else { w = this.AllyByRole(role)?.Walker; }
     return w != null && this.TeamOf(w) > 0 ? w : null;
   }

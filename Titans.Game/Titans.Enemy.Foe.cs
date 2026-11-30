@@ -19,31 +19,31 @@ public partial class Titans
 
   private void UpdateFoeAI(float delta)
   {
-    if (this._foe.Dead) { this._foe.Walker.SetDrive(this._foe.Yaw, 0f); return; }
+    if (this.Foe0.Dead) { this.Foe0.Walker.SetDrive(this.Foe0.Yaw, 0f); return; }
     if (WorldConfig.IsMission)
     {
-      if (!this.GuardGate(this._foe.Walker, ref this._foe.Engaged, this._foe.Alerted))
+      if (!this.GuardGate(this.Foe0.Walker, ref this.Foe0.Engaged, this.Foe0.Alerted))
       {
-        this._foeTargetW = null;
-        this.PatrolMove(this._foe.Walker, this._foe.Parts, this._foe.Spec, PadWorld(2), ref this._foe.Yaw,
-                    ref this._foe.Patrol, ref this._foe.PatrolT, Mathf.Min(this._foe.Spec.MaxSpeed, EnemyMaxSpeed), delta);
+        this.FoeTargetW = null;
+        this.PatrolMove(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec, PadWorld(2), ref this.Foe0.Yaw,
+                    ref this.Foe0.Patrol, ref this.Foe0.PatrolT, Mathf.Min(this.Foe0.Spec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
-      this._foeTargetW = this.NearestTeamWalker(this._foe.Walker.RootPos) ?? this._player;
-      UpdateFoeMovement(this._foe.Walker, this._foe.Parts, this._foe.Spec,
-                PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(this._foeTargetW.RootPos)),
-                ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, this._foeTargetW, delta);
+      this.FoeTargetW = this.NearestTeamWalker(this.Foe0.Walker.RootPos) ?? this.Player;
+      UpdateFoeMovement(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec,
+                PaceFor(this.Foe0.Spec, this.Foe0.Walker.RootPos.DistanceTo(this.FoeTargetW.RootPos)),
+                ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, this.FoeTargetW, delta);
       return;
     }
-    var (target, _, _) = this.PickTarget(this._foe.Walker, this._foeTargetW, ref this._foe.ThinkT, delta);
-    this._foeTargetW = target;
-    float pace = target != null ? PaceFor(this._foe.Spec, this._foe.Walker.RootPos.DistanceTo(target.RootPos))
-        : Mathf.Min(this._foe.Spec.MaxSpeed, EnemyMaxSpeed);
-    UpdateFoeMovement(this._foe.Walker, this._foe.Parts, this._foe.Spec, pace,
-            ref this._foe.Yaw, ref this._foe.OrbitDir, ref this._foe.OrbitTimer, target, delta);
+    var (target, _, _) = this.PickTarget(this.Foe0.Walker, this.FoeTargetW, ref this.Foe0.ThinkT, delta);
+    this.FoeTargetW = target;
+    float pace = target != null ? PaceFor(this.Foe0.Spec, this.Foe0.Walker.RootPos.DistanceTo(target.RootPos))
+        : Mathf.Min(this.Foe0.Spec.MaxSpeed, EnemyMaxSpeed);
+    UpdateFoeMovement(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec, pace,
+            ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, target, delta);
   }
 
-  private RiderWalker _foeTargetW;
+  private RiderWalker FoeTargetW;
 
   // The range game, shared by both foes: advance beyond 38u,
   // walk out inside 26u (turned away, torso still tracking),
@@ -108,21 +108,21 @@ public partial class Titans
   // Legacy entry for the break suite, which drives foe 0's
   // tracking directly to measure the head-loss lag.
   private void TrackEnemyTorso(float dt, float yawTo) =>
-      TrackTorso(this._enemy, this._partsEnemy, this._enemyYaw, yawTo, dt);
+      TrackTorso(this.Enemy, this.PartsEnemy, this.EnemyYaw, yawTo, dt);
 
   private void UpdateEnemyGunnery()
   {
-    if (this._enemyDead)
+    if (this.EnemyDead)
     {
       return;
     }
 
-    if (WorldConfig.IsMission && !this._foe0Engaged)
+    if (WorldConfig.IsMission && !this.Foe0Engaged)
     {
       return;
     }
 
-    if (this._cdEnemy > 0f || (this._enemyWeapon != null && !this._enemyWeapon.Ready))
+    if (this.CdEnemy > 0f || (this.EnemyWeapon != null && !this.EnemyWeapon.Ready))
     {
       return;
     }
@@ -132,7 +132,7 @@ public partial class Titans
     RiderWalker target; Vector3 vel; string tag;
     if (WorldConfig.IsMission)
     {
-      target = this._foe0TargetW;
+      target = this.Foe0TargetW;
       if (target == null || this.IsDead(target))
       {
         return;
@@ -142,7 +142,7 @@ public partial class Titans
     }
     else
     {
-      var t = this.PickTarget(this._enemy, this._foe0TargetW, ref this._foe0ThinkT, 0f);
+      var t = this.PickTarget(this.Enemy, this.Foe0TargetW, ref this.Foe0ThinkT, 0f);
       if (t.W == null)
       {
         return;
@@ -150,29 +150,29 @@ public partial class Titans
 
       (target, vel, tag) = t;
     }
-    this.UpdateFoeGunnery(this._enemy, this._partsEnemy, this._defEnemyBallistic, this._enemyBallisticSlot,
+    this.UpdateFoeGunnery(this.Enemy, this.PartsEnemy, this.DefEnemyBallistic, this.EnemyBallisticSlot,
             Roles.Enemy, tag, target, vel, () =>
             {
-              if (this._enemyWeapon != null) { this._enemyWeapon.StartCooldown(); }
-              else { this._cdEnemy = NpcFallbackCooldown; }
+              if (this.EnemyWeapon != null) { this.EnemyWeapon.StartCooldown(); }
+              else { this.CdEnemy = NpcFallbackCooldown; }
 
-              this._enemyShots++;
+              this.EnemyShots++;
             });
   }
 
   private void UpdateFoeGunnery()
   {
-    if (this._foe.Dead || (this._foe.Weapon != null && !this._foe.Weapon.Ready))
+    if (this.Foe0.Dead || (this.Foe0.Weapon != null && !this.Foe0.Weapon.Ready))
     {
       return;
     }
 
-    if (WorldConfig.IsMission && !this._foe.Engaged)
+    if (WorldConfig.IsMission && !this.Foe0.Engaged)
     {
       return;
     }
 
-    if (!EnsureBallistic(this._foe))
+    if (!EnsureBallistic(this.Foe0))
     {
       return;
     }
@@ -180,7 +180,7 @@ public partial class Titans
     RiderWalker target; Vector3 vel; string tag;
     if (WorldConfig.IsMission)
     {
-      target = this._foeTargetW;
+      target = this.FoeTargetW;
       if (target == null || this.IsDead(target))
       {
         return;
@@ -190,7 +190,7 @@ public partial class Titans
     }
     else
     {
-      var t = this.PickTarget(this._foe.Walker, this._foeTargetW, ref this._foe.ThinkT, 0f);
+      var t = this.PickTarget(this.Foe0.Walker, this.FoeTargetW, ref this.Foe0.ThinkT, 0f);
       if (t.W == null)
       {
         return;
@@ -198,8 +198,8 @@ public partial class Titans
 
       (target, vel, tag) = t;
     }
-    this.UpdateFoeGunnery(this._foe.Walker, this._foe.Parts, this._foe.DefBallistic, this._foe.BallisticSlot,
-            Roles.Foe, tag, target, vel, () => { this._foe.Weapon?.StartCooldown(); this._foeShots++; });
+    this.UpdateFoeGunnery(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.DefBallistic, this.Foe0.BallisticSlot,
+            Roles.Foe, tag, target, vel, () => { this.Foe0.Weapon?.StartCooldown(); this.FoeShots++; });
   }
 
   // Cannon gunnery, shared: range + line-of-sight gated, leads
@@ -224,7 +224,7 @@ public partial class Titans
       return;
     }
 
-    var los = this._hit.Ray(muzzle, (tp - muzzle).Normalized(), dist, tag);
+    var los = this.Hit.Ray(muzzle, (tp - muzzle).Normalized(), dist, tag);
     if (los.Hit && los.Target != targetTag)
     {
       return; // blocked: building/terrain
@@ -242,7 +242,7 @@ public partial class Titans
       shell.Life = def.Range / speed; // and burn out at the weapon's range
     }
 
-    this.PlaySfx(this._sfxCannon, muzzle, 0f, NpcCannonSfxRate);
+    this.PlaySfx(this.SfxCannon, muzzle, 0f, NpcCannonSfxRate);
     this.SpawnFlash(muzzle, CannonMuzzleColor, NpcCannonFlashSize, NpcCannonFlashLife); // the player's cannon flash colour - same shot, same look
     onFired?.Invoke();
     Dbg.Print($"WPN FOEFIRE {tag} dist={dist:F1} tof={tof:F2} targetVel={targetVel.Length():F1}");

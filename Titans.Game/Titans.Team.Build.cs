@@ -8,7 +8,7 @@ namespace Titans;
 // Titans module: the Story team in the duel (owner, teams
 // stage, step 4-5). The roster formed in the lab (TeamRoster.
 // Story) takes the field in missions: the leader is the rider
-// the player drives (the plain _player state, exactly as
+// the player drives (the plain Player state, exactly as
 // before teams existed); every other member is an NPC teammate
 // - an Ally record below, driven by the shared foe brain under
 // the current team order (Titans.TeamAi.cs).
@@ -56,19 +56,19 @@ public partial class Titans
     // Guard records are not roster members: a deploy
     // rebuild of the player's team keeps them (they were
     // never the roster's to drop).
-    this._allies.RemoveAll(a => !a.Guard);
+    this.Allies.RemoveAll(a => !a.Guard);
     if (!WorldConfig.IsMission || this.AnyHarness)
     {
       return;
     }
 
     TeamRoster.EnsureStory();
-    this._leaderSlot = TeamRoster.StorySlot;
+    this.LeaderSlot = TeamRoster.StorySlot;
     var pad = Main.SpawnPads[0];
     int k = 0;
     for (int slot = 0; slot < TeamRoster.Story.Count; slot++)
     {
-      if (slot == this._leaderSlot)
+      if (slot == this.LeaderSlot)
       {
         continue;
       }
@@ -78,13 +78,13 @@ public partial class Titans
       var pos = PadPos(pad) + new Vector3(Mathf.Sin(ang) * MusterRingRadius, 0f, Mathf.Cos(ang) * MusterRingRadius);
       pos.Y = Main.HeightAt(pos.X, pos.Z);
       var a = this.MakeAlly(member, RoleForSlot(slot), slot, 0, pos, SpawnYaw(pad), $"Ally{slot}");
-      this._allies.Add(a);
+      this.Allies.Add(a);
       k++;
       Dbg.Print($"TEAM ally built: slot {slot} {a.Spec.Id} role={a.Role} ballistic={a.DefBallistic?.Id}");
     }
-    if (this._allies.Count > 0)
+    if (this.Allies.Count > 0)
     {
-      Dbg.Print($"TEAM {this._allies.Count + 1} riders take the field; leader slot {this._leaderSlot}");
+      Dbg.Print($"TEAM {this.Allies.Count + 1} riders take the field; leader slot {this.LeaderSlot}");
     }
   }
 
@@ -104,8 +104,8 @@ public partial class Titans
     }
 
     TeamRoster.EnsureStory();
-    var team = this._allies.FindAll(a => !a.Guard);
-    bool same = this._leaderSlot == TeamRoster.StorySlot
+    var team = this.Allies.FindAll(a => !a.Guard);
+    bool same = this.LeaderSlot == TeamRoster.StorySlot
         && team.Count == TeamRoster.Story.Count - 1;
     if (same)
     {
@@ -166,7 +166,7 @@ public partial class Titans
         var a = this.MakeAlly(TeamRoster.Make(spec), $"{Roles.AllyPrefix}G{n}", 100 + n, 1, pos, yaw, $"Guard{n}");
         a.Guard = true;
         a.GuardHome = home;
-        this._allies.Add(a);
+        this.Allies.Add(a);
         n++;
       }
     }
@@ -204,7 +204,7 @@ public partial class Titans
   // orders; hostile records run the bracket brain (D3c).
   private void BuildBracketNPCs()
   {
-    if (!this._bracketActive)
+    if (!this.BracketActive)
     {
       return;
     }
@@ -220,7 +220,7 @@ public partial class Titans
         }
 
         var member = TeamRoster.Tourney[t][s];
-        if (member == this._seatEnemyMember || member == this._foeMember)
+        if (member == this.SeatEnemyMember || member == this.FoeMember)
         {
           continue; // seat-hosted
         }
@@ -233,7 +233,7 @@ public partial class Titans
         pos.Y = Main.HeightAt(pos.X, pos.Z);
         float yaw = AnchorYaw(anchor);
         var a = this.MakeAlly(member, $"{Roles.AllyPrefix}{t * 10 + s}", s, t, pos, yaw, $"Npc{t}_{s}");
-        this._allies.Add(a);
+        this.Allies.Add(a);
         Dbg.Print($"BRACKET npc built: team {t + 1} slot {s} {a.Spec.Id} role={a.Role} ballistic={a.DefBallistic?.Id}");
       }
     }
@@ -248,7 +248,7 @@ public partial class Titans
   // resolvers) stays correct; the roles follow the seats.
   private bool SetLeader(int slot)
   {
-    if (slot == this._leaderSlot)
+    if (slot == this.LeaderSlot)
     {
       return false;
     }
@@ -259,46 +259,46 @@ public partial class Titans
       return false;
     }
     // Pack the current driven rider into the freed seat.
-    var eb = SlotOf(this._playerSpec, WeaponSlotType.Ballistic);
+    var eb = SlotOf(this.PlayerSpec, WeaponSlotType.Ballistic);
     var old = new Ally
     {
-      Walker = this._player,
-      Parts = this._partsPlayer,
-      Spec = this._playerSpec,
-      Loadout = this._loadout,
-      Hp = this._hpPlayer,
-      Dead = this._playerDead,
+      Walker = this.Player,
+      Parts = this.PartsPlayer,
+      Spec = this.PlayerSpec,
+      Loadout = this.Loadout,
+      Hp = this.HpPlayer,
+      Dead = this.PlayerDead,
       Role = ally.Role,
-      Slot = this._leaderSlot,
-      Yaw = this._playerYaw,
-      PrevRoot = this._player.RootPos,
-      Vel = this._playerVel,
-      DroopT = this._playerDroopT,
+      Slot = this.LeaderSlot,
+      Yaw = this.PlayerYaw,
+      PrevRoot = this.Player.RootPos,
+      Vel = this.PlayerVel,
+      DroopT = this.PlayerDroopT,
       SpawnPosition = PadPos(Main.SpawnPads[0]),
       SpawnHeading = SpawnYaw(Main.SpawnPads[0]),
       BallisticSlot = eb,
-      DefBallistic = eb == null ? null : this._loadout.FirstDef(eb.Value)
+      DefBallistic = eb == null ? null : this.Loadout.FirstDef(eb.Value)
     };
-    // The packed rider's parts were bound to the _partsPlayer
+    // The packed rider's parts were bound to the PartsPlayer
     // FIELD in their OnBreak closure (the lab rebuild idiom);
     // rebind them to the record so a break on the NPC seat
     // reports on the right rider.
     old.Parts.OnBreak = (id, c) => this.OnPartBroken(old.Parts, id, c);
     // Promote the chosen teammate into the player fields.
-    this._player = ally.Walker; this._partsPlayer = ally.Parts; this._playerSpec = ally.Spec;
-    this._loadout = ally.Loadout; this._hpPlayer = ally.Hp; this._playerDead = false;
-    this._playerDroopT = ally.DroopT;
-    this._playerYaw = ally.Yaw;
-    this._torsoWorldYaw = this._playerYaw + this._player.TorsoTwist;
-    this._prevPlayerRoot = this._player.RootPos; this._playerVel = ally.Vel;
-    this._leaderSlot = slot;
-    this._allies.Remove(ally);
-    this._allies.Add(old);
-    this._allies.Sort((x, y) => x.Slot.CompareTo(y.Slot));
-    this._weaponSel = 0;
+    this.Player = ally.Walker; this.PartsPlayer = ally.Parts; this.PlayerSpec = ally.Spec;
+    this.Loadout = ally.Loadout; this.HpPlayer = ally.Hp; this.PlayerDead = false;
+    this.PlayerDroopT = ally.DroopT;
+    this.PlayerYaw = ally.Yaw;
+    this.TorsoWorldYaw = this.PlayerYaw + this.Player.TorsoTwist;
+    this.PrevPlayerRoot = this.Player.RootPos; this.PlayerVel = ally.Vel;
+    this.LeaderSlot = slot;
+    this.Allies.Remove(ally);
+    this.Allies.Add(old);
+    this.Allies.Sort((x, y) => x.Slot.CompareTo(y.Slot));
+    this.WeaponSel = 0;
     this.RefreshHitCaps();
     this.ApplyLoadout();
-    Dbg.Print($"TEAM leader now slot {slot} ({this._playerSpec.Id})");
+    Dbg.Print($"TEAM leader now slot {slot} ({this.PlayerSpec.Id})");
     return true;
   }
 
@@ -307,13 +307,13 @@ public partial class Titans
   // at the top of a frame, never inside damage resolution.
   private void PassCommandIfNeeded()
   {
-    if (!this._pendingLeaderPass)
+    if (!this.PendingLeaderPass)
     {
       return;
     }
 
-    this._pendingLeaderPass = false;
-    var next = this._allies.Where(a => !a.Dead).OrderBy(a => a.Slot).FirstOrDefault();
+    this.PendingLeaderPass = false;
+    var next = this.Allies.Where(a => !a.Dead).OrderBy(a => a.Slot).FirstOrDefault();
     if (next == null)
     {
       return;
@@ -326,7 +326,7 @@ public partial class Titans
   // pools, parts restored, back on their muster points.
   private void ResetAllies(bool live)
   {
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       a.Hp = a.Spec.MaxHp;
       a.Dead = false;

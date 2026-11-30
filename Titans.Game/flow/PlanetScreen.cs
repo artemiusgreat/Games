@@ -20,7 +20,7 @@ public partial class PlanetScreen : Control
   private const int PlanetSelectorFontSize = 16;
 
   private Label _nameLabel, _subLabel, _descLabel;
-  private UniverseMap _map;
+  private UniverseMap Map;
 
   private static Texture2D _bgTex;
   private static Texture2D BgTex => _bgTex ??= GD.Load<Texture2D>(Paths.UniverseBackground);
@@ -118,13 +118,13 @@ public partial class PlanetScreen : Control
     // chart's background too (owner, 2026-11-25).
     mapPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.NavySoft, 0f));
     mid.AddChild(mapPanel);
-    this._map = new UniverseMap
+    this.Map = new UniverseMap
     {
       CustomMinimumSize = new Vector2(MapMinSize, MapMinSize),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       SizeFlagsHorizontal = SizeFlags.ExpandFill
     };
-    this._map.OnSelect = i =>
+    this.Map.OnSelect = i =>
         {
           FlowMain.PlanetIndex = i;
           if (IsMission)
@@ -134,7 +134,7 @@ public partial class PlanetScreen : Control
 
           this.Refresh();
         };
-    mapPanel.AddChild(this._map);
+    mapPanel.AddChild(this.Map);
 
     this.Refresh();
     this.CallDeferred("Refresh");
@@ -170,6 +170,6 @@ public partial class PlanetScreen : Control
       this._descLabel.Text = p.Intel;
     }
 
-    this._map?.SetSelected(FlowMain.PlanetIndex);
+    this.Map?.SetSelected(FlowMain.PlanetIndex);
   }
 }

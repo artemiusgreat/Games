@@ -15,7 +15,7 @@ public partial class Titans
 
   private void LaunchRocket(Vector3 aimPoint, bool left, WeaponDef def, RiderWalker lockTarget = null)
   {
-    this._rocketsLaunched++;
+    this.RocketsLaunched++;
     var muzzle = this.PodMuzzle(left);
     var toAim = aimPoint - muzzle;
     // The pack reaches its own Range and no further: a
@@ -53,8 +53,8 @@ public partial class Titans
     // meaningfully off the axis and the target is well past
     // the rider; close shots and on-axis pods keep the plain
     // pod solve (solveFrom == muzzle, identical numbers).
-    var axisOrigin = (this._camMode == CamMode.Chase && this._cam != null) ? this._cam.GlobalPosition : this._aimFrom;
-    var axisDir = this._aimDir;
+    var axisOrigin = (this.CamMode == CamMode.Chase && this.Cam != null) ? this.Cam.GlobalPosition : this.AimFrom;
+    var axisDir = this.AimDir;
     Vector3 solveFrom = muzzle;
     bool guided = false;
     if (axisDir.LengthSquared() > MinAxisLengthSq)
@@ -132,36 +132,36 @@ public partial class Titans
 
   private void OnRocketStep(Projectile p)
   {
-    if (this._lastPuff.TryGetValue(p, out var last) && last.DistanceSquaredTo(p.GlobalPosition) < PuffSpacingSq)
+    if (this.LastPuff.TryGetValue(p, out var last) && last.DistanceSquaredTo(p.GlobalPosition) < PuffSpacingSq)
     {
       return;
     }
 
-    this._lastPuff[p] = p.GlobalPosition;
+    this.LastPuff[p] = p.GlobalPosition;
     var puff = WeaponFx.MakeTrailPuff(p.GlobalPosition);
     this.AddChild(puff);
-    this._puffs.Add((puff, PuffLife));
+    this.Puffs.Add((puff, PuffLife));
   }
 
   private void ExplodeSplash(HitModel.Result hit, Projectile p)
   {
     RiderWalker direct = null;
-    if (hit.Target == Roles.Player) { direct = this._player; }
-    else if (hit.Target == Roles.Foe && this._foe != null) { direct = this._foe.Walker; }
-    else if (hit.Target == Roles.Enemy) { direct = this._enemy; }
+    if (hit.Target == Roles.Player) { direct = this.Player; }
+    else if (hit.Target == Roles.Foe && this.Foe0 != null) { direct = this.Foe0.Walker; }
+    else if (hit.Target == Roles.Enemy) { direct = this.Enemy; }
     else { direct = this.AllyByRole(hit.Target)?.Walker; }
     if (direct != null)
     {
       this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, HitKinds.Rocket);
     }
 
-    var roster = new System.Collections.Generic.List<(RiderWalker, string)> { (this._player, Roles.Player), (this._enemy, Roles.Enemy) };
-    if (this._foe != null)
+    var roster = new System.Collections.Generic.List<(RiderWalker, string)> { (this.Player, Roles.Player), (this.Enemy, Roles.Enemy) };
+    if (this.Foe0 != null)
     {
-      roster.Add((this._foe.Walker, Roles.Foe));
+      roster.Add((this.Foe0.Walker, Roles.Foe));
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       roster.Add((a.Walker, a.Role));
     }
@@ -173,7 +173,7 @@ public partial class Titans
         continue;
       }
 
-      float d = this._hit.DistanceToRiderSurface(hit.Point, id);
+      float d = this.Hit.DistanceToRiderSurface(hit.Point, id);
       if (d < p.SplashRadius)
       {
         var splashHit = hit;
@@ -212,16 +212,16 @@ public partial class Titans
       p.OnStep = this.OnRocketStep;
     }
 
-    this._shots.Add(p);
+    this.Shots.Add(p);
     return p;
   }
 
   private void OnProjectileHit(HitModel.Result hit, Projectile p)
   {
     Dbg.Print($"WPN PROJ owner={p.OwnerId} hit={hit.Target} zone={hit.Zone} part={hit.Part} t={hit.T:F1} point={hit.Point}");
-    if (this._lrmProbe)
+    if (this.LrmProbe)
     {
-      this._lrmImpacts.Add((hit.Target, hit.Point));
+      this.LrmImpacts.Add((hit.Target, hit.Point));
     }
 
     if (p.SplashRadius > 0f)
@@ -241,7 +241,7 @@ public partial class Titans
     }
     this.SpawnFlash(hit.Point, CannonImpactColor, CannonImpactFlashSize, CannonImpactFlashLife);
     this.SpawnSparks(hit.Point, CannonSparkColor, CannonImpactSparkCount, CannonImpactSparkSpeed);
-    this._fxSparkBursts--; // cannon impact sparks are not a laser burst
+    this.FxSparkBursts--; // cannon impact sparks are not a laser burst
     this.SpawnBurst(hit.Point, FireParticleMat, CannonImpactBurstCount, CannonImpactBurstLife, CannonImpactBurstVelMin, CannonImpactBurstVelMax,
       new Vector3(0f, CannonImpactBurstGravityY, 0f), CannonImpactBurstMeshRadius, CannonImpactBurstScaleMin, CannonImpactBurstScaleMax);
     this.SpawnImpactLight(hit.Point, CannonLightColor, CannonImpactLightEnergy, CannonImpactLightRange, CannonImpactLightLife);
@@ -253,15 +253,15 @@ public partial class Titans
     string kind = p.WeaponWeight >= HeavyKindWeight ? HitKinds.Cannon : HitKinds.Mg;
     if (hit.Target == Roles.Player)
     {
-      this.ApplyDamage(this._player, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Player, p.Damage, hit, p.OwnerId, kind);
     }
     else if (hit.Target == Roles.Enemy)
     {
-      this.ApplyDamage(this._enemy, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Enemy, p.Damage, hit, p.OwnerId, kind);
     }
-    else if (hit.Target == Roles.Foe && this._foe != null)
+    else if (hit.Target == Roles.Foe && this.Foe0 != null)
     {
-      this.ApplyDamage(this._foe.Walker, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Foe0.Walker, p.Damage, hit, p.OwnerId, kind);
     }
     else if (this.AllyByRole(hit.Target) is { } pa)
     {

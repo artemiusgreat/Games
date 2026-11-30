@@ -13,14 +13,14 @@ public partial class Titans
   {
     var f = WeaponFx.MakeFlash(point, col, radius);
     this.AddChild(f);
-    this._fx.Add((f, life, 0));
+    this.Fx.Add((f, life, 0));
   }
 
   // Electric spark burst - the laser's impact signature: a spray of
   // bright cyan-white sparks with light gravity.
   private void SpawnSparks(Vector3 point, Color col, int count, float speed)
   {
-    this._fxSparkBursts++;
+    this.FxSparkBursts++;
     var mat = new StandardMaterial3D
     {
       AlbedoColor = col,
@@ -34,9 +34,9 @@ public partial class Titans
       var mi = new MeshInstance3D { Mesh = SparkMesh, MaterialOverride = mat };
       this.AddChild(mi);
       mi.GlobalPosition = point;
-      var dir = new Vector3(this._fxRng.RandfRange(-1f, 1f), this._fxRng.RandfRange(SparkDirYMin, 1f), this._fxRng.RandfRange(-1f, 1f)).Normalized();
-      this._sparks.Add((mi, dir * speed * this._fxRng.RandfRange(SparkSpeedJitterMin, SparkSpeedJitterMax),
-        this._fxRng.RandfRange(SparkLifeMin, SparkLifeMax)));
+      var dir = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(SparkDirYMin, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized();
+      this.Sparks.Add((mi, dir * speed * this.FxRng.RandfRange(SparkSpeedJitterMin, SparkSpeedJitterMax),
+        this.FxRng.RandfRange(SparkLifeMin, SparkLifeMax)));
     }
   }
 
@@ -47,12 +47,12 @@ public partial class Titans
   // tools/make_explosion_flipbook.py; the frames carry the boiling
   // motion the static flame sprite cannot. Per instance: random
   // start frame, flip and scale, so repeats do not read as canned.
-  private static SpriteFrames _flipbookFrames;
-  private static SpriteFrames FlipbookFrames()
+  private static SpriteFrames FlipbookFrames;
+  private static SpriteFrames GetFlipbookFrames()
   {
-    if (_flipbookFrames != null)
+    if (FlipbookFrames != null)
     {
-      return _flipbookFrames;
+      return FlipbookFrames;
     }
 
     var sheet = GD.Load<Texture2D>(Paths.ExplosionSheet);
@@ -66,13 +66,13 @@ public partial class Titans
       int row = f / FlipbookColumns, col = f % FlipbookColumns;
       sf.AddFrame("boom", new AtlasTexture { Atlas = sheet, Region = new Rect2(col * FlipbookCell, row * FlipbookCell, FlipbookCell, FlipbookCell) });
     }
-    _flipbookFrames = sf;
+    FlipbookFrames = sf;
     return sf;
   }
 
   private void SpawnFlipbookFireball(Vector3 point, float size, float seconds)
   {
-    var frames = FlipbookFrames();
+    var frames = GetFlipbookFrames();
     if (frames == null)
     {
       return;
@@ -87,14 +87,14 @@ public partial class Titans
       Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
       Modulate = FireballModulate,
       SpeedScale = 1.0f / seconds,
-      FlipH = this._fxRng.Randf() < FlipChance,
-      FlipV = this._fxRng.Randf() < FlipChance,
+      FlipH = this.FxRng.Randf() < FlipChance,
+      FlipV = this.FxRng.Randf() < FlipChance,
     };
     this.AddChild(s);
     s.GlobalPosition = point;
     s.Play();
-    s.SetFrameAndProgress(this._fxRng.RandiRange(0, FlipbookStartFrameMax), 0f);
-    this._timedFx.Add((s, seconds + FlipbookTailSeconds, false));
+    s.SetFrameAndProgress(this.FxRng.RandiRange(0, FlipbookStartFrameMax), 0f);
+    this.TimedFx.Add((s, seconds + FlipbookTailSeconds, false));
   }
 
   // Rocket impact bundle: fireball, core flash and sparks -
@@ -103,31 +103,31 @@ public partial class Titans
   // an explosion is fire, flash and sparks only.
   private void SpawnExplosionFx(Vector3 point)
   {
-    this._fxBooms++;
+    this.FxBooms++;
     this.SpawnFlipbookFireball(point, ExplosionFireballSize, ExplosionFireballSeconds);
     this.SpawnFlash(point, ExplosionFlashColor, ExplosionFlashSize, ExplosionFlashLife);
     this.SpawnFlash(point, ExplosionCoreColor, ExplosionCoreSize, ExplosionCoreLife);
     this.SpawnSparks(point, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
-    this._fxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
+    this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
   }
 
   // A fire attempt on a weapon whose mounting part is destroyed:
   // logged and flashed on its cooldown bar (HUD step), no cooldown spent.
   private void DenyWeapon(DenyKind kind)
   {
-    this._lastDenied = kind;
+    this.LastDenied = kind;
     Dbg.Print($"WPN DENIED {kind} (mounting part destroyed)");
     if (kind == DenyKind.Laser)
     {
-      this._denyLaserT = DenyFlashSeconds;
+      this.DenyLaserT = DenyFlashSeconds;
     }
     else if (kind == DenyKind.Autocannon)
     {
-      this._denyAcT = DenyFlashSeconds;
+      this.DenyAcT = DenyFlashSeconds;
     }
     else if (kind == DenyKind.Lrm)
     {
-      this._denyLrmT = DenyFlashSeconds;
+      this.DenyLrmT = DenyFlashSeconds;
     }
   }
 
@@ -162,22 +162,22 @@ public partial class Titans
     // salvos never merge.
     if (kind == "rocket")
     {
-      if (this._simT - this._lastRocketHitSfxT > RocketHitSfxThrottleSeconds)
+      if (this.SimT - this.LastRocketHitSfxT > RocketHitSfxThrottleSeconds)
       {
-        this._lastRocketHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
-        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}");
+        this.LastRocketHitSfxT = this.SimT; this.PlaySfx(this.SfxHit, point,
+        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
       }
     }
-    else if (this._simT - this._lastHitSfxT > HitSfxThrottleSeconds)
+    else if (this.SimT - this.LastHitSfxT > HitSfxThrottleSeconds)
     {
-      this._lastHitSfxT = this._simT; this.PlaySfx(this._sfxHit, point,
-      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this._simT:F3} kind={kind}");
+      this.LastHitSfxT = this.SimT; this.PlaySfx(this.SfxHit, point,
+      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
     }
     if (jolt > 0f)
     {
       RiderWalker shooter = null;
-      if (source == Roles.Player) { shooter = this._player; }
-      else if (source == Roles.Enemy) { shooter = this._enemy; }
+      if (source == Roles.Player) { shooter = this.Player; }
+      else if (source == Roles.Enemy) { shooter = this.Enemy; }
       if (shooter != null && shooter != target)
       {
         var push = target.RootPos - shooter.RootPos;
@@ -188,20 +188,20 @@ public partial class Titans
         }
       }
     }
-    bool onEnemy = target == this._enemy;
+    bool onEnemy = target == this.Enemy;
     this.SpawnDmgNumber(point, dmg, onEnemy ? DmgNumberEnemyColor : DmgNumberPlayerColor);
     if (onEnemy && source == Roles.Player)
     {
-      this._cross.Hitmark = 1f;
+      this.Cross.Hitmark = 1f;
     }
     // Camera shake is the PLAYER's hit feedback only
     // (owner, 2026-11-20: NPCs shooting each other across
     // the map shook his screen - external fire is not
     // his feedback). The death-explosion shake below
     // stays proximity-gated as it was.
-    if (target == this._player)
+    if (target == this.Player)
     {
-      this._shake = Mathf.Min(this._shake + PlayerHitShake, PlayerHitShakeMax);
+      this.Shake = Mathf.Min(this.Shake + PlayerHitShake, PlayerHitShakeMax);
     }
   }
 
@@ -218,17 +218,17 @@ public partial class Titans
     this.SpawnFlash(center + Vector3.Up * DeathLowHeight, DeathLowColor, DeathLowSize, DeathLowLife);
     this.SpawnExplosionFx(center + Vector3.Up * DeathExplosionHeight);
     this.SpawnFlipbookFireball(center + Vector3.Up * DeathExplosionHeight, DeathFireballSize, DeathFireballSeconds);
-    this._fxBooms--; // the death bundle is not a rocket hit; keep counters honest
+    this.FxBooms--; // the death bundle is not a rocket hit; keep counters honest
     this.SpawnBurst(center, FireParticleMat, DeathBurstAmount, DeathBurstLife, DeathBurstVelMin, DeathBurstVelMax, new Vector3(0f, DeathBurstGravityY, 0f),
       DeathBurstMeshRadius, DeathBurstScaleMin, DeathBurstScaleMax);
     this.SpawnBurnEmitter(w.RootPos + Vector3.Up * DeathBurnHeight, DeathBurnSeconds);
-    this._exploding = true;
+    this.Exploding = true;
     parts.ExplodeAll();
-    this._exploding = false;
-    float distToPlayer = w.RootPos.DistanceTo(this._player.RootPos);
-    if (w == this._player || distToPlayer < DeathShakeRange)
+    this.Exploding = false;
+    float distToPlayer = w.RootPos.DistanceTo(this.Player.RootPos);
+    if (w == this.Player || distToPlayer < DeathShakeRange)
     {
-      this._shake = DeathShake;
+      this.Shake = DeathShake;
     }
 
     Dbg.Print($"DEATHBLOW {this.TagOf(w)} exploded into debris");
@@ -257,8 +257,8 @@ public partial class Titans
     };
     this.AddChild(l);
     l.GlobalPosition = point + Vector3.Up * DmgNumberRise
-        + new Vector3((float)this._rng.NextDouble() - 0.5f, 0f, (float)this._rng.NextDouble() - 0.5f) * DmgNumberJitter;
-    this._dmgNums.Add((l, DmgNumberLifeSeconds));
+        + new Vector3((float)this.Rng.NextDouble() - 0.5f, 0f, (float)this.Rng.NextDouble() - 0.5f) * DmgNumberJitter;
+    this.DmgNums.Add((l, DmgNumberLifeSeconds));
   }
 
 }

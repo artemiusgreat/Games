@@ -11,18 +11,18 @@ public partial class Titans
   // ---- sound (round 21, owner): fully procedural WAVs in
   // assets/sfx (make_sfx.py - no external samples), played
   // through a small pool of 3D players so distance attenuates.
-  private AudioStream _sfxLaser, _sfxPpc, _sfxCannon, _sfxRocket, _sfxHit, _sfxTree, _sfxExplosion, _sfxStepA, _sfxStepB, _sfxThruster;
+  private AudioStream SfxLaser, SfxPpc, SfxCannon, SfxRocket, SfxHit, SfxTree, SfxExplosion, SfxStepA, SfxStepB, SfxThruster;
   // Ambience (owner, 2026-11-24): a wind bed for the world
   // and a servo bed for the player's own rider - two
   // dedicated 2D players, always running, faded by state.
-  private AudioStream _sfxWind, _sfxServo;
-  private AudioStreamPlayer _windPlayer, _servoPlayer;
+  private AudioStream SfxWind, SfxServo;
+  private AudioStreamPlayer WindPlayer, ServoPlayer;
   // Order announcements (owner, 2026-11-25): recorded
   // voice clips for the five team orders - his pick over
   // live text-to-speech. One dedicated 2D player; a new
   // order cuts the clip still speaking.
-  private AudioStream _voxFollow, _voxAttackTarget, _voxAttackNearby, _voxProtect, _voxStop;
-  private AudioStreamPlayer _voxPlayer;
+  private AudioStream VoxFollow, VoxAttackTarget, VoxAttackNearby, VoxProtect, VoxStop;
+  private AudioStreamPlayer VoxPlayer;
   // Audio levels and pool tuning (named at their exact
   // current values - a refactor never retunes sound).
   private const int WavSampleRate = 22050;             // loop-end math for the baked WAVs
@@ -46,18 +46,18 @@ public partial class Titans
   private const float ServoSpeedScale = 4.2f, ServoSpeedWeight = 0.75f;
   private const float ServoYawScale = 1.2f, ServoYawWeight = 0.6f;
   private const float ServoIdleThreshold = 0.02f;
-  private float _windDb = AmbienceSilentDb, _servoDb = AmbienceSilentDb, _prevTorsoYaw;
-  private readonly System.Collections.Generic.List<AudioStreamPlayer3D> _sfxPool = new();
-  private readonly System.Collections.Generic.List<bool> _sfxProtected = new();
-  private int _sfxNext;
-  private double _lastHitSfxT = -1;
-  private double _lastRocketHitSfxT = -1;
+  private float WindDb = AmbienceSilentDb, ServoDb = AmbienceSilentDb, PrevTorsoYaw;
+  private readonly System.Collections.Generic.List<AudioStreamPlayer3D> SfxPool = new();
+  private readonly System.Collections.Generic.List<bool> SfxProtected = new();
+  private int SfxNext;
+  private double LastHitSfxT = -1;
+  private double LastRocketHitSfxT = -1;
   // Per-walker sound state (owner, 2026-11-17): EVERY rider
   // stomps, not just the duel pair, and every thrusting rider
   // gets its own looping thruster player.
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, int> _stepsSeen = new();
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, bool> _stepAltW = new();
-  private readonly System.Collections.Generic.Dictionary<RiderWalker, AudioStreamPlayer3D> _thrusterPlayers = new();
+  private readonly System.Collections.Generic.Dictionary<RiderWalker, int> StepsSeen = new();
+  private readonly System.Collections.Generic.Dictionary<RiderWalker, bool> StepAltW = new();
+  private readonly System.Collections.Generic.Dictionary<RiderWalker, AudioStreamPlayer3D> ThrusterPlayers = new();
 
   private void InitSfx()
   {
@@ -66,25 +66,25 @@ public partial class Titans
     // no longer shares the laser's), cannon, missile launch,
     // and the hit, which is his explosion recording - the old
     // synthetic hit read as a plastic bottle dropping.
-    this._sfxLaser = GD.Load<AudioStream>(Paths.SfxLaser);
-    this._sfxPpc = GD.Load<AudioStream>(Paths.SfxPpc);
-    this._sfxCannon = GD.Load<AudioStream>(Paths.SfxCannon);
-    this._sfxRocket = GD.Load<AudioStream>(Paths.SfxRocket);
-    this._sfxHit = GD.Load<AudioStream>(Paths.SfxHit);
-    this._sfxTree = GD.Load<AudioStream>(Paths.SfxTree);
-    this._sfxExplosion = GD.Load<AudioStream>(Paths.SfxExplosion);
-    this._sfxStepA = GD.Load<AudioStream>(Paths.SfxStepA);
-    this._sfxStepB = GD.Load<AudioStream>(Paths.SfxStepB);
-    this._sfxThruster = GD.Load<AudioStream>(Paths.SfxThruster);
-    if (this._sfxThruster is AudioStreamWav tw)
+    this.SfxLaser = GD.Load<AudioStream>(Paths.SfxLaser);
+    this.SfxPpc = GD.Load<AudioStream>(Paths.SfxPpc);
+    this.SfxCannon = GD.Load<AudioStream>(Paths.SfxCannon);
+    this.SfxRocket = GD.Load<AudioStream>(Paths.SfxRocket);
+    this.SfxHit = GD.Load<AudioStream>(Paths.SfxHit);
+    this.SfxTree = GD.Load<AudioStream>(Paths.SfxTree);
+    this.SfxExplosion = GD.Load<AudioStream>(Paths.SfxExplosion);
+    this.SfxStepA = GD.Load<AudioStream>(Paths.SfxStepA);
+    this.SfxStepB = GD.Load<AudioStream>(Paths.SfxStepB);
+    this.SfxThruster = GD.Load<AudioStream>(Paths.SfxThruster);
+    if (this.SfxThruster is AudioStreamWav tw)
     {
       tw.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
       tw.LoopBegin = 0;
       tw.LoopEnd = (int)tw.GetLength() * WavSampleRate;
     }
-    this._sfxWind = GD.Load<AudioStream>(Paths.SfxWind);
-    this._sfxServo = GD.Load<AudioStream>(Paths.SfxServo);
-    foreach (var st in new[] { this._sfxWind, this._sfxServo })
+    this.SfxWind = GD.Load<AudioStream>(Paths.SfxWind);
+    this.SfxServo = GD.Load<AudioStream>(Paths.SfxServo);
+    foreach (var st in new[] { this.SfxWind, this.SfxServo })
     {
       if (st is AudioStreamWav lw)
       {
@@ -94,27 +94,27 @@ public partial class Titans
       }
     }
 
-    this._windPlayer = new AudioStreamPlayer { Stream = this._sfxWind, VolumeDb = this._windDb };
-    this.AddChild(this._windPlayer); this._windPlayer.Play();
-    this._servoPlayer = new AudioStreamPlayer { Stream = this._sfxServo, VolumeDb = this._servoDb };
-    this.AddChild(this._servoPlayer); this._servoPlayer.Play();
-    this._voxFollow = GD.Load<AudioStream>(Paths.VoxFollow);
-    this._voxAttackTarget = GD.Load<AudioStream>(Paths.VoxAttackTarget);
-    this._voxAttackNearby = GD.Load<AudioStream>(Paths.VoxAttackNearby);
-    this._voxProtect = GD.Load<AudioStream>(Paths.VoxProtect);
-    this._voxStop = GD.Load<AudioStream>(Paths.VoxStop);
-    this._voxPlayer = new AudioStreamPlayer { VolumeDb = VoxVolumeDb }; // announcement level; tune here
-    this.AddChild(this._voxPlayer);
+    this.WindPlayer = new AudioStreamPlayer { Stream = this.SfxWind, VolumeDb = this.WindDb };
+    this.AddChild(this.WindPlayer); this.WindPlayer.Play();
+    this.ServoPlayer = new AudioStreamPlayer { Stream = this.SfxServo, VolumeDb = this.ServoDb };
+    this.AddChild(this.ServoPlayer); this.ServoPlayer.Play();
+    this.VoxFollow = GD.Load<AudioStream>(Paths.VoxFollow);
+    this.VoxAttackTarget = GD.Load<AudioStream>(Paths.VoxAttackTarget);
+    this.VoxAttackNearby = GD.Load<AudioStream>(Paths.VoxAttackNearby);
+    this.VoxProtect = GD.Load<AudioStream>(Paths.VoxProtect);
+    this.VoxStop = GD.Load<AudioStream>(Paths.VoxStop);
+    this.VoxPlayer = new AudioStreamPlayer { VolumeDb = VoxVolumeDb }; // announcement level; tune here
+    this.AddChild(this.VoxPlayer);
     for (int i = 0; i < SfxPoolSize; i++)
     {
       var p = new AudioStreamPlayer3D { MaxDistance = SfxPoolMaxDistance, VolumeDb = SfxBaseVolumeDb };
       this.AddChild(p);
-      this._sfxPool.Add(p);
-      this._sfxProtected.Add(false);
+      this.SfxPool.Add(p);
+      this.SfxProtected.Add(false);
     }
-    Dbg.Print($"SFX loaded laser={this._sfxLaser != null} ppc={this._sfxPpc != null} cannon={this._sfxCannon != null} "
-      + $"rocket={this._sfxRocket != null} hit={this._sfxHit != null} tree={this._sfxTree != null} "
-      + $"explosion={this._sfxExplosion != null} steps={this._sfxStepA != null}/{this._sfxStepB != null} thruster={this._sfxThruster != null}");
+    Dbg.Print($"SFX loaded laser={this.SfxLaser != null} ppc={this.SfxPpc != null} cannon={this.SfxCannon != null} "
+      + $"rocket={this.SfxRocket != null} hit={this.SfxHit != null} tree={this.SfxTree != null} "
+      + $"explosion={this.SfxExplosion != null} steps={this.SfxStepA != null}/{this.SfxStepB != null} thruster={this.SfxThruster != null}");
   }
 
   // Speak the order (owner, 2026-11-25): SetTeamOrder is
@@ -123,26 +123,26 @@ public partial class Titans
   // speaking - the latest command is the one that counts.
   private void AnnounceOrder(TeamOrder o)
   {
-    if (this._voxPlayer == null)
+    if (this.VoxPlayer == null)
     {
       return;
     }
 
-    this._voxPlayer.Stream = o switch
+    this.VoxPlayer.Stream = o switch
     {
-      TeamOrder.Follow => this._voxFollow,
-      TeamOrder.AttackTarget => this._voxAttackTarget,
-      TeamOrder.AttackNearby => this._voxAttackNearby,
-      TeamOrder.ProtectCompanion => this._voxProtect,
-      _ => this._voxStop,
+      TeamOrder.Follow => this.VoxFollow,
+      TeamOrder.AttackTarget => this.VoxAttackTarget,
+      TeamOrder.AttackNearby => this.VoxAttackNearby,
+      TeamOrder.ProtectCompanion => this.VoxProtect,
+      _ => this.VoxStop,
     };
-    if (this._voxPlayer.Stream == null)
+    if (this.VoxPlayer.Stream == null)
     {
       return;
     }
 
-    this._voxPlayer.Stop();
-    this._voxPlayer.Play();
+    this.VoxPlayer.Stop();
+    this.VoxPlayer.Play();
     Dbg.Print($"VOX order={o}");
   }
 
@@ -154,34 +154,34 @@ public partial class Titans
   // when he stands still.
   private void StepAmbient(float dt)
   {
-    if (this._windPlayer == null || dt <= 0f)
+    if (this.WindPlayer == null || dt <= 0f)
     {
       return;
     }
 
-    float windTarget = this._labOpen ? AmbienceSilentDb : WindWorldDb; // owner, 2026-11-24: -26 buried the fight, -32 still too loud - the bed sits lower now
-    this._windDb = Mathf.MoveToward(this._windDb, windTarget, dt * WindFadeRate);
-    this._windPlayer.VolumeDb = this._windDb;
+    float windTarget = this.LabOpen ? AmbienceSilentDb : WindWorldDb; // owner, 2026-11-24: -26 buried the fight, -32 still too loud - the bed sits lower now
+    this.WindDb = Mathf.MoveToward(this.WindDb, windTarget, dt * WindFadeRate);
+    this.WindPlayer.VolumeDb = this.WindDb;
 
-    float torso = this._player != null ? this._player.TorsoYawWorld : 0f;
-    float yawRate = Mathf.Abs(Mathf.Wrap(torso - this._prevTorsoYaw, -Mathf.Pi, Mathf.Pi)) / dt;
-    this._prevTorsoYaw = torso;
+    float torso = this.Player != null ? this.Player.TorsoYawWorld : 0f;
+    float yawRate = Mathf.Abs(Mathf.Wrap(torso - this.PrevTorsoYaw, -Mathf.Pi, Mathf.Pi)) / dt;
+    this.PrevTorsoYaw = torso;
     float activity = 0f;
-    if (!this._labOpen && this._player != null && !this._playerDead)
+    if (!this.LabOpen && this.Player != null && !this.PlayerDead)
     {
-      activity = Mathf.Clamp(this._playerVel.Length() / ServoSpeedScale, 0f, 1f) * ServoSpeedWeight
+      activity = Mathf.Clamp(this.PlayerVel.Length() / ServoSpeedScale, 0f, 1f) * ServoSpeedWeight
                + Mathf.Clamp(yawRate / ServoYawScale, 0f, 1f) * ServoYawWeight;
       activity = Mathf.Clamp(activity, 0f, 1f);
     }
     float servoTarget = activity <= ServoIdleThreshold ? AmbienceSilentDb : ServoBaseDb + activity * ServoActivityDb;
-    this._servoDb = Mathf.MoveToward(this._servoDb, servoTarget, dt * ServoFadeRate);
-    this._servoPlayer.VolumeDb = this._servoDb;
-    this._servoPlayer.PitchScale = ServoPitchBase + ServoPitchRange * activity;
+    this.ServoDb = Mathf.MoveToward(this.ServoDb, servoTarget, dt * ServoFadeRate);
+    this.ServoPlayer.VolumeDb = this.ServoDb;
+    this.ServoPlayer.PitchScale = ServoPitchBase + ServoPitchRange * activity;
   }
 
   private void PlaySfx(AudioStream stream, Vector3 pos, float volDb = 0f, float pitch = 1f)
   {
-    if (stream == null || this._sfxPool.Count == 0)
+    if (stream == null || this.SfxPool.Count == 0)
     {
       return;
     }
@@ -206,28 +206,28 @@ public partial class Titans
     // (impacts every 60ms, steps and NPC fire crowding
     // the pool) the steal kept cutting it to its attack
     // transient - the 'plastic bottle' pop he reported.
-    bool prot = stream == this._sfxLaser || stream == this._sfxPpc || stream == this._sfxCannon
-                    || stream == this._sfxRocket || stream == this._sfxExplosion || stream == this._sfxHit;
+    bool prot = stream == this.SfxLaser || stream == this.SfxPpc || stream == this.SfxCannon
+                    || stream == this.SfxRocket || stream == this.SfxExplosion || stream == this.SfxHit;
     AudioStreamPlayer3D p = null; int pi = -1;
-    for (int k = 0; k < this._sfxPool.Count; k++)
+    for (int k = 0; k < this.SfxPool.Count; k++)
     {
-      int idx = (this._sfxNext + k) % this._sfxPool.Count;
-      if (!this._sfxPool[idx].Playing) { p = this._sfxPool[idx]; pi = idx; this._sfxNext = (idx + 1) % this._sfxPool.Count; break; }
+      int idx = (this.SfxNext + k) % this.SfxPool.Count;
+      if (!this.SfxPool[idx].Playing) { p = this.SfxPool[idx]; pi = idx; this.SfxNext = (idx + 1) % this.SfxPool.Count; break; }
     }
     if (p == null)
     {
-      for (int k = 0; k < this._sfxPool.Count; k++)
+      for (int k = 0; k < this.SfxPool.Count; k++)
       {
-        int idx = (this._sfxNext + k) % this._sfxPool.Count;
-        if (!this._sfxProtected[idx]) { p = this._sfxPool[idx]; pi = idx; this._sfxNext = (idx + 1) % this._sfxPool.Count; break; }
+        int idx = (this.SfxNext + k) % this.SfxPool.Count;
+        if (!this.SfxProtected[idx]) { p = this.SfxPool[idx]; pi = idx; this.SfxNext = (idx + 1) % this.SfxPool.Count; break; }
       }
     }
-    if (p == null) { pi = this._sfxNext++ % this._sfxPool.Count; p = this._sfxPool[pi]; }
-    this._sfxProtected[pi] = prot;
+    if (p == null) { pi = this.SfxNext++ % this.SfxPool.Count; p = this.SfxPool[pi]; }
+    this.SfxProtected[pi] = prot;
     p.Stream = stream;
     p.GlobalPosition = pos;
     p.VolumeDb = SfxBaseVolumeDb + volDb;
-    p.PitchScale = pitch * this._fxRng.RandfRange(PitchJitterMin, PitchJitterMax);
+    p.PitchScale = pitch * this.FxRng.RandfRange(PitchJitterMin, PitchJitterMax);
     p.Play();
   }
 
@@ -235,13 +235,13 @@ public partial class Titans
   // player, primary enemy, second foe, NPC allies.
   private System.Collections.Generic.List<RiderWalker> SfxWalkers()
   {
-    var walkers = new System.Collections.Generic.List<RiderWalker> { this._player, this._enemy };
-    if (this._foe != null)
+    var walkers = new System.Collections.Generic.List<RiderWalker> { this.Player, this.Enemy };
+    if (this.Foe0 != null)
     {
-      walkers.Add(this._foe.Walker);
+      walkers.Add(this.Foe0.Walker);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       walkers.Add(a.Walker);
     }
@@ -263,18 +263,18 @@ public partial class Titans
         continue;
       }
 
-      if (!this._stepsSeen.TryGetValue(w, out int seen)) { this._stepsSeen[w] = w.Steps; continue; }
+      if (!this.StepsSeen.TryGetValue(w, out int seen)) { this.StepsSeen[w] = w.Steps; continue; }
       if (w.Steps == seen)
       {
         continue;
       }
 
-      this._stepsSeen[w] = w.Steps;
-      bool alt = this._stepAltW.TryGetValue(w, out bool a) && a;
-      this._stepAltW[w] = !alt;
+      this.StepsSeen[w] = w.Steps;
+      bool alt = this.StepAltW.TryGetValue(w, out bool a) && a;
+      this.StepAltW[w] = !alt;
       bool running = w.Speed > RunStepSpeedThreshold;
-      float vol = (w == this._player ? PlayerStepDb : NpcStepDb) + (running ? RunStepDbBonus : 0f);
-      this.PlaySfx(alt ? this._sfxStepA : this._sfxStepB, w.RootPos, vol, running ? RunStepPitch : 1f);
+      float vol = (w == this.Player ? PlayerStepDb : NpcStepDb) + (running ? RunStepDbBonus : 0f);
+      this.PlaySfx(alt ? this.SfxStepA : this.SfxStepB, w.RootPos, vol, running ? RunStepPitch : 1f);
     }
   }
 
@@ -283,7 +283,7 @@ public partial class Titans
     // One looping player per thrusting rider (owner,
     // 2026-11-17): starts when the burn starts, stops when
     // it ends or the rider dies, positioned at the rider.
-    if (this._sfxThruster == null)
+    if (this.SfxThruster == null)
     {
       return;
     }
@@ -298,16 +298,16 @@ public partial class Titans
       bool on = w.Thrusting && !this.IsDead(w);
       if (on)
       {
-        if (!this._thrusterPlayers.TryGetValue(w, out var p))
+        if (!this.ThrusterPlayers.TryGetValue(w, out var p))
         {
           p = new AudioStreamPlayer3D
           {
-            Stream = this._sfxThruster,
+            Stream = this.SfxThruster,
             MaxDistance = ThrusterMaxDistance,
             VolumeDb = ThrusterVolumeDb
           };  // owner, 2026-11-17: thrusters sit under the fight, not over it
           this.AddChild(p);
-          this._thrusterPlayers[w] = p;
+          this.ThrusterPlayers[w] = p;
         }
         p.GlobalPosition = w.RootPos + Vector3.Up * ThrusterSoundHeight;
         if (!p.Playing)
@@ -315,7 +315,7 @@ public partial class Titans
           p.Play();
         }
       }
-      else if (this._thrusterPlayers.TryGetValue(w, out var p) && p.Playing)
+      else if (this.ThrusterPlayers.TryGetValue(w, out var p) && p.Playing)
       {
         p.Stop();
       }

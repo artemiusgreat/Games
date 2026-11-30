@@ -12,9 +12,9 @@ public partial class Titans
 
   private void UpdateTerrainTest(float dt)
   {
-    this._tPhaseT += dt;
-    if (this._tPhaseT > TPhaseTimeoutSeconds) { this.TFail($"phase {(int)this._tPhase} timeout"); return; }
-    switch (this._tPhase)
+    this.TPhaseT += dt;
+    if (this.TPhaseT > TPhaseTimeoutSeconds) { this.TFail($"phase {(int)this.TPhase} timeout"); return; }
+    switch (this.TPhase)
     {
       case TerrainPhase.Vista: // vista over the whole valley, then move to the slope
         this.TerrainVista();
@@ -36,9 +36,9 @@ public partial class Titans
 
   private void TerrainVista()
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._tPhaseT > TVistaCaptureSeconds)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.TPhaseT > TVistaCaptureSeconds)
     {
       this.QueueCapture(ProofDir + "env_detail_building.png", CaptureTags.TDetB, CamMode.DetailBuilding, () =>
                 this.QueueCapture(ProofDir + "env_detail_tree.png", CaptureTags.TDetT, CamMode.DetailTree, () =>
@@ -49,48 +49,48 @@ public partial class Titans
                     this.TFail("no slope spot found in the arena");
                     return;
                   }
-                  this._tSlopeYaw = yaw;
-                  this._player.Teleport(spot, yaw);
-                  this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, TSlopeEnemyPosZ), TSlopeEnemyPosZ), Mathf.Pi);
+                  this.TSlopeYaw = yaw;
+                  this.Player.Teleport(spot, yaw);
+                  this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, TSlopeEnemyPosZ), TSlopeEnemyPosZ), Mathf.Pi);
                   Dbg.Print($"TERRAIN SLOPE spot={spot} grade={TerrainGrade(spot.X, spot.Z):F3} uphillYaw={Mathf.RadToDeg(yaw):F1}deg");
-                  this._tPhase = TerrainPhase.SlopeClimb; this._tPhaseT = 0; this._tStrideLogged = false;
+                  this.TPhase = TerrainPhase.SlopeClimb; this.TPhaseT = 0; this.TStrideLogged = false;
                 })));
-      this._tPhase = TerrainPhase.CapturesPending; // wait for the capture callback
+      this.TPhase = TerrainPhase.CapturesPending; // wait for the capture callback
     }
   }
 
   private void TerrainSlopeClimb()
   {
-    this._player.SetDrive(this._tSlopeYaw, TSlopeDriveSpeed);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._tPhaseT > TSlopeCaptureSeconds && this._player.ConsumeStepMidCross() && !this._tStrideLogged)
+    this.Player.SetDrive(this.TSlopeYaw, TSlopeDriveSpeed);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.TPhaseT > TSlopeCaptureSeconds && this.Player.ConsumeStepMidCross() && !this.TStrideLogged)
     {
-      this._tStrideLogged = true;
-      Dbg.Print($"TERRAIN STRIDE analytic {this._player.FootReport(false)}");
-      Dbg.Print($"TERRAIN STRIDE engine   {this._player.FootReport(true)}");
+      this.TStrideLogged = true;
+      Dbg.Print($"TERRAIN STRIDE analytic {this.Player.FootReport(false)}");
+      Dbg.Print($"TERRAIN STRIDE engine   {this.Player.FootReport(true)}");
       this.QueueCapture(ProofDir + "terrain_stride.png", CaptureTags.TStride, CamMode.SlopeSide, () =>
                 {
-                  float md = this._player.MaxPlantedDiff();
+                  float md = this.Player.MaxPlantedDiff();
                   Dbg.Print($"TERRAIN STRIDE maxPlantedDiff={md:F3}");
                   if (md > TPlantedDiffMax) { this.TFail($"planted diff {md:F3} > 0.08 on arena slope"); return; }
                   // Ground-level duel shot: Hector 30u ahead of the player.
-                  var fwd = RiderWalker.HeadingVec(this._player.LegsYaw);
-                  var epos = this._player.RootPos + fwd * TDuelAheadDistance;
+                  var fwd = RiderWalker.HeadingVec(this.Player.LegsYaw);
+                  var epos = this.Player.RootPos + fwd * TDuelAheadDistance;
                   epos.X = Mathf.Clamp(epos.X, -TDuelClamp, TDuelClamp);
                   epos.Z = Mathf.Clamp(epos.Z, -TDuelClamp, TDuelClamp);
                   epos.Y = Main.HeightAt(epos.X, epos.Z);
-                  this._enemy.Teleport(epos, RiderWalker.YawOf(-fwd));
-                  this._player.SetDrive(this._player.LegsYaw, 0f);
-                  this._tPhase = TerrainPhase.DuelFrame; this._tPhaseT = 0;
+                  this.Enemy.Teleport(epos, RiderWalker.YawOf(-fwd));
+                  this.Player.SetDrive(this.Player.LegsYaw, 0f);
+                  this.TPhase = TerrainPhase.DuelFrame; this.TPhaseT = 0;
                 });
     }
   }
 
   private void TerrainDuelFrame()
   {
-    this._player.SetDrive(this._player.LegsYaw, 0f);
-    this._enemy.SetDrive(this._enemy.LegsYaw, 0f);
-    if (this._tPhaseT > TDuelSettleSeconds)
+    this.Player.SetDrive(this.Player.LegsYaw, 0f);
+    this.Enemy.SetDrive(this.Enemy.LegsYaw, 0f);
+    if (this.TPhaseT > TDuelSettleSeconds)
     {
       this.QueueCapture(ProofDir + "terrain_duel.png", CaptureTags.TDuel, CamMode.GroundDuel, () =>
                 {
@@ -99,11 +99,11 @@ public partial class Titans
                     + $"prims={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame)} "
                     + $"objects={vp.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.ObjectsInFrame)}");
                   // RUN phase setup: back to the flat spawn, facing -Z.
-                  this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, TSpawnZ), TSpawnZ), 0f);
-                  this._tRunFrom = this._player.RootPos;
-                  this._tPhase = TerrainPhase.Run; this._tPhaseT = 0;
+                  this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, TSpawnZ), TSpawnZ), 0f);
+                  this.TRunFrom = this.Player.RootPos;
+                  this.TPhase = TerrainPhase.Run; this.TPhaseT = 0;
                 });
-      this._tPhase = TerrainPhase.CapturesPending;
+      this.TPhase = TerrainPhase.CapturesPending;
     }
   }
 
@@ -235,10 +235,10 @@ public partial class Titans
   private const float MPatrolSeconds = 25f;
   private const float MAggroSeconds = 15f;
   private const float MTimeoutSeconds = 90f;
-  private MissionPhase _mPhase;
-  private float _mPhaseT, _mDistE0, _mDistF0, _mDumpT;
-  private Vector3 _mEnemyStart, _mFoeStart;
-  private float _mMaxDisp, _mMaxHome, _mMaxHomeF, _mAggroD0;
+  private MissionPhase MPhase;
+  private float MPhaseT, MDistE0, MDistF0, MDumpT;
+  private Vector3 MEnemyStart, MFoeStart;
+  private float MMaxDisp, MMaxHome, MMaxHomeF, MAggroD0;
 
   // Mission front smoke: world facts (size, pad plateau flatness,
   // base buildings), base + vista captures, then 50 s of AI march
@@ -262,9 +262,9 @@ public partial class Titans
   private const float LsShellMinSpeed = 200f;
   private const float LsJudgeDistance = 600f;
   private const float LsMaxPerp = 7f;
-  private float _lsT; private LongshotPhase _lsPhase;
-  private Projectile _lsProj; private Vector3 _lsOrigin, _lsDir;
-  private float _lsLastAlong, _lsLastPerp, _lsDeathAlong;
+  private float LsT; private LongshotPhase LsPhase;
+  private Projectile LsProj; private Vector3 LsOrigin, LsDir;
+  private float LsLastAlong, LsLastPerp, LsDeathAlong;
 
   // --range-test: per-weapon Range enforcement (owner's rule:
   // a weapon reaches its catalog Range and no further), staged
@@ -295,9 +295,9 @@ public partial class Titans
   private const float RgPhaseTimeoutSeconds = 120f;
   private const float RgBurnoutMinAlong = 540f;
   private const float RgBurnoutMaxAlong = 700f;
-  private float _rgT; private RangePhase _rgPhase;
-  private float _rgHp0; private Projectile _rgShell; private Vector3 _rgOrigin, _rgDir;
-  private float _rgLastAlong; private int _rgTry;
+  private float RgT; private RangePhase RgPhase;
+  private float RgHp0; private Projectile RgShell; private Vector3 RgOrigin, RgDir;
+  private float RgLastAlong; private int RgTry;
   private bool AimAxisAt(Vector3 p)
   {
     // Yaw is set by teleport (instant, exact - the walker's
@@ -305,16 +305,16 @@ public partial class Titans
     // iterated from the settled chase camera, whose boom
     // rides the aim axis, so three passes converge the axis
     // onto the point.
-    var pp = this._player.RootPos;
+    var pp = this.Player.RootPos;
     var flat = new Vector3(p.X - pp.X, 0f, p.Z - pp.Z);
-    this._player.Teleport(pp, RiderWalker.YawOf(flat));
-    this._playerYaw = RiderWalker.YawOf(flat);
-    this._player.TorsoTwist = 0f;
+    this.Player.Teleport(pp, RiderWalker.YawOf(flat));
+    this.PlayerYaw = RiderWalker.YawOf(flat);
+    this.Player.TorsoTwist = 0f;
     for (int i = 0; i < 3; i++)
     {
       this.UpdateCamera(0f);
-      var d = p - this._cam.GlobalPosition;
-      this._player.AimPitchWide = Mathf.Atan2(d.Y, new Vector2(d.X, d.Z).Length());
+      var d = p - this.Cam.GlobalPosition;
+      this.Player.AimPitchWide = Mathf.Atan2(d.Y, new Vector2(d.X, d.Z).Length());
     }
     this.UpdateCamera(0f);
     this.TorsoAimPoint();
@@ -329,8 +329,8 @@ public partial class Titans
   // walker machinery): walk 1.5s, burn to empty, coast and
   // fall, on a 9s cycle. No step may complete from burn
   // start to touchdown, and the rider lands every cycle.
-  private int _fzSteps0, _fzStepsFrozen; private float _fzMaxH, _fzMaxY; private bool _fzWasAir;
-  private float _fzT; private bool _fzStaged;
+  private int FzSteps0, FzStepsFrozen; private float FzMaxH, FzMaxY; private bool FzWasAir;
+  private float FzT; private bool FzStaged;
   private const float FreezeBackOff = 25f;
   private const float FreezeCycleSeconds = 9f;
   private const float FreezeWalkSeconds = 1.5f;

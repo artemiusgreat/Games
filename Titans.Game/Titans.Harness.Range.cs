@@ -12,61 +12,61 @@ public partial class Titans
 
   private void UpdateRangeTest(float dt)
   {
-    this._rgT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    var chest = this._enemy.RootPos + Vector3.Up * RgChestAimHeight;
-    if (this._rgPhase == RangePhase.FarLaser && this._rgT > RgFarSeconds)
+    this.RgT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    var chest = this.Enemy.RootPos + Vector3.Up * RgChestAimHeight;
+    if (this.RgPhase == RangePhase.FarLaser && this.RgT > RgFarSeconds)
     {
-      this._camMode = CamMode.Chase;
-      float d0 = this._player.RootPos.DistanceTo(this._enemy.RootPos);
+      this.CamMode = CamMode.Chase;
+      float d0 = this.Player.RootPos.DistanceTo(this.Enemy.RootPos);
       this.AimAxisAt(chest);
-      this._rgHp0 = this._hpEnemy;
+      this.RgHp0 = this.HpEnemy;
       this.FireLaser(this.TorsoAimPoint());
-      Dbg.Print($"RANGE A fired: dist={d0:F0} enemyHp={this._rgHp0:F0} (Large Laser range 600 - must NOT reach)");
-      this._rgPhase = RangePhase.CheckFar; this._rgT = 0f;
+      Dbg.Print($"RANGE A fired: dist={d0:F0} enemyHp={this.RgHp0:F0} (Large Laser range 600 - must NOT reach)");
+      this.RgPhase = RangePhase.CheckFar; this.RgT = 0f;
     }
-    else if (this._rgPhase == RangePhase.CheckFar && this._rgT > RgCheckFarSeconds)
+    else if (this.RgPhase == RangePhase.CheckFar && this.RgT > RgCheckFarSeconds)
     {
-      if (this._hpEnemy < this._rgHp0 - RgHpEpsilon)
-      { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this._rgHp0:F0} -> {this._hpEnemy:F0})"); this.GetTree().Quit(1); return; }
+      if (this.HpEnemy < this.RgHp0 - RgHpEpsilon)
+      { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this.RgHp0:F0} -> {this.HpEnemy:F0})"); this.GetTree().Quit(1); return; }
       Dbg.Print("RANGE A PASS: no damage beyond range");
       var home = PadWorld(0);
-      var dirIn = (home - this._enemy.RootPos); dirIn.Y = 0f; dirIn = dirIn.Normalized();
-      var spot = this._enemy.RootPos + dirIn * RgFarSpotDistance;
+      var dirIn = (home - this.Enemy.RootPos); dirIn.Y = 0f; dirIn = dirIn.Normalized();
+      var spot = this.Enemy.RootPos + dirIn * RgFarSpotDistance;
       spot.Y = Main.HeightAt(spot.X, spot.Z);
-      this._player.Teleport(spot, RiderWalker.YawOf(-dirIn));
-      this._rgPhase = RangePhase.StageNear; this._rgT = 0f;
+      this.Player.Teleport(spot, RiderWalker.YawOf(-dirIn));
+      this.RgPhase = RangePhase.StageNear; this.RgT = 0f;
     }
-    else if (this._rgPhase == RangePhase.StageNear && this._rgT > RgStageNearSeconds)
+    else if (this.RgPhase == RangePhase.StageNear && this.RgT > RgStageNearSeconds)
     {
       // Stage B on open ground: buildings and trees block
       // lanes at random in the mission world, so teleport
       // the enemy around a fan of spots 180u out until the
       // game's own cast (at the weapon's own 600 reach)
       // confirms a clear line to it, then fire.
-      float ang = this._rgTry * Mathf.DegToRad(RgNearAngleStepDeg);
-      var dirE = (this._enemy.RootPos - this._player.RootPos); dirE.Y = 0f; dirE = dirE.Normalized();
-      var spot = this._player.RootPos + dirE.Rotated(Vector3.Up, ang) * RgNearSpotDistance;
+      float ang = this.RgTry * Mathf.DegToRad(RgNearAngleStepDeg);
+      var dirE = (this.Enemy.RootPos - this.Player.RootPos); dirE.Y = 0f; dirE = dirE.Normalized();
+      var spot = this.Player.RootPos + dirE.Rotated(Vector3.Up, ang) * RgNearSpotDistance;
       spot.Y = Main.HeightAt(spot.X, spot.Z);
-      this._enemy.Teleport(spot, RiderWalker.YawOf(-dirE.Rotated(Vector3.Up, ang)));
-      this.AimAxisAt(this._enemy.RootPos + Vector3.Up * RgChestAimHeight);
-      var los = this._hit.Ray(this._cam.GlobalPosition, this.AimDirWorld(), RgLosRayLength, Roles.Player);
+      this.Enemy.Teleport(spot, RiderWalker.YawOf(-dirE.Rotated(Vector3.Up, ang)));
+      this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * RgChestAimHeight);
+      var los = this.Hit.Ray(this.Cam.GlobalPosition, this.AimDirWorld(), RgLosRayLength, Roles.Player);
       if (!los.Hit || los.Target != Roles.Enemy)
       {
-        if (++this._rgTry > 10) { Dbg.Err("RANGE FAIL B: no clear lane found for staging"); this.GetTree().Quit(1); }
-        this._rgT = 0f;
+        if (++this.RgTry > 10) { Dbg.Err("RANGE FAIL B: no clear lane found for staging"); this.GetTree().Quit(1); }
+        this.RgT = 0f;
         return;
       }
-      this._rgHp0 = this._hpEnemy;
+      this.RgHp0 = this.HpEnemy;
       this.FireLaser(this.TorsoAimPoint());
-      Dbg.Print($"RANGE B fired at 180u (lane try {this._rgTry}), enemyHp={this._rgHp0:F0} (must drop)");
-      this._rgPhase = RangePhase.CheckNear; this._rgT = 0f;
+      Dbg.Print($"RANGE B fired at 180u (lane try {this.RgTry}), enemyHp={this.RgHp0:F0} (must drop)");
+      this.RgPhase = RangePhase.CheckNear; this.RgT = 0f;
     }
-    else if (this._rgPhase == RangePhase.CheckNear && this._rgT > RgCheckNearSeconds)
+    else if (this.RgPhase == RangePhase.CheckNear && this.RgT > RgCheckNearSeconds)
     {
-      if (this._hpEnemy > this._rgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL B: laser did no damage inside its range"); this.GetTree().Quit(1); return; }
-      Dbg.Print($"RANGE B PASS: hp {this._rgHp0:F0} -> {this._hpEnemy:F0}");
-      this._rgHp0 = this._hpEnemy;
+      if (this.HpEnemy > this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL B: laser did no damage inside its range"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"RANGE B PASS: hp {this.RgHp0:F0} -> {this.HpEnemy:F0}");
+      this.RgHp0 = this.HpEnemy;
       // Re-stage base-to-base (1074u) for the missile
       // clamp: the LRM's Sarna range is 1000, so from the
       // home pad the salvo must fall ~74u short of the
@@ -74,46 +74,46 @@ public partial class Titans
       var homeC = PadWorld(0); homeC.Y = Main.HeightAt(homeC.X, homeC.Z);
       var baseC = PadWorld(1); baseC.Y = Main.HeightAt(baseC.X, baseC.Z);
       var dirC = (baseC - homeC); dirC.Y = 0f; dirC = dirC.Normalized();
-      this._player.Teleport(homeC, RiderWalker.YawOf(dirC));
-      this._enemy.Teleport(baseC, RiderWalker.YawOf(-dirC));
-      this.AimAxisAt(this._enemy.RootPos + Vector3.Up * RgChestAimHeight);
+      this.Player.Teleport(homeC, RiderWalker.YawOf(dirC));
+      this.Enemy.Teleport(baseC, RiderWalker.YawOf(-dirC));
+      this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * RgChestAimHeight);
       this.FireLrmSalvo(this.TorsoAimPoint());
       Dbg.Print("RANGE C salvo fired base-to-base at 1074u (LRM range 1000 - must fall short)");
-      this._rgPhase = RangePhase.MissileCheck; this._rgT = 0f;
+      this.RgPhase = RangePhase.MissileCheck; this.RgT = 0f;
     }
-    else if (this._rgPhase == RangePhase.MissileCheck && this._rgT > RgMissileSeconds)
+    else if (this.RgPhase == RangePhase.MissileCheck && this.RgT > RgMissileSeconds)
     {
-      if (this._hpEnemy < this._rgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL C: rockets reached past their range"); this.GetTree().Quit(1); return; }
-      if (this._rocketsLaunched == 0) { Dbg.Err("RANGE FAIL C: no rockets launched"); this.GetTree().Quit(1); return; }
-      Dbg.Print($"RANGE C PASS: {this._rocketsLaunched} rockets, enemy untouched");
-      this._player.AimPitchWide = RgMissilePitch; // climbs clear of the proven laser lane - only the range cap may end this flight
+      if (this.HpEnemy < this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL C: rockets reached past their range"); this.GetTree().Quit(1); return; }
+      if (this.RocketsLaunched == 0) { Dbg.Err("RANGE FAIL C: no rockets launched"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"RANGE C PASS: {this.RocketsLaunched} rockets, enemy untouched");
+      this.Player.AimPitchWide = RgMissilePitch; // climbs clear of the proven laser lane - only the range cap may end this flight
       this.UpdateCamera(0f);
-      int before = this._shots.Count;
+      int before = this.Shots.Count;
       this.FireAutocannon(this.TorsoAimPoint());
-      if (this._shots.Count <= before) { Dbg.Err("RANGE FAIL D: no shell"); this.GetTree().Quit(1); return; }
+      if (this.Shots.Count <= before) { Dbg.Err("RANGE FAIL D: no shell"); this.GetTree().Quit(1); return; }
       // The volley also fires the rider's machine guns
       // (85 u/s - an early run tracked one of those by
       // mistake and watched IT burn out at its own cap).
       // Track the fast shell: the autocannon's.
-      this._rgShell = null;
-      for (int i = before; i < this._shots.Count; i++)
+      this.RgShell = null;
+      for (int i = before; i < this.Shots.Count; i++)
       {
-        if (this._shots[i].Vel.Length() > RgShellMinSpeed)
+        if (this.Shots[i].Vel.Length() > RgShellMinSpeed)
         {
-          this._rgShell = this._shots[i];
+          this.RgShell = this.Shots[i];
         }
       }
 
-      if (this._rgShell == null) { Dbg.Err("RANGE FAIL D: no autocannon shell in the volley"); this.GetTree().Quit(1); return; }
-      Dbg.Print($"RANGE D tracking the autocannon shell (speed {this._rgShell.Vel.Length():F0})");
-      this._rgOrigin = this._cam.GlobalPosition; this._rgDir = this._aimDir;
-      this._rgPhase = RangePhase.TrackShell; this._rgT = 0f;
+      if (this.RgShell == null) { Dbg.Err("RANGE FAIL D: no autocannon shell in the volley"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"RANGE D tracking the autocannon shell (speed {this.RgShell.Vel.Length():F0})");
+      this.RgOrigin = this.Cam.GlobalPosition; this.RgDir = this.AimDir;
+      this.RgPhase = RangePhase.TrackShell; this.RgT = 0f;
     }
-    else if (this._rgPhase == RangePhase.TrackShell)
+    else if (this.RgPhase == RangePhase.TrackShell)
     {
       this.RangeTrackShell();
     }
-    if (this._rgT > RgPhaseTimeoutSeconds && this._rgPhase < RangePhase.TrackShell) { Dbg.Err("RANGE FAIL: phase timeout"); this.GetTree().Quit(1); }
+    if (this.RgT > RgPhaseTimeoutSeconds && this.RgPhase < RangePhase.TrackShell) { Dbg.Err("RANGE FAIL: phase timeout"); this.GetTree().Quit(1); }
   }
 
   private void RangeTrackShell()
@@ -121,17 +121,17 @@ public partial class Titans
     // The shared step removes a dead shell the same frame
     // it dies, so track the last live along-axis reading
     // and judge the burnout from it.
-    bool gone = this._rgShell == null || this._rgShell.Dead || !this._shots.Contains(this._rgShell);
+    bool gone = this.RgShell == null || this.RgShell.Dead || !this.Shots.Contains(this.RgShell);
     if (!gone)
     {
-      this._rgLastAlong = (this._rgShell.GlobalPosition - this._rgOrigin).Dot(this._rgDir);
-      if (this._rgT > RgTrackTimeoutSeconds) { Dbg.Err("RANGE FAIL D: timeout"); this.GetTree().Quit(1); }
+      this.RgLastAlong = (this.RgShell.GlobalPosition - this.RgOrigin).Dot(this.RgDir);
+      if (this.RgT > RgTrackTimeoutSeconds) { Dbg.Err("RANGE FAIL D: timeout"); this.GetTree().Quit(1); }
     }
     else
     {
-      Dbg.Print($"RANGE D: shell end along={this._rgLastAlong:F0}u (autocannon range 600)");
-      if (this._rgLastAlong < RgBurnoutMinAlong
-        || this._rgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"RANGE D: shell end along={this.RgLastAlong:F0}u (autocannon range 600)");
+      if (this.RgLastAlong < RgBurnoutMinAlong
+        || this.RgLastAlong > RgBurnoutMaxAlong) { Dbg.Err("RANGE FAIL D: burnout off the weapon's range"); this.GetTree().Quit(1); return; }
       Dbg.Print("RANGE TEST DONE");
       this.GetTree().Quit(0);
     }
@@ -139,57 +139,57 @@ public partial class Titans
 
   private void UpdateLongshotTest(float dt)
   {
-    this._lsT += dt;
-    this._player.SetDrive(this._playerYaw, 0f);
-    if (this._lsPhase == LongshotPhase.Stage && this._lsT > LsStageSeconds)
+    this.LsT += dt;
+    this.Player.SetDrive(this.PlayerYaw, 0f);
+    if (this.LsPhase == LongshotPhase.Stage && this.LsT > LsStageSeconds)
     {
-      var toEnemy = this._enemy.RootPos - this._player.RootPos; toEnemy.Y = 0f;
-      this._playerYaw = RiderWalker.YawOf(toEnemy);
-      this._player.TorsoTwist = 0f;
-      this._player.AimPitchWide = LsStagePitch;
-      this._camMode = CamMode.Chase;
+      var toEnemy = this.Enemy.RootPos - this.Player.RootPos; toEnemy.Y = 0f;
+      this.PlayerYaw = RiderWalker.YawOf(toEnemy);
+      this.Player.TorsoTwist = 0f;
+      this.Player.AimPitchWide = LsStagePitch;
+      this.CamMode = CamMode.Chase;
       Dbg.Print($"LONGSHOT staged: distToEnemy={toEnemy.Length():F0}u pitch=2deg");
-      this._lsPhase = LongshotPhase.Fire; this._lsT = 0f;
+      this.LsPhase = LongshotPhase.Fire; this.LsT = 0f;
     }
-    else if (this._lsPhase == LongshotPhase.Fire && this._lsT > LsFireSeconds)
+    else if (this.LsPhase == LongshotPhase.Fire && this.LsT > LsFireSeconds)
     {
       this.UpdateCamera(0f);
       var ap = this.TorsoAimPoint();
-      if (!this._aimParallel && this._player.AimPitchWide < LsParallelPitchMax)
+      if (!this.AimParallel && this.Player.AimPitchWide < LsParallelPitchMax)
       {
         // Something pokes into the cast - raise the line
         // once and retry, the case under test is the
         // no-hit one.
-        this._player.AimPitchWide = LsRetryPitch; this._lsT = 0f;
+        this.Player.AimPitchWide = LsRetryPitch; this.LsT = 0f;
         Dbg.Print("LONGSHOT retrying with a higher line (cast was blocked)");
         return;
       }
-      int before = this._shots.Count;
+      int before = this.Shots.Count;
       this.FireAutocannon(ap);
-      if (this._shots.Count <= before) { Dbg.Err("LONGSHOT FAIL: no shell spawned"); this.GetTree().Quit(1); return; }
+      if (this.Shots.Count <= before) { Dbg.Err("LONGSHOT FAIL: no shell spawned"); this.GetTree().Quit(1); return; }
       // Track the autocannon shell, not the volley's last
       // shell: the same slot also fires the rider's machine
       // guns, whose shells (85 u/s) burn out at their own
       // 200u range - tracking one of those reads as a
       // vanish at ~200u. (The range test learned this first.)
-      this._lsProj = null;
-      for (int i = before; i < this._shots.Count; i++)
+      this.LsProj = null;
+      for (int i = before; i < this.Shots.Count; i++)
       {
-        if (this._shots[i].Vel.Length() > LsShellMinSpeed)
+        if (this.Shots[i].Vel.Length() > LsShellMinSpeed)
         {
-          this._lsProj = this._shots[i];
+          this.LsProj = this.Shots[i];
         }
       }
 
-      if (this._lsProj == null) { Dbg.Err("LONGSHOT FAIL: no autocannon shell in the volley"); this.GetTree().Quit(1); return; }
-      this._lsOrigin = this._cam.GlobalPosition;
-      this._lsDir = this._aimDir;
-      var rel0 = this._lsProj.GlobalPosition - this._lsOrigin;
-      float perp0 = (rel0 - this._lsDir * rel0.Dot(this._lsDir)).Length();
-      Dbg.Print($"LONGSHOT fired: parallel={this._aimParallel} muzzlePerp={perp0:F2}u");
-      this._lsPhase = LongshotPhase.Track; this._lsT = 0f;
+      if (this.LsProj == null) { Dbg.Err("LONGSHOT FAIL: no autocannon shell in the volley"); this.GetTree().Quit(1); return; }
+      this.LsOrigin = this.Cam.GlobalPosition;
+      this.LsDir = this.AimDir;
+      var rel0 = this.LsProj.GlobalPosition - this.LsOrigin;
+      float perp0 = (rel0 - this.LsDir * rel0.Dot(this.LsDir)).Length();
+      Dbg.Print($"LONGSHOT fired: parallel={this.AimParallel} muzzlePerp={perp0:F2}u");
+      this.LsPhase = LongshotPhase.Track; this.LsT = 0f;
     }
-    else if (this._lsPhase == LongshotPhase.Track)
+    else if (this.LsPhase == LongshotPhase.Track)
     {
       // The shell now burns out at its 600u range (owner's
       // per-weapon caps), and under llvmpipe a frame can
@@ -198,68 +198,68 @@ public partial class Titans
       // the last live sample projected to burnout: death
       // along = along + speed x remaining life (straight
       // flight), perp from that same sample.
-      bool gone = this._lsProj == null || this._lsProj.Dead || !this._shots.Contains(this._lsProj);
+      bool gone = this.LsProj == null || this.LsProj.Dead || !this.Shots.Contains(this.LsProj);
       if (!gone)
       {
-        var rel = this._lsProj.GlobalPosition - this._lsOrigin;
-        this._lsLastAlong = rel.Dot(this._lsDir);
-        this._lsLastPerp = (rel - this._lsDir * this._lsLastAlong).Length();
-        this._lsDeathAlong = this._lsLastAlong + this._lsProj.Vel.Length() * this._lsProj.Life;
+        var rel = this.LsProj.GlobalPosition - this.LsOrigin;
+        this.LsLastAlong = rel.Dot(this.LsDir);
+        this.LsLastPerp = (rel - this.LsDir * this.LsLastAlong).Length();
+        this.LsDeathAlong = this.LsLastAlong + this.LsProj.Vel.Length() * this.LsProj.Life;
       }
-      if ((!gone && this._lsLastAlong >= LsJudgeDistance) || (gone && this._lsDeathAlong >= LsJudgeDistance))
+      if ((!gone && this.LsLastAlong >= LsJudgeDistance) || (gone && this.LsDeathAlong >= LsJudgeDistance))
       {
-        Dbg.Print($"LONGSHOT RESULT along={this._lsLastAlong:F0}u (burnout {(this._lsDeathAlong):F0}u) perp={this._lsLastPerp:F2}u");
-        if (this._lsLastPerp > LsMaxPerp) { Dbg.Err("LONGSHOT FAIL: shell off the sight line"); this.GetTree().Quit(1); return; }
+        Dbg.Print($"LONGSHOT RESULT along={this.LsLastAlong:F0}u (burnout {(this.LsDeathAlong):F0}u) perp={this.LsLastPerp:F2}u");
+        if (this.LsLastPerp > LsMaxPerp) { Dbg.Err("LONGSHOT FAIL: shell off the sight line"); this.GetTree().Quit(1); return; }
         Dbg.Print("LONGSHOT TEST DONE");
         this.GetTree().Quit(0);
       }
-      if (gone) { Dbg.Err($"LONGSHOT FAIL: shell died at {this._lsDeathAlong:F0}u, before 600u"); this.GetTree().Quit(1); return; }
-      if (this._lsT > LsTimeoutSeconds) { Dbg.Err("LONGSHOT FAIL: timeout"); this.GetTree().Quit(1); }
+      if (gone) { Dbg.Err($"LONGSHOT FAIL: shell died at {this.LsDeathAlong:F0}u, before 600u"); this.GetTree().Quit(1); return; }
+      if (this.LsT > LsTimeoutSeconds) { Dbg.Err("LONGSHOT FAIL: timeout"); this.GetTree().Quit(1); }
     }
   }
 
   private void UpdateFreezeTest(float dt)
   {
-    if (!this._fzStaged)
+    if (!this.FzStaged)
     {
-      this._fzStaged = true;
-      this._fzSteps0 = -1; this._fzStepsFrozen = 0; this._fzMaxH = 0f; this._fzMaxY = 0f; this._fzWasAir = false;
+      this.FzStaged = true;
+      this.FzSteps0 = -1; this.FzStepsFrozen = 0; this.FzMaxH = 0f; this.FzMaxY = 0f; this.FzWasAir = false;
       var hp = Main.SpawnPads[0];
-      this._player.Teleport(new Vector3(hp.X, 0f, hp.Y - FreezeBackOff), 0f);
+      this.Player.Teleport(new Vector3(hp.X, 0f, hp.Y - FreezeBackOff), 0f);
     }
-    this._fzT += dt;
+    this.FzT += dt;
     // Cycle timeline (9s each): walk 1.5s, burn to empty
     // (~2.2s), coast/fall the rest.
-    float ct = this._fzT % FreezeCycleSeconds;
-    int cyc = (int)(this._fzT / FreezeCycleSeconds);
-    this._player.SetDrive(1f, 0f);
-    this._player.SetThrust(ct >= FreezeWalkSeconds && ct < FreezeBurnEndSeconds);
-    bool air = this._player.Airborne;
-    if (air && !this._fzWasAir && cyc == 0 && this._fzSteps0 < 0)
+    float ct = this.FzT % FreezeCycleSeconds;
+    int cyc = (int)(this.FzT / FreezeCycleSeconds);
+    this.Player.SetDrive(1f, 0f);
+    this.Player.SetThrust(ct >= FreezeWalkSeconds && ct < FreezeBurnEndSeconds);
+    bool air = this.Player.Airborne;
+    if (air && !this.FzWasAir && cyc == 0 && this.FzSteps0 < 0)
     {
-      this._fzSteps0 = this._player.Steps;
+      this.FzSteps0 = this.Player.Steps;
     }
 
-    if (air && this._fzSteps0 >= 0)
+    if (air && this.FzSteps0 >= 0)
     {
-      this._fzStepsFrozen = Mathf.Max(this._fzStepsFrozen, this._player.Steps - this._fzSteps0);
+      this.FzStepsFrozen = Mathf.Max(this.FzStepsFrozen, this.Player.Steps - this.FzSteps0);
     }
 
-    this._fzWasAir = air;
-    this._fzMaxH = Mathf.Max(this._fzMaxH, this._player.JumpHeight);
-    this._fzMaxY = Mathf.Max(this._fzMaxY, this._player.RootPos.Y);
-    if (this._fzT > FreezeTotalSeconds)
+    this.FzWasAir = air;
+    this.FzMaxH = Mathf.Max(this.FzMaxH, this.Player.JumpHeight);
+    this.FzMaxY = Mathf.Max(this.FzMaxY, this.Player.RootPos.Y);
+    if (this.FzT > FreezeTotalSeconds)
     {
-      Dbg.Print($"FREEZE stepsDuringFlight={this._fzStepsFrozen} maxJumpH={this._fzMaxH:F1} maxRootY={this._fzMaxY:F1} settleY={this._player.RootPos.Y:F1}"
-        + $" settleSole={this._player.SoleLevel:F1}");
+      Dbg.Print($"FREEZE stepsDuringFlight={this.FzStepsFrozen} maxJumpH={this.FzMaxH:F1} maxRootY={this.FzMaxY:F1} settleY={this.Player.RootPos.Y:F1}"
+        + $" settleSole={this.Player.SoleLevel:F1}");
       // Settled = on the ground HERE, not at an absolute
       // height: the original staging plaza was the flat
       // Harbor floor at 0; on the standard terrain the
       // rider ends wherever the cycles carried it, so the
       // settle term reads the ground under its feet.
-      float groundY = Main.HeightAt(this._player.RootPos.X, this._player.RootPos.Z);
-      if (this._fzSteps0 >= 0 && this._fzStepsFrozen == 0 && this._fzMaxH > FreezeMinJumpHeight && this._fzMaxY < FreezeMaxRootY && !this._player.Airborne
-        && this._player.RootPos.Y <= groundY + FreezeSettleMaxY)
+      float groundY = Main.HeightAt(this.Player.RootPos.X, this.Player.RootPos.Z);
+      if (this.FzSteps0 >= 0 && this.FzStepsFrozen == 0 && this.FzMaxH > FreezeMinJumpHeight && this.FzMaxY < FreezeMaxRootY && !this.Player.Airborne
+        && this.Player.RootPos.Y <= groundY + FreezeSettleMaxY)
       { Dbg.Print("FREEZE PASS: no steps in flight, no altitude ratchet, lands every cycle"); this.GetTree().Quit(0); return; }
       Dbg.Err("FREEZE FAIL"); this.GetTree().Quit(1);
     }
@@ -267,8 +267,8 @@ public partial class Titans
 
   private void UpdateMissionTest(float dt)
   {
-    this._mPhaseT += dt;
-    if (this._mPhase == MissionPhase.WorldAudit && this._mPhaseT > MAuditSeconds)
+    this.MPhaseT += dt;
+    if (this.MPhase == MissionPhase.WorldAudit && this.MPhaseT > MAuditSeconds)
     {
       Dbg.Print($"MISSION WORLD size={Main.TerrainSize} segs={Main.TerrainSegs} bound={WorldConfig.WorldBound}");
       for (int i = 0; i < Main.SpawnPads.Length; i++)
@@ -284,10 +284,10 @@ public partial class Titans
         Dbg.Print($"MISSION BASE {i} pad=({pad.X:F0},{pad.Y:F0}) h={hc:F2} maxDevR20={dev:F3}");
         if (dev > MBaseFlatTolerance) { Dbg.Err("MISSION FAIL: base plateau not flat"); this.GetTree().Quit(1); return; }
       }
-      this._mDistE0 = this._enemy.RootPos.DistanceTo(this._player.RootPos);
-      this._mDistF0 = this._foe != null ? this._foe.Walker.RootPos.DistanceTo(this._player.RootPos) : 0f;
-      this._mEnemyStart = this._enemy.RootPos; this._mFoeStart = this._foe?.Walker.RootPos ?? Vector3.Zero;
-      Dbg.Print($"MISSION PATROL start: enemy distToPlayer={this._mDistE0:F0} foe distToPlayer={this._mDistF0:F0}");
+      this.MDistE0 = this.Enemy.RootPos.DistanceTo(this.Player.RootPos);
+      this.MDistF0 = this.Foe0 != null ? this.Foe0.Walker.RootPos.DistanceTo(this.Player.RootPos) : 0f;
+      this.MEnemyStart = this.Enemy.RootPos; this.MFoeStart = this.Foe0?.Walker.RootPos ?? Vector3.Zero;
+      Dbg.Print($"MISSION PATROL start: enemy distToPlayer={this.MDistE0:F0} foe distToPlayer={this.MDistF0:F0}");
       this.QueueCapture(ProofDir + "mission_base.png", CaptureTags.MBase, CamMode.MissionBase, () =>
             this.QueueCapture(ProofDir + "mission_vista.png", CaptureTags.MVista, CamMode.MissionVista, () =>
             this.QueueCapture(ProofDir + "gate_sky.png", CaptureTags.GSky, CamMode.Gatesky, () =>
@@ -303,18 +303,18 @@ public partial class Titans
                     { Dbg.Print("SLOPE SHOTS DONE"); this.GetTree().Quit(0); }));
                 return;
               }
-              this._mPhase = MissionPhase.Patrol; this._mPhaseT = 0f;
+              this.MPhase = MissionPhase.Patrol; this.MPhaseT = 0f;
             })));
-      this._mPhase = MissionPhase.CapturesPending;
+      this.MPhase = MissionPhase.CapturesPending;
     }
-    else if (this._mPhase == MissionPhase.Patrol)
+    else if (this.MPhase == MissionPhase.Patrol)
     {
       // Patrol phase: the player holds at home, 1074u away.
       // Both defenders must MOVE (patrol) yet STAY at their
       // own bases - the old march assertion is inverted.
-      this._player.SetDrive(this._playerYaw, 0f);
+      this.Player.SetDrive(this.PlayerYaw, 0f);
       this.UpdateEnemyAI(dt);                 // test branches drive the AI themselves (cf. FFA test)
-      if (this._foe != null)
+      if (this.Foe0 != null)
       {
         this.UpdateFoeAI(dt);
       }
@@ -322,29 +322,29 @@ public partial class Titans
       // riders' legs "don't touch the ground"): planted feet
       // must read toe AND heel at ~0; swing feet show their
       // clearance and the patrol speed for context.
-      this._mDumpT += dt;
-      if (this._mDumpT > MDumpIntervalSeconds)
+      this.MDumpT += dt;
+      if (this.MDumpT > MDumpIntervalSeconds)
       {
-        this._mDumpT = 0f;
-        AuditPatrol("ENEMY", this._enemy, this._partsEnemy);
-        if (this._foe != null)
+        this.MDumpT = 0f;
+        AuditPatrol("ENEMY", this.Enemy, this.PartsEnemy);
+        if (this.Foe0 != null)
         {
-          AuditPatrol("FOE", this._foe.Walker, this._foe.Parts);
+          AuditPatrol("FOE", this.Foe0.Walker, this.Foe0.Parts);
         }
       }
-      this._mMaxDisp = Mathf.Max(this._mMaxDisp, this._enemy.RootPos.DistanceTo(this._mEnemyStart));
-      this._mMaxHome = Mathf.Max(this._mMaxHome, this._enemy.RootPos.DistanceTo(PadWorld(1)));
-      if (this._foe != null)
+      this.MMaxDisp = Mathf.Max(this.MMaxDisp, this.Enemy.RootPos.DistanceTo(this.MEnemyStart));
+      this.MMaxHome = Mathf.Max(this.MMaxHome, this.Enemy.RootPos.DistanceTo(PadWorld(1)));
+      if (this.Foe0 != null)
       {
-        this._mMaxHomeF = Mathf.Max(this._mMaxHomeF, this._foe.Walker.RootPos.DistanceTo(PadWorld(2)));
+        this.MMaxHomeF = Mathf.Max(this.MMaxHomeF, this.Foe0.Walker.RootPos.DistanceTo(PadWorld(2)));
       }
 
-      if (this._mPhaseT > MPatrolSeconds)
+      if (this.MPhaseT > MPatrolSeconds)
       {
-        Dbg.Print($"MISSION PATROL end: enemy maxDisp={this._mMaxDisp:F0}u maxDistFromHome={this._mMaxHome:F0}u; foe maxDistFromHome={this._mMaxHomeF:F0}u");
-        if (this._mMaxDisp < MPatrolMinDisplacement) { Dbg.Err("MISSION FAIL: enemy did not patrol"); this.GetTree().Quit(1); return; }
-        if (this._mMaxHome > MBaseLeashRadius
-          || this._mMaxHomeF > MBaseLeashRadius) { Dbg.Err("MISSION FAIL: a defender left its base"); this.GetTree().Quit(1); return; }
+        Dbg.Print($"MISSION PATROL end: enemy maxDisp={this.MMaxDisp:F0}u maxDistFromHome={this.MMaxHome:F0}u; foe maxDistFromHome={this.MMaxHomeF:F0}u");
+        if (this.MMaxDisp < MPatrolMinDisplacement) { Dbg.Err("MISSION FAIL: enemy did not patrol"); this.GetTree().Quit(1); return; }
+        if (this.MMaxHome > MBaseLeashRadius
+          || this.MMaxHomeF > MBaseLeashRadius) { Dbg.Err("MISSION FAIL: a defender left its base"); this.GetTree().Quit(1); return; }
         // Aggro phase: put the player 190u from the enemy
         // base - inside the 260u aggro ring - and watch the
         // defender come out to fight.
@@ -352,31 +352,31 @@ public partial class Titans
         var dirIn = (Vector3.Zero - home); dirIn.Y = 0f; dirIn = dirIn.Normalized();
         var spot = home + dirIn * MAggroTeleportDistance;
         spot.Y = Main.HeightAt(spot.X, spot.Z);
-        this._player.Teleport(spot, RiderWalker.YawOf(-dirIn));
-        this._mAggroD0 = this._enemy.RootPos.DistanceTo(this._player.RootPos);
-        Dbg.Print($"MISSION AGGRO start: player teleported, enemy distToPlayer={this._mAggroD0:F0}");
-        this._mPhase = MissionPhase.Aggro; this._mPhaseT = 0f;
+        this.Player.Teleport(spot, RiderWalker.YawOf(-dirIn));
+        this.MAggroD0 = this.Enemy.RootPos.DistanceTo(this.Player.RootPos);
+        Dbg.Print($"MISSION AGGRO start: player teleported, enemy distToPlayer={this.MAggroD0:F0}");
+        this.MPhase = MissionPhase.Aggro; this.MPhaseT = 0f;
       }
     }
-    else if (this._mPhase == MissionPhase.Aggro)
+    else if (this.MPhase == MissionPhase.Aggro)
     {
-      this._player.SetDrive(this._playerYaw, 0f);
+      this.Player.SetDrive(this.PlayerYaw, 0f);
       this.UpdateEnemyAI(dt);
-      if (this._foe != null)
+      if (this.Foe0 != null)
       {
         this.UpdateFoeAI(dt);
       }
 
-      if (this._mPhaseT > MAggroSeconds)
+      if (this.MPhaseT > MAggroSeconds)
       {
-        float dE = this._enemy.RootPos.DistanceTo(this._player.RootPos);
-        Dbg.Print($"MISSION AGGRO end: enemy distToPlayer {this._mAggroD0:F0}->{dE:F0}");
-        if (dE > this._mAggroD0 - MAggroMinApproach) { Dbg.Err("MISSION FAIL: defender did not engage the player"); this.GetTree().Quit(1); return; }
+        float dE = this.Enemy.RootPos.DistanceTo(this.Player.RootPos);
+        Dbg.Print($"MISSION AGGRO end: enemy distToPlayer {this.MAggroD0:F0}->{dE:F0}");
+        if (dE > this.MAggroD0 - MAggroMinApproach) { Dbg.Err("MISSION FAIL: defender did not engage the player"); this.GetTree().Quit(1); return; }
         Dbg.Print("MISSION TEST DONE");
         this.GetTree().Quit(0);
       }
     }
-    if (this._mPhaseT > MTimeoutSeconds && this._mPhase != MissionPhase.CapturesPending) { Dbg.Err("MISSION FAIL: timeout"); this.GetTree().Quit(1); }
+    if (this.MPhaseT > MTimeoutSeconds && this.MPhase != MissionPhase.CapturesPending) { Dbg.Err("MISSION FAIL: timeout"); this.GetTree().Quit(1); }
   }
 
   private static void AuditPatrol(string tag, RiderWalker w, RiderParts parts)
@@ -402,84 +402,84 @@ public partial class Titans
 
   private void UpdatePointTest(float dt)
   {
-    this._aimPoint = this.TorsoAimPoint();
-    this._pointT += dt;
-    if (this._pointStage == PointStageNone)
+    this.AimPoint = this.TorsoAimPoint();
+    this.PointT += dt;
+    if (this.PointStage == PointStageNone)
     {
-      if (this._pointNext >= this.ActivePointRanges.Length)
+      if (this.PointNext >= this.ActivePointRanges.Length)
       {
         Dbg.Print("POINTTEST DONE");
         this.GetTree().Quit(0);
-        this._pointStage = PointStageDone;
+        this.PointStage = PointStageDone;
         return;
       }
-      int idx = this._pointNext;
-      this._pointStage = idx;
+      int idx = this.PointNext;
+      this.PointStage = idx;
       float r = this.ActivePointRanges[idx];
-      this._player.Teleport(new Vector3(0f, Main.HeightAt(0f, r), r), 0f); // yaw 0 faces -Z (the mesa) directly - no staging turn to pollute the early samples
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, r), r), 0f); // yaw 0 faces -Z (the mesa) directly - no staging turn to pollute the early samples
       float foeZ = PointFoeOffsetZ;
-      if (this._pointClose) { foeZ = PointFoeCloseZ; }
-      else if (this._pointCenter) { foeZ = 0f; }
-      this._enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, foeZ), foeZ), 0f);
-      this._player.SetDrive(0f, 0f);
-      this._player.TorsoTwist = 0f;
-      this._hpPlayer = InvulnerableHp; this._hpEnemy = InvulnerableHp;
+      if (this.PointClose) { foeZ = PointFoeCloseZ; }
+      else if (this.PointCenter) { foeZ = 0f; }
+      this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, foeZ), foeZ), 0f);
+      this.Player.SetDrive(0f, 0f);
+      this.Player.TorsoTwist = 0f;
+      this.HpPlayer = InvulnerableHp; this.HpEnemy = InvulnerableHp;
       // round 27: sweep the FULL wide travel - under center-crosshair aiming a close top-edge target is crossed at NEGATIVE pitch (the camera hovers above its
       // chest)
-      this._pointPitch = PointPitchStart;
-      this._pointDbgNext = PointPitchDbgStart;
-      this._pointBest = PointBestUnmeasured;
-      this._pointBestPitch = 0f;
-      this._pointT = 0f;
-      Dbg.Print($"POINTTEST staged {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this._labOpen}"
-        + $" camMode={this._camMode} frozen={this._frozen} playerSpec={this._playerSpec.Id}");
+      this.PointPitch = PointPitchStart;
+      this.PointDbgNext = PointPitchDbgStart;
+      this.PointBest = PointBestUnmeasured;
+      this.PointBestPitch = 0f;
+      this.PointT = 0f;
+      Dbg.Print($"POINTTEST staged {(this.PointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this.LabOpen}"
+        + $" camMode={this.CamMode} frozen={this.Frozen} playerSpec={this.PlayerSpec.Id}");
       return;
     }
-    if (this._pointStage >= 0)
+    if (this.PointStage >= 0)
     {
-      if (this._pointT < PointSettleSeconds)
+      if (this.PointT < PointSettleSeconds)
       {
         return; // settle after the teleport
       }
 
-      if (this._pointPitch <= PointSweepStartPitch)
+      if (this.PointPitch <= PointSweepStartPitch)
       {
-        Dbg.Print($"POINTSWEEP start stage={this._pointStage} walk={this._pointWalk} dbgNext={this._pointDbgNext:F2}");
+        Dbg.Print($"POINTSWEEP start stage={this.PointStage} walk={this.PointWalk} dbgNext={this.PointDbgNext:F2}");
       }
 
-      if (this._pointWalk)
+      if (this.PointWalk)
       {
-        this._player.SetDrive(0f, PointWalkDriveSpeed); // yaw 0 faces -Z: toward the mesa from the +Z stands (HeadingVec = (-sin, -cos))
+        this.Player.SetDrive(0f, PointWalkDriveSpeed); // yaw 0 faces -Z: toward the mesa from the +Z stands (HeadingVec = (-sin, -cos))
       }
 
-      this._player.AimPitchWide = this._pointPitch;
-      this._player.TorsoPitch = this._pointPitch;
-      var chest = this._enemy.RootPos + Vector3.Up * (this._enemySpec.Height * PointChestHeightFactor);
-      bool chestBehind = this._cam.IsPositionBehind(chest);
-      var fs = this._cam.UnprojectPosition(chest);
+      this.Player.AimPitchWide = this.PointPitch;
+      this.Player.TorsoPitch = this.PointPitch;
+      var chest = this.Enemy.RootPos + Vector3.Up * (this.EnemySpec.Height * PointChestHeightFactor);
+      bool chestBehind = this.Cam.IsPositionBehind(chest);
+      var fs = this.Cam.UnprojectPosition(chest);
       var ctrP = this.GetViewport().GetVisibleRect().Size * 0.5f;
-      if ((this._pointStage == 0 || this._pointStage == this.ActivePointRanges.Length - 1) && this._pointPitch >= this._pointDbgNext)
+      if ((this.PointStage == 0 || this.PointStage == this.ActivePointRanges.Length - 1) && this.PointPitch >= this.PointDbgNext)
       {
-        this._pointDbgNext += PointPitchDbgStep;
-        Dbg.Print($"POINTDBG w={this._pointWalk} p={this._pointPitch:F2} behind={chestBehind} ctr=({ctrP.X:F0},{ctrP.Y:F0}) "
-          + $"chest=({fs.X:F0},{fs.Y:F0}) legsYaw={this._player.LegsYaw:F2} torsoYaw={this._player.TorsoYawWorld:F2} "
-          + $"root={this._player.RootPos} spd={this._player.Speed:F1} camPos={this._cam.GlobalPosition} retPt={this._reticlePoint}");
+        this.PointDbgNext += PointPitchDbgStep;
+        Dbg.Print($"POINTDBG w={this.PointWalk} p={this.PointPitch:F2} behind={chestBehind} ctr=({ctrP.X:F0},{ctrP.Y:F0}) "
+          + $"chest=({fs.X:F0},{fs.Y:F0}) legsYaw={this.Player.LegsYaw:F2} torsoYaw={this.Player.TorsoYawWorld:F2} "
+          + $"root={this.Player.RootPos} spd={this.Player.Speed:F1} camPos={this.Cam.GlobalPosition} retPt={this.ReticlePoint}");
       }
       if (!chestBehind)
       {
         float d = (fs - ctrP).Length();
-        if (d < this._pointBest) { this._pointBest = d; this._pointBestPitch = this._pointPitch; }
+        if (d < this.PointBest) { this.PointBest = d; this.PointBestPitch = this.PointPitch; }
       }
-      this._pointPitch += PointPitchStep;
-      if (this._pointPitch > PointPitchEnd)
+      this.PointPitch += PointPitchStep;
+      if (this.PointPitch > PointPitchEnd)
       {
-        int idx = this._pointStage;
+        int idx = this.PointStage;
         float r = this.ActivePointRanges[idx];
-        Dbg.Print($"POINTTEST {(this._pointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0}"
-          + $" bestCenterMiss={this._pointBest:F0}px at pitch {this._pointBestPitch:F2} " +
-            (this._pointBest <= PointReachableTolerance ? "REACHABLE" : "UNREACHABLE - the crosshair never lands on the hilltop chest"));
-        this._pointNext = idx + 1;
-        this._pointStage = PointStageNone;
+        Dbg.Print($"POINTTEST {(this.PointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0}"
+          + $" bestCenterMiss={this.PointBest:F0}px at pitch {this.PointBestPitch:F2} " +
+            (this.PointBest <= PointReachableTolerance ? "REACHABLE" : "UNREACHABLE - the crosshair never lands on the hilltop chest"));
+        this.PointNext = idx + 1;
+        this.PointStage = PointStageNone;
       }
     }
   }

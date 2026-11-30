@@ -9,7 +9,7 @@ namespace Titans;
 // Titans module: the Story team in the duel (owner, teams
 // stage, step 4-5). The roster formed in the lab (TeamRoster.
 // Story) takes the field in missions: the leader is the rider
-// the player drives (the plain _player state, exactly as
+// the player drives (the plain Player state, exactly as
 // before teams existed); every other member is an NPC teammate
 // - an Ally record below, driven by the shared foe brain under
 // the current team order (Titans.TeamAi.cs).
@@ -70,11 +70,11 @@ public partial class Titans
   private const float BracketRingRadius = 12f, BracketRingOffset = 0.8f; // bracket NPC ring around the team anchor
   private const float FourthTeamAngleDeg = 60f; // a fourth team's anchor sits rotated this far off pad 0
 
-  private readonly List<Ally> _allies = new();
-  private int _leaderSlot = -1; // roster slot the player drives
-  private bool _missionDone;    // complete or failed, announced once
-  private bool _missionWon;     // the outcome _missionDone carries (set on the win branch only)
-  private bool _pendingLeaderPass; // the driven rider died; command passes next frame
+  private readonly List<Ally> Allies = new();
+  private int LeaderSlot = -1; // roster slot the player drives
+  private bool MissionDone;    // complete or failed, announced once
+  private bool MissionWon;     // the outcome MissionDone carries (set on the win branch only)
+  private bool PendingLeaderPass; // the driven rider died; command passes next frame
 
   // Tournament bracket state (Stage D3): the two AI seats
   // carry team indices (the classic arena fields them as
@@ -84,11 +84,11 @@ public partial class Titans
   // team 1's first rider, the foe seat the next opposing
   // rider in (team, slot) order; every other member becomes
   // an Ally record with its Team set.
-  private int _enemyTeam = 1, _foeTeam = 2;
-  private bool _bracketActive;
-  private bool _bracketDecided; // last-team-standing announced
-  private TeamMember _seatEnemyMember, _foeMember;
-  private int _foeMemberTeam = 2;
+  private int EnemyTeam = 1, FoeTeam = 2;
+  private bool BracketActive;
+  private bool BracketDecided; // last-team-standing announced
+  private TeamMember SeatEnemyMember, FoeMember;
+  private int FoeMemberTeam = 2;
 
   // Tournament (Stage D3c): the arena is decided when
   // exactly one team still fields a living rider -
@@ -96,28 +96,28 @@ public partial class Titans
   // (Esc / R leave or reset it, as always).
   private void CheckBracketEnd()
   {
-    if (WorldConfig.IsMission || !this._bracketActive || this._bracketDecided)
+    if (WorldConfig.IsMission || !this.BracketActive || this.BracketDecided)
     {
       return;
     }
 
     var living = new System.Collections.Generic.HashSet<int>();
-    if (!this._playerDead)
+    if (!this.PlayerDead)
     {
       living.Add(0);
     }
 
-    if (!this._enemyDead)
+    if (!this.EnemyDead)
     {
-      living.Add(this._enemyTeam);
+      living.Add(this.EnemyTeam);
     }
 
-    if (this._foe != null && !this._foe.Dead)
+    if (this.Foe0 != null && !this.Foe0.Dead)
     {
-      living.Add(this._foeTeam);
+      living.Add(this.FoeTeam);
     }
 
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (!a.Dead)
       {
@@ -130,16 +130,16 @@ public partial class Titans
       return;
     }
 
-    this._bracketDecided = true;
+    this.BracketDecided = true;
   }
 
   // Which team a walker fights for: the driven rider is
   // team 0 in both modes.
   private int TeamOf(RiderWalker w)
   {
-    if (w == this._player) { return 0; }
-    if (w == this._enemy) { return this._enemyTeam; }
-    if (this._foe != null && w == this._foe.Walker) { return this._foeTeam; }
+    if (w == this.Player) { return 0; }
+    if (w == this.Enemy) { return this.EnemyTeam; }
+    if (this.Foe0 != null && w == this.Foe0.Walker) { return this.FoeTeam; }
     return this.AllyOf(w)?.Team ?? -1;
   }
 
@@ -155,7 +155,7 @@ public partial class Titans
     public RiderSpec Spec; public RiderWalker W; public float Hp; public bool Dead;
   }
 
-  private readonly System.Collections.Generic.List<TargetInfo> _targetsScratch = new();
+  private readonly System.Collections.Generic.List<TargetInfo> TargetsScratch = new();
 
   // The active-target pick, shared by the HUD readout,
   // the target frame and the allies' AttackTarget order.
@@ -168,9 +168,9 @@ public partial class Titans
   // snapped it back there).
   private int PickTargetIdx(System.Collections.Generic.List<TargetInfo> foes)
   {
-    if (this._targetIdx >= 0 && this._targetIdx < foes.Count && !foes[this._targetIdx].Dead)
+    if (this.TargetIdx >= 0 && this.TargetIdx < foes.Count && !foes[this.TargetIdx].Dead)
     {
-      return this._targetIdx;
+      return this.TargetIdx;
     }
 
     int best = -1; float bestD = float.MaxValue;
@@ -181,27 +181,27 @@ public partial class Titans
         continue;
       }
 
-      float d = new Vector2(foes[i].W.RootPos.X - this._player.RootPos.X,
-                                  foes[i].W.RootPos.Z - this._player.RootPos.Z).LengthSquared();
+      float d = new Vector2(foes[i].W.RootPos.X - this.Player.RootPos.X,
+                                  foes[i].W.RootPos.Z - this.Player.RootPos.Z).LengthSquared();
       if (d < bestD) { bestD = d; best = i; }
     }
-    this._targetIdx = best >= 0 ? best : 0;
-    return this._targetIdx;
+    this.TargetIdx = best >= 0 ? best : 0;
+    return this.TargetIdx;
   }
 
   private System.Collections.Generic.List<TargetInfo> OpposingTargets()
   {
-    var list = this._targetsScratch;
+    var list = this.TargetsScratch;
     list.Clear();
-    list.Add(new TargetInfo { Spec = this._enemySpec, W = this._enemy, Hp = this._hpEnemy, Dead = this._enemyDead });
-    if (this._foe != null)
+    list.Add(new TargetInfo { Spec = this.EnemySpec, W = this.Enemy, Hp = this.HpEnemy, Dead = this.EnemyDead });
+    if (this.Foe0 != null)
     {
-      list.Add(new TargetInfo { Spec = this._foe.Spec, W = this._foe.Walker, Hp = this._foe.Hp, Dead = this._foe.Dead });
+      list.Add(new TargetInfo { Spec = this.Foe0.Spec, W = this.Foe0.Walker, Hp = this.Foe0.Hp, Dead = this.Foe0.Dead });
     }
     // Hostile NPC records: the tournament bracket's riders,
     // and in missions the Ascent's guard groups (the only
     // Team-1 records a mission fields).
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       if (a.Team == 0)
       {
@@ -215,31 +215,31 @@ public partial class Titans
 
   // The harness modes stage their own calibrated fields; the
   // team exists only in the live game.
-  private bool AnyHarness => this._test || this._weaponsTest || this._breakTest || this._terrainTest
-      || this._photoTest || this._missionTest || this._ffaTest || this._lrmProbe || this._viewShot || this._pointTest
-      || this._brakeTest || this._longshotTest || this._rangeTest || this._grassShot
-      || this._boomShot || this._lagCheck || this._flipbookTest || this._gaitShot || this._leaveShot;
+  private bool AnyHarness => this.Test || this.WeaponsTest || this.BreakTest || this.TerrainTest
+      || this.PhotoTest || this.MissionTest || this.FfaTest || this.LrmProbe || this.ViewShot || this.PointTest
+      || this.BrakeTest || this.LongshotTest || this.RangeTest || this.GrassShot
+      || this.BoomShot || this.LagCheck || this.FlipbookTest || this.GaitShot || this.LeaveShot;
 
   private static string RoleForSlot(int slot) => Roles.AllyPrefix + slot;
 
-  private Ally AllyOf(RiderWalker w) => this._allies.Find(a => a.Walker == w);
-  private Ally AllyOfParts(RiderParts p) => this._allies.Find(a => a.Parts == p);
+  private Ally AllyOf(RiderWalker w) => this.Allies.Find(a => a.Walker == w);
+  private Ally AllyOfParts(RiderParts p) => this.Allies.Find(a => a.Parts == p);
   private Ally AllyByRole(string role) =>
-      role != null && role.StartsWith(Roles.AllyPrefix, System.StringComparison.Ordinal) ? this._allies.Find(a => a.Role == role) : null;
-  private Ally AllyBySlot(int slot) => this._allies.Find(a => a.Slot == slot);
+      role != null && role.StartsWith(Roles.AllyPrefix, System.StringComparison.Ordinal) ? this.Allies.Find(a => a.Role == role) : null;
+  private Ally AllyBySlot(int slot) => this.Allies.Find(a => a.Slot == slot);
 
   // The whole player team, leader first: the driven rider
   // plus every NPC teammate record (dead or alive).
   private IEnumerable<(RiderWalker W, RiderSpec Spec, float Hp, bool Dead, int Slot)> TeamMembers()
   {
-    yield return (this._player, this._playerSpec, this._hpPlayer, this._playerDead, this._leaderSlot);
-    foreach (var a in this._allies.Where(a => a.Team == 0).OrderBy(a => a.Slot))
+    yield return (this.Player, this.PlayerSpec, this.HpPlayer, this.PlayerDead, this.LeaderSlot);
+    foreach (var a in this.Allies.Where(a => a.Team == 0).OrderBy(a => a.Slot))
     {
       yield return (a.Walker, a.Spec, a.Hp, a.Dead, a.Slot);
     }
   }
 
-  private bool TeamAlive => !this._playerDead || this._allies.Any(a => !a.Dead && a.Team == 0);
+  private bool TeamAlive => !this.PlayerDead || this.Allies.Any(a => !a.Dead && a.Team == 0);
 
   // The living team rider nearest a point - the defenders'
   // engagement reference (a solo team resolves to the player,
@@ -248,15 +248,15 @@ public partial class Titans
   {
     RiderWalker best = null;
     float bd = float.MaxValue;
-    if (!this._playerDead)
+    if (!this.PlayerDead)
     {
-      best = this._player;
-      bd = from.DistanceSquaredTo(this._player.RootPos);
+      best = this.Player;
+      bd = from.DistanceSquaredTo(this.Player.RootPos);
     }
-    foreach (var a in this._allies)
+    foreach (var a in this.Allies)
     {
       // TEAM FILTER (owner reports, 2026-11-23): this
-      // scan once took every record in _allies - but the
+      // scan once took every record in Allies - but the
       // Ascent work put the defenders themselves in that
       // list, so a guard's "nearest team rider" resolved
       // to ITSELF at distance 0. The guard then targeted
@@ -284,12 +284,12 @@ public partial class Titans
   {
     if (id == Roles.Player)
     {
-      return this._partsPlayer;
+      return this.PartsPlayer;
     }
 
-    if (id == Roles.Foe && this._foe != null)
+    if (id == Roles.Foe && this.Foe0 != null)
     {
-      return this._foe.Parts;
+      return this.Foe0.Parts;
     }
 
     var a = this.AllyByRole(id);
@@ -298,23 +298,23 @@ public partial class Titans
       return a.Parts;
     }
 
-    return this._partsEnemy;
+    return this.PartsEnemy;
   }
 
   private RiderWalker WalkerForRole(string id)
   {
     if (id == Roles.Player)
     {
-      return this._player;
+      return this.Player;
     }
 
-    if (id == Roles.Foe && this._foe != null)
+    if (id == Roles.Foe && this.Foe0 != null)
     {
-      return this._foe.Walker;
+      return this.Foe0.Walker;
     }
 
     var a = this.AllyByRole(id);
-    return a != null ? a.Walker : this._enemy;
+    return a != null ? a.Walker : this.Enemy;
   }
 
   // One NPC record, fully built: walker, parts registry,

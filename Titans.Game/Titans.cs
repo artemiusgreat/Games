@@ -32,7 +32,7 @@ public partial class Titans : Node3D
 {
   private const float EnemyMaxSpeed = 2.2f; // AI tactical pace cap; the chassis cap is RiderSpec.MaxSpeed
   private const string HectorChaseCapture = "res://proof/hector_player_chase.png"; // harness capture output
-  private float EnemyPace => Mathf.Min(this._enemySpec.MaxSpeed, EnemyMaxSpeed);
+  private float EnemyPace => Mathf.Min(this.EnemySpec.MaxSpeed, EnemyMaxSpeed);
   // Mission fronts: beyond engagement range the AI MARCHES at full
   // chassis speed toward its target instead of creeping at the
   // tactical cap - a 1000u approach at 2.2 u/s would take 8 minutes.
@@ -43,7 +43,7 @@ public partial class Titans : Node3D
   private const float RunFactor = 3.0f; // SHIFT run mode: walk speed x3 (owner, 2026-10-29; was x1.65)
   private const float TurnRate = 1.35f; // A/D leg turn, rad/s (owner, 2026-11-11: 'keys A and D should rotate rider faster' - was 0.85)
   private const float ShakeDecayRate = 1.6f; // camera shake bleeds off at this rate
-  private const int FxMinFrames = 3; // an FX node must survive at least this many rendered frames (see the _fx step)
+  private const int FxMinFrames = 3; // an FX node must survive at least this many rendered frames (see the Fx step)
   private const float MaxSimStepSeconds = 0.09f; // walker substep: the largest simulated step
                                                  // Lab showroom camera (owner's tuned framing): centre
                                                  // height, view angle, distance and pan, scaled by the
@@ -86,45 +86,45 @@ public partial class Titans : Node3D
   private const float FogSunScatter = 0.25f;
   private const int BuildCoverLayer = 10;
 
-  private RiderWalker _player;
-  private RiderWalker _enemy;
-  private Camera3D _cam;
-  private DirectionalLight3D _labLight; // lab-only fill: the rider must read as the centerpiece, not a silhouette
-  private OmniLight3D _heroLight; // soft shadowless pool over the player rider: it must stay readable in ANY shadow (owner, 2026-11-11)
-  private bool _test;
-  private bool _labShot; // dev flag: capture the live RiderLab to /tmp/lab_live.png and quit
-  private bool _labEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment tab
-  private bool _hectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
-  private bool _multiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture
-  private bool _hectorLab; // dev flag: open the lab on the Hector for the --lab-shot capture
-  private RiderId? _labRiderId; // dev flag: --lab-rider=<id> opens the lab on that rider for the --lab-shot capture
-  private bool _layoutDumped;
-  private int _labShotFrames;
-  private bool _hectorCamDone; private float _hectorCamT; private bool _hectorCamFired;
+  private RiderWalker Player;
+  private RiderWalker Enemy;
+  private Camera3D Cam;
+  private DirectionalLight3D LabLight; // lab-only fill: the rider must read as the centerpiece, not a silhouette
+  private OmniLight3D HeroLight; // soft shadowless pool over the player rider: it must stay readable in ANY shadow (owner, 2026-11-11)
+  private bool Test;
+  private bool LabShot; // dev flag: capture the live RiderLab to /tmp/lab_live.png and quit
+  private bool LabEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment tab
+  private bool HectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
+  private bool MultiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture
+  private bool HectorLab; // dev flag: open the lab on the Hector for the --lab-shot capture
+  private RiderId? LabRiderId; // dev flag: --lab-rider=<id> opens the lab on that rider for the --lab-shot capture
+  private bool LayoutDumped;
+  private int LabShotFrames;
+  private bool HectorCamDone; private float HectorCamT; private bool HectorCamFired;
   // Set by the photoreal scene itself (Duel.tscn
   // carries PhotoMode = true in its root's scene data): the
   // scene declares what it is, the engine never sniffs names.
   [Export] public bool PhotoMode { get; set; }
-  private bool _photo; // photoreal environment (PhotoEnv / photo/)
-  private bool _photoTest; // --photo-test: capture overview + ground frames, print stats, quit
-  private bool _grassShot; // TEMP probe: census + capture the grass clump instances
-  private bool _boomShot; // TEMP probe: rider visibility across the pitch travel (round 28)
-  private bool _leaveShot, _leaveShotDone, _leaveShotSaved; // proof hook: frame the exit popup
-  private float _leaveShotT;
-  private bool _lagCheck; // TEMP probe: camera lag + rock/tree movement rules (round 29)
-  private bool _flipbookTest; // TEMP probe: Freelancer flipbook fireball (explosion prototype)
-  private bool _grassStaged;
-  private Vector3 _grassPos;
-  private bool _gaitShot; // --gait-shot: dev flag - capture the enemy mid-stride (enemySide), quit
-  private float _gaitT;
-  private float _gaitDumpT;
-  private PhotoPhase _photoPhase;
-  private float _photoT, _fpsSum;
-  private ulong _warmStart; // photo-mode shader warmup (lab): wall-clock start, 0 = not begun
+  private bool Photo; // photoreal environment (PhotoEnv / photo/)
+  private bool PhotoTest; // --photo-test: capture overview + ground frames, print stats, quit
+  private bool GrassShot; // TEMP probe: census + capture the grass clump instances
+  private bool BoomShot; // TEMP probe: rider visibility across the pitch travel (round 28)
+  private bool LeaveShot, LeaveShotDone, LeaveShotSaved; // proof hook: frame the exit popup
+  private float LeaveShotT;
+  private bool LagCheck; // TEMP probe: camera lag + rock/tree movement rules (round 29)
+  private bool FlipbookTest; // TEMP probe: Freelancer flipbook fireball (explosion prototype)
+  private bool GrassStaged;
+  private Vector3 GrassPos;
+  private bool GaitShot; // --gait-shot: dev flag - capture the enemy mid-stride (enemySide), quit
+  private float GaitT;
+  private float GaitDumpT;
+  private PhotoPhase CurrentPhotoPhase;
+  private float PhotoT, FpsSum;
+  private ulong WarmStart; // photo-mode shader warmup (lab): wall-clock start, 0 = not begun
                             // Warmup camera poses (owner, 2026-11-27: an enum, not a
                             // bare index - Done ends the sweep).
   private enum WarmPose { Overhead, Ground, Vista, Lab, Done }
-  private WarmPose _warmPose;
+  private WarmPose CurrentWarmPose;
   // The warmup poses' framing (rider-relative offsets) and
   // their render-time slices.
   private static readonly Vector3 WarmOverheadOffset = new(58f, 34f, 64f);
@@ -134,58 +134,58 @@ public partial class Titans : Node3D
   private const float WarmLookHeight = 2f, WarmGroundEyeHeight = 2.1f, WarmGroundLookHeight = 5.5f;
   private const ulong WarmOverheadSliceEndMs = 900, WarmGroundSliceEndMs = 1800, WarmVistaSliceEndMs = 2600, WarmLabSliceEndMs = 3400;
   private const int WarmMinFramesPerPose = 2;
-  private int _warmPoseFrames; // frames rendered at the current pose
-  private bool _warmFx;   // warmup FX burst fired
-  private int _fpsN;
-  private double _simT;
+  private int WarmPoseFrames; // frames rendered at the current pose
+  private bool WarmFx;   // warmup FX burst fired
+  private int FpsN;
+  private double SimT;
 
   // interactive state
-  private float _playerYaw;
-  private float _torsoWorldYaw; // mouse-owned torso bearing (round 7)
-  private float _enemyYaw = Mathf.Pi;
-  private float _orbitDir = 1f;
-  private float _orbitTimer;
+  private float PlayerYaw;
+  private float TorsoWorldYaw; // mouse-owned torso bearing (round 7)
+  private float EnemyYaw = Mathf.Pi;
+  private float OrbitDir = 1f;
+  private float OrbitTimer;
 
   // capture state
-  private bool _frozen, _capturing;
-  private string _pendingPath, _pendingTag;
-  private CamMode _camMode = CamMode.Chase;
-  private System.Action _afterCapture;
+  private bool Frozen, Capturing;
+  private string PendingPath, PendingTag;
+  private CamMode CamMode = CamMode.Chase;
+  private System.Action AfterCapture;
 
   // test choreography
-  private DuelPhase _phase;
-  private double _phaseT;
-  private StrideShot _strideShot;
-  private float _minTreeSep, _minRiderSep;
-  private PlayerLimpStep _pLimpStep;
-  private AimStep _aimStep;
-  private double _aimT0;
-  private int _aimProj0;
-  private float _aimWorld0, _aimLegs0;
-  private float _aimUpY;
-  private double _pLimpT0;
-  private Vector3 _pLimpStart;
-  private float _pLimpYaw0;
-  private Vector3 _lastPlayerPos;
-  private float _stallTimer;
-  private bool _twistLogged;
+  private DuelPhase Phase;
+  private double PhaseT;
+  private StrideShot CurrentStrideShot;
+  private float MinTreeSep, MinRiderSep;
+  private PlayerLimpStep PLimpStep;
+  private AimStep CurrentAimStep;
+  private double AimT0;
+  private int AimProj0;
+  private float AimWorld0, AimLegs0;
+  private float AimUpY;
+  private double PLimpT0;
+  private Vector3 PLimpStart;
+  private float PLimpYaw0;
+  private Vector3 LastPlayerPos;
+  private float StallTimer;
+  private bool TwistLogged;
 
   // ---------- combat ----------
-  private HitModel _hit;
-  private MapNode _map; // the map composition shell (step 3, phase 5): owns the terrain, sky rig and dressing under the world root
-  private RiderParts _partsPlayer, _partsEnemy;
-  private readonly System.Collections.Generic.List<Projectile> _shots = new();
-  private readonly System.Collections.Generic.List<(Node3D Node, float Life, int Frames)> _fx = new();
-  private float _hpPlayer = 260f, _hpEnemy = 340f;
-  private bool _playerDead, _enemyDead;
-  private float _cdLaser, _cdAc, _cdLrm, _cdEnemy;
-  private WeaponComponent _enemyWeapon; // foe 0's gunnery clock (step 3, phase 4e); _cdEnemy remains only as the no-weapon fallback clock
-  private int _weaponSel; // index into _groups (the player's lab-assigned firing groups)
+  private HitModel Hit;
+  private MapNode Map; // the map composition shell (step 3, phase 5): owns the terrain, sky rig and dressing under the world root
+  private RiderParts PartsPlayer, PartsEnemy;
+  private readonly System.Collections.Generic.List<Projectile> Shots = new();
+  private readonly System.Collections.Generic.List<(Node3D Node, float Life, int Frames)> Fx = new();
+  private float HpPlayer = 260f, HpEnemy = 340f;
+  private bool PlayerDead, EnemyDead;
+  private float CdLaser, CdAc, CdLrm, CdEnemy;
+  private WeaponComponent EnemyWeapon; // foe 0's gunnery clock (step 3, phase 4e); CdEnemy remains only as the no-weapon fallback clock
+  private int WeaponSel; // index into Groups (the player's lab-assigned firing groups)
                           // RiderLab loadout (owner): the equipped weapon defs drive damage,
                           // cooldowns, salvo composition and knockdown weight. Defaults equal
                           // the original fixed fit, so every harness number is unchanged.
-  private LoadoutState _loadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]);
-  private LoadoutState _enemyLoadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[1]);
+  private LoadoutState Loadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[0]);
+  private LoadoutState EnemyLoadout = LoadoutState.DefaultFor(RiderSpecs.AvailableRiders[1]);
 
   // Free-for-all (owner, 2026-10-31): the match fields TWO AI
   // opponents (the FfaPartnerPriority pair) - and every rider
@@ -221,56 +221,56 @@ public partial class Titans : Node3D
     public Vector3 Patrol;
     public float PatrolT;
   }
-  private Foe _foe;
-  private bool PrecisionTest => this._test || this._weaponsTest || this._breakTest || this._terrainTest;
-  private bool _ffaTest; // --ffa-test: staged three-way AI probe
-  private bool _teamTest; // --team-test: staged Story-team probe (allies fight, orders, leader pass, mission end)
-  private bool _bracketTest; // --bracket-test: staged Tournament bracket probe (NOT in AnyHarness - the bracket alignment under test is live-path code)
-  private bool _deployTest; // --deploy-test: staged lab->deploy roster rebuild probe (also NOT in AnyHarness, same reason)
-  private bool _missionTest; // --mission-test: Mission front smoke (world facts, base/vista captures, AI march)
-  private bool _freezeTest; // AOT_TERRATEST=14: thruster leg freeze probe (own dispatch - stages on the home plaza, no terrace hooks)
-  private bool _longshotTest; // --longshot-test: shell line vs sight line at 600u (parallel-fire proof)
-  private bool _rangeTest; // --range-test: per-weapon Range enforcement proofs (laser reach, LRM clamp, shell burnout)
-  private int _foeShots;
-  private bool _lrmProbe; // --lrm-probe: staged rocket-impact measurement
-  private bool _boneProbe; // --bone-probe: per-rider torso-bone local offsets (the obstruction origin audit)
-  private bool _ppcProbe; // --ppc-probe: PPC damage at a staged 910u lane (owner report 2026-11-23)
-  private bool _debrisProbe; // --debris-probe: break a Hector on a steep slope, walk him off, dump the debris rest state
-  private bool _guardProbe; // --guard-probe: stage the player (then a teammate) beside a village guard, print its target
-  private bool _ffProbe; // --ff-probe: teammate behind the player on the camera axis, salvo fired forward - does he get hit?
-  private bool _sfxProbe; // --sfx-probe: burst of pool sounds after a laser shot - does the laser's player get stolen mid-clip?
-  private bool _targetProbe; // --target-probe: Babylon spawn - is the active target the nearest foe, and after its death the next nearest?
-  private bool _feedProbe; // --feed-probe: after an R reset (and with the whole wing dead) do team orders still announce in the feed?
-  private bool _ambientProbe; // --ambient-probe: wind bed at level in the field, servo bed silent at rest and up at walk speed?
-  private bool _beamShot; // --beam-shot: Hector player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
-  private bool _bindingsProbe; // --bindings-probe: synthetic TAB-family + order keys through the real _Input path
-  private bool _stoneShot; // --stone-shot: close capture of the steepest high slope on the mission map (the mountain-stone check)
-  private Vector3 _stoneCamPos, _stoneCamTarget; // --stone-shot: where the stone camera parks and what it faces
-  private bool _controlsShot; // --controls-shot: open the F1 controls popup and capture it
-  private bool _viewShot; // --view-shot: hilltop view-pitch proof frames
-  private bool _pointTest; // --point-test: can the reticle be put ON a hilltop foe, per range?
-  private bool _pointHectorFirst; // --point-hector: select Hector at start (the lab path)
-  private bool _pointCenter; // --point-center: the foe stands at the mesa top CENTER
-  private bool _pointWalk; // --point-walk: the player walks at the hill during the sweep
-  private bool _pointClose; // --point-close: close-steep stands just under the rim (the owner's screenshot position, 2026-11-01)
-  private bool _pointSwapDone;
-  private int _pointStage = -1;
-  private float _pointPitch, _pointBest, _pointBestPitch, _pointT;
-  private float _pointDbgNext;
-  private bool _pointHector;
-  private bool _brakeTest; // --brake-test: stop-within-1s measurement, both chassis
-  private readonly System.Collections.Generic.List<(string Target, Vector3 Point)> _lrmImpacts = new();
-  private Vector3 _enemyVel;
-  private Vector3 _prevEnemyRoot;
-  private RiderWalker _foe0TargetW; // foe 0's current AI target (re-picked on a think timer)
-  private float _foe0ThinkT;
+  private Foe Foe0;
+  private bool PrecisionTest => this.Test || this.WeaponsTest || this.BreakTest || this.TerrainTest;
+  private bool FfaTest; // --ffa-test: staged three-way AI probe
+  private bool TeamTest; // --team-test: staged Story-team probe (allies fight, orders, leader pass, mission end)
+  private bool BracketTest; // --bracket-test: staged Tournament bracket probe (NOT in AnyHarness - the bracket alignment under test is live-path code)
+  private bool DeployTest; // --deploy-test: staged lab->deploy roster rebuild probe (also NOT in AnyHarness, same reason)
+  private bool MissionTest; // --mission-test: Mission front smoke (world facts, base/vista captures, AI march)
+  private bool FreezeTest; // AOT_TERRATEST=14: thruster leg freeze probe (own dispatch - stages on the home plaza, no terrace hooks)
+  private bool LongshotTest; // --longshot-test: shell line vs sight line at 600u (parallel-fire proof)
+  private bool RangeTest; // --range-test: per-weapon Range enforcement proofs (laser reach, LRM clamp, shell burnout)
+  private int FoeShots;
+  private bool LrmProbe; // --lrm-probe: staged rocket-impact measurement
+  private bool BoneProbe; // --bone-probe: per-rider torso-bone local offsets (the obstruction origin audit)
+  private bool PpcProbe; // --ppc-probe: PPC damage at a staged 910u lane (owner report 2026-11-23)
+  private bool DebrisProbe; // --debris-probe: break a Hector on a steep slope, walk him off, dump the debris rest state
+  private bool GuardProbe; // --guard-probe: stage the player (then a teammate) beside a village guard, print its target
+  private bool FfProbe; // --ff-probe: teammate behind the player on the camera axis, salvo fired forward - does he get hit?
+  private bool SfxProbe; // --sfx-probe: burst of pool sounds after a laser shot - does the laser's player get stolen mid-clip?
+  private bool TargetProbe; // --target-probe: Babylon spawn - is the active target the nearest foe, and after its death the next nearest?
+  private bool FeedProbe; // --feed-probe: after an R reset (and with the whole wing dead) do team orders still announce in the feed?
+  private bool AmbientProbe; // --ambient-probe: wind bed at level in the field, servo bed silent at rest and up at walk speed?
+  private bool BeamShot; // --beam-shot: Hector player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
+  private bool BindingsProbe; // --bindings-probe: synthetic TAB-family + order keys through the real _Input path
+  private bool StoneShot; // --stone-shot: close capture of the steepest high slope on the mission map (the mountain-stone check)
+  private Vector3 StoneCamPos, StoneCamTarget; // --stone-shot: where the stone camera parks and what it faces
+  private bool ControlsShot; // --controls-shot: open the F1 controls popup and capture it
+  private bool ViewShot; // --view-shot: hilltop view-pitch proof frames
+  private bool PointTest; // --point-test: can the reticle be put ON a hilltop foe, per range?
+  private bool PointHectorFirst; // --point-hector: select Hector at start (the lab path)
+  private bool PointCenter; // --point-center: the foe stands at the mesa top CENTER
+  private bool PointWalk; // --point-walk: the player walks at the hill during the sweep
+  private bool PointClose; // --point-close: close-steep stands just under the rim (the owner's screenshot position, 2026-11-01)
+  private bool PointSwapDone;
+  private int PointStage = -1;
+  private float PointPitch, PointBest, PointBestPitch, PointT;
+  private float PointDbgNext;
+  private bool PointHector;
+  private bool BrakeTest; // --brake-test: stop-within-1s measurement, both chassis
+  private readonly System.Collections.Generic.List<(string Target, Vector3 Point)> LrmImpacts = new();
+  private Vector3 EnemyVel;
+  private Vector3 PrevEnemyRoot;
+  private RiderWalker Foe0TargetW; // foe 0's current AI target (re-picked on a think timer)
+  private float Foe0ThinkT;
   // Which rider each side fields (round 22: chosen in the lab).
-  private RiderSpec _playerSpec = RiderSpecs.AvailableRiders[0];
-  private RiderSpec _enemySpec = RiderSpecs.Hector;
-  private WeaponDef _defEnergy, _defBallistic, _defPodL, _defPodR, _defEnemyBallistic;
-  private PartId? _enemyBallisticSlot;
-  private readonly System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> _gunsEnergy = new(), _gunsBallistic = new(), _podGunsL = new(),
-    _podGunsR = new();
+  private RiderSpec PlayerSpec = RiderSpecs.AvailableRiders[0];
+  private RiderSpec EnemySpec = RiderSpecs.Hector;
+  private WeaponDef DefEnergy, DefBallistic, DefPodL, DefPodR, DefEnemyBallistic;
+  private PartId? EnemyBallisticSlot;
+  private readonly System.Collections.Generic.List<(PartId Slot, WeaponDef Def)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),
+    PodGunsR = new();
   // Firing groups (owner): the player assigns every fitted
   // weapon to a group in the lab; the duel fires the selected
   // group as one volley (each weapon through its own firing
@@ -314,119 +314,119 @@ public partial class Titans : Node3D
     public readonly System.Collections.Generic.List<WpnGun> Guns = new();
     public float DenyT;
   }
-  private readonly System.Collections.Generic.List<WpnGroup> _groups = new();
-  private bool _labOpen;
-  private RiderLab _lab;
-  private CanvasLayer _uiLayer;
-  private bool _labChecked;
-  private SelectionStage _selStage; private float _selHoldT;
-  private bool _running; // SHIFT held with W this frame (panel readout)
-  private readonly System.Random _rng = new System.Random(20261027);
-  private Vector3 _prevPlayerRoot;
-  private Vector3 _playerVel;
+  private readonly System.Collections.Generic.List<WpnGroup> Groups = new();
+  private bool LabOpen;
+  private RiderLab Lab;
+  private CanvasLayer UiLayer;
+  private bool LabChecked;
+  private SelectionStage SelStage; private float SelHoldT;
+  private bool Running; // SHIFT held with W this frame (panel readout)
+  private readonly System.Random Rng = new System.Random(20261027);
+  private Vector3 PrevPlayerRoot;
+  private Vector3 PlayerVel;
   // Knockdown by weight (owner): impact weight accumulates over a
   // short window; past 20% of the rider's tonnage it topples.
-  private float _combatClock;
-  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, float Life)> _puffs = new();
+  private float CombatClock;
+  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, float Life)> Puffs = new();
   // Per-weapon hit effects: spark bursts (laser), explosion bundles
   // (rockets). (Cannon scorch decals removed 2026-11-19, owner: the
   // dark squares read fake; do not re-add.)
-  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, Vector3 Vel, float Life)> _sparks = new();
-  private int _fxSparkBursts, _fxBooms;
-  private readonly RandomNumberGenerator _fxRng = new() { Seed = 4242 };
-  private bool _exploding; // true while a death explosion breaks every part at once
+  private readonly System.Collections.Generic.List<(MeshInstance3D Mi, Vector3 Vel, float Life)> Sparks = new();
+  private int FxSparkBursts, FxBooms;
+  private readonly RandomNumberGenerator FxRng = new() { Seed = 4242 };
+  private bool Exploding; // true while a death explosion breaks every part at once
   private static readonly BoxMesh SparkMesh = new() { Size = new Vector3(0.11f, 0.11f, 0.11f) };
-  private readonly System.Collections.Generic.Dictionary<Projectile, Vector3> _lastPuff = new();
-  private readonly System.Collections.Generic.List<(Label3D L, float Life)> _dmgNums = new();
+  private readonly System.Collections.Generic.Dictionary<Projectile, Vector3> LastPuff = new();
+  private readonly System.Collections.Generic.List<(Label3D L, float Life)> DmgNums = new();
   // ---------- weapons test ----------
-  private bool _weaponsTest;
-  private bool _enemyMayFire;
-  private WeaponsPhase _wPhase;
-  private double _wPhaseT;
-  private int _wShotsFired;
-  private bool _wCaptured, _wDeadShotQueued, _wDeathLogged;
-  private Destructible _wEnvT;
-  private int _wEnvFx0, _wEnvChunks0, _wEnvParticles0;
-  private float _wJoltSeen;
-  private bool _wHitCaptured;
-  private WeaponsEnvStep _wEnvStep;
-  private bool _wKnocked;
-  private double _wDeathT, _wStrafeT, _wLastShotT;
-  private float _wStrafeDir = 1f;
-  private int _wPrevShots;
-  private float _wHpSnapshot;
-  private int _enemyShots;
-  private int _enemyDmgEvents, _playerDmgEvents;
-  private float _enemyDmgTotal, _playerDmgTotal;
+  private bool WeaponsTest;
+  private bool EnemyMayFire;
+  private WeaponsPhase WPhase;
+  private double WPhaseT;
+  private int WShotsFired;
+  private bool WCaptured, WDeadShotQueued, WDeathLogged;
+  private Destructible WEnvT;
+  private int WEnvFx0, WEnvChunks0, WEnvParticles0;
+  private float WJoltSeen;
+  private bool WHitCaptured;
+  private WeaponsEnvStep WEnvStep;
+  private bool WKnocked;
+  private double WDeathT, WStrafeT, WLastShotT;
+  private float WStrafeDir = 1f;
+  private int WPrevShots;
+  private float WHpSnapshot;
+  private int EnemyShots;
+  private int EnemyDmgEvents, PlayerDmgEvents;
+  private float EnemyDmgTotal, PlayerDmgTotal;
 
   // ---------- breakable test ----------
-  private bool _breakTest;
-  private BreakPhase _bPhase; private BreakStep _bStep;
-  private double _bPhaseT;
-  private Vector3 _bVec1;
-  private double _bT0;
-  private float _bV1, _bDragMax;
-  private Vector3 _bHomeLocal;
-  private int _bCount1, _bCount2;
-  private bool _bFlag1;
-  private bool _bSawWreckSwing;
-  private Vector3 _camFocus;
+  private bool BreakTest;
+  private BreakPhase BPhase; private BreakStep CurrentBStep;
+  private double BPhaseT;
+  private Vector3 BVec1;
+  private double BT0;
+  private float BV1, BDragMax;
+  private Vector3 BHomeLocal;
+  private int BCount1, BCount2;
+  private bool BFlag1;
+  private bool BSawWreckSwing;
+  private Vector3 CamFocus;
 
   // ---------- terrain test ----------
-  private bool _terrainTest;
-  private TerrainPhase _tPhase;
-  private double _tPhaseT;
-  private float _tSlopeYaw;
-  private bool _tStrideLogged;
-  private Vector3 _tRunFrom;
-  private float _tRunMark = -1f;
-  private float _tRunMaxSplit, _tRunMaxLat;
-  private float _tJumpApex, _tJumpGround;
-  private bool _tJumpTried;
-  private FlyStage _tJumpStage;
-  private float _tJumpMarkT;
-  private Vector2 _tJumpXZ;
-  private float _tApex2, _tBurnDist, _tBurnSpeed;
-  private Vector2 _tFlyStart;
-  private bool _tParked;
+  private bool TerrainTest;
+  private TerrainPhase TPhase;
+  private double TPhaseT;
+  private float TSlopeYaw;
+  private bool TStrideLogged;
+  private Vector3 TRunFrom;
+  private float TRunMark = -1f;
+  private float SplitMaxSeen, LatMaxSeen;
+  private float TJumpApex, TJumpGround;
+  private bool TJumpTried;
+  private FlyStage TJumpStage;
+  private float TJumpMarkT;
+  private Vector2 TJumpXZ;
+  private float TApex2, TBurnDist, TBurnSpeed;
+  private Vector2 TFlyStart;
+  private bool TParked;
 
-  private Crosshair _cross;
-  private SniperScope _scope;
-  private ProgressBar _barPlayer, _barEnemy, _barFoe, _cdBarThr;
+  private Crosshair Cross;
+  private SniperScope Scope;
+  private ProgressBar BarPlayer, BarEnemy, BarFoe, CdBarThr;
   // The weapons panel lists EVERY fitted weapon (owner,
   // MW4-style): a row per weapon instance, pooled here.
   private const int MaxWeaponRows = 18;
-  private readonly ProgressBar[] _wpnBars = new ProgressBar[MaxWeaponRows];
-  private readonly Label[] _wpnLabels = new Label[MaxWeaponRows];
-  private readonly Label[] _wpnGroupCells = new Label[MaxWeaponRows];
-  private readonly TriMark[] _wpnMarks = new TriMark[MaxWeaponRows];
-  private readonly Control[] _wpnRows = new Control[MaxWeaponRows];
-  private Label _lblFoeHp;
-  private Label _lblPlayerHp, _lblEnemyHp, _banner, _bannerSub;
-  private Label _feedLabel, _lblWeaponStatus, _lblThr;
-  private readonly System.Collections.Generic.List<(string Text, float Life)> _feed = new();
+  private readonly ProgressBar[] WpnBars = new ProgressBar[MaxWeaponRows];
+  private readonly Label[] WpnLabels = new Label[MaxWeaponRows];
+  private readonly Label[] WpnGroupCells = new Label[MaxWeaponRows];
+  private readonly TriMark[] WpnMarks = new TriMark[MaxWeaponRows];
+  private readonly Control[] WpnRows = new Control[MaxWeaponRows];
+  private Label LblFoeHp;
+  private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
+  private Label FeedLabel, LblWeaponStatus, LblThr;
+  private readonly System.Collections.Generic.List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
   // 2026-11-23)
-  private int _targetIdx = -1;
-  private LeaveOverlay _leaveDialog;
-  private MissionEndOverlay _endDialog;
-  private TeamOverlay _teamDialog;
-  private ControlsOverlay _controlsDialog;
-  private CanvasLayer _labLoad; // loading cover held over the lab until the warmup settles (owner)
-  private Control _labLoadArt; // the blinking loading art inside the cover (owner)
-  private double _labLoadT;
-  private PanelContainer _panelHealth, _panelWeapons, _panelTarget; // corner blocks (owner: no bottom dashboard)
-  private PanelContainer _panelRadar; // square radar panel, top-right (owner)
-  private RadarView _radar;
-  private TargetFrame _targetFrame; // screen-space frame on the active target (owner, 2026-11-11)
-  private Label _lblRange, _lblReticle, _lblSpeed;
-  private readonly System.Collections.Generic.Dictionary<PartId, (Label Lab, ProgressBar Bar)> _partCells = new();
-  private float _shake;
-  private float _playerDroopT, _enemyDroopT;
+  private int TargetIdx = -1;
+  private LeaveOverlay LeaveDialog;
+  private MissionEndOverlay EndDialog;
+  private TeamOverlay TeamDialog;
+  private ControlsOverlay ControlsDialog;
+  private CanvasLayer LabLoad; // loading cover held over the lab until the warmup settles (owner)
+  private Control LabLoadArt; // the blinking loading art inside the cover (owner)
+  private double LabLoadT;
+  private PanelContainer PanelHealth, PanelWeapons, PanelTarget; // corner blocks (owner: no bottom dashboard)
+  private PanelContainer PanelRadar; // square radar panel, top-right (owner)
+  private RadarView Radar;
+  private TargetFrame CurrentTargetFrame; // screen-space frame on the active target (owner, 2026-11-11)
+  private Label LblRange, LblReticle, LblSpeed;
+  private readonly System.Collections.Generic.Dictionary<PartId, (Label Lab, ProgressBar Bar)> PartCells = new();
+  private float Shake;
+  private float PlayerDroopT, EnemyDroopT;
   // breakable consequences, transient timers
-  private float _denyLaserT, _denyAcT, _denyLrmT, _hudFlickerT;
-  private DenyKind _lastDenied = DenyKind.None;
-  private int _rocketsLaunched, _beamsSpawned;
+  private float DenyLaserT, DenyAcT, DenyLrmT, HudFlickerT;
+  private DenyKind LastDenied = DenyKind.None;
+  private int RocketsLaunched, BeamsSpawned;
 
   // Velocity estimation for aim lead (owner): each rider's
   // per-frame velocity is capped so teleports do not read
@@ -434,47 +434,47 @@ public partial class Titans : Node3D
   private const float VelEstimateCap = 8f;
   private const float VelEstimateBlend = 0.5f;
 
-  private bool _built; // staged build finished (loading fix, owner 2026-11-14)
-  private CanvasLayer _buildCover;
+  private bool Built; // staged build finished (loading fix, owner 2026-11-14)
+  private CanvasLayer BuildCover;
 
   private void EstimateVelocities(float dt)
   {
     if (dt > 0f)
     {
-      var v = (this._player.RootPos - this._prevPlayerRoot) / dt;
+      var v = (this.Player.RootPos - this.PrevPlayerRoot) / dt;
       if (v.Length() > VelEstimateCap)
       {
         v = v.Normalized() * VelEstimateCap; // teleports are not velocity
       }
 
-      this._playerVel = this._playerVel.Lerp(v, VelEstimateBlend);
-      this._prevPlayerRoot = this._player.RootPos;
+      this.PlayerVel = this.PlayerVel.Lerp(v, VelEstimateBlend);
+      this.PrevPlayerRoot = this.Player.RootPos;
     }
     if (dt > 0f)
     {
-      if (this.TickReady(this._enemy))
+      if (this.TickReady(this.Enemy))
       {
-        var ev = (this._enemy.RootPos - this._prevEnemyRoot) / this.TickDt(this._enemy, dt);
+        var ev = (this.Enemy.RootPos - this.PrevEnemyRoot) / this.TickDt(this.Enemy, dt);
         if (ev.Length() > VelEstimateCap)
         {
           ev = ev.Normalized() * VelEstimateCap;
         }
 
-        this._enemyVel = this._enemyVel.Lerp(ev, VelEstimateBlend);
-        this._prevEnemyRoot = this._enemy.RootPos;
+        this.EnemyVel = this.EnemyVel.Lerp(ev, VelEstimateBlend);
+        this.PrevEnemyRoot = this.Enemy.RootPos;
       }
-      if (this._foe != null && this.TickReady(this._foe.Walker))
+      if (this.Foe0 != null && this.TickReady(this.Foe0.Walker))
       {
-        var fv = (this._foe.Walker.RootPos - this._foe.PrevRoot) / this.TickDt(this._foe.Walker, dt);
+        var fv = (this.Foe0.Walker.RootPos - this.Foe0.PrevRoot) / this.TickDt(this.Foe0.Walker, dt);
         if (fv.Length() > VelEstimateCap)
         {
           fv = fv.Normalized() * VelEstimateCap;
         }
 
-        this._foe.Vel = this._foe.Vel.Lerp(fv, VelEstimateBlend);
-        this._foe.PrevRoot = this._foe.Walker.RootPos;
+        this.Foe0.Vel = this.Foe0.Vel.Lerp(fv, VelEstimateBlend);
+        this.Foe0.PrevRoot = this.Foe0.Walker.RootPos;
       }
-      foreach (var a in this._allies)
+      foreach (var a in this.Allies)
       {
         if (!this.TickReady(a.Walker))
         {

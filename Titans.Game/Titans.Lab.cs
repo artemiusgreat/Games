@@ -48,18 +48,18 @@ public partial class Titans
 
   private Vector2? ProjectSlotAnchor(PartId slotId)
   {
-    if (this._partsPlayer == null || this._cam == null || !this._partsPlayer.Has(slotId))
+    if (this.PartsPlayer == null || this.Cam == null || !this.PartsPlayer.Has(slotId))
     {
       return null;
     }
 
-    var w = this._partsPlayer.PartCenterWorld(slotId);
-    if (this._cam.IsPositionBehind(w))
+    var w = this.PartsPlayer.PartCenterWorld(slotId);
+    if (this.Cam.IsPositionBehind(w))
     {
       return null;
     }
 
-    var sp = this._cam.UnprojectPosition(w);
+    var sp = this.Cam.UnprojectPosition(w);
     var vp = this.GetViewport().GetVisibleRect().Size;
     if (sp.X < -LabAnchorSlack || sp.Y < -LabAnchorSlack || sp.X > vp.X + LabAnchorSlack || sp.Y > vp.Y + LabAnchorSlack)
     {
@@ -76,18 +76,18 @@ public partial class Titans
   // body's real middle.
   private Vector2? ProjectBodyCenter()
   {
-    if (this._player == null || this._cam == null)
+    if (this.Player == null || this.Cam == null)
     {
       return null;
     }
 
-    var w = this._player.RootPos + Vector3.Up * (this._playerSpec.Height * PelvisHeightFraction);
-    if (this._cam.IsPositionBehind(w))
+    var w = this.Player.RootPos + Vector3.Up * (this.PlayerSpec.Height * PelvisHeightFraction);
+    if (this.Cam.IsPositionBehind(w))
     {
       return null;
     }
 
-    var sp = this._cam.UnprojectPosition(w);
+    var sp = this.Cam.UnprojectPosition(w);
     var vp = this.GetViewport().GetVisibleRect().Size;
     if (sp.X < -LabAnchorSlack || sp.Y < -LabAnchorSlack || sp.X > vp.X + LabAnchorSlack || sp.Y > vp.Y + LabAnchorSlack)
     {
@@ -102,29 +102,29 @@ public partial class Titans
   // photo-mode warmup sweep compiles shaders and settles the
   // world behind it, so the lab never flickers through its
   // translucent panels mid-load. _Process lifts it when the
-  // sweep completes (_warmPose reaches 4).
+  // sweep completes (WarmPose reaches 4).
   private void BuildLabLoadOverlay()
   {
-    this._labLoad = new CanvasLayer { Layer = LabLoadLayer, Visible = this._photo };
-    this.AddChild(this._labLoad);
+    this.LabLoad = new CanvasLayer { Layer = LabLoadLayer, Visible = this.Photo };
+    this.AddChild(this.LabLoad);
     var rect = new ColorRect { Color = FlowUi.LoadingBg };
     rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-    this._labLoad.AddChild(rect);
+    this.LabLoad.AddChild(rect);
     // The loading art replaces the old text screen (owner),
     // same as the front door's cover.
-    this._labLoadArt = FlowUi.MakeLoadingArt();
-    this._labLoad.AddChild(this._labLoadArt);
+    this.LabLoadArt = FlowUi.MakeLoadingArt();
+    this.LabLoad.AddChild(this.LabLoadArt);
   }
 
   private void OpenLab()
   {
-    if (this._lab != null) { this._lab.QueueFree(); this._lab = null; }
+    if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
     var lab = new RiderLab
     {
-      Spec = this._playerSpec,
-      Loadout = this._loadout,
-      PlayerSpecId = this._playerSpec.Id,
-      EnemySpecId = this._enemySpec.Id,
+      Spec = this.PlayerSpec,
+      Loadout = this.Loadout,
+      PlayerSpecId = this.PlayerSpec.Id,
+      EnemySpecId = this.EnemySpec.Id,
       AnchorProjector = this.ProjectSlotAnchor,
       CenterProjector = this.ProjectBodyCenter
     };
@@ -139,32 +139,32 @@ public partial class Titans
       TeamRoster.EnsureStory();
     }
 
-    this._lab = lab;
+    this.Lab = lab;
     lab.OnStart = () =>
     {
       this.ShowWorld(); // the lab stand comes down, the fight world returns
       this.RebuildAlliesForDeploy(); // the roster may have changed in the lab (owner's report)
       this.ApplyLoadout();
       lab.QueueFree();
-      if (this._lab == lab)
+      if (this.Lab == lab)
       {
-        this._lab = null;
+        this.Lab = null;
       }
 
-      this._labOpen = false;
-      if (this._labLoad != null)
+      this.LabOpen = false;
+      if (this.LabLoad != null)
       {
-        this._labLoad.Visible = false;
+        this.LabLoad.Visible = false;
       }
 
-      this._cross.Visible = true; // the target cursor returns on deploy (owner: it must not show in the lab)
-      if (this._labLight != null)
+      this.Cross.Visible = true; // the target cursor returns on deploy (owner: it must not show in the lab)
+      if (this.LabLight != null)
       {
-        this._labLight.Visible = false;
+        this.LabLight.Visible = false;
       }
 
       this.SetHudPanelsVisible(true);
-      this._radar.Visible = true;
+      this.Radar.Visible = true;
       Input.MouseMode = Input.MouseModeEnum.Captured;
       Dbg.Print("LAB deploy: duel started with the lab loadout");
     };
@@ -177,8 +177,8 @@ public partial class Titans
     // re-planted at their home slots, facing unchanged.
     // OpenLab re-runs on every rider cycle, so the pin
     // covers swaps too.
-    this._player.TorsoTwist = 0f;
-    this._player.Teleport(this._player.RootPos, this._player.LegsYaw);
+    this.Player.TorsoTwist = 0f;
+    this.Player.Teleport(this.Player.RootPos, this.Player.LegsYaw);
     this.BuildLabStand();
     // Deck alignment lives in the lab camera block
     // (Titans.cs): the deck's local X is kept parallel
@@ -189,8 +189,8 @@ public partial class Titans
     // rotated in the owner's play - his entry path
     // differs from the harness's, so the deck now
     // follows the camera itself, not the rider.)
-    this._cross.Visible = false; // no target cursor in the lab view (owner)
-    this._uiLayer.AddChild(lab);
+    this.Cross.Visible = false; // no target cursor in the lab view (owner)
+    this.UiLayer.AddChild(lab);
   }
 
   // The lab's own view (owner, 2026-11-14: "It is better
@@ -206,13 +206,13 @@ public partial class Titans
   // world's visibility and frees the stand. (This
   // supersedes the same-day lab facing turn, which still
   // left the arena rim in frame on Hyle.)
-  private Node3D _labStand;
-  private MeshInstance3D _labDeck;
-  private readonly System.Collections.Generic.List<Node3D> _labHidden = new();
+  private Node3D LabStand;
+  private MeshInstance3D LabDeck;
+  private readonly System.Collections.Generic.List<Node3D> LabHidden = new();
 
   private void BuildLabStand()
   {
-    if (this._player == null)
+    if (this.Player == null)
     {
       return;
     }
@@ -225,14 +225,14 @@ public partial class Titans
     // with the rest of the world, leaving their deck and dome
     // standing on the map. The stand is already up and the
     // world already hidden on a re-entry: reuse it.
-    if (this._labStand != null)
+    if (this.LabStand != null)
     {
       return;
     }
 
-    var c = this._player.RootPos;
-    this._labStand = new Node3D { Name = "LabStand" };
-    this.AddChild(this._labStand);
+    var c = this.Player.RootPos;
+    this.LabStand = new Node3D { Name = "LabStand" };
+    this.AddChild(this.LabStand);
     // The floor: a 160u steel deck, far wider than the
     // frame, so its far edge is the horizon. A PlaneMesh,
     // not a hand-built ArrayMesh: in this scene a built
@@ -260,8 +260,8 @@ public partial class Titans
       },
       Position = new Vector3(c.X, c.Y + LabPlateLift, c.Z)
     };
-    this._labDeck = disc;
-    this._labStand.AddChild(disc);
+    this.LabDeck = disc;
+    this.LabStand.AddChild(disc);
     var dome = new MeshInstance3D
     {
       Mesh = new SphereMesh { Radius = LabDomeRadius, Height = LabDomeRadius * 2f, RadialSegments = LabDomeSegments, Rings = LabDomeRings },
@@ -275,30 +275,30 @@ public partial class Titans
       Position = new Vector3(c.X, c.Y + LabDomeLift, c.Z),
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };
-    this._labStand.AddChild(dome);
+    this.LabStand.AddChild(dome);
     // Hide the fight world (terrain, props, other riders,
     // photo dressing); lights, the camera and the player
     // stay. The snapshot restores exactly what was hidden.
     foreach (var child in this.GetChildren())
     {
-      if (child is Node3D n3 && n3 != this._player && n3 != this._player.Host && n3 != this._labStand && n3 != this._cam
+      if (child is Node3D n3 && n3 != this.Player && n3 != this.Player.Host && n3 != this.LabStand && n3 != this.Cam
           && n3.Name != "LabStand" && n3 is not Light3D && n3.Visible)
       {
         n3.Visible = false;
-        this._labHidden.Add(n3);
+        this.LabHidden.Add(n3);
       }
     }
   }
 
-  private static ImageTexture _standPlateTex;
+  private static ImageTexture StandPlateTex;
   // The deck's texture, drawn in code: one steel panel
   // (brushed noise, seam border, bevel line, four rivets)
   // blitted 16x16, so the 160u floor reads as 10u panels.
   private static ImageTexture PlateTexture()
   {
-    if (_standPlateTex != null)
+    if (StandPlateTex != null)
     {
-      return _standPlateTex;
+      return StandPlateTex;
     }
 
     const int P = 128, N = 16;
@@ -352,20 +352,20 @@ public partial class Titans
     }
 
     img.GenerateMipmaps();
-    _standPlateTex = ImageTexture.CreateFromImage(img);
-    return _standPlateTex;
+    StandPlateTex = ImageTexture.CreateFromImage(img);
+    return StandPlateTex;
   }
 
-  private static ImageTexture _standSkyTex;
+  private static ImageTexture StandSkyTex;
   // The backdrop's vertical gradient: dark floor haze, a
   // lighter horizon band, a darkening top. Symmetric
   // enough that the sphere's V direction cannot flip it
   // into nonsense.
   private static ImageTexture SkyGradientTexture()
   {
-    if (_standSkyTex != null)
+    if (StandSkyTex != null)
     {
-      return _standSkyTex;
+      return StandSkyTex;
     }
 
     const int H = 256;
@@ -387,8 +387,8 @@ public partial class Titans
       img.SetPixel(0, y, col);
       img.SetPixel(1, y, col);
     }
-    _standSkyTex = ImageTexture.CreateFromImage(img);
-    return _standSkyTex;
+    StandSkyTex = ImageTexture.CreateFromImage(img);
+    return StandSkyTex;
   }
 
 }

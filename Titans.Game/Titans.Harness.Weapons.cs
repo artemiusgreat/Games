@@ -18,7 +18,7 @@ public partial class Titans
     {
       float cx = x + n.X, cz = z + n.Y;
       bool clear = true;
-      foreach (var d in this._destructibles)
+      foreach (var d in this.Destructibles)
       {
         if (d.State == DestrState.Gone)
         {
@@ -38,13 +38,13 @@ public partial class Titans
 
   private void SetWPhase(WeaponsPhase p)
   {
-    this._wPhase = p;
-    this._wPhaseT = 0;
-    this._wShotsFired = 0;
-    this._wCaptured = false;
-    this._wDeadShotQueued = false;
-    this._wDeathLogged = false;
-    Dbg.Print($"WPNTEST phase={(int)p} t={this._simT:F2}");
+    this.WPhase = p;
+    this.WPhaseT = 0;
+    this.WShotsFired = 0;
+    this.WCaptured = false;
+    this.WDeadShotQueued = false;
+    this.WDeathLogged = false;
+    Dbg.Print($"WPNTEST phase={(int)p} t={this.SimT:F2}");
   }
 
   private void WFail(string msg)
@@ -55,55 +55,55 @@ public partial class Titans
 
   private void WSetup(Vector3 pPos, Vector3 ePos)
   {
-    this._player.Teleport(pPos, 0f);
-    this._enemy.Teleport(ePos, Mathf.Pi);
-    this._player.TorsoTwist = 0f;
-    this._player.TorsoPitch = 0f;
-    this._enemy.TorsoTwist = 0f;
-    this._enemy.TorsoPitch = 0f;
-    this._playerYaw = 0f;
-    this._enemyYaw = Mathf.Pi;
-    this._prevPlayerRoot = this._player.RootPos;
-    this._playerVel = Vector3.Zero;
+    this.Player.Teleport(pPos, 0f);
+    this.Enemy.Teleport(ePos, Mathf.Pi);
+    this.Player.TorsoTwist = 0f;
+    this.Player.TorsoPitch = 0f;
+    this.Enemy.TorsoTwist = 0f;
+    this.Enemy.TorsoPitch = 0f;
+    this.PlayerYaw = 0f;
+    this.EnemyYaw = Mathf.Pi;
+    this.PrevPlayerRoot = this.Player.RootPos;
+    this.PlayerVel = Vector3.Zero;
   }
 
   private void ApplyRangeFit()
   {
-    this._playerSpec = RangeFixtureSpec;
-    this._loadout = new LoadoutState { JumpJets = true };
-    this._loadout.TryAssign(this._playerSpec, PartId.ArmL, WeaponCatalog.LargeLaser);
-    this._loadout.TryAssign(this._playerSpec, PartId.ArmR, WeaponCatalog.Autocannon);
-    this._loadout.TryAssign(this._playerSpec, PartId.PodL, WeaponCatalog.Lrm);
-    this._loadout.TryAssign(this._playerSpec, PartId.PodR, WeaponCatalog.Lrm);
+    this.PlayerSpec = RangeFixtureSpec;
+    this.Loadout = new LoadoutState { JumpJets = true };
+    this.Loadout.TryAssign(this.PlayerSpec, PartId.ArmL, WeaponCatalog.LargeLaser);
+    this.Loadout.TryAssign(this.PlayerSpec, PartId.ArmR, WeaponCatalog.Autocannon);
+    this.Loadout.TryAssign(this.PlayerSpec, PartId.PodL, WeaponCatalog.Lrm);
+    this.Loadout.TryAssign(this.PlayerSpec, PartId.PodR, WeaponCatalog.Lrm);
     this.ApplyLoadout();
   }
 
   private void UpdateWeaponsTest(float dt)
   {
-    this._wPhaseT += dt;
+    this.WPhaseT += dt;
     // Hector torso tracks the player in every phase (gunnery muzzle and
     // visuals stay honest); both walkers otherwise hold position.
-    var toP = this._player.RootPos - this._enemy.RootPos;
+    var toP = this.Player.RootPos - this.Enemy.RootPos;
     if (toP.LengthSquared() > 0.01f)
     {
-      this._enemy.TorsoTwist = RiderWalker.WrapAngle(RiderWalker.YawOf(toP.Normalized()) - this._enemyYaw);
+      this.Enemy.TorsoTwist = RiderWalker.WrapAngle(RiderWalker.YawOf(toP.Normalized()) - this.EnemyYaw);
     }
 
-    if (this._wPhaseT > WPhaseTimeoutSeconds) { this.WFail($"phase {(int)this._wPhase} timeout"); return; }
+    if (this.WPhaseT > WPhaseTimeoutSeconds) { this.WFail($"phase {(int)this.WPhase} timeout"); return; }
 
-    if (this._wPhase == WeaponsPhase.Autocannon && this._enemyDmgEvents > 0)
+    if (this.WPhase == WeaponsPhase.Autocannon && this.EnemyDmgEvents > 0)
     {
-      this._wJoltSeen = Mathf.Max(this._wJoltSeen, this._enemy.JoltEnv);
+      this.WJoltSeen = Mathf.Max(this.WJoltSeen, this.Enemy.JoltEnv);
     }
 
-    if (this._wPhase == WeaponsPhase.Lrm && this._enemyDmgEvents > 0 && !this._wHitCaptured)
+    if (this.WPhase == WeaponsPhase.Lrm && this.EnemyDmgEvents > 0 && !this.WHitCaptured)
     {
       // Capture a rocket impact at burst peak (round 9: effects
       // are proven by the frame, not only by counters).
-      this._wHitCaptured = true;
+      this.WHitCaptured = true;
       this.QueueCapture(ProofDir + "wpn_rocket_hit.png", CaptureTags.WpnHit, CamMode.Chase);
     }
-    switch (this._wPhase)
+    switch (this.WPhase)
     {
       case WeaponsPhase.Settle: // settle at the open lane: TW (0,18) vs Hector (0,-12), 30u
         this.WpnSettle();
@@ -137,9 +137,9 @@ public partial class Titans
 
   private void WpnSettle()
   {
-    this._player.SetDrive(0f, 0f);
-    this._enemy.SetDrive(Mathf.Pi, 0f);
-    if (this._wPhaseT > WSettleSeconds)
+    this.Player.SetDrive(0f, 0f);
+    this.Enemy.SetDrive(Mathf.Pi, 0f);
+    if (this.WPhaseT > WSettleSeconds)
     {
       this.SetWPhase(WeaponsPhase.Laser);
     }
@@ -147,30 +147,30 @@ public partial class Titans
 
   private void WpnLaser()
   {
-    if (this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds)
+    if (this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds)
     {
       this.FireLaser(this.EnemyAim());
-      this._wShotsFired++;
+      this.WShotsFired++;
       this.QueueCapture(ProofDir + "weapons_laser.png", CaptureTags.WLaser, CamMode.WpnSide);
     }
-    else if ((this._wShotsFired == 1 && this._wPhaseT > WLaserSecondShotSeconds)
-        || (this._wShotsFired == 2 && this._wPhaseT > WLaserThirdShotSeconds)) { this.FireLaser(this.EnemyAim()); this._wShotsFired++; }
-    else if (this._wShotsFired == 3 && this._wPhaseT > WLaserVerdictSeconds)
+    else if ((this.WShotsFired == 1 && this.WPhaseT > WLaserSecondShotSeconds)
+        || (this.WShotsFired == 2 && this.WPhaseT > WLaserThirdShotSeconds)) { this.FireLaser(this.EnemyAim()); this.WShotsFired++; }
+    else if (this.WShotsFired == 3 && this.WPhaseT > WLaserVerdictSeconds)
     {
-      if (this._enemyDmgEvents != 3 || Mathf.Abs(this._enemyDmgTotal - WLaserExpectedDamage) > WTolerance)
+      if (this.EnemyDmgEvents != 3 || Mathf.Abs(this.EnemyDmgTotal - WLaserExpectedDamage) > WTolerance)
       {
-        this.WFail($"laser events={this._enemyDmgEvents} dmg={this._enemyDmgTotal:F1} (want 3 / 36)");
+        this.WFail($"laser events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 3 / 36)");
       }
 
-      if (Mathf.Abs(this._hpEnemy - WLaserHpExpected) > WTolerance)
+      if (Mathf.Abs(this.HpEnemy - WLaserHpExpected) > WTolerance)
       {
-        this.WFail($"laser hectorHp={this._hpEnemy:F1} (want 304)");
+        this.WFail($"laser hectorHp={this.HpEnemy:F1} (want 304)");
       }
 
-      if (this._fxLights <= 0) { this.WFail("laser hit lit no impact light"); return; }
-      Dbg.Print($"WPNTEST LASER PASS events=3 dmg=36 hectorHp={this._hpEnemy:F0} (hit reaction: impact light)");
-      this._enemyDmgEvents = 0; this._enemyDmgTotal = 0f;
-      this._wJoltSeen = 0f;
+      if (this.FxLights <= 0) { this.WFail("laser hit lit no impact light"); return; }
+      Dbg.Print($"WPNTEST LASER PASS events=3 dmg=36 hectorHp={this.HpEnemy:F0} (hit reaction: impact light)");
+      this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
+      this.WJoltSeen = 0f;
       this.SetWPhase(WeaponsPhase.Autocannon);
     }
   }
@@ -185,50 +185,50 @@ public partial class Titans
     // pool takes the 52 (304 -> 252) and leg_L stays
     // untouched. Events/total are the invariant; the
     // routing follows the terrain, as documented before.
-    if ((this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds)
-        || (this._wShotsFired == 1 && this._wPhaseT > WAcSecondShotSeconds)) { this.FireAutocannon(this.EnemyAim()); this._wShotsFired++; }
-    else if (this._wShotsFired == 2 && this._wPhaseT > WAcVerdictSeconds)
+    if ((this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds)
+        || (this.WShotsFired == 1 && this.WPhaseT > WAcSecondShotSeconds)) { this.FireAutocannon(this.EnemyAim()); this.WShotsFired++; }
+    else if (this.WShotsFired == 2 && this.WPhaseT > WAcVerdictSeconds)
     {
-      if (this._enemyDmgEvents != 2 || Mathf.Abs(this._enemyDmgTotal - WAcExpectedDamage) > WTolerance)
+      if (this.EnemyDmgEvents != 2 || Mathf.Abs(this.EnemyDmgTotal - WAcExpectedDamage) > WTolerance)
       {
-        this.WFail($"ac events={this._enemyDmgEvents} dmg={this._enemyDmgTotal:F1} (want 2 / 52)");
+        this.WFail($"ac events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 2 / 52)");
       }
 
-      if (Mathf.Abs(this._hpEnemy - WAcHpExpected) > WTolerance)
+      if (Mathf.Abs(this.HpEnemy - WAcHpExpected) > WTolerance)
       {
-        this.WFail($"ac hectorHp={this._hpEnemy:F1} (want 252 pool under terrain-step routing)");
+        this.WFail($"ac hectorHp={this.HpEnemy:F1} (want 252 pool under terrain-step routing)");
       }
 
-      if (Mathf.Abs(this._partsEnemy.HpOf(PartId.LegL) - WAcLegHpExpected) > WTolerance)
+      if (Mathf.Abs(this.PartsEnemy.HpOf(PartId.LegL) - WAcLegHpExpected) > WTolerance)
       {
-        this.WFail($"ac legL partHp={this._partsEnemy.HpOf(PartId.LegL):F1} (want 90 = untouched, shells routed to torso)");
+        this.WFail($"ac legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F1} (want 90 = untouched, shells routed to torso)");
       }
 
-      if (this._wJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this._wJoltSeen:F2})"); return; }
-      Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 hectorHp={this._hpEnemy:F0} legL partHp={this._partsEnemy.HpOf(PartId.LegL):F0}"
-        + $" (shells routed to torso; reaction: jolt {this._wJoltSeen:F2})");
-      this._enemyDmgEvents = 0; this._enemyDmgTotal = 0f;
+      if (this.WJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this.WJoltSeen:F2})"); return; }
+      Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 hectorHp={this.HpEnemy:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
+        + $" (shells routed to torso; reaction: jolt {this.WJoltSeen:F2})");
+      this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.SetWPhase(WeaponsPhase.Lrm);
     }
   }
 
   private void WpnLrm()
   {
-    if (this._wShotsFired == 0 && this._wPhaseT > WFirstShotSeconds) { this.FireLrmSalvo(this.EnemyAim()); this._wShotsFired++; }
-    if (!this._wCaptured && this._wPhaseT > WLrmCaptureSeconds)
+    if (this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds) { this.FireLrmSalvo(this.EnemyAim()); this.WShotsFired++; }
+    if (!this.WCaptured && this.WPhaseT > WLrmCaptureSeconds)
     {
-      this._wCaptured = true;
+      this.WCaptured = true;
       this.QueueCapture(ProofDir + "weapons_rockets.png", CaptureTags.WRockets, CamMode.WpnRockets);
     }
-    if (this._wPhaseT > WLrmVerdictSeconds)
+    if (this.WPhaseT > WLrmVerdictSeconds)
     {
-      if (this._enemyDmgEvents < WLrmMinDamagingRockets)
+      if (this.EnemyDmgEvents < WLrmMinDamagingRockets)
       {
-        this.WFail($"lrm damaging rockets={this._enemyDmgEvents}/8 dmg={this._enemyDmgTotal:F1}");
+        this.WFail($"lrm damaging rockets={this.EnemyDmgEvents}/8 dmg={this.EnemyDmgTotal:F1}");
       }
 
-      Dbg.Print($"WPNTEST LRM PASS rocketsDamaging={this._enemyDmgEvents}/8 dmg={this._enemyDmgTotal:F1} hectorHp={this._hpEnemy:F1}");
-      this._enemyDmgEvents = 0; this._enemyDmgTotal = 0f;
+      Dbg.Print($"WPNTEST LRM PASS rocketsDamaging={this.EnemyDmgEvents}/8 dmg={this.EnemyDmgTotal:F1} hectorHp={this.HpEnemy:F1}");
+      this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.WSetup(LrmFlatPlayerPos, LrmFlatEnemyPos);
       // The blocker on the line (owner, 2026-11-27:
       // the (22,8) building this phase was written
@@ -239,24 +239,24 @@ public partial class Titans
       // every converging beam meets its trunk or
       // crown before the aim point.
       this.AddTreeV(new Vector3(WBlockedTreeX, Main.HeightAt(WBlockedTreeX, WBlockedTreeZ), WBlockedTreeZ), 0, WBlockedTreeScale, 0f);
-      this._wHpSnapshot = this._hpEnemy;
+      this.WHpSnapshot = this.HpEnemy;
       this.SetWPhase(WeaponsPhase.Blocked);
     }
   }
 
   private void WpnBlocked()
   {
-    if (this._wShotsFired == 0 && this._wPhaseT > WBlockedShotSeconds)
+    if (this.WShotsFired == 0 && this.WPhaseT > WBlockedShotSeconds)
     {
-      this.FireLaser(this._enemy.RootPos + Vector3.Up * WBlockedAimHeight);
-      this._wShotsFired++;
+      this.FireLaser(this.Enemy.RootPos + Vector3.Up * WBlockedAimHeight);
+      this.WShotsFired++;
       this.QueueCapture(ProofDir + "weapons_blocked.png", CaptureTags.WBlocked, CamMode.WpnBlocked);
     }
-    if (this._wShotsFired == 1 && this._wPhaseT > WBlockedVerdictSeconds)
+    if (this.WShotsFired == 1 && this.WPhaseT > WBlockedVerdictSeconds)
     {
-      if (this._enemyDmgTotal > WTolerance || Mathf.Abs(this._hpEnemy - this._wHpSnapshot) > WTolerance)
+      if (this.EnemyDmgTotal > WTolerance || Mathf.Abs(this.HpEnemy - this.WHpSnapshot) > WTolerance)
       {
-        this.WFail($"blocked laser leaked dmg={this._enemyDmgTotal:F1} hp {this._wHpSnapshot:F1}->{this._hpEnemy:F1}");
+        this.WFail($"blocked laser leaked dmg={this.EnemyDmgTotal:F1} hp {this.WHpSnapshot:F1}->{this.HpEnemy:F1}");
       }
 
       Dbg.Print("WPNTEST BLOCKED PASS tree stopped the beam, hectorHp unchanged");
@@ -269,10 +269,10 @@ public partial class Titans
       // dodge is measurable again.
       this.WSetup(new Vector3(0f, Main.HeightAt(0f, WReturnFirePlayerZ), WReturnFirePlayerZ),
         new Vector3(0f, Main.HeightAt(0f, WReturnFireEnemyZ), WReturnFireEnemyZ));
-      this._playerDmgEvents = 0; this._playerDmgTotal = 0f; this._enemyShots = 0; this._wPrevShots = 0;
-      this._enemyMayFire = true;
-      this._wStrafeT = 0; this._wStrafeDir = 1f;
-      this._wKnocked = false;
+      this.PlayerDmgEvents = 0; this.PlayerDmgTotal = 0f; this.EnemyShots = 0; this.WPrevShots = 0;
+      this.EnemyMayFire = true;
+      this.WStrafeT = 0; this.WStrafeDir = 1f;
+      this.WKnocked = false;
       this.SetWPhase(WeaponsPhase.ReturnFire);
     }
   }
@@ -280,44 +280,44 @@ public partial class Titans
 
   private void WpnKill()
   {
-    if (!this._enemyDead)
+    if (!this.EnemyDead)
     {
       this.FireLaser(this.EnemyAim());
       this.FireAutocannon(this.EnemyAim());
     }
-    if (!this._wCaptured && this._wPhaseT > WKillCaptureSeconds)
+    if (!this.WCaptured && this.WPhaseT > WKillCaptureSeconds)
     {
-      this._wCaptured = true;
+      this.WCaptured = true;
       this.QueueCapture(ProofDir + "weapons_hud.png", CaptureTags.WHud, CamMode.WpnHud);
     }
-    if (this._enemyDead && !this._wDeathLogged)
+    if (this.EnemyDead && !this.WDeathLogged)
     {
-      this._wDeathLogged = true;
-      this._wDeathT = this._wPhaseT;
-      Dbg.Print($"WPNTEST KILL hector destroyed at phaseT={this._wPhaseT:F2}");
+      this.WDeathLogged = true;
+      this.WDeathT = this.WPhaseT;
+      Dbg.Print($"WPNTEST KILL hector destroyed at phaseT={this.WPhaseT:F2}");
     }
-    if (this._enemyDead && this._wPhaseT > this._wDeathT + WKillVerdictDelay && !this._wDeadShotQueued)
+    if (this.EnemyDead && this.WPhaseT > this.WDeathT + WKillVerdictDelay && !this.WDeadShotQueued)
     {
       // Death comes only from the HP pool now (owner):
       // wrecked legs limp, they never kill - so a dead
       // Hector must show hp == 0 exactly.
-      if (!Mathf.IsZeroApprox(this._hpEnemy - 0f))
-      { this.WFail($"dead hector hp={this._hpEnemy:F1} (want pool kill, hp 0)"); return; }
-      if (!this._enemy.Halted) { this.WFail("dead hector walker not halted"); return; }
+      if (!Mathf.IsZeroApprox(this.HpEnemy - 0f))
+      { this.WFail($"dead hector hp={this.HpEnemy:F1} (want pool kill, hp 0)"); return; }
+      if (!this.Enemy.Halted) { this.WFail("dead hector walker not halted"); return; }
       // No centre banner for a destruction (owner,
       // round 4 - the game's current contract: the
       // wreck, the feed and the target readout
       // carry the news). The banner must stay DOWN
       // and the readout must say DESTROYED.
-      if (this._banner.Visible)
-      { this.WFail($"kill raised the centre banner ('{this._banner.Text}') - destructions must not"); return; }
-      if (!this._lblRange.Text.Contains("DESTROYED"))
-      { this.WFail($"target readout does not carry the kill: '{this._lblRange.Text}'"); return; }
-      Dbg.Print($"WPNTEST KILL PASS death certified (hp={this._hpEnemy:F0}), walker halted, no banner, readout '{this._lblRange.Text}'");
-      this._wDeadShotQueued = true;
+      if (this.Banner.Visible)
+      { this.WFail($"kill raised the centre banner ('{this.Banner.Text}') - destructions must not"); return; }
+      if (!this.LblRange.Text.Contains("DESTROYED"))
+      { this.WFail($"target readout does not carry the kill: '{this.LblRange.Text}'"); return; }
+      Dbg.Print($"WPNTEST KILL PASS death certified (hp={this.HpEnemy:F0}), walker halted, no banner, readout '{this.LblRange.Text}'");
+      this.WDeadShotQueued = true;
       this.QueueCapture(ProofDir + "weapons_hector_dead.png", CaptureTags.WDead, CamMode.WpnDead, () => this.SetWPhase(WeaponsPhase.PlayerDeath));
     }
-    if (this._wPhaseT > WKillTimeoutSeconds)
+    if (this.WPhaseT > WKillTimeoutSeconds)
     {
       this.WFail("kill sequence timeout");
     }
@@ -325,33 +325,33 @@ public partial class Titans
 
   private void WpnPlayerDeath()
   {
-    if (this._wShotsFired == 0 && this._wPhaseT > WDeathShotSeconds)
+    if (this.WShotsFired == 0 && this.WPhaseT > WDeathShotSeconds)
     {
-      this._wShotsFired++;
+      this.WShotsFired++;
       var dummy = new HitModel.Result
       {
         Hit = true,
         Target = Roles.Player,
         Zone = HitZone.Torso,
-        Point = this._player.RootPos + Vector3.Up * WDeathHitHeight
+        Point = this.Player.RootPos + Vector3.Up * WDeathHitHeight
       };
-      this.ApplyDamage(this._player, WDeathDamage, dummy, Roles.Enemy);
-      if (!this._playerDead) { this.WFail("player death flag not set"); return; }
+      this.ApplyDamage(this.Player, WDeathDamage, dummy, Roles.Enemy);
+      if (!this.PlayerDead) { this.WFail("player death flag not set"); return; }
       // Same no-banner contract for the player's
       // own death (owner, round 4): R still resets,
       // but nothing raises the centre banner.
-      if (this._banner.Visible)
-      { this.WFail($"player death raised the centre banner ('{this._banner.Text}') - it must not"); return; }
+      if (this.Banner.Visible)
+      { this.WFail($"player death raised the centre banner ('{this.Banner.Text}') - it must not"); return; }
       Dbg.Print("WPNTEST PLAYERDEATH PASS death certified, no banner (round-4 contract)");
     }
-    if (this._wShotsFired == 1 && this._wPhaseT > WDeathResetSeconds)
+    if (this.WShotsFired == 1 && this.WPhaseT > WDeathResetSeconds)
     {
       this.ResetDuel();
-      if (!Mathf.IsZeroApprox(this._hpPlayer - this._playerSpec.MaxHp)
-          || !Mathf.IsZeroApprox(this._hpEnemy - this._enemySpec.MaxHp)
-          || this._playerDead || this._enemyDead || this._banner.Visible)
+      if (!Mathf.IsZeroApprox(this.HpPlayer - this.PlayerSpec.MaxHp)
+          || !Mathf.IsZeroApprox(this.HpEnemy - this.EnemySpec.MaxHp)
+          || this.PlayerDead || this.EnemyDead || this.Banner.Visible)
       {
-        this.WFail($"reset state wrong hp={this._hpPlayer}/{this._hpEnemy} dead={this._playerDead}/{this._enemyDead} banner={this._banner.Visible}");
+        this.WFail($"reset state wrong hp={this.HpPlayer}/{this.HpEnemy} dead={this.PlayerDead}/{this.EnemyDead} banner={this.Banner.Visible}");
       }
 
       Dbg.Print("WPNTEST RESET PASS hp pools restored, deaths and banner cleared");
@@ -458,7 +458,7 @@ public partial class Titans
 
 
 
-  private Vector3 EnemyAim() => this._enemy.RootPos + Vector3.Up * EnemyAimHeight;
+  private Vector3 EnemyAim() => this.Enemy.RootPos + Vector3.Up * EnemyAimHeight;
 
 
 }

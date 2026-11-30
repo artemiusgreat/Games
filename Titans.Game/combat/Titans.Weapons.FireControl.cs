@@ -14,12 +14,12 @@ public partial class Titans
 
   private void FireSelected(Vector3 aimPoint)
   {
-    if (this._playerDead || this._groups.Count == 0)
+    if (this.PlayerDead || this.Groups.Count == 0)
     {
       return;
     }
 
-    var grp = this._groups[Mathf.Clamp(this._weaponSel, 0, this._groups.Count - 1)];
+    var grp = this.Groups[Mathf.Clamp(this.WeaponSel, 0, this.Groups.Count - 1)];
     var las = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
     var can = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
     var podL = new System.Collections.Generic.List<(PartId Slot, WeaponDef Def)>();
@@ -28,7 +28,7 @@ public partial class Titans
     bool anyAlive = false;
     foreach (var g in grp.Guns)
     {
-      if (!this._partsPlayer.Alive(g.Slot))
+      if (!this.PartsPlayer.Alive(g.Slot))
       {
         continue;
       }
@@ -90,20 +90,20 @@ public partial class Titans
     }
   }
 
-  private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this._player, slot);
+  private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this.Player, slot);
 
   // When the selected weapon is destroyed, fall to the next live one.
   private void AutoSwitchWeapon()
   {
-    if (this._partsPlayer == null || this.WeaponAlive(this._weaponSel))
+    if (this.PartsPlayer == null || this.WeaponAlive(this.WeaponSel))
     {
       return;
     }
 
-    for (int i = 1; i <= this._groups.Count; i++)
+    for (int i = 1; i <= this.Groups.Count; i++)
     {
-      int cand = (this._weaponSel + i) % this._groups.Count;
-      if (this.WeaponAlive(cand)) { this._weaponSel = cand; return; }
+      int cand = (this.WeaponSel + i) % this.Groups.Count;
+      if (this.WeaponAlive(cand)) { this.WeaponSel = cand; return; }
     }
   }
 

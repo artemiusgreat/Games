@@ -37,7 +37,7 @@ public partial class Titans
     public float StartScale = 1f;
     public readonly System.Collections.Generic.List<HitModel.PropCyl> Cyls = new();
   }
-  private readonly System.Collections.Generic.List<Destructible> _destructibles = new();
+  private readonly System.Collections.Generic.List<Destructible> Destructibles = new();
 
   // Rubble chunks thrown by a destruction (round 7): simple ballistic
   // boxes that tumble, bounce once and settle as permanent rubble.
@@ -51,8 +51,8 @@ public partial class Titans
     public bool Settled;
     public float Life = -1f; // >0: seconds until the piece dissolves into dust (buildings); -1 = permanent (tree splinters)
   }
-  private readonly System.Collections.Generic.List<EnvChunk> _envChunks = new();
-  private int _envFxEvents; // destruction-FX firings (harness-visible)
+  private readonly System.Collections.Generic.List<EnvChunk> EnvChunks = new();
+  private int EnvFxEvents; // destruction-FX firings (harness-visible)
   private static readonly Color SplinterColor = new(0.23f, 0.16f, 0.09f);
   private const float SplinterRoughness = 1f;
   private static readonly StandardMaterial3D SplinterMat = new StandardMaterial3D
@@ -90,39 +90,39 @@ public partial class Titans
   {
     for (int i = 0; i < count; i++)
     {
-      float size = this._fxRng.RandfRange(sizeMin, sizeMax);
+      float size = this.FxRng.RandfRange(sizeMin, sizeMax);
       var mi = new MeshInstance3D
       {
-        Mesh = new BoxMesh { Size = new Vector3(size, size * this._fxRng.RandfRange(ChunkSquashMin, ChunkSquashMax), size) },
+        Mesh = new BoxMesh { Size = new Vector3(size, size * this.FxRng.RandfRange(ChunkSquashMin, ChunkSquashMax), size) },
         MaterialOverride = mat,
       };
-      float ang = this._fxRng.RandfRange(0f, Mathf.Tau);
-      mi.GlobalPosition = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * this._fxRng.RandfRange(0f, ChunkSpawnRadius)
-             + Vector3.Up * this._fxRng.RandfRange(ChunkSpawnHeightMin, ChunkSpawnHeightMax);
-      this._map.AddChild(mi);
+      float ang = this.FxRng.RandfRange(0f, Mathf.Tau);
+      mi.GlobalPosition = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * this.FxRng.RandfRange(0f, ChunkSpawnRadius)
+             + Vector3.Up * this.FxRng.RandfRange(ChunkSpawnHeightMin, ChunkSpawnHeightMax);
+      this.Map.AddChild(mi);
       var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-      this._envChunks.Add(new EnvChunk
+      this.EnvChunks.Add(new EnvChunk
       {
         Node = mi,
-        Vel = dir * this._fxRng.RandfRange(ChunkSpeedMin, ChunkSpeedMax) + Vector3.Up * this._fxRng.RandfRange(upMin, upMax),
-        AngAxis = new Vector3(this._fxRng.RandfRange(-1f, 1f), this._fxRng.RandfRange(-1f, 1f), this._fxRng.RandfRange(-1f, 1f)).Normalized(),
-        AngSpeed = this._fxRng.RandfRange(ChunkAngSpeedMin, ChunkAngSpeedMax),
+        Vel = dir * this.FxRng.RandfRange(ChunkSpeedMin, ChunkSpeedMax) + Vector3.Up * this.FxRng.RandfRange(upMin, upMax),
+        AngAxis = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized(),
+        AngSpeed = this.FxRng.RandfRange(ChunkAngSpeedMin, ChunkAngSpeedMax),
         Radius = size * ChunkRadiusFactor,
-        Life = life > 0f ? life * this._fxRng.RandfRange(ChunkLifeJitterMin, ChunkLifeJitterMax) : -1f,
+        Life = life > 0f ? life * this.FxRng.RandfRange(ChunkLifeJitterMin, ChunkLifeJitterMax) : -1f,
       });
     }
   }
 
   private void StepEnvChunks(float dt)
   {
-    if (this._envChunks.Count == 0 || dt <= 0f)
+    if (this.EnvChunks.Count == 0 || dt <= 0f)
     {
       return;
     }
     // Timed pieces (building debris) are freed at end of life.
-    for (int i = this._envChunks.Count - 1; i >= 0; i--)
+    for (int i = this.EnvChunks.Count - 1; i >= 0; i--)
     {
-      var c = this._envChunks[i];
+      var c = this.EnvChunks[i];
       if (c.Life <= 0f)
       {
         continue;
@@ -135,9 +135,9 @@ public partial class Titans
       }
 
       c.Node.QueueFree(); // no dust dissolve (owner, 2026-11-20: no smoke bubbles)
-      this._envChunks.RemoveAt(i);
+      this.EnvChunks.RemoveAt(i);
     }
-    if (this._envChunks.Count == 0)
+    if (this.EnvChunks.Count == 0)
     {
       return;
     }
@@ -146,7 +146,7 @@ public partial class Titans
     float h = dt / n;
     for (int step = 0; step < n; step++)
     {
-      foreach (var c in this._envChunks)
+      foreach (var c in this.EnvChunks)
       {
         if (c.Settled)
         {
@@ -198,11 +198,11 @@ public partial class Titans
             Mesh = Main.CreateTerrainMeshRange(
                   ci * chunk, (ci + 1) * chunk, cj * chunk, (cj + 1) * chunk)
           };
-          this._map.AddChild(cmi);
-          this._terrainChunks.Add(cmi);
+          this.Map.AddChild(cmi);
+          this.TerrainChunks.Add(cmi);
           float cx = -Main.TerrainSize / 2f + (ci + 0.5f) * (Main.TerrainSize / chunks);
           float cz = -Main.TerrainSize / 2f + (cj + 0.5f) * (Main.TerrainSize / chunks);
-          this._map.RegisterStreamed(cmi, new Vector2(cx, cz), TerrainChunkStreamRadius);
+          this.Map.RegisterStreamed(cmi, new Vector2(cx, cz), TerrainChunkStreamRadius);
           if (first == null)
           {
             first = cmi;
@@ -214,7 +214,7 @@ public partial class Titans
     }
     // Shared heightfield mesh (vertices on grid nodes = HeightAt).
     var mi = new MeshInstance3D { Mesh = Main.CreateTerrainMesh() };
-    this._map.AddChild(mi);
+    this.Map.AddChild(mi);
     return mi;
   }
 
@@ -229,11 +229,11 @@ public partial class Titans
     // idated on Babylon) - scanned rock/dirt/grass sets
     // blended by the baked splat instead of the flat
     // vertex-colour ground.
-    if (this._photo || WorldConfig.Photoreal)
+    if (this.Photo || WorldConfig.Photoreal)
     {
       var mat = PhotoEnv.TerrainMaterial();
       mi.MaterialOverride = mat;
-      foreach (var c in this._terrainChunks)
+      foreach (var c in this.TerrainChunks)
       {
         c.MaterialOverride = mat;
       }
