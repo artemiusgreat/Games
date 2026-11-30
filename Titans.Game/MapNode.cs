@@ -15,4 +15,8 @@ namespace Titans;
 // its children.
 public partial class MapNode : Node3D
 {
+  // The world's heightfield (step 3, phase 5): assigned
+  // by the build that creates the shell. Main.HeightAt
+  // samples the same object through its static facade.
+  public Heightfield Heightfield { get; set; }
 }

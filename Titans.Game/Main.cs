@@ -26,77 +26,45 @@ public partial class Main : Node3D
   // the NW; a shallow valley in the SE; mountain ring at the edges.
   // Amplitude is modulated by radius so the central arena (r < ~36)
   // keeps gentle duel-playable slopes while the rim rises properly.
-  private static int GridN => TerrainSegs + 1; // sample points per side
                                                // The standard terrain's noise seed (owner: one seed for
                                                // the whole seeded-noise family - Main's relief and the
                                                // map definitions built on the same fields, e.g. the
                                                // Harbor Stacks canyon country).
   public const uint NoiseSeed = 20261027u;
-  // Built lazily on first use: the flow sets WorldConfig.Mode
-  // before the duel scene loads. Keyed on the world
-  // generation like Maps.Active, so a new match in the same
-  // process rebuilds the grid (a stale grid also carries the
-  // previous world's size and segment count).
-  private static float[] _grid;
-  private static int _gridGeneration = -1;
+  // The active world's heightfield (step 3, phase 5):
+  // built lazily on first use - the flow sets
+  // WorldConfig.Mode before the duel scene loads - and
+  // keyed on the world generation like Maps.Active, so a
+  // new match in the same process rebuilds it (a stale
+  // field also carries the previous world's size and
+  // segment count). The world build hands this same
+  // object to the MapNode; this facade is how the gait,
+  // the hit model and the debris sim reach it.
+  private static Heightfield _heightfield;
+  private static int _heightfieldGeneration = -1;
 
-  private static float[] Grid
+  internal static Heightfield ActiveHeightfield
   {
     get
     {
-      if (_grid == null || _gridGeneration != WorldConfig.WorldGeneration)
+      if (_heightfield == null || _heightfieldGeneration != WorldConfig.WorldGeneration)
       {
-        _grid = BuildGrid();
-        _gridGeneration = WorldConfig.WorldGeneration;
+        _heightfield = new Heightfield(Maps.Active, TerrainSize, TerrainSegs);
+        _heightfieldGeneration = WorldConfig.WorldGeneration;
       }
 
-      return _grid;
+      return _heightfield;
     }
   }
 
-  private static float[] BuildGrid()
-  {
-    var g = new float[GridN * GridN];
-    float half = TerrainSize / 2f;
-    float step = (float)TerrainSize / TerrainSegs;
-    for (int j = 0; j < GridN; j++)
-    {
-      for (int i = 0; i < GridN; i++)
-      {
-        g[j * GridN + i] = Maps.Active.RawHeight(-half + i * step, -half + j * step);
-      }
-    }
-
-    return g;
-  }
-
-  // Terrain height: bilinear sample of the heightfield grid (constant
-  // outside the world, clamped to the rim). Called constantly by the
-  // gait, the hit model and the debris sim - keep it allocation-free.
-  public static float HeightAt(float x, float z)
-  {
-    float half = TerrainSize / 2f;
-    float scale = TerrainSegs / (float)TerrainSize;
-    float gx = Mathf.Clamp((x + half) * scale, 0f, TerrainSegs - 0.001f);
-    float gz = Mathf.Clamp((z + half) * scale, 0f, TerrainSegs - 0.001f);
-    int ix = (int)gx, iz = (int)gz;
-    float fx = gx - ix, fz = gz - iz;
-    int i0 = iz * GridN + ix;
-    float a = Grid[i0], b = Grid[i0 + 1], c = Grid[i0 + GridN], d = Grid[i0 + GridN + 1];
-    return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fz);
-  }
+  // Terrain height: bilinear sample of the heightfield
+  // grid (constant outside the world, clamped to the
+  // rim). Called constantly by the gait, the hit model
+  // and the debris sim - keep it allocation-free.
+  public static float HeightAt(float x, float z) => ActiveHeightfield.Sample(x, z);
 
   // Verification hook: the stored analytic height at a grid node.
-  public static float GridHeightAt(int i, int j) => Grid[j * GridN + i];
-
-  private static Vector3 GridNormal(int i, int j, float step)
-  {
-    int il = Mathf.Max(i - 1, 0), ir = Mathf.Min(i + 1, GridN - 1);
-    int jd = Mathf.Max(j - 1, 0), ju = Mathf.Min(j + 1, GridN - 1);
-    float dhdx = (Grid[j * GridN + ir] - Grid[j * GridN + il]) / ((ir - il) * step);
-    float dhdz = (Grid[ju * GridN + i] - Grid[jd * GridN + i]) / ((ju - jd) * step);
-    return new Vector3(-dhdx, 1f, -dhdz).Normalized();
-  }
+  public static float GridHeightAt(int i, int j) => ActiveHeightfield.NodeHeight(i, j);
 
   // The terrain palette (owner: look-and-feel values live in
   // named fields, not inline at the lerp sites).
@@ -226,7 +194,7 @@ public partial class Main : Node3D
   // big map).
   public static Mesh CreateTerrainMeshRange(int i0, int i1, int j0, int j1)
   {
-    int n = GridN;
+    var hf = ActiveHeightfield;
     float half = TerrainSize / 2f;
     float step = (float)TerrainSize / TerrainSegs;
     int w = i1 - i0 + 1, dpt = j1 - j0 + 1;
@@ -238,10 +206,10 @@ public partial class Main : Node3D
       for (int i = i0; i <= i1; i++)
       {
         float x = -half + i * step, z = -half + j * step;
-        float h = Grid[j * n + i];
+        float h = hf.NodeHeight(i, j);
         int k = (j - j0) * w + (i - i0);
         verts[k] = new Vector3(x, h, z);
-        normals[k] = GridNormal(i, j, step);
+        normals[k] = hf.NodeNormal(i, j, step);
         colors[k] = TerrainColor(x, z, h, normals[k]);
       }
     }

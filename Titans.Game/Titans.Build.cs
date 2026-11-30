@@ -39,7 +39,7 @@ public partial class Titans : Node3D
 
     this._hit = new HitModel();
     // The map shell goes in first (step 3, phase 5): rig, sky, terrain and dressing parent under it.
-    this._map = new MapNode { Name = "Map" };
+    this._map = new MapNode { Name = "Map", Heightfield = Main.ActiveHeightfield };
     this.AddChild(this._map);
 
     var sun = new DirectionalLight3D
