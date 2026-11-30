@@ -200,25 +200,23 @@ public static class MissionCatalog
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +
         "have started shooting at the lamp house and picking the dark water for stragglers. Walk the " +
         "causeway with the convoy and keep the light burning until the last barge is in.",
-        "Keeper Ana Serra", "Barges steer by my light, rider. Keep it lit - and keep me alive to tend it.", WorldConfig.BiomeKind.City, sky: Paths.SkyCoast);
+        "Keeper Ana Serra", "Barges steer by my light, rider. Keep it lit - and keep me alive to tend it.", WorldConfig.BiomeKind.City);
     M(thalassa, "Albany", "Rensselaer", 0.42f, 0.22f,
         "Raid", "House Corvane", 520000, 5,
         "The Albany platforms refine for Asterion now. Corvane wants it dark: cross the flats at low tide, " +
         "drop the platform's defense riders, and be gone before the response fleet clears the horizon.",
-        "A Corvane spymaster", "Names are a luxury neither of us can afford. The credits, however, are real.", WorldConfig.BiomeKind.City, sky: Paths.SkyCoast);
+        "A Corvane spymaster", "Names are a luxury neither of us can afford. The credits, however, are real.", WorldConfig.BiomeKind.City);
     M(thalassa, "Rochester", "Monroe", 0.10f, 0.52f,
         "Duel Challenge", "Rochester Yards", 350000, 3,
         "The Combine settles salvage claims the old way: one rider against theirs, in the yards, at noon. " +
         "Their champion rides a Hector-class frame and has never lost a claim. The purse says that changes today.",
-        "Fixer known as 'Ledger'", "No armies, no ambush. One machine against one machine. My money is flexible.", WorldConfig.BiomeKind.City,
-          sky: Paths.SkyCoast);
+        "Fixer known as 'Ledger'", "No armies, no ambush. One machine against one machine. My money is flexible.", WorldConfig.BiomeKind.City);
     M(thalassa, "Buffalo", "Erie", 0.58f, -0.42f,
         "Base Assault", "House Asterion", 560000, 5,
         "A machine nest has taken Buffalo, a walled port town on the trade lane, and grows " +
         "bolder every week. Asterion wants the city cleared and the nest burned out, whatever it " +
         "costs in frames. The largest purse on the planet.",
-        "Colonel Mara Voss", "This one is not business, rider. It is a warning we are sending uphill.", WorldConfig.BiomeKind.City, 8, sky: Paths.SkyIce,
-          snow: true);
+        "Colonel Mara Voss", "This one is not business, rider. It is a warning we are sending uphill.", WorldConfig.BiomeKind.City, 8, snow: true);
     var kryos = new PlanetDef
     {
       System = "Teutonia",

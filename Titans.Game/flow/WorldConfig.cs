@@ -226,7 +226,6 @@ public static class ArenaCatalog
         new ArenaDef
         {
             Name = "Polis", Biome = WorldConfig.BiomeKind.City,
-            SkyTex = Paths.SkyJungle,
             Sub = "City · Tournament arena · 0.26 km",
             Desc = "A dead city of towers and blocks. Streets channel movement, roofs are high ground, every building falls.\n\n" +
                    "Polis: a 260-unit city basin ringed by high ground, with a flat-topped mesa at its heart. " +
