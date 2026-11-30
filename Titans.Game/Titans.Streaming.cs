@@ -44,37 +44,21 @@ public partial class Titans
   // every static world node for sector streaming.
   private void RegisterStreaming()
   {
-    // Step 3 (phase 2a) put every walker under a RiderNode
-    // shell: the shells are the direct children now, so the
-    // exclusion names the SHELLS. Naming the walkers here
-    // registered every rider as a streamed static, and the
-    // pass below hid each one once the player walked ~750u
-    // from its spawn centre (owner report, 2026-11-29: the
-    // whole team vanished on the Babylon hill while its
-    // footprints kept printing - visibility is the only
-    // thing this pass touches, the sim kept stepping).
-    var riders = new HashSet<Node> { this._player.Host, this._enemy.Host };
-    if (this._foe != null)
-    {
-      riders.Add(this._foe.Walker.Host);
-    }
-
-    foreach (var a in this._allies)
-    {
-      riders.Add(a.Walker.Host);
-    }
-
+    // The registry enumerates the MAP's children (step 3,
+    // phase 5): the MapNode owns the terrain and dressing,
+    // and riders are never under it - so the exclusion the
+    // old root enumeration needed (phase 2a put the riders
+    // under RiderNode shells among the root's children, and
+    // naming the walkers instead of the shells registered
+    // every rider as a streamed static, hiding the whole
+    // team on the Babylon hill) cannot recur here by
+    // construction.
     int statics = 0;
-    foreach (var child in this.GetChildren())
+    foreach (var child in this._map.GetChildren())
     {
-      if (child is not Node3D n3 || riders.Contains(child))
+      if (child is not Node3D n3)
       {
         continue;
-      }
-
-      if (child is RiderNode)
-      {
-        continue; // a rider is never a streamed static
       }
 
       if (child is MeshInstance3D cmi0 && this._terrainChunks.Contains(cmi0))

@@ -38,6 +38,9 @@ public partial class Titans : Node3D
     }
 
     this._hit = new HitModel();
+    // The map shell goes in first (step 3, phase 5): rig, sky, terrain and dressing parent under it.
+    this._map = new MapNode { Name = "Map" };
+    this.AddChild(this._map);
 
     var sun = new DirectionalLight3D
     {
@@ -56,7 +59,7 @@ public partial class Titans : Node3D
       LightColor = SunColor
     };
     sun.DirectionalShadowMaxDistance = SunShadowMaxDistance;
-    this.AddChild(sun);
+    this._map.AddChild(sun);
     this._labLight = new DirectionalLight3D
     {
       LightEnergy = LabFillEnergy,
@@ -64,7 +67,7 @@ public partial class Titans : Node3D
       ShadowEnabled = false,
       Visible = false
     };
-    this.AddChild(this._labLight);
+    this._map.AddChild(this._labLight);
     this._heroLight = new OmniLight3D
     {
       // Gentler fill (owner round 6): at 0.55 the
@@ -76,7 +79,7 @@ public partial class Titans : Node3D
       OmniRange = HeroFillRange,
       ShadowEnabled = false
     };
-    this.AddChild(this._heroLight);
+    this._map.AddChild(this._heroLight);
     var skyMat = new ProceduralSkyMaterial
     {
       SkyTopColor = DuelSkyTopColor,
@@ -119,7 +122,7 @@ public partial class Titans : Node3D
     }
 
     ApplyMapSky(duelEnv, sun);
-    this.AddChild(new WorldEnvironment { Environment = duelEnv });
+    this._map.AddChild(new WorldEnvironment { Environment = duelEnv });
 
     // Staged build (owner, 2026-11-14: 'ripple effect is
     // not visible on load, line is not moving'): the duel
@@ -176,10 +179,10 @@ public partial class Titans : Node3D
 
       if (WorldConfig.Biome == WorldConfig.BiomeKind.Forest)
       {
-        PhotoEnv.AddGrassField(this, propPts); // the scanned grass is lush green - forest only
+        PhotoEnv.AddGrassField(this._map, propPts); // the scanned grass is lush green - forest only
       }
 
-      PhotoEnv.AddBackdrop(this);
+      PhotoEnv.AddBackdrop(this._map);
     }
 
     await this.BuildFrame(); // staged build: dressing done, riders next

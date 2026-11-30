@@ -99,7 +99,7 @@ public partial class Titans
       float ang = this._fxRng.RandfRange(0f, Mathf.Tau);
       mi.GlobalPosition = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * this._fxRng.RandfRange(0f, ChunkSpawnRadius)
              + Vector3.Up * this._fxRng.RandfRange(ChunkSpawnHeightMin, ChunkSpawnHeightMax);
-      this.AddChild(mi);
+      this._map.AddChild(mi);
       var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
       this._envChunks.Add(new EnvChunk
       {
@@ -198,7 +198,7 @@ public partial class Titans
             Mesh = Main.CreateTerrainMeshRange(
                   ci * chunk, (ci + 1) * chunk, cj * chunk, (cj + 1) * chunk)
           };
-          this.AddChild(cmi);
+          this._map.AddChild(cmi);
           this._terrainChunks.Add(cmi);
           float cx = -Main.TerrainSize / 2f + (ci + 0.5f) * (Main.TerrainSize / chunks);
           float cz = -Main.TerrainSize / 2f + (cj + 0.5f) * (Main.TerrainSize / chunks);
@@ -214,7 +214,7 @@ public partial class Titans
     }
     // Shared heightfield mesh (vertices on grid nodes = HeightAt).
     var mi = new MeshInstance3D { Mesh = Main.CreateTerrainMesh() };
-    this.AddChild(mi);
+    this._map.AddChild(mi);
     return mi;
   }
 

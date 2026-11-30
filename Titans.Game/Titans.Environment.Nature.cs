@@ -262,7 +262,7 @@ public partial class Titans
         totalH = trunkH + TreeCanopyExtra;
       }
     }
-    this.AddChild(tree);
+    this._map.AddChild(tree);
     this.RegisterTree(tree, pos, scale, totalH);
   }
   private static bool ScatterFree(Vector2 p, float clearR)

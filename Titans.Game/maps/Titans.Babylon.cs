@@ -39,7 +39,7 @@ public partial class Titans
         MaterialOverride = waterMat,
         Position = new Vector3(0f, bankY - WaterDropBelowBank, rz)
       };
-      this.AddChild(water);
+      this._map.AddChild(water);
     }
 
     // The summit camp sits on the bare plateau (owner,

@@ -172,6 +172,7 @@ public partial class Titans : Node3D
 
   // ---------- combat ----------
   private HitModel _hit;
+  private MapNode _map; // the map composition shell (step 3, phase 5): owns the terrain, sky rig and dressing under the world root
   private RiderParts _partsPlayer, _partsEnemy;
   private readonly System.Collections.Generic.List<Projectile> _shots = new();
   private readonly System.Collections.Generic.List<(Node3D Node, float Life, int Frames)> _fx = new();
