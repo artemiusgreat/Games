@@ -202,7 +202,7 @@ public partial class Titans
           this._terrainChunks.Add(cmi);
           float cx = -Main.TerrainSize / 2f + (ci + 0.5f) * (Main.TerrainSize / chunks);
           float cz = -Main.TerrainSize / 2f + (cj + 0.5f) * (Main.TerrainSize / chunks);
-          this._streamed.Add((cmi, new Vector2(cx, cz), TerrainChunkStreamRadius));
+          this._map.RegisterStreamed(cmi, new Vector2(cx, cz), TerrainChunkStreamRadius);
           if (first == null)
           {
             first = cmi;

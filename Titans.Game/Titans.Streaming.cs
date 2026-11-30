@@ -26,7 +26,6 @@ namespace Titans;
 //    hides until the player closes in.
 public partial class Titans
 {
-  private readonly List<(Node3D Node, Vector2 Centre, float Range)> _streamed = new();
   private readonly List<MeshInstance3D> _terrainChunks = new();
   private readonly Dictionary<RiderWalker, float> _tickAcc = new();
   private readonly Dictionary<RiderWalker, float> _tickNow = new();
@@ -36,71 +35,25 @@ public partial class Titans
   private const float DormantRange = 500f;   // full rate inside this
   private const float FreezeRange = 1500f;   // = the longest weapon range (LRM)
   private const float DormantTick = 0.2f;    // 5 Hz between the two
-  private const float StaticStreamBaseRange = 750f;  // a static renders within this + its size margin
-  private const float StaticStreamSizeFactor = 0.75f; // size margin per unit of half-diagonal
   private const float StreamPassInterval = 0.25f;    // visibility pass cadence
 
   // Called once at the end of the ascent build: register
-  // every static world node for sector streaming.
+  // every static world node for sector streaming. The
+  // registry lives on the MapNode (step 3, phase 5): it
+  // enumerates the map's own children, and riders are
+  // never under the map - so the exclusion the old root
+  // enumeration needed (phase 2a put the riders under
+  // RiderNode shells among the root's children, and
+  // naming the walkers instead of the shells registered
+  // every rider as a streamed static, hiding the whole
+  // team on the Babylon hill) cannot recur here by
+  // construction.
   private void RegisterStreaming()
   {
-    // The registry enumerates the MAP's children (step 3,
-    // phase 5): the MapNode owns the terrain and dressing,
-    // and riders are never under it - so the exclusion the
-    // old root enumeration needed (phase 2a put the riders
-    // under RiderNode shells among the root's children, and
-    // naming the walkers instead of the shells registered
-    // every rider as a streamed static, hiding the whole
-    // team on the Babylon hill) cannot recur here by
-    // construction.
-    int statics = 0;
-    foreach (var child in this._map.GetChildren())
-    {
-      if (child is not Node3D n3)
-      {
-        continue;
-      }
-
-      if (child is MeshInstance3D cmi0 && this._terrainChunks.Contains(cmi0))
-      {
-        continue;
-      }
-
-      var box = WorldAabb(child);
-      if (box.Size == Vector3.Zero)
-      {
-        continue;
-      }
-
-      var centre = new Vector2(box.GetCenter().X, box.GetCenter().Z);
-      float halfDiag = 0.5f * new Vector2(box.Size.X, box.Size.Z).Length();
-      this._streamed.Add((n3, centre, StaticStreamBaseRange + StaticStreamSizeFactor * halfDiag));
-      statics++;
-    }
-    Dbg.Print($"STREAMING ascent: {this._streamed.Count} streamed nodes " +
+    int statics = this._map.RegisterStatics(this._terrainChunks);
+    Dbg.Print($"STREAMING ascent: {this._map.StreamedCount} streamed nodes " +
              $"({this._terrainChunks.Count} terrain chunks, {statics} statics), " +
              $"dormancy {DormantRange}u full / {FreezeRange}u freeze");
-  }
-
-  private static Aabb WorldAabb(Node n)
-  {
-    var box = new Aabb();
-    bool any = false;
-    void Grow(Node m)
-    {
-      if (m is MeshInstance3D mi && mi.Mesh != null)
-      {
-        var b = mi.GlobalTransform * mi.GetAabb();
-        box = any ? box.Merge(b) : b;
-        any = true;
-      }
-      foreach (var c in m.GetChildren())
-      {
-        Grow(c);
-      }
-    }
-    Grow(n);
-    return box;
   }
 
   // The per-frame streaming pass (live play only; harness
@@ -145,16 +98,7 @@ public partial class Titans
       }
     }
 
-    foreach (var (node, centre, range) in this._streamed)
-    {
-      if (!GodotObject.IsInstanceValid(node))
-      {
-        continue;
-      }
-
-      if (gone != null && gone.Contains(node)) { node.Visible = false; continue; }
-      node.Visible = pp.DistanceTo(centre) <= range;
-    }
+    this._map.StepVisibility(pp, gone);
   }
 
   private void DormCheck(RiderWalker w, Vector2 pp, float dt)

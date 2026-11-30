@@ -26,10 +26,10 @@ public partial class Main : Node3D
   // the NW; a shallow valley in the SE; mountain ring at the edges.
   // Amplitude is modulated by radius so the central arena (r < ~36)
   // keeps gentle duel-playable slopes while the rim rises properly.
-                                               // The standard terrain's noise seed (owner: one seed for
-                                               // the whole seeded-noise family - Main's relief and the
-                                               // map definitions built on the same fields, e.g. the
-                                               // Harbor Stacks canyon country).
+  // The standard terrain's noise seed (owner: one seed for
+  // the whole seeded-noise family - Main's relief and the
+  // map definitions built on the same fields, e.g. the
+  // Harbor Stacks canyon country).
   public const uint NoiseSeed = 20261027u;
   // The active world's heightfield (step 3, phase 5):
   // built lazily on first use - the flow sets
