@@ -174,7 +174,7 @@ public partial class Titans
     for (int s = 0; s < Babylon.Camps.Length; s++)
     {
       // The ring stands on the camp's ground radius: clear
-      // of the building, on its flattened ground.
+      // of the building, on its pad ground.
       Muster(Babylon.Camps[s].C, Babylon.Camps[s].Guards, s * 3, Babylon.Camps[s].R);
     }
 

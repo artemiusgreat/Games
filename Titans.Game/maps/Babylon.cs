@@ -63,17 +63,18 @@ public static class Babylon
   // Guard counts keep the old campaign's total of 29:
   // the Citadel fields 8 (the old summit's count),
   // each outpost 7. R is the camp's ground radius: the
-  // building's footprint plus room to stand - the ground
-  // flattens toward the camp's centre height inside R,
-  // and the guard ring musters ON R, clear of the
-  // building. BlockR/BldH are the building's own solid
+  // building's footprint plus room to stand - the guard
+  // ring musters ON R, clear of the building. (The camp
+  // pads themselves are terraced level in the baked grid
+  // under each building's footprint - see the prep
+  // pipeline.) BlockR/BldH are the building's own solid
   // footprint and height (half the measured geometry
   // span, its measured height): riders collide with
   // the BlockR circle up to the pad + BldH roof line.
   public static readonly Site[] Camps =
   {
         new(-441.4f, -440.6f, 200f, 8, 127f, 63f),
-        new(-500.0f, 423.1f, 100f, 7, 55f, 50f),
+        new(-500.0f, 423.1f, 100f, 7, 55f, 52f),
         new(559.0f, 71.7f, 98f, 7, 53f, 38f),
         new(520.8f, 340.4f, 80f, 7, 38f, 63f),
     };
@@ -159,30 +160,15 @@ public static class Babylon
   }
 
   // The heightfield entry (BabylonMap.RawHeight routes
-  // here): the baked grid with every camp and the spawn
-  // flattened toward its centre height - camps and the
-  // muster field stand on level ground.
-  private const float SpawnFlatRadius = 120f; // the muster field flattens over this radius, fully level inside half of it
-  public static float Height(float x, float z)
-  {
-    float h = GridSample(x, z);
-    var p = new Vector2(x, z);
-    for (int i = 0; i < Camps.Length; i++)
-    {
-      float d = p.DistanceTo(Camps[i].C);
-      if (d < Camps[i].R)
-      {
-        h = Mathf.Lerp(h, CampH[i], TerrainMath.Smooth(Camps[i].R, Camps[i].R * 0.5f, d));
-      }
-    }
-    float ds = p.DistanceTo(Spawn);
-    if (ds < SpawnFlatRadius)
-    {
-      h = Mathf.Lerp(h, CampH[Camps.Length], TerrainMath.Smooth(SpawnFlatRadius, SpawnFlatRadius * 0.5f, ds));
-    }
-
-    return h;
-  }
+  // here): the baked grid, exactly as the terrain mesh is
+  // built from it - one ground truth. (A runtime flattening
+  // toward the camp centres lived here until 2026-12-05:
+  // it moved the walked ground up to 24u away from the
+  // visible mesh inside the blend rings, so riders cut
+  // through hills the eye could see. The camps' level pads
+  // are baked into the grid itself now - see the prep
+  // pipeline - where the mesh shows them too.)
+  public static float Height(float x, float z) => GridSample(x, z);
 
   // Rider push-out against the camp buildings (owner,
   // 2026-12-05: riders walked straight through them -
