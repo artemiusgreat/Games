@@ -297,12 +297,16 @@ void fragment() {
         // weight is meaningless; slope is the truth. Past
         // ~30 degrees the triplanar rock takes over, its
         // edge feathered by noise so the snow line is not a
-        // clean contour.
+        // clean contour. (The band and the feather were both
+        // widened 2026-12-05: on Babylon's smoothed hills the
+        // broad uniform slopes crossed the old narrow band as
+        // one clean contour line - white below, grey above -
+        // drawn across the whole hillside.)
         // (Reversed-edge smoothstep was UB and returned 0 on
         // real drivers - the mix NEVER fired and the owner
         // saw no stones at all; written in the well-defined
         // direction now, proven by the --stone-shot frame.)
-        float steep = 1.0 - smoothstep(0.66, 0.88, wnorm.y + (vnoise(wpos.xz * 0.05) - 0.5) * 0.10);
+        float steep = 1.0 - smoothstep(0.58, 0.94, wnorm.y + (vnoise(wpos.xz * 0.05) - 0.5) * 0.18 + (vnoise(wpos.xz * 0.008) - 0.5) * 0.12);
         alb = mix(alb, rock_tint.rgb * rkAlb, steep);
         nrm = mix(nrm, rkNor, steep);
         arm.g = mix(arm.g, rkArm.g, steep);
