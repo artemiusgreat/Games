@@ -67,14 +67,19 @@ public static class Babylon
   // the FBX's Spawn marker, rescaled with the map).
   public static readonly Vector2 Spawn = new(8.0f, 71.9f);
 
-  // World pads for a Babylon mission: the spawn, then
-  // two flank points beside it (the nature scatter groves
-  // and the pad table read all three).
+  // World pads for a Babylon mission: the player's spawn,
+  // then the two enemy seats on the Citadel's plateau
+  // edge (the old summit seats' role: the mission's named
+  // opponents start at the main enemy base, with its
+  // guards - never beside the player). The seat offset
+  // (24, 42) stands 48 from the camp centre: inside the
+  // flattened ground (R 50), just inside the guard ring,
+  // clear of the building (footprint radius ~31).
   public static readonly Vector2[] Pads =
   {
         Spawn,
-        Spawn + new Vector2(-26f, 14f),
-        Spawn + new Vector2(26f, 14f),
+        Camps[0].C + new Vector2(-24f, 42f),
+        Camps[0].C + new Vector2(24f, 42f),
     };
 
   // The height grid baked from the rescaled FBX terrain
