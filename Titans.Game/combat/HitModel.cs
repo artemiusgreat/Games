@@ -90,6 +90,11 @@ public sealed class HitModel
     public Func<Vector3> Root { get; set; } // live root position provider
     public float Radius { get; set; }
     public float Height { get; set; }
+    // Live state provider (owner, 2026-12-05): a destroyed
+    // rider's remains do not intercept weapons - shots and
+    // splash pass over the wreck to whatever stands behind
+    // it. Null means always solid (props of the table).
+    public Func<bool> Alive { get; set; }
   }
 
   public List<PropCyl> Props { get; }
@@ -120,6 +125,11 @@ public sealed class HitModel
       if (m.Id == ignoreId || (ignoreIds != null && ignoreIds.Contains(m.Id)))
       {
         continue;
+      }
+
+      if (m.Alive != null && !m.Alive())
+      {
+        continue; // a wreck: no weapon collision (see RiderCap.Alive)
       }
 
       var root = m.Root();
@@ -251,6 +261,11 @@ public sealed class HitModel
       if (m.Id != id)
       {
         continue;
+      }
+
+      if (m.Alive != null && !m.Alive())
+      {
+        return float.MaxValue; // a wreck eats no splash either
       }
 
       var root = m.Root();

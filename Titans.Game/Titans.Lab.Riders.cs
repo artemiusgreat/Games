@@ -78,14 +78,16 @@ public partial class Titans
       Id = Roles.Player,
       Root = () => this.Player.RootPos,
       Radius = this.PlayerSpec.Radius,
-      Height = this.PlayerSpec.Height
+      Height = this.PlayerSpec.Height,
+      Alive = () => !this.PlayerDead
     });
     this.Hit.Riders.Add(new HitModel.RiderCap
     {
       Id = Roles.Enemy,
       Root = () => this.Enemy.RootPos,
       Radius = this.EnemySpec.Radius,
-      Height = this.EnemySpec.Height
+      Height = this.EnemySpec.Height,
+      Alive = () => !this.EnemyDead
     });
     if (this.Foe0?.Walker != null)
     {
@@ -94,13 +96,21 @@ public partial class Titans
         Id = Roles.Foe,
         Root = () => this.Foe0.Walker.RootPos,
         Radius = this.Foe0.Spec.Radius,
-        Height = this.Foe0.Spec.Height
+        Height = this.Foe0.Spec.Height,
+        Alive = () => !this.Foe0.Dead
       });
     }
 
     foreach (var a in this.Allies)
     {
-      this.Hit.Riders.Add(new HitModel.RiderCap { Id = a.Role, Root = () => a.Walker.RootPos, Radius = a.Spec.Radius, Height = a.Spec.Height });
+      this.Hit.Riders.Add(new HitModel.RiderCap
+      {
+        Id = a.Role,
+        Root = () => a.Walker.RootPos,
+        Radius = a.Spec.Radius,
+        Height = a.Spec.Height,
+        Alive = () => !a.Dead
+      });
     }
   }
 
