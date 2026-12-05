@@ -218,6 +218,14 @@ public partial class RadarView : Control
       return; // beyond weapon reach: not plotted (owner, 2026-11-30)
     }
 
+    if (sc.Length() > this.Range)
+    {
+      return; // beyond the scope itself: not plotted - the rim clamp
+              // below used to pin out-of-scope contacts to the circle's
+              // edge, where they read as contacts AT the edge (owner,
+              // 2026-12-05: dots belong inside the circle or nowhere)
+    }
+
     var d = sc * px;
     if (d.Length() > maxOff)
     {
