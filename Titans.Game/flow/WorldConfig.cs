@@ -75,12 +75,6 @@ public static class WorldConfig
   // Babylon for harness boots.
   public static MapKind Map { get; set; } = InitMap();
 
-  // Hills terrain (owner's Maps-Hills OBJ, 2026-11-22): the
-  // Ascent heightfield's base is sampled from a grid baked
-  // out of the OBJ instead of the analytic valley.
-  // AOT_HILLS=1 forces it.
-  public static bool Hills { get; set; } = InitHills();
-
   // The photoreal treatment in the standard scene
   // (owner, 2026-11-20): EnterLab copies the contract's
   // Photoreal flag here; AOT_PHOTOREAL=1 forces it.
@@ -91,9 +85,6 @@ public static class WorldConfig
 
   private static MapKind InitMap() =>
       EnvVars.Flag(EnvVars.Ascent) ? MapKind.Babylon : MapKind.Standard;
-
-  private static bool InitHills() =>
-      EnvVars.Flag(EnvVars.Hills);
 
   private static bool InitSnow() =>
       EnvVars.Flag(EnvVars.Snow);
@@ -162,7 +153,6 @@ public static class WorldConfig
     SnowGround = InitSnow();
     FlatWorld = InitFlat();
     Map = InitMap();
-    Hills = InitHills();
     Photoreal = InitPhotoreal();
   }
 

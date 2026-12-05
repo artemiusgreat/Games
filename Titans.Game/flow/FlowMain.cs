@@ -392,12 +392,6 @@ public partial class FlowMain : Node3D
                 && WorldConfig.SelectedMission.Photoreal;
     }
 
-    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Hills)))
-    {
-      WorldConfig.Hills = WorldConfig.IsMission
-                && WorldConfig.SelectedMission.Hills;
-    }
-
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Sky)))
     {
       WorldConfig.SkyTex = WorldConfig.IsMission

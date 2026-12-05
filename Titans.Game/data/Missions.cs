@@ -86,11 +86,6 @@ public sealed class MissionDef
   // Consolidated on ONE contract - Babylon - so the
   // improvements are judged in a single place.
   public bool Photoreal { get; set; }
-  // Hills terrain (owner, 2026-11-22): the map's heightfield
-  // comes from the grid baked out of his Maps-Hills OBJ
-  // (assets/hills/) instead of the analytic valley - the
-  // winter dressing (snow, galaxy sky) is unchanged.
-  public bool Hills { get; set; }
   public PlanetDef Planet { get; set; }
 }
 
@@ -103,7 +98,7 @@ public static class MissionCatalog
       string patron, string pitch, WorldConfig.BiomeKind biome, int cityKit = -1,
       bool flat = false, string sky = "", bool snow = false,
       bool stars = false, MapKind map = MapKind.Standard, bool alwaysAvailable = false,
-      bool photoreal = false, bool hills = false, string tile = "")
+      bool photoreal = false, string tile = "")
   {
     var m = new MissionDef
     {
@@ -128,7 +123,6 @@ public static class MissionCatalog
       Map = map,
       AlwaysAvailable = alwaysAvailable,
       Photoreal = photoreal,
-      Hills = hills
     };
     p.Missions.Add(m);
     return m;
@@ -194,7 +188,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, hills: true, tile: Paths.SkyTileStars, alwaysAvailable: true);
+          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +

@@ -75,7 +75,8 @@ public static class Paths
   public const string SkyTileStars = SkiesDir + "sky_tile_stars.png";
 
   // World assets
-  public const string HillsHeightmap = "res://assets/hills/hills_height.bin";
+  public const string BabylonHillsScene = "res://assets/babylon_hills.fbx";
+  public const string BabylonHillsHeight = "res://assets/hills/babylon_hills_height.bin";
   public const string TerrainNormal = "res://photo/textures/aerial_rocks_02/aerial_rocks_02_nor_gl_2k.jpg";
   public const string TerrainArm = "res://photo/textures/aerial_rocks_02/aerial_rocks_02_arm_2k.jpg";
   public const string ExplosionSheet = "res://assets/fx/explosion_fireball.png";

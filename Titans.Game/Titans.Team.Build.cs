@@ -141,27 +141,27 @@ public partial class Titans
     this.RefreshHitCaps();
   }
 
-  // The Ascent's defenders (owner, 2026-11-20): one guard
-  // group per village plus the summit's eight, each an NPC
-  // record on team 1 with its own patrol ground (maps/Babylon.cs).
-  // Specs rotate through the roster deterministically so
-  // every site fields a different mix. The mission is won
-  // only when the seats AND every guard are down
-  // (CheckMissionEnd counts them).
+  // Babylon's defenders (owner, 2026-12-05): one guard
+  // group per authored camp - the Citadel and the three
+  // outposts, nowhere else - each an NPC record on team 1
+  // with its own patrol ground (maps/Babylon.cs). Specs
+  // rotate through the roster deterministically so every
+  // camp fields a different mix. The mission is won only
+  // when every guard is down (CheckMissionEnd counts them).
   // The Babylon map's muster (called through
   // BabylonMap.MusterGuards; the harness gate sits at the
   // call site in Titans.cs).
   internal void MusterBabylonGuards()
   {
     int n = 0;
-    void Muster(Vector2 centre, int count, int seed)
+    void Muster(Vector2 centre, int count, int seed, float ring)
     {
       var home = new Vector3(centre.X, Main.HeightAt(centre.X, centre.Y), centre.Y);
       for (int k = 0; k < count; k++)
       {
         var spec = RiderSpecs.AvailableRiders[(seed + k * 5 + 1) % RiderSpecs.AvailableRiders.Length];
         float ang = k * GuardRingStep + seed;
-        var pos = home + new Vector3(Mathf.Sin(ang) * MusterRingRadius, 0f, Mathf.Cos(ang) * MusterRingRadius);
+        var pos = home + new Vector3(Mathf.Sin(ang) * ring, 0f, Mathf.Cos(ang) * ring);
         pos.Y = Main.HeightAt(pos.X, pos.Z);
         float yaw = Mathf.Atan2(centre.X - pos.X, centre.Y - pos.Z);
         var a = this.MakeAlly(TeamRoster.Make(spec), $"{Roles.AllyPrefix}G{n}", 100 + n, 1, pos, yaw, $"Guard{n}");
@@ -171,13 +171,14 @@ public partial class Titans
         n++;
       }
     }
-    for (int s = 0; s < Babylon.Sites.Length; s++)
+    for (int s = 0; s < Babylon.Camps.Length; s++)
     {
-      Muster(Babylon.Sites[s].C, Babylon.Sites[s].Guards, s * 3);
+      // The ring stands on the camp's ground radius: clear
+      // of the building, on its flattened ground.
+      Muster(Babylon.Camps[s].C, Babylon.Camps[s].Guards, s * 3, Babylon.Camps[s].R);
     }
 
-    Muster(Babylon.SummitApron, Babylon.SummitGuards, 40);
-    Dbg.Print($"BABYLON guards built: {n} defenders across {Babylon.Sites.Length} villages and the summit");
+    Dbg.Print($"BABYLON guards built: {n} defenders across {Babylon.Camps.Length} camps");
   }
 
   // A team's muster point in the arena: its pad for the
