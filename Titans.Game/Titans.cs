@@ -55,7 +55,7 @@ public partial class Titans : Node3D
   private const float LabCamDistance = 17.5f; // was 14.5 in the chase-camera era: at the real distance the pods clipped the frame top
   private const float LabCamHeight = 3.4f;
   private const float LabCamPanAngle = 0.46f;
-  private static float WorldBound => WorldConfig.WorldBound; // arena 115 (260 world); Mission front 915 (1900 world)
+  private static float WorldBound => Maps.Active.WorldBound > 0f ? Maps.Active.WorldBound : WorldConfig.WorldBound; // a map's own bound wins, else mode default
 
   // Scene look (owner: look-and-feel values live in named
   // fields): the duel's sun, lab fill, hero fill, sky and

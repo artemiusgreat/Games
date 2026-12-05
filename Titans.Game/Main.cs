@@ -5,9 +5,10 @@ namespace Titans;
 
 public partial class Main : Node3D
 {
-  // World size comes from the front-end flow (WorldConfig): the
-  // 260u Tournament arena, or the 1900u Mission front.
-  public static int TerrainSize => WorldConfig.WorldSize;
+  // World size: a map that fixes its own span (Babylon)
+  // wins; otherwise the front-end flow's (WorldConfig):
+  // the 260u Tournament arena, or the 1900u Mission front.
+  public static int TerrainSize => Maps.Active.WorldSize > 0 ? Maps.Active.WorldSize : WorldConfig.WorldSize;
   public static int TerrainSegs => WorldConfig.TerrainSegs;
 
   // The three spawn pads / Mission bases, 120 degrees apart.

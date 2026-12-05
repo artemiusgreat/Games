@@ -51,7 +51,8 @@ public abstract class MapDef
 
   // The terrain mesh is built in this many chunks per side
   // (a streamed world unloads far chunks; the rest build
-  // one mesh).
+  // one mesh). 0 means the map builds its own ground mesh
+  // with its dressing and no generated terrain is built.
   public virtual int TerrainChunks => 1;
 
   // World dressing the map builds for itself inside the
@@ -66,6 +67,16 @@ public abstract class MapDef
   // Whether the world's statics register for sector
   // streaming at lab entry.
   public virtual bool StreamsStatics => false;
+
+  // The world's span in units, when the map fixes its own
+  // (0 = the WorldConfig default for the mode). Main's
+  // heightfield grid and the radar's world mapping follow
+  // Main.TerrainSize, which reads this first.
+  public virtual int WorldSize => 0;
+
+  // The rider containment radius, when the map fixes its
+  // own (0 = the WorldConfig default for the mode).
+  public virtual float WorldBound => 0f;
 
   // ---- The shared relief recipe (the arena and the plain
   // mission fronts): rolling hills everywhere, a craggy

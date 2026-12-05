@@ -183,6 +183,13 @@ public partial class Titans
   private MeshInstance3D BuildTerrainMesh()
   {
     int chunks = Maps.Active.TerrainChunks;
+    if (chunks == 0)
+    {
+      // The map supplies its own ground mesh (built with
+      // its dressing): no generated terrain at all.
+      return null;
+    }
+
     if (chunks > 1)
     {
       // A chunked map's ground is built in windows over
@@ -225,6 +232,13 @@ public partial class Titans
   // the loading ripple whole (owner, 2026-11-15).
   private void SkinTerrain(MeshInstance3D mi)
   {
+    // A map that supplies its own ground (Babylon's FBX)
+    // has no generated mesh to skin.
+    if (mi == null)
+    {
+      return;
+    }
+
     // A Photoreal contract gets the photo splat in the
     // standard scene too (owner, 2026-11-20, consol-
     // idated on Babylon) - scanned rock/dirt/grass sets
