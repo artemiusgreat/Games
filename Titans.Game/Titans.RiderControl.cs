@@ -65,10 +65,10 @@ public partial class Titans
   // points, the range game, formation stations, the
   // orders layer) decide desiredYaw / speed / torsoYaw;
   // the emission is this one shape for every NPC.
-  private static RiderCommand AiDriveCommand(float desiredYaw, float currentYaw, float speed, float maxSpeed, float torsoYaw, float dt)
+  private static RiderCommand AiDriveCommand(float desiredYaw, float currentYaw, float speed, float maxSpeed, float torsoYaw, float dt, bool run = false)
   {
     float turn = DriveMath.TurnAxisToward(desiredYaw, currentYaw, NpcTurnRate, dt);
     float throttle = DriveMath.ThrottleFor(speed, maxSpeed);
-    return new RiderCommand(throttle, turn, torsoYaw, 0f, false, 0, false);
+    return new RiderCommand(throttle, turn, torsoYaw, 0f, false, 0, false, run);
   }
 }

@@ -178,6 +178,13 @@ public partial class Titans
     }
     float yawTo = RiderWalker.YawOf(to.Normalized());
     float pace = PaceFor(a.Spec, dist);
+    // The team runs when the player runs (owner,
+    // 2026-12-05): at walk pace a companion falls out of
+    // the formation within seconds of the leader's run.
+    // Full walk throttle with the run flag set - the
+    // shared drive applies RunFactor, the leader's own x3.
+    bool run = this.Running;
+    if (run) { pace = a.Spec.MaxSpeed; }
     // Hold the universal separation (owner, 2026-11-15):
     // never steer into another rider's space, the leader's
     // above all - the formation stop radius alone let a
@@ -204,7 +211,7 @@ public partial class Titans
         pace = 0f;
       }
     }
-    var cmd = Titans.AiDriveCommand(desiredYaw, a.Yaw, pace, a.Spec.MaxSpeed, yawTo, dt);
+    var cmd = Titans.AiDriveCommand(desiredYaw, a.Yaw, pace, a.Spec.MaxSpeed, yawTo, dt, run);
     a.Yaw = Titans.ApplyDriveCommand(w, a.Parts, a.Spec, cmd, dt,
         NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
