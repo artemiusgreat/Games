@@ -60,9 +60,9 @@ public static class Babylon
   // The enemy camps (his word, 2026-12-05), centres
   // measured off the rescaled FBX scene in the engine
   // (geometry bounds, not the objects' bound boxes).
-  // Guard counts keep the old campaign's total of 29:
-  // the Citadel fields 8 (the old summit's count),
-  // each outpost 7. R is the camp's ground radius: the
+  // Guard counts are the owner's (2026-12-05 round 4):
+  // the Citadel 5, OutpostA 2, OutpostB 1, OutpostC 3 -
+  // 11 defenders in all. R is the camp's ground radius: the
   // building's footprint plus room to stand - the guard
   // ring musters ON R, clear of the building. (The camp
   // pads themselves are terraced level in the baked grid
@@ -73,10 +73,10 @@ public static class Babylon
   // the BlockR circle up to the pad + BldH roof line.
   public static readonly Site[] Camps =
   {
-        new(-441.4f, -440.6f, 200f, 8, 127f, 63f),
-        new(-500.0f, 423.1f, 100f, 7, 55f, 52f),
-        new(559.0f, 71.7f, 98f, 7, 53f, 38f),
-        new(520.8f, 340.4f, 80f, 7, 38f, 63f),
+        new(-441.4f, -440.6f, 200f, 5, 127f, 63f),
+        new(-500.0f, 423.1f, 100f, 2, 55f, 52f),
+        new(559.0f, 71.7f, 98f, 1, 53f, 38f),
+        new(520.8f, 340.4f, 80f, 3, 38f, 63f),
     };
 
   // The player's team appears here (his word, 2026-12-05:
