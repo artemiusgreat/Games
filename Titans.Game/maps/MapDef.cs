@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 namespace Titans.Definitions;
 
@@ -77,6 +78,24 @@ public abstract class MapDef
   // The rider containment radius, when the map fixes its
   // own (0 = the WorldConfig default for the mode).
   public virtual float WorldBound => 0f;
+
+  // The world-mesh raycast a map that supplies its own
+  // geometry builds with its dressing (Babylon's FBX
+  // scene): the hit model tests shots against the actual
+  // meshes instead of the heightfield, and guard sight
+  // lines test against it too. Null on heightfield maps.
+  public virtual Func<Vector3, Vector3, float, float> WorldRaycast => null;
+
+  // Receives the world-mesh raycast the map's dressing
+  // built (default: the map keeps none).
+  public virtual void SetWorldMesh(MeshRaycast mesh) { }
+
+  // Rider push-out against the map's solid footprints:
+  // returns the position with any penetration of a solid
+  // footprint resolved (default: no solids, pos unchanged).
+  // Called from the walker's root integration, so player
+  // and NPC riders collide alike.
+  public virtual Vector3 PushOut(Vector3 pos, float radius) => pos;
 
   // ---- The shared relief recipe (the arena and the plain
   // mission fronts): rolling hills everywhere, a craggy

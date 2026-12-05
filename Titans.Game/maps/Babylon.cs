@@ -30,7 +30,7 @@ namespace Titans;
 // the spawn and the height recipe. The height grid was
 // baked from the rescaled FBX terrain mesh into
 // assets/hills/babylon_hills_height.bin (512x512 floats
-// over the 320u world, the retired OBJ grid's layout),
+// over this map's 1280u world),
 // so the ground the riders walk on is the ground the
 // FBX shows. The builders (Main's heightfield, the
 // Titans.Babylon dressing, the guard spawner) all read
@@ -45,7 +45,16 @@ public static class Babylon
     public Vector2 C { get; }
     public float R { get; }
     public int Guards { get; }
-    public Site(float x, float z, float r, int guards) { this.C = new Vector2(x, z); this.R = r; this.Guards = guards; }
+    public float BlockR { get; } // the building's solid footprint radius (rider push-out)
+    public float BldH { get; }   // the building's height over its pad (push-out's roof line)
+    public Site(float x, float z, float r, int guards, float blockR, float bldH)
+    {
+      this.C = new Vector2(x, z);
+      this.R = r;
+      this.Guards = guards;
+      this.BlockR = blockR;
+      this.BldH = bldH;
+    }
   }
 
   // The enemy camps (his word, 2026-12-05), centres
@@ -54,17 +63,19 @@ public static class Babylon
   // Guard counts keep the old campaign's total of 29:
   // the Citadel fields 8 (the old summit's count),
   // each outpost 7. R is the camp's ground radius: the
-  // building's footprint radius (Citadel ~159, the
-  // outposts ~39-56) plus room to stand - the ground
+  // building's footprint plus room to stand - the ground
   // flattens toward the camp's centre height inside R,
   // and the guard ring musters ON R, clear of the
-  // building.
+  // building. BlockR/BldH are the building's own solid
+  // footprint and height (half the measured geometry
+  // span, its measured height): riders collide with
+  // the BlockR circle up to the pad + BldH roof line.
   public static readonly Site[] Camps =
   {
-        new(-441.4f, -440.6f, 200f, 8),
-        new(-500.0f, 423.1f, 100f, 7),
-        new(559.0f, 71.7f, 98f, 7),
-        new(520.8f, 340.4f, 80f, 7),
+        new(-441.4f, -440.6f, 200f, 8, 127f, 63f),
+        new(-500.0f, 423.1f, 100f, 7, 55f, 50f),
+        new(559.0f, 71.7f, 98f, 7, 53f, 38f),
+        new(520.8f, 340.4f, 80f, 7, 38f, 63f),
     };
 
   // The player's team appears here (his word, 2026-12-05:
@@ -78,7 +89,7 @@ public static class Babylon
   // guards - never beside the player). The seat offset
   // (98, 171) stands 197 from the camp centre: inside
   // the flattened ground (R 200), just inside the guard
-  // ring, clear of the building (footprint radius ~159).
+  // ring, clear of the building (BlockR 127).
   public static readonly Vector2[] Pads =
   {
         Spawn,
@@ -86,12 +97,15 @@ public static class Babylon
         Camps[0].C + new Vector2(98f, 171f),
     };
 
-  // The height grid baked from the rescaled FBX terrain
-  // mesh: 512x512 floats stretched over the map's 1280u
-  // world (2.5u a cell, the density the retired OBJ
-  // grid ran at). Height samples it in place of any
-  // analytic recipe; the camp and spawn flattening
-  // below applies on top, so the camps stand level.
+  // The height grid: 512x512 floats stretched over the
+  // map's 1280u world (2.5u a cell). Since the 2026-12-05
+  // detalization the terrain mesh is a smoothed resample
+  // ON this grid's own nodes (see the prep scripts), so
+  // the grid and the visible ground are one surface to
+  // within a fraction of a unit. Height samples it in
+  // place of any analytic recipe; the camp and spawn
+  // flattening below applies on top, so the camps stand
+  // level.
   private const int GridSize = 512; // the baked grid is 512x512 floats
   private const float GridMaxCoord = 510.999f; // last bilinear sample coordinate (grid size - 1.001)
   private const float WorldSpan = 1280f; // the grid stretches over this map's own world (BabylonMap.WorldSize)
@@ -169,6 +183,38 @@ public static class Babylon
 
     return h;
   }
+
+  // Rider push-out against the camp buildings (owner,
+  // 2026-12-05: riders walked straight through them -
+  // the heightfield knows nothing of walls). Each camp's
+  // building is a solid disc of BlockR around its centre
+  // up to its roof line (pad height + BldH); a rider
+  // whose root is below the roof and inside the disc is
+  // set down on the disc's edge. Above the roof a rider
+  // is free (thruster flight over the camps is legal).
+  public static Vector3 PushOut(Vector3 pos, float radius)
+  {
+    for (int i = 0; i < Camps.Length; i++)
+    {
+      if (pos.Y > CampH[i] + Camps[i].BldH)
+      {
+        continue;
+      }
+
+      var d = new Vector2(pos.X - Camps[i].C.X, pos.Z - Camps[i].C.Y);
+      float rr = Camps[i].BlockR + radius;
+      float len = d.Length();
+      if (len >= rr)
+      {
+        continue;
+      }
+
+      var edge = len > 0.001f ? Camps[i].C + d / len * rr : Camps[i].C + new Vector2(rr, 0f);
+      pos = new Vector3(edge.X, pos.Y, edge.Y);
+    }
+
+    return pos;
+  }
 }
 
 // Babylon as a map (owner, 2026-11-27): the definition
@@ -180,6 +226,8 @@ public static class Babylon
 // no generated terrain is built.
 public sealed class BabylonMap : MapDef
 {
+  private MeshRaycast Mesh;
+
   public override Vector2[] Pads => Babylon.Pads;
   public override float RawHeight(float x, float z) => Babylon.Height(x, z);
   public override int TerrainChunks => 0;
@@ -188,4 +236,7 @@ public sealed class BabylonMap : MapDef
   public override float WorldBound => 570f;
   public override void BuildDressing(Titans world) => world.BuildBabylonWorld();
   public override void MusterGuards(Titans world) => world.MusterBabylonGuards();
+  public override Func<Vector3, Vector3, float, float> WorldRaycast => this.Mesh == null ? null : this.Mesh.Ray;
+  public override void SetWorldMesh(MeshRaycast mesh) => this.Mesh = mesh;
+  public override Vector3 PushOut(Vector3 pos, float radius) => Babylon.PushOut(pos, radius);
 }

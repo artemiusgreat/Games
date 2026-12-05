@@ -170,6 +170,12 @@ public partial class Titans : Node3D
     {
       Maps.Active.BuildDressing(this);
     }
+
+    // The world-mesh raycast the map's dressing built
+    // (Babylon's FBX scene; null on heightfield maps):
+    // while set, the hit model tests shots against the
+    // map's actual geometry instead of the heightfield.
+    this.Hit.WorldRay = Maps.Active.WorldRaycast;
     await this.BuildFrame(); // staged build: built ground in, nature next
     this.ScatterNature();
     if (this.Photo)

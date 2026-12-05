@@ -19,7 +19,9 @@ namespace Titans;
 // Built surfaces (roofs, ramps, discs) are NOT hit-tested here any
 // more (owner, 2026-11-25: buildings and platforms left the maps;
 // Main still keeps those registries for walker ground height, but
-// weapons no longer collide with them).
+// weapons no longer collide with them). Exception (2026-12-05): a
+// map that supplies its own geometry (Babylon's FBX scene) hooks
+// WorldRay below, and its buildings ARE hit-tested - exactly.
 // Rays are unit-direction + max distance; projectiles call the same entry
 // with their per-step segment length, which makes the test swept (no
 // tunneling at 60 u/s).
@@ -64,6 +66,16 @@ public sealed class HitModel
   // the boxes; the capsule alone would sail past. Null in other scenes.
   public Func<string, Vector3, Vector3, float, (float T, PartId Part)> PartRayCast { get; set; }
 
+  // Optional world-mesh ray hook: (origin, unit dir,
+  // maxDist) -> nearest hit distance against the active
+  // map's own geometry, < 0 when none. Set on maps that
+  // supply their meshes (Babylon's authored FBX scene);
+  // while set it REPLACES the heightfield terrain test,
+  // so shots meet the exact surface - buildings, roofs
+  // and crests included (owner, 2026-12-05). Null on
+  // heightfield maps.
+  public Func<Vector3, Vector3, float, float> WorldRay { get; set; }
+
   public sealed class PropCyl
   {
     public Vector2 P { get; set; }
@@ -96,7 +108,7 @@ public sealed class HitModel
   {
     dir = dir.Normalized();
     var best = new Result { Hit = false, T = maxDist, Target = "", Zone = HitZone.None, ZoneFrac = 0f, Part = PartId.None };
-    float tt = RayTerrain(from, dir, maxDist);
+    float tt = this.WorldRay != null ? this.WorldRay(from, dir, maxDist) : RayTerrain(from, dir, maxDist);
     if (tt >= 0f) { best.Hit = true; best.T = tt; best.Target = Roles.Terrain; }
     foreach (var p in this.Props)
     {

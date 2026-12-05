@@ -97,11 +97,21 @@ public partial class Titans
   // every few units - a crest between them blocks the
   // view even at close range (owner's screenshot, 2026-
   // 11-25: hidden behind the hilltop, already hunted).
-  private static bool HasLineOfSight(RiderWalker a, RiderWalker b)
+  // On a world-mesh map (Babylon) the line tests against
+  // the actual geometry instead: the heightfield samples
+  // stepped OVER thin crests and straight through
+  // buildings, and the guards saw through both (owner,
+  // 2026-12-05).
+  private bool HasLineOfSight(RiderWalker a, RiderWalker b)
   {
     var pa = a.RootPos + Vector3.Up * LosChestHeight;
     var pb = b.RootPos + Vector3.Up * LosChestHeight;
     float dist = pa.DistanceTo(pb);
+    if (this.Hit.WorldRay != null)
+    {
+      return dist <= 0f || this.Hit.WorldRay(pa, (pb - pa) / dist, dist) < 0f;
+    }
+
     int steps = Mathf.Max(2, (int)(dist / LosSampleStep));
     for (int i = 1; i < steps; i++)
     {
