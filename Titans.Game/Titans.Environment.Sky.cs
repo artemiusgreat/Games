@@ -8,29 +8,21 @@ namespace Titans;
 // stays one partial class - see Titans.cs for the field block.
 public partial class Titans
 {
-  // Sniper sky compensation (owner, 2026-11-30): the sky
-  // is sampled by view direction, so the sniper FOV zoom
-  // magnifies the star field with the world - the stars
-  // read blurry and overstretched in the scope. ApplyMapSky
-  // registers the active star sky's material here; the
-  // camera counter-scales its star scale by the live zoom
-  // factor each frame, so the sky keeps its unzoomed scale
-  // in the scope. Null for skies with nothing to scale
-  // (plain panorama, procedural gradient).
   // The tiled sky's base repeat count (the shader's own
   // default is also 3.0): set explicitly on the material
   // at build, because an unset shader parameter reads
-  // back as 0, not as the shader default.
+  // back as 0, not as the shader default. The star layer's
+  // base scale is set the same way, for the same reason.
+  // (A sniper-zoom counter-scale on these values lived
+  // here 2026-11-30..12-05; the owner removed it: the
+  // per-frame rescale cost frames and made the sky swim
+  // while zooming - the sky now magnifies with the scope
+  // like everything else in it.)
   private const float TiledSkyRepeats = 3f;
-  private static ShaderMaterial SkyZoomMaterial;
-  private static string SkyZoomUniform;
-  private static float SkyZoomBase;
-
+  private const float StarLayerBaseScale = 1f;
 
   private static void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
-    Titans.SkyZoomMaterial = null;
-    Titans.SkyZoomUniform = null;
 
     // Tiled sky (owner, 2026-11-25): Babylon trials his
     // seamless star tile - the triplanar tiled-sky shader
@@ -46,9 +38,6 @@ public partial class Titans
       var tm = new ShaderMaterial { Shader = tileShader };
       tm.SetShaderParameter("tile", tileTex);
       tm.SetShaderParameter("repeats", Titans.TiledSkyRepeats);
-      Titans.SkyZoomMaterial = tm;
-      Titans.SkyZoomUniform = "repeats";
-      Titans.SkyZoomBase = Titans.TiledSkyRepeats;
       env.Sky = new Sky { SkyMaterial = tm };
       TunePaintedSky(env, sun);
       Dbg.Print($"SKY tiled sky applied: {tilePath}");
@@ -73,9 +62,7 @@ public partial class Titans
     {
       var sm = new ShaderMaterial { Shader = starShader };
       sm.SetShaderParameter("panorama", tex);
-      Titans.SkyZoomMaterial = sm;
-      Titans.SkyZoomUniform = "star_scale";
-      Titans.SkyZoomBase = 1f;
+      sm.SetShaderParameter("star_scale", StarLayerBaseScale);
       skyMat = sm;
       starsOn = true;
     }

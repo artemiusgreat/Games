@@ -190,23 +190,6 @@ public partial class Titans
 
 
 
-  // Sky counter-scale (owner, 2026-11-30): the sniper
-  // zoom factor is the tangent ratio of the two half-FOVs;
-  // the registered star sky's scale grows by it, so the
-  // stars hold their unzoomed apparent size while the
-  // world magnifies around them. No registered sky (plain
-  // panorama, procedural gradient) = nothing to scale.
-  private void ApplySkyZoomCompensation()
-  {
-    if (Titans.SkyZoomMaterial == null)
-    {
-      return;
-    }
-
-    float zoom = Mathf.Tan(Mathf.DegToRad(BaseFov * 0.5f)) / Mathf.Tan(Mathf.DegToRad(this.Cam.Fov * 0.5f));
-    Titans.SkyZoomMaterial.SetShaderParameter(Titans.SkyZoomUniform, Titans.SkyZoomBase * zoom);
-  }
-
   private void UpdateChaseCamera(float delta)
   {
     // Boom framing (round 28, owner: "the player's rider
@@ -306,7 +289,6 @@ public partial class Titans
     {
       float fovT = this.Sniper ? SniperFov : BaseFov;
       this.Cam.Fov = Mathf.Lerp(this.Cam.Fov, fovT, 1f - Mathf.Exp(-FovEaseRate * delta));
-      this.ApplySkyZoomCompensation();
     }
     if (delta > 0f && this.Shake > ShakeMinAmplitude)
     {
