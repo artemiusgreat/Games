@@ -216,8 +216,13 @@ void fragment() {
     float camd = distance(wpos, CAMERA_POSITION_WORLD);
     float far_k = smoothstep(150.0, 450.0, camd);
     float detmix = mix(0.45, 0.58, far_k);
-    float cellh = fract(sin(dot(floor(wpos.xz / 160.0), vec2(127.1, 311.7))) * 43758.5453);
-    detmix = clamp(detmix + (cellh - 0.5) * 0.35, 0.05, 0.95);
+    // The blend ratio drifts on smooth noise (owner,
+    // 2026-12-05 round 3: 'texture too repetitive'): it was
+    // a hash of the 160u cell - constant inside the cell,
+    // jumping at its border - so the two detail scales beat
+    // in the same ratio across each cell and the eye caught
+    // both the tiling and the grid.
+    detmix = clamp(detmix + (vnoise(wpos.xz * 0.006) - 0.5) * 0.35, 0.05, 0.95);
     vec2 uv1 = wpos.xz * 0.055;
     vec2 uv2 = rot38(wpos.xz * 0.019) + 0.37;
     // Rock is TRIPLANAR (owner, 2026-11-15): the scanned rock
@@ -270,7 +275,28 @@ void fragment() {
     // its own fine-grained roughness, and full AO; the rock
     // weight keeps the stone's maps, so steeps stay exposed.
     if (snow_mode > 0.5) {
+        // The snow/rock split has ONE driver (owner,
+        // 2026-12-05 round 3: the sharp line survived the
+        // band widening). Two slope rules were drawing it
+        // together: the splat's rock weight (finite
+        // differences of the heightfield) and the steep
+        // term below - and on Babylon both knife at the
+        // sculpt's shoulder crease, where the surface
+        // normal jumps across a single triangle row, so no
+        // band width in normal space softens the line. The
+        // steep factor is computed FIRST here, its
+        // threshold wandered by noise scaled WITH the
+        // slope (full strength on the faces, where the
+        // line lives; fading to nothing on flat ground,
+        // where a noise valley must never grow a rock
+        // patch), and the snow reach defers to it - so the
+        // boundary follows the noise, not the crease.
+        float slopeK = smoothstep(1.0, 0.62, wnorm.y);
+        float snz = (vnoise(wpos.xz * 0.02) - 0.5) * 0.55
+                  + (vnoise(wpos.xz * 0.09) - 0.5) * 0.22;
+        float steep = 1.0 - smoothstep(0.58, 0.94, wnorm.y + snz * slopeK);
         float ws = clamp(wg + wb, 0.0, 1.0);
+        ws = max(ws, 1.0 - steep);
         float grain = fract(sin(dot(floor(wpos.xz * 9.0), vec2(127.1, 311.7))) * 43758.5453);
         float grain2 = fract(sin(dot(floor(wpos.xz * 2.3 + 40.0), vec2(269.5, 183.3))) * 28001.8384);
         // The snowfield's albedo: the underlying texture kept
@@ -294,24 +320,24 @@ void fragment() {
         // asked for stone on the mountains and the snow had
         // buried every face). The splat was painted from the
         // old analytic valley, so on the hills mesh its rock
-        // weight is meaningless; slope is the truth. Past
-        // ~30 degrees the triplanar rock takes over, its
-        // edge feathered by noise so the snow line is not a
-        // clean contour. (The band and the feather were both
-        // widened 2026-12-05: on Babylon's smoothed hills the
-        // broad uniform slopes crossed the old narrow band as
-        // one clean contour line - white below, grey above -
-        // drawn across the whole hillside.)
+        // weight is meaningless; slope is the truth - the
+        // steep factor computed at the top of this branch,
+        // noise-wandered so its line is not a clean contour.
         // (Reversed-edge smoothstep was UB and returned 0 on
         // real drivers - the mix NEVER fired and the owner
         // saw no stones at all; written in the well-defined
         // direction now, proven by the --stone-shot frame.)
-        float steep = 1.0 - smoothstep(0.58, 0.94, wnorm.y + (vnoise(wpos.xz * 0.05) - 0.5) * 0.18 + (vnoise(wpos.xz * 0.008) - 0.5) * 0.12);
         alb = mix(alb, rock_tint.rgb * rkAlb, steep);
         nrm = mix(nrm, rkNor, steep);
         arm.g = mix(arm.g, rkArm.g, steep);
         arm.r = mix(arm.r, rkArm.r, steep);
     }
+    // Macro tonal drift (owner, 2026-12-05 round 3): a
+    // +-7% value wander at ~250u scale over everything -
+    // repetition is read as much in uniform brightness as
+    // in pattern; no two stretches of hillside should wear
+    // the same value.
+    alb *= 0.93 + 0.14 * vnoise(wpos.xz * 0.004);
     ALBEDO = alb;
     NORMAL_MAP = nrm;
     NORMAL_MAP_DEPTH = 1.05 * (1.0 - far_k * 0.35);
