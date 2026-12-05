@@ -223,8 +223,26 @@ void fragment() {
     // in the same ratio across each cell and the eye caught
     // both the tiling and the grid.
     detmix = clamp(detmix + (vnoise(wpos.xz * 0.006) - 0.5) * 0.35, 0.05, 0.95);
-    vec2 uv1 = wpos.xz * 0.055;
-    vec2 uv2 = rot38(wpos.xz * 0.019) + 0.37;
+    // Detail periods are anchored to the world (owner,
+    // 2026-12-05 round 4: the texture still repeats, 'just
+    // in a different place'). The scales were tuned on the
+    // 260u arena and carried to Babylon unchanged, so on
+    // the 1280u map the rock set tiled every 18u - a rider
+    // and a half; no blend trick hides a period that
+    // small, it only moves where the tiling reads. The
+    // periods are now fractions of the world size (7% and
+    // 20%), which reproduces the arena's values exactly
+    // and gives Babylon 90u/260u features - the terrain's
+    // own scale. The Y projection (the one slopes and
+    // flats mostly wear) also gets a rotated twin sample
+    // blended in by noise, so the tiles that remain do
+    // not all wear the same orientation.
+    vec2 uv1 = wpos.xz / (WORLD_SIZE * 0.07);
+    vec2 uv2 = rot38(wpos.xz / (WORLD_SIZE * 0.202)) + 0.37;
+    vec2 uv1zy = wpos.zy / (WORLD_SIZE * 0.07);
+    vec2 uv2zy = rot38(wpos.zy / (WORLD_SIZE * 0.202)) + 0.37;
+    vec2 uv1xy = wpos.xy / (WORLD_SIZE * 0.07);
+    vec2 uv2xy = rot38(wpos.xy / (WORLD_SIZE * 0.202)) + 0.37;
     // Rock is TRIPLANAR (owner, 2026-11-15): the scanned rock
     // set carries strong sedimentary strata, and planar XZ
     // sampling wrapped those strata around every slope as
@@ -235,9 +253,12 @@ void fragment() {
     vec3 tw = pow(abs(wnorm), vec3(4.0));
     tw /= max(tw.x + tw.y + tw.z, 0.001);
     vec3 rkAlb = vec3(0.0);
-    rkAlb += tw.y * mix(texture(rock_diff, uv1).rgb, texture(rock_diff, uv2).rgb, detmix);
-    rkAlb += tw.x * mix(texture(rock_diff, wpos.zy * 0.055).rgb, texture(rock_diff, rot38(wpos.zy * 0.019) + 0.37).rgb, detmix);
-    rkAlb += tw.z * mix(texture(rock_diff, wpos.xy * 0.055).rgb, texture(rock_diff, rot38(wpos.xy * 0.019) + 0.37).rgb, detmix);
+    vec3 rkY = mix(texture(rock_diff, uv1).rgb, texture(rock_diff, uv2).rgb, detmix);
+    rkY = mix(rkY, texture(rock_diff, vec2(-uv1.y, uv1.x) + vec2(0.37, 0.73)).rgb,
+              vnoise(wpos.xz * 0.013) * 0.55);
+    rkAlb += tw.y * rkY;
+    rkAlb += tw.x * mix(texture(rock_diff, uv1zy).rgb, texture(rock_diff, uv2zy).rgb, detmix);
+    rkAlb += tw.z * mix(texture(rock_diff, uv1xy).rgb, texture(rock_diff, uv2xy).rgb, detmix);
     // Winter rule (owner, 2026-11-23): under snow the stone
     // is GREY or the field is WHITE - the scanned set's warm
     // brown chroma reads as mossy green in the winter light.
@@ -248,12 +269,12 @@ void fragment() {
     if (snow_mode > 0.5) rkAlb = vec3(dot(rkAlb, vec3(0.299, 0.587, 0.114)));
     vec3 rkNor = vec3(0.0);
     rkNor += tw.y * texture(rock_nor, uv1).rgb;
-    rkNor += tw.x * texture(rock_nor, wpos.zy * 0.055).rgb;
-    rkNor += tw.z * texture(rock_nor, wpos.xy * 0.055).rgb;
+    rkNor += tw.x * texture(rock_nor, uv1zy).rgb;
+    rkNor += tw.z * texture(rock_nor, uv1xy).rgb;
     vec3 rkArm = vec3(0.0);
     rkArm += tw.y * texture(rock_arm, uv1).rgb;
-    rkArm += tw.x * texture(rock_arm, wpos.zy * 0.055).rgb;
-    rkArm += tw.z * texture(rock_arm, wpos.xy * 0.055).rgb;
+    rkArm += tw.x * texture(rock_arm, uv1zy).rgb;
+    rkArm += tw.z * texture(rock_arm, uv1xy).rgb;
     vec3 alb = vec3(0.0);
     alb += wg * grass_tint.rgb * mix(texture(grass_diff, uv1).rgb, texture(grass_diff, uv2).rgb, detmix);
     alb += wb * dirt_tint.rgb * mix(texture(dirt_diff, uv1).rgb, texture(dirt_diff, uv2).rgb, detmix);
@@ -292,8 +313,16 @@ void fragment() {
         // patch), and the snow reach defers to it - so the
         // boundary follows the noise, not the crease.
         float slopeK = smoothstep(1.0, 0.62, wnorm.y);
+        // The fine octaves are sampled rotated and at
+        // incommensurate scales (round 4: the transition
+        // read as a set of squares - value noise
+        // interpolates separably, so an axis-aligned
+        // octave's iso-contours are squarish blobs on its
+        // lattice; two rotated copies at 0.09 and 0.131
+        // break the square character).
         float snz = (vnoise(wpos.xz * 0.02) - 0.5) * 0.55
-                  + (vnoise(wpos.xz * 0.09) - 0.5) * 0.22;
+                  + (vnoise(rot38(wpos.xz * 0.09)) - 0.5) * 0.13
+                  + (vnoise(rot38(wpos.xz * 0.131) + 7.3) - 0.5) * 0.09;
         float steep = 1.0 - smoothstep(0.58, 0.94, wnorm.y + snz * slopeK);
         float ws = clamp(wg + wb, 0.0, 1.0);
         ws = max(ws, 1.0 - steep);
