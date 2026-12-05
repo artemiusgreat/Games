@@ -433,6 +433,12 @@ public partial class RiderWalker : Node3D
     bool cohBlocked = this.CohRatio < CohesionBlockedRatio && Mathf.Abs(this.TargetSpeed) > MinDriveSpeed && this.FallT < 0f;
     this.CohBlockT = cohBlocked ? this.CohBlockT + h : 0f;
     this.RootPos += vel * h;
+    // Solid footprints (Babylon's camp buildings): the
+    // map pushes the root out of any footprint it
+    // entered, so riders collide with buildings instead
+    // of walking through them (owner, 2026-12-05). A
+    // no-op on maps without solids.
+    this.RootPos = Maps.Active.PushOut(this.RootPos, this.CollisionRadius);
 
   }
 
