@@ -15,14 +15,16 @@ namespace Titans;
 // there are no other defended places.
 //
 // Scale (his word, 2026-12-05): every object in the FBX
-// was rescaled by one uniform factor so the camps'
-// average height matches the roster's average rider
-// height - the camps stand 10.46 / 8.27 / 6.28 / 10.53
-// authored units (average 8.88), the eleven riders
-// average 13.09, so the factor is 1.4736, applied in
+// was rescaled by ONE uniform factor of 6, applied in
 // Blender with the world transforms baked into the
-// exported scene. The rescaled map spans ~304u inside
-// this map's own 320u world (BabylonMap below).
+// exported scene. An earlier pass matched the camps'
+// average height to the riders' (x1.4736) and the land
+// stayed diorama-small around them; his correction was
+// that the map grows so the riders read small on it -
+// at x6 the camps stand fortress-sized (the Citadel
+// ~63u tall against a ~13u rider), the relief reaches
+// ~292u, and the map spans ~1200u inside this map's
+// own 1280u world (BabylonMap below).
 //
 // This file is the map's DEFINITION - the camp table,
 // the spawn and the height recipe. The height grid was
@@ -47,49 +49,52 @@ public static class Babylon
   }
 
   // The enemy camps (his word, 2026-12-05), centres
-  // measured off the rescaled FBX scene. Guard counts
-  // keep the old campaign's total of 29: the Citadel
-  // fields 8 (the old summit's count), each outpost 7.
-  // R is the camp's ground radius: the building's
-  // footprint radius (Citadel 39, the outposts 10-14)
-  // plus room to stand - the ground flattens toward the
-  // camp's centre height inside R, and the guard ring
-  // musters ON R, clear of the building.
+  // measured off the rescaled FBX scene in the engine
+  // (geometry bounds, not the objects' bound boxes).
+  // Guard counts keep the old campaign's total of 29:
+  // the Citadel fields 8 (the old summit's count),
+  // each outpost 7. R is the camp's ground radius: the
+  // building's footprint radius (Citadel ~159, the
+  // outposts ~39-56) plus room to stand - the ground
+  // flattens toward the camp's centre height inside R,
+  // and the guard ring musters ON R, clear of the
+  // building.
   public static readonly Site[] Camps =
   {
-        new(-108.4f, -108.2f, 50f, 8),
-        new(-122.9f, 103.7f, 25f, 7),
-        new(137.3f, 17.6f, 24f, 7),
-        new(127.7f, 83.9f, 20f, 7),
+        new(-441.4f, -440.6f, 200f, 8),
+        new(-500.0f, 423.1f, 100f, 7),
+        new(559.0f, 71.7f, 98f, 7),
+        new(520.8f, 340.4f, 80f, 7),
     };
 
   // The player's team appears here (his word, 2026-12-05:
   // the FBX's Spawn marker, rescaled with the map).
-  public static readonly Vector2 Spawn = new(8.0f, 71.9f);
+  public static readonly Vector2 Spawn = new(32.7f, 292.7f);
 
   // World pads for a Babylon mission: the player's spawn,
   // then the two enemy seats on the Citadel's plateau
   // edge (the old summit seats' role: the mission's named
   // opponents start at the main enemy base, with its
   // guards - never beside the player). The seat offset
-  // (24, 42) stands 48 from the camp centre: inside the
-  // flattened ground (R 50), just inside the guard ring,
-  // clear of the building (footprint radius ~31).
+  // (98, 171) stands 197 from the camp centre: inside
+  // the flattened ground (R 200), just inside the guard
+  // ring, clear of the building (footprint radius ~159).
   public static readonly Vector2[] Pads =
   {
         Spawn,
-        Camps[0].C + new Vector2(-24f, 42f),
-        Camps[0].C + new Vector2(24f, 42f),
+        Camps[0].C + new Vector2(-98f, 171f),
+        Camps[0].C + new Vector2(98f, 171f),
     };
 
   // The height grid baked from the rescaled FBX terrain
-  // mesh: 512x512 floats stretched over the map's 320u
-  // world. Height samples it in place of any analytic
-  // recipe; the camp and spawn flattening below applies
-  // on top, so the camps stand on level ground.
+  // mesh: 512x512 floats stretched over the map's 1280u
+  // world (2.5u a cell, the density the retired OBJ
+  // grid ran at). Height samples it in place of any
+  // analytic recipe; the camp and spawn flattening
+  // below applies on top, so the camps stand level.
   private const int GridSize = 512; // the baked grid is 512x512 floats
   private const float GridMaxCoord = 510.999f; // last bilinear sample coordinate (grid size - 1.001)
-  private const float WorldSpan = 320f; // the grid stretches over this map's own world (BabylonMap.WorldSize)
+  private const float WorldSpan = 1280f; // the grid stretches over this map's own world (BabylonMap.WorldSize)
   private static float[] Grid;
   private static bool GridTried;
 
@@ -143,7 +148,7 @@ public static class Babylon
   // here): the baked grid with every camp and the spawn
   // flattened toward its centre height - camps and the
   // muster field stand on level ground.
-  private const float SpawnFlatRadius = 30f; // the muster field flattens over this radius, fully level inside half of it
+  private const float SpawnFlatRadius = 120f; // the muster field flattens over this radius, fully level inside half of it
   public static float Height(float x, float z)
   {
     float h = GridSample(x, z);
@@ -169,7 +174,7 @@ public static class Babylon
 // Babylon as a map (owner, 2026-11-27): the definition
 // above, presented through the MapDef contract - its own
 // height recipe, its own pads, its own world span (the
-// authored map is ~304u across, not a 1900u front), the
+// authored map is ~1200u across at the x6 rescale), the
 // FBX dressing, the camp guard muster, and streamed
 // statics. TerrainChunks 0: the FBX scene is the ground,
 // no generated terrain is built.
@@ -179,8 +184,8 @@ public sealed class BabylonMap : MapDef
   public override float RawHeight(float x, float z) => Babylon.Height(x, z);
   public override int TerrainChunks => 0;
   public override bool StreamsStatics => true;
-  public override int WorldSize => 320;
-  public override float WorldBound => 150f;
+  public override int WorldSize => 1280;
+  public override float WorldBound => 570f;
   public override void BuildDressing(Titans world) => world.BuildBabylonWorld();
   public override void MusterGuards(Titans world) => world.MusterBabylonGuards();
 }
