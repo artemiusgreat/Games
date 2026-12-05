@@ -47,6 +47,7 @@ public partial class Titans
   private const float ThinkSeconds = 0.75f; // target re-pick cadence
   private const float LosSampleStep = 6f; // terrain sampling step along the sight line
   private const float LosTerrainClearance = 0.75f; // terrain this close under the sight line blocks it
+  private const float LosGroundTolerance = 4f; // a root further under the ground line than this is not standing on the world yet (build/settle window)
   private const float PatrolPointSeconds = 16f; // a patrol point expires after this; a fresh one is picked
   private const float PatrolStopDist = 0.6f; // patrol halts this close to its point
   private const float RetreatSpeedFactor = 0.5f; // the range game: walk-out pace vs full pace
@@ -104,6 +105,24 @@ public partial class Titans
   // 2026-12-05).
   private bool HasLineOfSight(RiderWalker a, RiderWalker b)
   {
+    // A rider whose root sits well under the ground line has
+    // no sight and cannot be seen: during the staged world
+    // build (and any respawn settle) a walker can briefly
+    // stand at a stale height, tens of units under the real
+    // terrain, and the chest-to-chest line then runs UNDER
+    // the hills and reports clear - Babylon's OutpostC guards
+    // latched onto the player through the ridge in the first
+    // frames and never let go (owner, 2026-12-05). A settled
+    // rider reads at most a few units under the centre sample
+    // on steep ground (the average-of-feet root), so the
+    // tolerance sits above that and far below the build
+    // window's deficits.
+    if (a.RootPos.Y < Main.HeightAt(a.RootPos.X, a.RootPos.Z) - LosGroundTolerance
+        || b.RootPos.Y < Main.HeightAt(b.RootPos.X, b.RootPos.Z) - LosGroundTolerance)
+    {
+      return false;
+    }
+
     var pa = a.RootPos + Vector3.Up * LosChestHeight;
     var pb = b.RootPos + Vector3.Up * LosChestHeight;
     float dist = pa.DistanceTo(pb);
