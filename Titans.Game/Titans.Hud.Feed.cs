@@ -10,19 +10,24 @@ namespace Titans;
 public partial class Titans
 {
 
-  // The radar's weapon-reach filter (owner, 2026-11-30):
-  // the longest Range among the player's fitted weapons,
-  // over the four loadout buckets. Zero when unarmed -
-  // the radar then plots no contacts at all.
+  // The radar's weapon-reach filter (owner, 2026-11-30;
+  // corrected 2026-12-05): the longest Range in the
+  // SELECTED weapon group - the weapon in hand, not the
+  // longest fitted. With an LRM fitted but the lasers
+  // selected, contacts beyond laser reach stay off the
+  // radar. Zero when the group is empty.
   private float WeaponReach()
   {
-    float reach = 0f;
-    foreach (var bucket in new[] { this.GunsEnergy, this.GunsBallistic, this.PodGunsL, this.PodGunsR })
+    if (this.Groups.Count == 0)
     {
-      foreach (var g in bucket)
-      {
-        reach = Mathf.Max(reach, g.Def.Range);
-      }
+      return 0f;
+    }
+
+    float reach = 0f;
+    var grp = this.Groups[Mathf.Clamp(this.WeaponSel, 0, this.Groups.Count - 1)];
+    foreach (var g in grp.Guns)
+    {
+      reach = Mathf.Max(reach, g.Def.Range);
     }
 
     return reach;
