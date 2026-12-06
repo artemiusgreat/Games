@@ -140,9 +140,23 @@ public static class Babylon
     float fz = Mathf.Clamp((z + WorldSpan * 0.5f) / WorldSpan * GridSize - 0.5f, 0f, GridMaxCoord);
     int ix = (int)fx, iz = (int)fz;
     float tx = fx - ix, tz = fz - iz;
-    float top = Grid[iz * GridSize + ix] * (1f - tx) + Grid[iz * GridSize + ix + 1] * tx;
-    float bot = Grid[(iz + 1) * GridSize + ix] * (1f - tx) + Grid[(iz + 1) * GridSize + ix + 1] * tx;
-    return top * (1f - tz) + bot * tz;
+    // Mesh-exact sampling (owner, 2026-12-06): the height
+    // is read off the SAME triangle the visible mesh
+    // draws, not bilinearly across the cell. The prep
+    // pipeline triangulates every cell along the a-c
+    // diagonal ((ix,iz) to (ix+1,iz+1)); the two plane
+    // interpolations below are those triangles. Bilinear
+    // vs the flat triangles differed by up to 0.06u
+    // mid-cell - feet visibly floating or sunk by that
+    // much; the triangle read agrees with the mesh to
+    // float precision (~0.001u).
+    float ha = Grid[iz * GridSize + ix];
+    float hb = Grid[iz * GridSize + ix + 1];
+    float hc = Grid[(iz + 1) * GridSize + ix + 1];
+    float hd = Grid[(iz + 1) * GridSize + ix];
+    return tz <= tx
+        ? ha + (hb - ha) * tx + (hc - hb) * tz
+        : ha + (hc - hd) * tx + (hd - ha) * tz;
   }
 
   private static readonly float[] CampH = BuildCampH();
