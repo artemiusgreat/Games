@@ -299,6 +299,25 @@ public partial class Titans
     }
   }
 
+  // First-person sniper (owner, 2026-12-06): while the
+  // scope is up, the player's own rider is not drawn -
+  // the view reads as first person. Ballistics stay
+  // physical (his word the same day); only the model
+  // subtree hides. The walker, its skeleton and every
+  // muzzle keep tracking while hidden - hiding a node
+  // stops its rendering, not its pose updates
+  // (probe-verified: muzzles track teleports and live
+  // fire works with the model hidden). Called from the
+  // HUD update, which runs in every mode, next to the
+  // scope overlay's own toggle.
+  private void UpdateSniperModelVisibility()
+  {
+    if (this.Player != null && this.Player.ModelRoot != null)
+    {
+      this.Player.ModelRoot.Visible = !(this.Sniper && !this.LabOpen);
+    }
+  }
+
   // Substep the walkers so their 0.1s accumulator clamp never drops
   // simulation time on slow frames (llvmpipe renders this scene at a
   // few FPS): gait, projectiles and cooldowns then share one clock at

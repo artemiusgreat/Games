@@ -485,6 +485,7 @@ public partial class Titans
         this.Cross.Visible = true;
       }
     }
+    this.UpdateSniperModelVisibility();
 
     foreach (var c in new Control[] { this.PanelHealth, this.PanelWeapons, this.PanelTarget, this.FeedLabel, this.Cross })
     {
