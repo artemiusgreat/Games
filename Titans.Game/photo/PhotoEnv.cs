@@ -149,6 +149,7 @@ uniform sampler2D asph_nor : hint_normal, repeat_enable;
 uniform sampler2D asph_arm : repeat_enable;
 uniform vec4 grass_tint : source_color = vec4(1.0);
 uniform float snow_mode = 0.0;
+uniform float lunar_detail = 0.0;
 uniform vec4 dirt_tint : source_color = vec4(1.0);
 uniform vec4 rock_tint : source_color = vec4(1.0);
 uniform vec4 asph_tint : source_color = vec4(1.0);
@@ -269,6 +270,35 @@ void fragment() {
     rkNor += tw.y * texture(rock_nor, uv1).rgb;
     rkNor += tw.x * texture(rock_nor, uv1zy).rgb;
     rkNor += tw.z * texture(rock_nor, uv1xy).rgb;
+    // Fine fracture detail (owner, 2026-12-06: Babylon's
+    // mountains read as smooth dunes next to the Tripo
+    // lunar frame's jagged rock). The world-anchored rock
+    // sample above wears a ~90u period on Babylon - right
+    // for vistas, smooth at gameplay distance. This layer
+    // re-samples the same scanned normal at fixed 8u and
+    // 11u periods (physical scale, not world scale), two
+    // rotated copies noise-blended so the tiling stays
+    // unreadable, and gates it to STEEP faces only:
+    // mountains get fracture, walkable ground stays
+    // smooth - the split the reference frame gets from
+    // using separate meshes for floor and rock. The layer
+    // fades with the far range like the rest of the
+    // normal relief, and the snow branch's deepened rock
+    // normal below inherits it (it derives from rkNor).
+    if (lunar_detail > 0.5) {
+        float steepW = smoothstep(0.88, 0.60, wnorm.y);
+        float dmix = vnoise(wpos.xz * 0.05);
+        vec3 rkDet = vec3(0.0);
+        rkDet += tw.y * mix(texture(rock_nor, wpos.xz / 8.0).rgb,
+                            texture(rock_nor, rot38(wpos.xz / 11.0) + 0.41).rgb, dmix);
+        rkDet += tw.x * mix(texture(rock_nor, wpos.zy / 8.0).rgb,
+                            texture(rock_nor, rot38(wpos.zy / 11.0) + 0.41).rgb, dmix);
+        rkDet += tw.z * mix(texture(rock_nor, wpos.xy / 8.0).rgb,
+                            texture(rock_nor, rot38(wpos.xy / 11.0) + 0.41).rgb, dmix);
+        float detK = steepW * (1.0 - far_k * 0.6) * 1.2;
+        rkNor = vec3(0.5, 0.5, 1.0) + (rkNor - vec3(0.5, 0.5, 1.0))
+              + (rkDet - vec3(0.5, 0.5, 1.0)) * detK;
+    }
     vec3 rkArm = vec3(0.0);
     rkArm += tw.y * texture(rock_arm, uv1).rgb;
     rkArm += tw.x * texture(rock_arm, uv1zy).rgb;
@@ -440,6 +470,7 @@ void fragment() {
     }
     m.SetShaderParameter("solid_zones", zones);
     m.SetShaderParameter("snow_mode", WorldConfig.SnowGround ? 1f : 0f);
+    m.SetShaderParameter("lunar_detail", WorldConfig.LunarDay ? 1f : 0f);
     m.SetShaderParameter("grass_tint", gt);
     m.SetShaderParameter("dirt_tint", dt);
     m.SetShaderParameter("rock_tint", rt);
