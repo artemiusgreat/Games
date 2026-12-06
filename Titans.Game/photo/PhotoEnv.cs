@@ -357,7 +357,13 @@ void fragment() {
         // saw no stones at all; written in the well-defined
         // direction now, proven by the --stone-shot frame.)
         alb = mix(alb, rock_tint.rgb * rkAlb, steep);
-        nrm = mix(nrm, rkNor, steep);
+        // The mountains' relief (owner, 2026-12-05
+        // round 5): the snowfield stays smooth, but the
+        // exposed stone read as polished - where the
+        // steep mix lays the rock down, its normal
+        // relief is deepened by half again.
+        vec3 rkNorDeep = vec3(0.5, 0.5, 1.0) + (rkNor - vec3(0.5, 0.5, 1.0)) * 1.5;
+        nrm = mix(nrm, rkNorDeep, steep);
         arm.g = mix(arm.g, rkArm.g, steep);
         arm.r = mix(arm.r, rkArm.r, steep);
     }
