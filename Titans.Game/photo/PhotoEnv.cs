@@ -37,10 +37,9 @@ public static partial class PhotoEnv
   private static readonly Color CityDirtTint = new(0.80f, 0.78f, 0.75f);
   private static readonly Color CityRockTint = new(1.0f, 1.0f, 1.0f);
   private static readonly Color CityAsphTint = new(0.78f, 0.78f, 0.82f);
-  private static readonly Color SnowGroundTint = new(1.35f, 1.45f, 1.75f); // grass/dirt lift under snow; also the apron's snow colour
+  private static readonly Color SnowGroundTint = new(1.35f, 1.45f, 1.75f); // grass/dirt lift under snow
   private static readonly Color SnowRockTint = new(0.88f, 0.89f, 0.94f);
   private static readonly Color SnowAsphTint = new(1.05f, 1.12f, 1.30f);
-  private static readonly Color ApronFieldTint = new(0.52f, 0.55f, 0.5f);
   private static readonly Color DesertFogColor = new(0.80f, 0.70f, 0.53f);
   private static readonly Color CityFogColor = new(0.42f, 0.52f, 0.60f);
   private static readonly Color ForestFogColor = new(0.55f, 0.65f, 0.78f);
@@ -68,7 +67,6 @@ public static partial class PhotoEnv
   private const float HeroClumpScaleMin = 1.1f, HeroClumpScaleMax = 1.9f;
   // Backdrop: apron and ring placement.
   private const float BackdropArenaReference = 260f; // backdrop scale is relative to the arena's size
-  private const float ApronUvScale = 220f;
   private const float BackdropPlaneSize = 1700f;
   private const float RingMissionInnerMargin = 18f, RingMissionOuterMargin = 95f; // past the terrain half-size
   private const float RingArenaDistMin = 124f, RingArenaDistMax = 175f;

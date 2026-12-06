@@ -20,14 +20,19 @@ public static partial class PhotoEnv
   {
     bool mission = WorldConfig.IsMission;
     float bs = Main.TerrainSize / BackdropArenaReference; // backdrop scale vs the arena
-                                                          // Apron closing the horizon under the rim.
-    var apronMat = new StandardMaterial3D
-    {
-      AlbedoTexture = Tex("leafy_grass", "diff"),
-      AlbedoColor = WorldConfig.SnowGround ? SnowGroundTint : ApronFieldTint,
-      Roughness = 1f,
-      Uv1Scale = new Vector3(ApronUvScale, ApronUvScale, 1f)
-    };
+                                                          // Apron closing the horizon under the rim. It wears
+                                                          // the terrain's own material (owner, 2026-12-06: 'can
+                                                          // the area outside the terrain have the same color /
+                                                          // texture as the terrain?'): the old tinted grass
+                                                          // sheet read as a flat grey sea against Babylon's
+                                                          // snow, its horizon line drawn across the vista. The
+                                                          // terrain shader samples everything by world
+                                                          // position, so the apron continues the ground's own
+                                                          // character past the rim - the splat clamps to the
+                                                          // rim's weights, the detail tiles seamlessly by
+                                                          // world coordinates, and under snow the flat apron
+                                                          // is a snowfield, like the valley floor it extends.
+    var apronMat = PhotoEnv.TerrainMaterial();
     var apron = new MeshInstance3D
     {
       Mesh = new PlaneMesh { Size = new Vector2(BackdropPlaneSize * bs, BackdropPlaneSize * bs) },
