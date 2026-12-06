@@ -83,6 +83,15 @@ public static class WorldConfig
   private static bool InitPhotoreal() =>
       EnvVars.Flag(EnvVars.Photoreal);
 
+  // Lunar day (owner, 2026-12-06): airless-noon lighting
+  // and the steep-face fracture detail, carried by the
+  // contract (Babylon). EnterLab copies the contract's
+  // flag here; AOT_LUNAR=1 forces it for harnesses.
+  public static bool LunarDay { get; set; } = InitLunarDay();
+
+  private static bool InitLunarDay() =>
+      EnvVars.Flag(EnvVars.Lunar);
+
   private static MapKind InitMap() =>
       EnvVars.Flag(EnvVars.Ascent) ? MapKind.Babylon : MapKind.Standard;
 
@@ -154,6 +163,7 @@ public static class WorldConfig
     FlatWorld = InitFlat();
     Map = InitMap();
     Photoreal = InitPhotoreal();
+    LunarDay = InitLunarDay();
   }
 
   // Tournament: the 260u arena. Mission: a 1900u front - bases sit

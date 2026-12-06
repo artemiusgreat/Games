@@ -380,6 +380,12 @@ public partial class FlowMain : Node3D
                 && WorldConfig.SelectedMission.SnowGround;
     }
 
+    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Lunar)))
+    {
+      WorldConfig.LunarDay = WorldConfig.IsMission
+                && WorldConfig.SelectedMission.LunarDay;
+    }
+
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Ascent)))
     {
       WorldConfig.Map = WorldConfig.IsMission

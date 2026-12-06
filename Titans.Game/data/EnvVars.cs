@@ -30,6 +30,7 @@ public static class EnvVars
   public const string Ascent = "AOT_ASCENT";
   public const string Photoreal = "AOT_PHOTOREAL";
   public const string Flat = "AOT_FLAT";
+  public const string Lunar = "AOT_LUNAR";
   public const string Sniper = "AOT_SNIPER";
   public const string TerraTest = "AOT_TERRATEST";
   public const string Hector = "AOT_HECTOR";

@@ -92,6 +92,22 @@ public partial class Titans
   private const float PaintedSkyShadowOpacity = 0.55f;
   private static readonly Color MoonSunColor = new(0.62f, 0.72f, 1.0f);
 
+  // Lunar day (owner, 2026-12-06, after the Tripo lunar
+  // shooter's look): airless noon - one hard sun, ambient
+  // down to a whisper so shade goes truly black, no
+  // atmosphere (fog and volumetric fog off), SDFGI bounce
+  // cut to ground-bounce strength, and the star sky held
+  // dark against the bright ground. Applied last in
+  // TunePaintedSky, over both the moonlight tune above and
+  // PhotoEnv.Tune's biome fog, for LunarDay contracts only.
+  private const float LunarSunEnergy = 2.5f;
+  private static readonly Color LunarSunColor = new(1.0f, 0.98f, 0.94f);
+  private static readonly Color LunarAmbientColor = new(0.45f, 0.52f, 0.68f);
+  private const float LunarAmbientEnergy = 0.15f;
+  private const float LunarExposure = 0.8f;
+  private const float LunarSkyEnergy = 0.35f;
+  private const float LunarSdfgiEnergy = 0.3f;
+
   private static void TunePaintedSky(Environment env, DirectionalLight3D sun)
   {
     // Godot maps the panorama's center to +Z; the paintings
@@ -114,6 +130,19 @@ public partial class Titans
     // applies to terrain and buildings normally.
     env.FogSkyAffect = 0f;
     env.VolumetricFogAlbedo = NightHazeColor;
+    if (WorldConfig.LunarDay)
+    {
+      sun.LightEnergy = LunarSunEnergy;
+      sun.LightColor = LunarSunColor;
+      env.AmbientLightColor = LunarAmbientColor;
+      env.AmbientLightEnergy = LunarAmbientEnergy;
+      env.TonemapExposure = LunarExposure;
+      env.BackgroundEnergyMultiplier = LunarSkyEnergy;
+      env.SdfgiEnergy = LunarSdfgiEnergy;
+      env.FogDensity = 0f;
+      env.VolumetricFogEnabled = false;
+      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, no atmosphere");
+    }
   }
 
 }

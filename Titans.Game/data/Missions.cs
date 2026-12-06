@@ -86,6 +86,11 @@ public sealed class MissionDef
   // Consolidated on ONE contract - Babylon - so the
   // improvements are judged in a single place.
   public bool Photoreal { get; set; }
+  // Lunar day (owner, 2026-12-06): the contract's world is
+  // lit as airless lunar noon - one hard sun, near-zero
+  // ambient, no atmosphere fog - and its steep rock faces
+  // carry the fine fracture detail layer. Babylon only.
+  public bool LunarDay { get; set; }
   public PlanetDef Planet { get; set; }
 }
 
@@ -98,7 +103,7 @@ public static class MissionCatalog
       string patron, string pitch, WorldConfig.BiomeKind biome, int cityKit = -1,
       bool flat = false, string sky = "", bool snow = false,
       bool stars = false, MapKind map = MapKind.Standard, bool alwaysAvailable = false,
-      bool photoreal = false, string tile = "")
+      bool photoreal = false, string tile = "", bool lunarDay = false)
   {
     var m = new MissionDef
     {
@@ -123,6 +128,7 @@ public static class MissionCatalog
       Map = map,
       AlwaysAvailable = alwaysAvailable,
       Photoreal = photoreal,
+      LunarDay = lunarDay,
     };
     p.Missions.Add(m);
     return m;
@@ -188,7 +194,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true);
+          flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true, lunarDay: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +
