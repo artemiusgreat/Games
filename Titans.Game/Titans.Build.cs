@@ -33,6 +33,18 @@ namespace Titans;
 public partial class Titans : Node3D
 {
 
+  // Shadow softness (owner, 2026-12-05 round 5): at the
+  // default blur of 1 the moon's shadow terminator on a
+  // hillside is a razor edge - a lit snow facet against
+  // shadowed slope along the ridge's silhouette, straight
+  // runs and corners included - and three rounds of
+  // terrain-shader changes could not move it because it
+  // was never in the terrain shader. 2.5 spreads the
+  // terminator over a few texels; split blending (set in
+  // the rig build) keeps its softness from changing
+  // abruptly at a cascade boundary.
+  private const float SunShadowBlur = 2.5f;
+
   private async Task BuildSkyAndTerrain()
   {
     if (this.PhotoMode)
@@ -51,17 +63,16 @@ public partial class Titans : Node3D
       ShadowEnabled = true,
       // Shadow depth (owner, 2026-11-11 round 6:
       // 'rider's shadow looks too bright and
-      // unrealistic - make it darker, but keep the
-      // under-city illumination bright'): 0.28 leaked
-      // so much sun that a rider in shadow read as
-      // fully lit. 0.55 restores real shade; the
-      // under-deck stays readable on its ceiling
-      // lights and ambient, not on leaked sunlight.
+      // unrealistic'): 0.28 leaked so much sun that a
+      // rider in shadow read as fully lit; 0.55
+      // restores real shade.
       ShadowOpacity = SunShadowOpacity,
+      ShadowBlur = SunShadowBlur,
       LightEnergy = SunEnergy,
       LightColor = SunColor
     };
     sun.DirectionalShadowMaxDistance = SunShadowMaxDistance;
+    sun.DirectionalShadowBlendSplits = true;
     this.AddChild(sun);
     this.LabLight = new DirectionalLight3D
     {
