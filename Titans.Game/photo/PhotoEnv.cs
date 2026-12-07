@@ -283,8 +283,7 @@ void fragment() {
     // smooth - the split the reference frame gets from
     // using separate meshes for floor and rock. The layer
     // fades with the far range like the rest of the
-    // normal relief, and the snow branch's deepened rock
-    // normal below inherits it (it derives from rkNor).
+    // normal relief, and the snow branch's deepened rock normal inherits it.
     if (lunar_detail > 0.5) {
         float steepW = smoothstep(0.88, 0.60, wnorm.y);
         float dmix = vnoise(wpos.xz * 0.05);
@@ -369,6 +368,8 @@ void fragment() {
         // flat white void in the ground capture.
         snowCol *= 0.895 + 0.21 * vnoise(wpos.xz * 0.021); // ~50u drifts
         snowCol *= 0.945 + 0.11 * vnoise(wpos.xz * 0.33);  // ~3u soft mottle
+        // Lunar maps (owner, 2026-12-06): dim snow to regolith grey.
+        snowCol *= mix(1.0, 0.7, lunar_detail);
         alb = mix(alb, snowCol, ws);
         nrm = mix(nrm, vec3(0.5, 0.5, 1.0), ws * 0.50);
         arm.g = mix(arm.g, 0.42 + 0.26 * grain, ws);
