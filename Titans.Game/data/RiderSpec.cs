@@ -130,7 +130,7 @@ public static partial class RiderSpecs
     Id = RiderId.Hector,
     Name = "HECTOR",
     Tonnage = 100f,
-    House = "Harpies",
+    House = "Hounds",
     JumpCapable = false,
     ModelPath = Paths.HectorModel,
     MaxHp = 340f,
