@@ -55,7 +55,7 @@ public partial class Titans
   // playing.
   private static void UpdateFoeMovement(RiderWalker w, RiderParts parts, RiderSpec spec, float pace,
       ref float yaw, ref float orbitDir, ref float orbitTimer,
-      RiderWalker target, float delta)
+      RiderWalker target, float delta, bool runAdvance = false)
   {
     if (target == null)
     {
@@ -82,7 +82,15 @@ public partial class Titans
       desiredYaw = yawTo + orbitDir * Mathf.Pi / 2f;
       spd = pace * OrbitSpeedFactor;
     }
-    var cmd = Titans.AiDriveCommand(desiredYaw, yaw, spd, spec.MaxSpeed, yawTo, delta);
+    // The ordered advance runs (owner, 2026-12-06, the
+    // team-orders rule): a teammate closing on its ordered
+    // target travels at the run gait until it reaches the
+    // range game; the orbit and retreat bands keep their
+    // tactical paces. Foes and guards pass runAdvance
+    // false - the rule is the leader's orders only.
+    bool run = runAdvance && dist > AdvanceRange;
+    if (run) { spd = spec.MaxSpeed; }
+    var cmd = Titans.AiDriveCommand(desiredYaw, yaw, spd, spec.MaxSpeed, yawTo, delta, run);
     yaw = Titans.ApplyDriveCommand(w, parts, spec, cmd, delta,
         NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }

@@ -10,19 +10,37 @@ namespace Titans;
 // framework; the team order only decides WHAT they engage and
 // where they stand when there is nothing to engage:
 //
-//   SHIFT+1 Follow me          - hold formation on the leader;
+//   SHIFT+1 Follow me          - the default state: hold
+//                                formation on the leader, run
+//                                to the station when needed,
 //                                engage only what closes within
 //                                260u of the ally itself
-//   SHIFT+2 Attack my target   - focus the leader's Tab-selected enemy
-//   SHIFT+3 Attack nearby enemy - each ally picks its own nearest foe
-//   SHIFT+4 Protect my target  - guard the leader: engage what
-//                                closes on him, otherwise hold
-//                                formation on him
-//   SHIFT+5 Full stop          - freeze: no movement, no fire
+//   SHIFT+2 Attack my target   - run to the leader's
+//                                Tab-selected enemy and focus
+//                                it, nothing else; when it is
+//                                destroyed, back to SHIFT+1
+//   SHIFT+3 Attack closest     - triggered by a foe closing
+//     enemy                      within SHIFT+1's range of an
+//                                ally; the team fights until
+//                                that range is clear, then
+//                                back to SHIFT+1
+//   SHIFT+4 Stop               - continuous: no movement, no
+//                                fire, no range trigger, never
+//                                falls back
+//   SHIFT+5 Protect my         - guard the active companion:
+//     companion                  engage what closes within
+//                                SHIFT+1's range OF THE
+//                                COMPANION; stands until the
+//                                companion is killed, then
+//                                back to SHIFT+1
 //
 // With no enemy in reach, allies fall back to a loose
 // formation behind the leader and march at full chassis speed
 // to keep up on the big map (PaceFor, the defenders' rule).
+// Movement under an explicit order is RUN, not walk (owner,
+// 2026-12-06): travelling to a station or advancing on the
+// ordered target goes at the run gait; only the tactical
+// range game itself (orbit / retreat) keeps its paces.
 // The standing order before any key is pressed is SHIFT+1's
 // (owner's ruling, 2026-11-14 evening - supersedes the same
 // day's Attack-my-target default: the default is Follow me).
@@ -30,12 +48,12 @@ public partial class Titans
 {
   private enum TeamOrder { Follow, AttackTarget, AttackNearby, ProtectCompanion, Hold }
 
-  // Per-order engagement reach (owner, teams stage): how
-  // close a foe must close before an ally on that order
-  // engages it.
+  // The orders' engagement reach (owner, teams stage;
+  // unified 2026-12-06): ONE trigger range - Follow
+  // engages what closes within it of the ally itself,
+  // Attack closest is triggered by it, and Protect
+  // measures it from the companion.
   private const float FollowEngageRange = 260f;
-  private const float AttackEngageRange = 450f;
-  private const float ProtectEngageRange = 170f;
 
   // Follow formation (FormationPoint / MoveToward): the
   // echelon's lateral spread and depth behind the leader,
@@ -50,6 +68,9 @@ public partial class Titans
 
   private void SetTeamOrder(TeamOrder o)
   {
+    if (o != TeamOrder.AttackTarget) { this.OrderedTargetW = null; }
+    if (o != TeamOrder.AttackNearby) { this.AttackNearbyHot = false; }
+    if (o != TeamOrder.ProtectCompanion) { this.BoundCompanion = null; }
     this.CurrentTeamOrder = o;
     Dbg.Print($"TEAM order={o}");
     this.AnnounceOrder(o); // the voice clip rides the feed line (owner, 2026-11-25)
@@ -61,6 +82,17 @@ public partial class Titans
   // living teammate; village guards never count - they
   // hold their posts, not the player's wing.
   private Ally Companion;
+
+  // The specific rider the AttackTarget order is bound to
+  // (see the order resolution in UpdateAlliesAI).
+  private RiderWalker OrderedTargetW;
+
+  // AttackClosest's latch: the order has been triggered
+  // and stands until its range is clear.
+  private bool AttackNearbyHot;
+
+  // The companion the Protect order is anchored on.
+  private Ally BoundCompanion;
 
   private List<Ally> CompanionList()
   {
@@ -106,11 +138,20 @@ public partial class Titans
     this.AddFeed("COMPANION: " + this.Companion.Spec.Name.ToUpperInvariant());
   }
 
-  // Where the protect order anchors: the active companion,
+  // The companion an order anchors on: the Protect
+  // order's bound companion while he stands, else the
+  // active companion of the moment.
+  private Ally OrderCompanion()
+  {
+    return this.BoundCompanion != null && !this.BoundCompanion.Dead
+      ? this.BoundCompanion : this.ActiveCompanion();
+  }
+
+  // Where the protect order anchors: the bound companion,
   // or the player himself when no companion is standing.
   private Vector3 ProtectAnchor()
   {
-    var c = this.ActiveCompanion();
+    var c = this.OrderCompanion();
     return c != null ? c.Walker.RootPos : this.Player.RootPos;
   }
 
@@ -126,6 +167,39 @@ public partial class Titans
 
     var t = list[this.PickTargetIdx(list)];
     return t.Dead ? null : t.W;
+  }
+
+  // A walker's death as the targeting lists see it (the
+  // duel seat, the FFA seat, the guard/bracket records).
+  // A walker no longer listed counts as dead: a removed
+  // target ends the order bound to it.
+  private bool WalkerDead(RiderWalker w)
+  {
+    foreach (var t in this.OpposingTargets())
+    {
+      if (t.W == w)
+      {
+        return t.Dead;
+      }
+    }
+
+    return true;
+  }
+
+  // The AttackClosest trigger zone: a living foe inside
+  // Follow's engage range of any living teammate.
+  private bool AnyFoeInOrderRange()
+  {
+    foreach (var a in this.Allies)
+    {
+      if (a.Team == 0 && !a.Guard && !a.Dead && a.Walker != null
+          && this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange) != null)
+      {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   private RiderWalker NearestEnemyWalker(Vector3 from, float maxDist)
@@ -177,14 +251,14 @@ public partial class Titans
       return;
     }
     float yawTo = RiderWalker.YawOf(to.Normalized());
-    float pace = PaceFor(a.Spec, dist);
-    // The team runs when the player runs (owner,
-    // 2026-12-05): at walk pace a companion falls out of
-    // the formation within seconds of the leader's run.
-    // Full walk throttle with the run flag set - the
-    // shared drive applies RunFactor, the leader's own x3.
-    bool run = this.Running;
-    if (run) { pace = a.Spec.MaxSpeed; }
+    // Movement under an explicit order is RUN (owner,
+    // 2026-12-06; supersedes the 2026-12-05 rule that the
+    // team runs only when the player runs): a teammate
+    // travelling to its station runs, never walks. Full
+    // walk throttle with the run flag set - the shared
+    // drive applies RunFactor, the leader's own x3.
+    bool run = true;
+    float pace = a.Spec.MaxSpeed;
     // Hold the universal separation (owner, 2026-11-15):
     // never steer into another rider's space, the leader's
     // above all - the formation stop radius alone let a
@@ -216,6 +290,80 @@ public partial class Titans
         NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
 
+  // The bounded orders' bookkeeping (owner, 2026-12-06):
+  // AttackTarget binds to a specific rider, AttackClosest
+  // latches on its trigger range, Protect anchors on a
+  // specific companion - and each falls back to Follow
+  // me on its own when its bound object is gone. Called
+  // once per frame from UpdateAlliesAI, ahead of the
+  // ally loop; every branch is idempotent.
+  private void ResolveBoundedOrders()
+  {
+    // Attack my target is a bounded order (owner,
+    // 2026-12-06): the team focuses the leader's active
+    // target and nothing else, and when that rider is
+    // destroyed the order falls back to Follow me on
+    // its own - the team never flows onto the next foe
+    // by itself. The HUD pick auto-advances on a kill,
+    // so the binding is to the specific rider: a
+    // different live pick while the bound rider stands
+    // means the leader tabbed to a new target - rebind;
+    // a dead bound rider ends the order.
+    if (this.CurrentTeamOrder == TeamOrder.AttackTarget)
+    {
+      var at = this.ActiveTargetWalker();
+      if (this.OrderedTargetW != null && this.WalkerDead(this.OrderedTargetW))
+      {
+        this.SetTeamOrder(TeamOrder.Follow);
+      }
+      else if (at != null && at != this.OrderedTargetW)
+      {
+        this.OrderedTargetW = at;
+      }
+    }
+
+    if (this.CurrentTeamOrder == TeamOrder.AttackNearby)
+    {
+      // Attack closest enemy is a bounded order too
+      // (owner, 2026-12-06): Follow's own range is the
+      // trigger - a foe inside it of any ally latches
+      // the order hot, the team fights until the range
+      // is clear, then the order falls back to Follow
+      // me on its own.
+      if (this.AnyFoeInOrderRange())
+      {
+        this.AttackNearbyHot = true;
+      }
+      else if (this.AttackNearbyHot)
+      {
+        this.AttackNearbyHot = false;
+        this.SetTeamOrder(TeamOrder.Follow);
+      }
+    }
+
+    if (this.CurrentTeamOrder == TeamOrder.ProtectCompanion)
+    {
+      // Protect my companion is a bounded order (owner,
+      // 2026-12-06): it stands until the companion it
+      // anchors on is killed - then it falls back to
+      // Follow me. A CTRL+TAB change re-anchors it; no
+      // companion at all ends it at once.
+      var ac = this.ActiveCompanion();
+      if (this.BoundCompanion != null && this.BoundCompanion.Dead)
+      {
+        this.SetTeamOrder(TeamOrder.Follow);
+      }
+      else if (ac != null && ac != this.BoundCompanion)
+      {
+        this.BoundCompanion = ac;
+      }
+      else if (ac == null)
+      {
+        this.SetTeamOrder(TeamOrder.Follow);
+      }
+    }
+  }
+
   private void UpdateAlliesAI(float dt)
   {
     if (this.Allies.Count == 0)
@@ -223,6 +371,11 @@ public partial class Titans
       return;
     }
 
+    // The bounded orders' bookkeeping is a property of
+    // the order, not of any one ally's tick: it runs once
+    // per frame, ahead of the loop, so a fallback lands
+    // even when every ally is dead, dormant or leaderless.
+    this.ResolveBoundedOrders();
     float dtFrame = dt;
     foreach (var a in this.Allies)
     {
@@ -259,16 +412,16 @@ public partial class Titans
       RiderWalker tgt = this.CurrentTeamOrder switch
       {
         TeamOrder.Follow => this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange),
-        TeamOrder.AttackTarget => this.ActiveTargetWalker() ?? this.NearestEnemyWalker(a.Walker.RootPos, AttackEngageRange),
-        TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), ProtectEngageRange),
-        _ => this.NearestEnemyWalker(a.Walker.RootPos, AttackEngageRange)
+        TeamOrder.AttackTarget => this.OrderedTargetW,
+        TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
+        _ => this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange)
       };
       if (tgt != null)
       {
         a.TargetW = tgt;
         float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
         UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                    ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
+                    ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt, runAdvance: true);
         if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
         {
           this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
@@ -284,106 +437,13 @@ public partial class Titans
         var fp = this.FormationPoint(a);
         if (this.CurrentTeamOrder == TeamOrder.ProtectCompanion)
         {
-          var c = this.ActiveCompanion();
+          var c = this.OrderCompanion();
           if (c != null)
           {
             fp = c.Walker.RootPos + (fp - this.Player.RootPos);
           }
         }
         this.MoveToward(a, fp, dt);
-      }
-    }
-  }
-
-  // Ascent guard duty (owner, 2026-11-20): the defenders'
-  // own rule, per site - patrol the home disc, engage the
-  // nearest team rider inside AggroRange, break off past
-  // LeashRange (GuardGate is the seats' latch). This is what
-  // makes the valley non-linear: a village the player never
-  // approaches never leaves its patrol, and one he slips
-  // past lets him go at the leash line.
-  private void UpdateGuardAI(float dt)
-  {
-    if (!WorldConfig.IsMission)
-    {
-      return;
-    }
-
-    float dtFrame = dt;
-    foreach (var a in this.Allies)
-    {
-      if (!a.Guard)
-      {
-        continue;
-      }
-
-      if (!this.TickReady(a.Walker))
-      {
-        continue;
-      }
-
-      dt = this.TickDt(a.Walker, dtFrame);
-      if (a.Dead) { a.Walker.SetDrive(a.Yaw, 0f); a.TargetW = null; continue; }
-      if (!this.GuardGate(a.Walker, ref a.Engaged, a.Alerted))
-      {
-        a.TargetW = null;
-        this.PatrolMove(a.Walker, a.Parts, a.Spec, a.GuardHome, ref a.Yaw,
-                    ref a.Patrol, ref a.PatrolT, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
-        continue;
-      }
-      var tgt = this.NearestTeamWalker(a.Walker.RootPos) ?? this.Player;
-      if (tgt != a.TargetW)
-      {
-        Dbg.Print($"GUARD {a.Role} target -> {this.TagOf(tgt)}");
-      }
-
-      a.TargetW = tgt;
-      float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
-      {
-        this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
-                    a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
-      }
-    }
-  }
-
-  private int BracketShots;
-
-  // Tournament hostile NPCs (Stage D3c): the seats' own
-  // game with no leader to follow - PickTarget chooses the
-  // nearest rider of another team (a teammate is never
-  // picked), the shared range game closes on it, and the
-  // shared cannon gunnery fires the record's ballistic
-  // weapon, exactly as a seat fights.
-  private void UpdateBracketAI(float dt)
-  {
-    if (WorldConfig.IsMission)
-    {
-      return;
-    }
-
-    foreach (var a in this.Allies)
-    {
-      if (a.Team == 0 || a.Walker == null)
-      {
-        continue;
-      }
-
-      if (a.Dead) { a.Walker.SetDrive(a.Yaw, 0f); a.TargetW = null; continue; }
-      var (tgt, _, _) = this.PickTarget(a.Walker, a.TargetW, ref a.ThinkT, dt);
-      a.TargetW = tgt;
-      if (tgt == null) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
-      float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
-      UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
-      if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
-      {
-        this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
-                    a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this.BracketShots++; });
       }
     }
   }
