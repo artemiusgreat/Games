@@ -342,15 +342,16 @@ void fragment() {
         float slopeK = smoothstep(1.0, 0.62, wnorm.y);
         // The fine octaves are sampled rotated and at
         // incommensurate scales (round 4: the transition
-        // read as a set of squares - value noise
-        // interpolates separably, so an axis-aligned
-        // octave's iso-contours are squarish blobs on its
-        // lattice; two rotated copies at 0.09 and 0.131
-        // break the square character).
+        // read as a set of squares; round 11, owner: the
+        // seam still read as a straight line at face
+        // scale - the 50u main wander is longer than a
+        // face, so its contour looks straight up close;
+        // the mid octave now carries real weight and the
+        // band is wider, breaking the line at ~10u).
         float snz = (vnoise(wpos.xz * 0.02) - 0.5) * 0.55
-                  + (vnoise(rot38(wpos.xz * 0.09)) - 0.5) * 0.13
-                  + (vnoise(rot38(wpos.xz * 0.131) + 7.3) - 0.5) * 0.09;
-        float steep = 1.0 - smoothstep(0.58, 0.94, wnorm.y + snz * slopeK);
+                  + (vnoise(rot38(wpos.xz * 0.09)) - 0.5) * 0.38
+                  + (vnoise(rot38(wpos.xz * 0.131) + 7.3) - 0.5) * 0.16;
+        float steep = 1.0 - smoothstep(0.52, 0.97, wnorm.y + snz * slopeK);
         float ws = clamp(wg + wb, 0.0, 1.0);
         ws = max(ws, 1.0 - steep);
         float grain = fract(sin(dot(floor(wpos.xz * 9.0), vec2(127.1, 311.7))) * 43758.5453);
