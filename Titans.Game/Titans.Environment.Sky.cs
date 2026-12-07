@@ -100,7 +100,7 @@ public partial class Titans
   // dark against the bright ground. Applied last in
   // TunePaintedSky, over both the moonlight tune above and
   // PhotoEnv.Tune's biome fog, for LunarDay contracts only.
-  private const float LunarSunEnergy = 1.8f;
+  private const float LunarSunEnergy = 1.6f;
   private static readonly Color LunarSunColor = new(1.0f, 0.98f, 0.94f);
   private static readonly Color LunarAmbientColor = new(0.45f, 0.52f, 0.68f);
   private const float LunarAmbientEnergy = 0.15f;
