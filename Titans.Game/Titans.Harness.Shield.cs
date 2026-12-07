@@ -76,8 +76,8 @@ public partial class Titans
         if (this.ShieldStepT > ShieldRegenCheckSeconds)
         {
           float cap = this.EnemySpec.ShieldCapacity;
-          float regenSeconds = ShieldRegenCheckSeconds - ShieldMath.RegenDelaySeconds + ShieldDelayCheckSeconds;
-          float want = ShieldRegenSeed + cap * ShieldMath.RegenRatePerSecond * regenSeconds;
+          float regenSeconds = ShieldRegenCheckSeconds - CombatMath.RegenDelaySeconds + ShieldDelayCheckSeconds;
+          float want = ShieldRegenSeed + cap * CombatMath.RegenRatePerSecond * regenSeconds;
           if (this.ShieldEnemy < want - ShieldRegenTolerance || this.ShieldEnemy > want + ShieldRegenTolerance || this.ShieldEnemy >= cap)
           {
             this.ShieldFail($"regen off the rule (shield={this.ShieldEnemy:F1}, want ~{want:F1} of {cap:F0})");
@@ -103,7 +103,7 @@ public partial class Titans
     var open = WeaponSlotType.Ballistic;
     foreach (var t in new[] { WeaponSlotType.Energy, WeaponSlotType.Ballistic, WeaponSlotType.Missile })
     {
-      if (ShieldMath.Resists(this.EnemySpec.House, t))
+      if (CombatMath.Resists(this.EnemySpec.House, t))
       {
         resisted = t;
       }
@@ -124,7 +124,7 @@ public partial class Titans
       Point = this.PartsEnemy.PartAimPoint(PartId.ArmL)
     };
     this.ApplyDamage(this.Enemy, ShieldProbeDamage, armHit, Roles.Player, "", resisted);
-    float wantShield = cap - ShieldProbeDamage * ShieldMath.ResistedFactor;
+    float wantShield = cap - ShieldProbeDamage * CombatMath.ResistedFactor;
     if (Mathf.Abs(this.ShieldEnemy - wantShield) > ShieldValueTolerance
         || Mathf.Abs(this.HpEnemy - this.EnemySpec.MaxHp) > ShieldValueTolerance
         || this.PartsEnemy.HpOf(PartId.ArmL) < this.PartsEnemy.GetPart(PartId.ArmL).MaxHp)

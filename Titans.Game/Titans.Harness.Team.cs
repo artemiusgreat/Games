@@ -69,7 +69,6 @@ public partial class Titans
     Tonnage = 75f,
     JumpCapable = true,
     ModelPath = RiderSpecs.AvailableRiders[0].ModelPath,
-    MaxHp = 260f,
     Height = 13f,
     Radius = 2.0f,
     StepTime = 0.46f,

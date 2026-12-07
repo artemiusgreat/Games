@@ -233,7 +233,7 @@ public partial class Titans
     // a full laser hit lands 12 nominal, halved to 6 by
     // the Hounds laser resistance, so the old flat 12
     // would fail a hit that landed exactly as ruled.
-    float wantFarDmg = WFarMinDamage * ShieldMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+    float wantFarDmg = WFarMinDamage * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
     if (farDmg < wantFarDmg - WTolerance)
     { this.WFail($"far cursor shot did not damage the Hector (hp={this.HpEnemy:F0})"); return; }
     Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {farDmg:F0}");

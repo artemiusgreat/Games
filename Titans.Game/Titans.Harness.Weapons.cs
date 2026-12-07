@@ -166,7 +166,7 @@ public partial class Titans
       // The hull alone no longer moves: the 36 nominal
       // lands on the shield, halved by the Hounds laser
       // resistance, so the COMBINED pool must drop by 18.
-      float wantLaserPool = this.WLaserPool0 - WLaserExpectedDamage * ShieldMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+      float wantLaserPool = this.WLaserPool0 - WLaserExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
       if (Mathf.Abs(this.EnemyPoolNow - wantLaserPool) > WTolerance)
       {
         this.WFail($"laser pool={this.EnemyPoolNow:F1} (want {wantLaserPool:F1})");
@@ -203,7 +203,7 @@ public partial class Titans
         this.WFail($"ac events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 2 / 52)");
       }
 
-      float wantAcPool = this.WAcPool0 - WAcExpectedDamage * ShieldMath.Multiplier(WeaponSlotType.Ballistic, this.EnemySpec.House);
+      float wantAcPool = this.WAcPool0 - WAcExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Ballistic, this.EnemySpec.House);
       if (Mathf.Abs(this.EnemyPoolNow - wantAcPool) > WTolerance)
       {
         this.WFail($"ac pool={this.EnemyPoolNow:F1} (want {wantAcPool:F1} pool under terrain-step routing)");

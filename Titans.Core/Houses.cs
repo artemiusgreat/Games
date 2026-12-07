@@ -2,7 +2,7 @@ using System;
 
 namespace Titans.Definitions;
 
-// House affiliation and the shield rules (owner's House
+// House affiliation and the combat ladders (owner's House
 // Weapons and Shields specification, rev. 6, 2026-12-06;
 // implementation authorized 2026-12-07). Pure data and math -
 // no engine references, like the weapon catalog.
@@ -12,7 +12,7 @@ namespace Titans.Definitions;
 /// reputation phase gives him a standing.</summary>
 public enum House { None, Harpies, Scorpions, Hounds, Shadows, Dragons }
 
-public static class ShieldMath
+public static class CombatMath
 {
   // Rider class ladder (spec section 4, RULED): class =
   // (tonnage - 55) / 5 + 1, in 5-tonne steps.
@@ -23,6 +23,12 @@ public static class ShieldMath
   // stretch constant, shared with the hull ladder.
   public const float ShieldPerClassStep = 50f;
   public const int PoolClassOffset = 2;
+  // Hull capacity (spec section 2, RULED): 100 x (class + 2).
+  public const float HullPerClassStep = 100f;
+  // Group volley damage (spec section 1, RULED): a weapon
+  // group's volley deals 10 x class in total - the weapons
+  // in the group share the budget.
+  public const float VolleyDamagePerClassStep = 10f;
   // Resistance (spec section 3, RULED): a resisted base weapon
   // type deals half damage to the shield's house, never zero.
   public const float ResistedFactor = 0.5f;
@@ -38,6 +44,12 @@ public static class ShieldMath
 
   public static float ShieldCapacity(int riderClass) =>
     ShieldPerClassStep * (riderClass + PoolClassOffset);
+
+  public static float HullCapacity(int riderClass) =>
+    HullPerClassStep * (riderClass + PoolClassOffset);
+
+  public static float GroupVolleyDamage(int weaponClass) =>
+    VolleyDamagePerClassStep * weaponClass;
 
   // The matrix's base-weapon column (spec section 3, RULED,
   // assigned by each shield's character): Harpies Kinetic

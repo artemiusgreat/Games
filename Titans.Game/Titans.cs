@@ -178,7 +178,7 @@ public partial class Titans : Node3D
   private RiderParts PartsPlayer, PartsEnemy;
   private readonly List<Projectile> Shots = new();
   private readonly List<(Node3D Node, float Life, int Frames)> Fx = new();
-  private float HpPlayer = 260f, HpEnemy = 340f;
+  private float HpPlayer = 700f, HpEnemy = 1200f; // pre-build defaults: the default pair's class hulls
   private bool PlayerDead, EnemyDead;
   private float CdLaser, CdAc, CdLrm, CdEnemy;
   private WeaponComponent EnemyWeapon; // foe 0's gunnery clock (step 3, phase 4e); CdEnemy remains only as the no-weapon fallback clock

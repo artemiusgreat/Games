@@ -17,7 +17,7 @@ public sealed class RiderSpec
   public House House { get; set; }
   // Shield capacity rides the class ladder (spec rev. 6
   // section 2): 50 x (class + 2) off the tonnage class.
-  public float ShieldCapacity => ShieldMath.ShieldCapacity(ShieldMath.ClassOf(this.Tonnage));
+  public float ShieldCapacity => CombatMath.ShieldCapacity(this.Class);
   public float Tonnage { get; set; }
   // Weight class for the lab label (owner, 2026-11-01):
   // Light under 40t, Medium under 60t, Heavy from 60t.
@@ -29,7 +29,11 @@ public sealed class RiderSpec
   // lab lets each side pick its rider, so everything model-bound
   // lives here, not in the duel's construction code).
   public string ModelPath { get; set; }
-  public float MaxHp { get; set; } // main pool
+  // The rider's class (spec section 4): from tonnage, the
+  // ladder every pool and gate reads.
+  public int Class => CombatMath.ClassOf(this.Tonnage);
+  // Main pool (spec section 2): hull of the rider's class.
+  public float MaxHp => CombatMath.HullCapacity(this.Class);
   public float Height { get; set; } // hit-capsule height
   public float Radius { get; set; } // collision / hit capsule radius
   public float StepTime { get; set; }
@@ -89,7 +93,6 @@ public static partial class RiderSpecs
     House = House.Harpies,
     JumpCapable = true,
     ModelPath = Paths.EnyoModel,
-    MaxHp = 260f,
     Height = 13f,
     Radius = 2.0f,
     StepTime = 0.46f,
@@ -138,7 +141,6 @@ public static partial class RiderSpecs
     House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.HectorModel,
-    MaxHp = 340f,
     Height = 14f,
     Radius = 1.90f,
     StepTime = 0.62f,
@@ -190,7 +192,6 @@ public static partial class RiderSpecs
     House = House.Shadows,
     JumpCapable = true,
     ModelPath = Paths.PrometheusModel,
-    MaxHp = 235f,
     Height = 12.5f,
     Radius = 2.2f,
     StepTime = 0.54f,
@@ -222,7 +223,6 @@ public static partial class RiderSpecs
     House = House.Harpies,
     JumpCapable = false,
     ModelPath = Paths.MedeaModel,
-    MaxHp = 290f,
     Height = 12.0f,
     Radius = 2.2f,
     StepTime = 0.56f,
@@ -251,7 +251,6 @@ public static partial class RiderSpecs
     House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.DemeterModel,
-    MaxHp = 340f,
     Height = 13.5f,
     Radius = 2.5f,
     StepTime = 0.62f,
@@ -281,7 +280,6 @@ public static partial class RiderSpecs
     House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.TheseusModel,
-    MaxHp = 320f,
     Height = 13.5f,
     Radius = 2.4f,
     StepTime = 0.60f,
@@ -321,7 +319,6 @@ public static partial class RiderSpecs
     House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.HermesModel,
-    MaxHp = 260f,
     Height = 13f,
     Radius = 2.0f,
     StepTime = 0.46f,
@@ -355,7 +352,6 @@ public static partial class RiderSpecs
     House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.HadesModel,
-    MaxHp = 265f,
     Height = 13.5f,
     Radius = 2.0f,
     StepTime = 0.52f,
@@ -386,7 +382,6 @@ public static partial class RiderSpecs
     House = House.Shadows,
     JumpCapable = false,
     ModelPath = Paths.AresModel,
-    MaxHp = 295f,
     Height = 13.0f,
     Radius = 2.3f,
     StepTime = 0.56f,
@@ -421,7 +416,6 @@ public static partial class RiderSpecs
     House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.AmadeusModel,
-    MaxHp = 310f,
     Height = 13.5f,
     Radius = 2.3f,
     StepTime = 0.58f,

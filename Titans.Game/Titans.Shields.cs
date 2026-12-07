@@ -4,8 +4,8 @@ using Titans.Definitions;
 namespace Titans;
 
 // Shield upkeep (spec rev. 6, 2026-12-07): every combatant's
-// shield regenerates at ShieldMath.RegenRatePerSecond of its
-// capacity once ShieldMath.RegenDelaySeconds have passed
+// shield regenerates at CombatMath.RegenRatePerSecond of its
+// capacity once CombatMath.RegenDelaySeconds have passed
 // since its last hit. A shield at 0 is dead - it never
 // regenerates; only an outpost restores it (a later phase).
 // Damage itself lands in ApplyDamage (Titans.Weapons.cs);
@@ -35,8 +35,8 @@ public partial class Titans
     if (isPlayer) { shieldNow = this.ShieldPlayer; }
     else if (isFoe) { shieldNow = this.Foe0.Shield; }
     else if (ally != null) { shieldNow = ally.Shield; }
-    float scaled = wtype.HasValue ? dmg * ShieldMath.Multiplier(wtype.Value, spec.House) : dmg;
-    shieldLeft = ShieldMath.Absorb(shieldNow, scaled, out float through);
+    float scaled = wtype.HasValue ? dmg * CombatMath.Multiplier(wtype.Value, spec.House) : dmg;
+    shieldLeft = CombatMath.Absorb(shieldNow, scaled, out float through);
     if (isPlayer) { this.ShieldPlayer = shieldLeft; this.LastHitPlayerT = this.CombatClock; }
     else if (isFoe) { this.Foe0.Shield = shieldLeft; this.Foe0.LastHitT = this.CombatClock; }
     else if (ally != null) { ally.Shield = shieldLeft; ally.LastHitT = this.CombatClock; }
@@ -67,11 +67,11 @@ public partial class Titans
     }
 
     float cap = spec.ShieldCapacity;
-    if (shield >= cap || this.CombatClock - lastHitT < ShieldMath.RegenDelaySeconds)
+    if (shield >= cap || this.CombatClock - lastHitT < CombatMath.RegenDelaySeconds)
     {
       return shield;
     }
 
-    return Mathf.Min(cap, shield + cap * ShieldMath.RegenRatePerSecond * dt);
+    return Mathf.Min(cap, shield + cap * CombatMath.RegenRatePerSecond * dt);
   }
 }

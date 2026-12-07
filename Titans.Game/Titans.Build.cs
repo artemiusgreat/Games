@@ -218,6 +218,8 @@ public partial class Titans : Node3D
     // (2026-12-07): the field defaults are 0, so a seat
     // built here and never reset (mission modes, probes)
     // fought shieldless until now.
+    this.HpPlayer = this.PlayerSpec.MaxHp;
+    this.HpEnemy = this.EnemySpec.MaxHp;
     this.ShieldPlayer = this.PlayerSpec.ShieldCapacity;
     this.ShieldEnemy = this.EnemySpec.ShieldCapacity;
     this.LastHitPlayerT = this.CombatClock;
