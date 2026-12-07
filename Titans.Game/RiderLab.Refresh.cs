@@ -171,15 +171,63 @@ public partial class RiderLab : Control
     return box;
   }
 
-  private static string StatsLine(WeaponDef d, bool full)
+  // Damage is the fitted-class formula (spec section 1):
+  // shown solo at the given class - in a fitted family
+  // the shot carries its share of the group budget.
+  private static string StatsLine(WeaponDef d, bool full, int atClass, bool withCd = true)
   {
     var rangePart = full ? $" · rng {Units.Km(d.Range)}" : "";
+    var cdPart = withCd ? $" · cd {d.Cooldown:0.00}s" : "";
+    float shot = CombatMath.ShotDamage(atClass, d.Cooldown, 1);
     return d.Type == WeaponSlotType.Missile
-      ? $"{d.Weight:F0}t · {d.Damage} dmg ×{d.Rockets} · cd {d.Cooldown:0.00}s{rangePart}"
-      : $"{d.Weight:F0}t · dmg {d.Damage:F0} · cd {d.Cooldown:0.00}s{rangePart}";
+      ? $"{d.Weight:F0}t · {shot / d.Rockets:F0} dmg ×{d.Rockets}{cdPart}{rangePart}"
+      : $"{d.Weight:F0}t · dmg {shot:F0}{cdPart}{rangePart}";
   }
 
-  private static string Metrics(WeaponDef d) => StatsLine(d, full: false);
+  // Fitted rows drop the cooldown segment: with the two
+  // picker buttons on the row, the full line clipped
+  // mid-token - the catalog keeps the complete line.
+  private string Metrics(WeaponDef d, int atClass = 0, bool fitted = false) =>
+    StatsLine(d, full: false, atClass > 0 ? atClass : this.Spec.Class, withCd: !fitted);
+
+  // The fitted row's two pickers: the G-button cycles the
+  // firing group 1..6 (owner: the duel fires a group as
+  // one volley); the C-button cycles the fitted class
+  // 1..the rider's class (owner's ruling, 2026-12-07) -
+  // the carry gate's ceiling. Damage follows the fitted
+  // class, so a cheaper class is a real trade, not a label.
+  private (Button Grp, Button Cls) AddFittedRowButtons(HBoxContainer rhb, PartId sid, int idx, int wcls)
+  {
+    var grpBtn = new Button
+    {
+      Text = $"G{this.Loadout.GroupAt(sid, idx)}",
+      CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
+      TooltipText = "Firing group - click to change"
+    };
+    grpBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
+    grpBtn.Pressed += () =>
+    {
+      int n = this.Loadout.GroupAt(sid, idx);
+      this.Loadout.SetGroup(sid, idx, n % LoadoutState.MaxGroup + 1);
+      this.Refresh();
+    };
+    rhb.AddChild(grpBtn);
+    var clsBtn = new Button
+    {
+      Text = $"C{wcls}",
+      CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
+      TooltipText = "Weapon class - click to change"
+    };
+    clsBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
+    clsBtn.Pressed += () =>
+    {
+      int n = this.Loadout.ClassAt(sid, idx, this.Spec);
+      this.Loadout.SetClass(sid, idx, n % this.Spec.Class + 1, this.Spec);
+      this.Refresh();
+    };
+    rhb.AddChild(clsBtn);
+    return (grpBtn, clsBtn);
+  }
 
   // Dev measurement: panel centers vs live projected anchors,
   // in viewport pixels - the slot-flip investigation record.
@@ -314,7 +362,8 @@ public partial class RiderLab : Control
         // minimum is what sizes the panel; if a panel is
         // ever capped narrower, ClipText shortens the line
         // instead of wrapping it onto extra lines.
-        var mt = new Label { Text = Metrics(def), ClipText = true };
+        int wcls = this.Loadout.ClassAt(sid, idx, this.Spec);
+        var mt = new Label { Text = Metrics(def, wcls, fitted: true), ClipText = true };
         mt.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
         mt.AddThemeColorOverride("font_color", TextMuted);
         texts.AddChild(mt);
@@ -323,27 +372,14 @@ public partial class RiderLab : Control
         // this weapon's group 1..6; the duel fires the
         // group as one volley and the dashboard lists
         // groups, not types.
-        var grpBtn = new Button
-        {
-          Text = $"G{this.Loadout.GroupAt(sid, idx)}",
-          CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
-          TooltipText = "Firing group - click to change"
-        };
-        grpBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
-        grpBtn.Pressed += () =>
-        {
-          int n = this.Loadout.GroupAt(sid, idx);
-          this.Loadout.SetGroup(sid, idx, n % LoadoutState.MaxGroup + 1);
-          this.Refresh();
-        };
-        rhb.AddChild(grpBtn);
+        var (grpBtn, clsBtn) = this.AddFittedRowButtons(rhb, sid, idx, wcls);
         rowPanel.GuiInput += (InputEvent e) =>
         {
           if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
           {
-            if (grpBtn.GetGlobalRect().HasPoint(mb.GlobalPosition))
+            if (grpBtn.GetGlobalRect().HasPoint(mb.GlobalPosition) || clsBtn.GetGlobalRect().HasPoint(mb.GlobalPosition))
             {
-              return; // the G-button's click is not a removal
+              return; // a picker's click is not a removal
             }
 
             UiSfx.Play();

@@ -60,7 +60,7 @@ public partial class Titans
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
+                    a.Weapon?.Class ?? a.Spec.Class, () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
       }
     }
   }
@@ -98,7 +98,7 @@ public partial class Titans
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
                     a.Role, this.TagOf(tgt), tgt, this.VelOf(tgt),
-                    () => { a.Weapon?.StartCooldown(); this.BracketShots++; });
+                    a.Weapon?.Class ?? a.Spec.Class, () => { a.Weapon?.StartCooldown(); this.BracketShots++; });
       }
     }
   }

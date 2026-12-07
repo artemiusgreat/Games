@@ -13,7 +13,7 @@ public class WeaponComponentTests
   [Fact]
   public void StartsReadyAndFiresOnItsOwnCooldown()
   {
-    var gun = new WeaponComponent(WeaponCatalog.Autocannon);
+    var gun = new WeaponComponent(WeaponCatalog.Autocannon, 5);
     Assert.True(gun.Ready);
     gun.StartCooldown();
     Assert.False(gun.Ready);
@@ -23,7 +23,7 @@ public class WeaponComponentTests
   [Fact]
   public void TickCountsDownAndClampsAtReady()
   {
-    var gun = new WeaponComponent(WeaponCatalog.MediumLaser);
+    var gun = new WeaponComponent(WeaponCatalog.MediumLaser, 5);
     gun.StartCooldown();
     gun.Tick(0.2f);
     Assert.False(gun.Ready);
@@ -35,7 +35,7 @@ public class WeaponComponentTests
   [Fact]
   public void ResetReadiesImmediately()
   {
-    var gun = new WeaponComponent(WeaponCatalog.Lrm);
+    var gun = new WeaponComponent(WeaponCatalog.Lrm, 5);
     gun.StartCooldown();
     gun.Reset();
     Assert.True(gun.Ready);
@@ -44,7 +44,7 @@ public class WeaponComponentTests
   [Fact]
   public void RestoreCooldownAdoptsARunningClock()
   {
-    var gun = new WeaponComponent(WeaponCatalog.Autocannon);
+    var gun = new WeaponComponent(WeaponCatalog.Autocannon, 5);
     gun.RestoreCooldown(0.5f);
     Assert.False(gun.Ready);
     Assert.Equal(0.5f, gun.CooldownRemaining, 3);
@@ -55,8 +55,8 @@ public class WeaponComponentTests
   [Fact]
   public void ClocksArePerWeapon()
   {
-    var fast = new WeaponComponent(WeaponCatalog.MachineGun);
-    var slow = new WeaponComponent(WeaponCatalog.HeavyCannon);
+    var fast = new WeaponComponent(WeaponCatalog.MachineGun, 5);
+    var slow = new WeaponComponent(WeaponCatalog.HeavyCannon, 5);
     fast.StartCooldown();
     slow.StartCooldown();
     fast.Tick(0.5f);

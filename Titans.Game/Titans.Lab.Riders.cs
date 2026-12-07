@@ -356,13 +356,14 @@ public partial class Titans
           continue;
         }
 
-        bucket.Add((slot.Id, def));
+        int cls = this.Loadout.ClassAt(slot.Id, fi, this.PlayerSpec);
+        bucket.Add((slot.Id, def, cls));
         // The player's lab-assigned firing group for this
         // exact fitted weapon (owner).
         int num = this.Loadout.GroupAt(slot.Id, fi);
         var grp = this.Groups.Find(g => g.Num == num);
         if (grp == null) { grp = new WpnGroup { Num = num }; this.Groups.Add(grp); }
-        var gun = new WpnGun(slot.Id, def, path);
+        var gun = new WpnGun(slot.Id, def, path, cls);
         if (this.Player?.Host != null && this.Player.Host.TryGetMount(slot.Id, out var mount))
         {
           gun.Mount = mount;
@@ -384,12 +385,13 @@ public partial class Titans
     var eb = SlotOf(this.EnemySpec, WeaponSlotType.Ballistic);
     this.EnemyBallisticSlot = eb;
     this.DefEnemyBallistic = eb == null ? null : this.EnemyLoadout.FirstDef(eb.Value);
-    this.EnemyWeapon = this.DefEnemyBallistic == null ? null : new WeaponComponent(this.DefEnemyBallistic);
+    this.EnemyWeapon = this.DefEnemyBallistic == null ? null
+      : new WeaponComponent(this.DefEnemyBallistic, this.EnemyLoadout.ClassAt(eb.Value, 0, this.EnemySpec));
     Dbg.Print($"LAB loadout energy={this.DefEnergy?.Id} ballistic={this.DefBallistic?.Id} podL={this.DefPodL?.Id} podR={this.DefPodR?.Id}"
       + $" total={this.Loadout.TotalWeaponWeight:F0}t");
   }
 
-  private static WeaponDef Slowest(List<(PartId Slot, WeaponDef Def)> guns)
+  private static WeaponDef Slowest(List<(PartId Slot, WeaponDef Def, int Class)> guns)
   {
     WeaponDef best = null;
     foreach (var g in guns)

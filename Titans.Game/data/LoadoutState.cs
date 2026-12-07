@@ -27,10 +27,19 @@ public sealed class LoadoutState
   // the old type grouping (energy 1, ballistic 2, missile 3).
   public Dictionary<PartId, List<int>> GroupMap { get; }
 
+  // Fitted classes (owner's ruling, 2026-12-07): every
+  // fitted weapon carries its own class, at most its
+  // rider's - the carry gate. Stored parallel to Equipped
+  // (same slot, same index), exactly like GroupMap. A
+  // weapon fitted without an explicit pick takes the
+  // rider's class, so factory fits are all own-class.
+  public Dictionary<PartId, List<int>> ClassMap { get; }
+
   public LoadoutState()
   {
     this.Equipped = new();
     this.GroupMap = new();
+    this.ClassMap = new();
   }
   public const int MaxGroup = 6;
 
@@ -72,6 +81,37 @@ public sealed class LoadoutState
     g[index] = group < 1 ? 1 : group > MaxGroup ? MaxGroup : group;
   }
 
+  public int ClassAt(PartId slotId, int index, RiderSpec spec)
+  {
+    if (this.ClassMap.TryGetValue(slotId, out var c) && index >= 0 && index < c.Count)
+    {
+      return c[index];
+    }
+
+    return spec.Class;
+  }
+
+  public void SetClass(PartId slotId, int index, int weaponClass, RiderSpec spec)
+  {
+    var ids = this.WeaponsIn(slotId);
+    if (index < 0 || index >= ids.Count)
+    {
+      return;
+    }
+
+    if (!this.ClassMap.TryGetValue(slotId, out var c))
+    {
+      c = new List<int>();
+      for (int i = 0; i < ids.Count; i++)
+      {
+        c.Add(spec.Class);
+      }
+
+      this.ClassMap[slotId] = c;
+    }
+    c[index] = weaponClass < 1 ? 1 : weaponClass > spec.Class ? spec.Class : weaponClass;
+  }
+
   // Jump jets (thrusters) fitted. Only meaningful on a JumpCapable
   // chassis; the duel's effective rule is spec.JumpCapable && JumpJets.
   public bool JumpJets { get; set; }
@@ -100,8 +140,13 @@ public sealed class LoadoutState
   }
 
   // Pure rule check (used live during drag hover): null = the weapon
-  // fits, else the reason it does not.
-  public string Check(RiderSpec spec, PartId slotId, WeaponDef weapon)
+  // fits, else the reason it does not. The class overload is
+  // the carry gate: a weapon class above the rider's class
+  // never fits, whatever the tonnage says.
+  public string Check(RiderSpec spec, PartId slotId, WeaponDef weapon) =>
+    this.Check(spec, slotId, weapon, spec.Class);
+
+  public string Check(RiderSpec spec, PartId slotId, WeaponDef weapon, int weaponClass)
   {
     var slot = spec.Slot(slotId);
     if (slot == null)
@@ -112,6 +157,11 @@ public sealed class LoadoutState
     if (weapon == null)
     {
       return "no weapon";
+    }
+
+    if (weaponClass > spec.Class)
+    {
+      return $"{weapon.Name} class {weaponClass} - a class {spec.Class} rider cannot carry above its class";
     }
 
     if (weapon.Type != slot.Type)
@@ -128,11 +178,16 @@ public sealed class LoadoutState
     return null;
   }
 
-  // Adds the weapon to the hardpoint (multi-fit). Returns null on
-  // success, else the reason the drop is refused.
-  public string TryAssign(RiderSpec spec, PartId slotId, WeaponDef weapon)
+  // Adds the weapon to the hardpoint (multi-fit) at the
+  // rider's own class unless a fitted class is given.
+  // Returns null on success, else the reason the drop is
+  // refused.
+  public string TryAssign(RiderSpec spec, PartId slotId, WeaponDef weapon) =>
+    this.TryAssign(spec, slotId, weapon, spec.Class);
+
+  public string TryAssign(RiderSpec spec, PartId slotId, WeaponDef weapon, int weaponClass)
   {
-    var err = this.Check(spec, slotId, weapon);
+    var err = this.Check(spec, slotId, weapon, weaponClass);
     if (err != null)
     {
       return err;
@@ -150,6 +205,12 @@ public sealed class LoadoutState
     }
 
     g.Add(DefaultGroupFor(weapon));
+    if (!this.ClassMap.TryGetValue(slotId, out var c))
+    {
+      this.ClassMap[slotId] = c = new List<int>();
+    }
+
+    c.Add(weaponClass);
     return null;
   }
 
@@ -169,7 +230,12 @@ public sealed class LoadoutState
       g.RemoveAt(g.Count - 1);
     }
 
-    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); }
+    if (this.ClassMap.TryGetValue(slotId, out var c) && c.Count == l.Count + 1)
+    {
+      c.RemoveAt(c.Count - 1);
+    }
+
+    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
     return true;
   }
 
@@ -189,16 +255,22 @@ public sealed class LoadoutState
       g.RemoveAt(index);
     }
 
-    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); }
+    if (this.ClassMap.TryGetValue(slotId, out var c) && index < c.Count)
+    {
+      c.RemoveAt(index);
+    }
+
+    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
     return true;
   }
 
-  public void Clear(PartId slotId) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); }
+  public void Clear(PartId slotId) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
 
   public void Strip()
   {
     this.Equipped.Clear();
     this.GroupMap.Clear();
+    this.ClassMap.Clear();
   }
 
   public float TotalWeaponWeight

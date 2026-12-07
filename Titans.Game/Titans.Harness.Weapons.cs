@@ -108,10 +108,10 @@ public partial class Titans
       case WeaponsPhase.Settle: // settle at the open lane: TW (0,18) vs Hector (0,-12), 30u
         this.WpnSettle();
         break;
-      case WeaponsPhase.Laser: // laser x3 at a stationary Hector: 3 x 12 = 36 exactly
+      case WeaponsPhase.Laser: // one laser volley at a stationary Hector: 3 beams land, each its budget share
         this.WpnLaser();
         break;
-      case WeaponsPhase.Autocannon: // autocannon x2: 2 x 26 = 52 exactly. ROUTING DELTA
+      case WeaponsPhase.Autocannon: // autocannon x2 volleys: 2 shells, each its budget share. ROUTING DELTA
         this.WpnAutocannon();
         break;
       case WeaponsPhase.Lrm: // LRM salvo: count rockets that damage the Hector (of 8)
@@ -158,22 +158,22 @@ public partial class Titans
         || (this.WShotsFired == 2 && this.WPhaseT > WLaserThirdShotSeconds)) { this.FireLaser(this.EnemyAim()); this.WShotsFired++; }
     else if (this.WShotsFired == 3 && this.WPhaseT > WLaserVerdictSeconds)
     {
-      if (this.EnemyDmgEvents != 3 || Mathf.Abs(this.EnemyDmgTotal - WLaserExpectedDamage) > WTolerance)
+      if (this.EnemyDmgEvents != 3 || Mathf.Abs(this.EnemyDmgTotal - this.WLaserExpectedDamage) > WTolerance)
       {
-        this.WFail($"laser events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 3 / 36)");
+        this.WFail($"laser events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 3 / {this.WLaserExpectedDamage:F2})");
       }
 
-      // The hull alone no longer moves: the 36 nominal
+      // The hull alone no longer moves: the nominal
       // lands on the shield, halved by the Hounds laser
-      // resistance, so the COMBINED pool must drop by 18.
-      float wantLaserPool = this.WLaserPool0 - WLaserExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+      // resistance, so the COMBINED pool drops by half.
+      float wantLaserPool = this.WLaserPool0 - this.WLaserExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
       if (Mathf.Abs(this.EnemyPoolNow - wantLaserPool) > WTolerance)
       {
         this.WFail($"laser pool={this.EnemyPoolNow:F1} (want {wantLaserPool:F1})");
       }
 
       if (this.FxLights <= 0) { this.WFail("laser hit lit no impact light"); return; }
-      Dbg.Print($"WPNTEST LASER PASS events=3 dmg=36 pool={this.EnemyPoolNow:F0} (hit reaction: impact light)");
+      Dbg.Print($"WPNTEST LASER PASS events=3 dmg={this.WLaserExpectedDamage:F2} pool={this.EnemyPoolNow:F0} (hit reaction: impact light)");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.WJoltSeen = 0f;
       this.SetWPhase(WeaponsPhase.Autocannon);
@@ -184,12 +184,12 @@ public partial class Titans
   {
     // (terrain step): on the old sine terrain the shells
     // dropped ~0.6u in flight and landed on the pelvis/
-    // thigh junction, so leg_L absorbed the 52. On the
+    // thigh junction, so leg_L absorbed the volley. On the
     // heightfield the two stand heights are near-equal,
     // the shells arrive higher and land mid-torso: the
-    // pool takes the 52 (304 -> 252) and leg_L stays
-    // untouched. Events/total are the invariant; the
-    // routing follows the terrain, as documented before.
+    // pool takes the volley and leg_L stays untouched.
+    // Events/total are the invariant; the routing follows
+    // the terrain, as documented before.
     if ((this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds)
         || (this.WShotsFired == 1 && this.WPhaseT > WAcSecondShotSeconds))
     {
@@ -198,12 +198,12 @@ public partial class Titans
     }
     else if (this.WShotsFired == 2 && this.WPhaseT > WAcVerdictSeconds)
     {
-      if (this.EnemyDmgEvents != 2 || Mathf.Abs(this.EnemyDmgTotal - WAcExpectedDamage) > WTolerance)
+      if (this.EnemyDmgEvents != 2 || Mathf.Abs(this.EnemyDmgTotal - this.WAcExpectedDamage) > WTolerance)
       {
-        this.WFail($"ac events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 2 / 52)");
+        this.WFail($"ac events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 2 / {this.WAcExpectedDamage:F2})");
       }
 
-      float wantAcPool = this.WAcPool0 - WAcExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Ballistic, this.EnemySpec.House);
+      float wantAcPool = this.WAcPool0 - this.WAcExpectedDamage * CombatMath.Multiplier(WeaponSlotType.Ballistic, this.EnemySpec.House);
       if (Mathf.Abs(this.EnemyPoolNow - wantAcPool) > WTolerance)
       {
         this.WFail($"ac pool={this.EnemyPoolNow:F1} (want {wantAcPool:F1} pool under terrain-step routing)");
@@ -215,7 +215,7 @@ public partial class Titans
       }
 
       if (this.WJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this.WJoltSeen:F2})"); return; }
-      Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 pool={this.EnemyPoolNow:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
+      Dbg.Print($"WPNTEST AC PASS events=2 dmg={this.WAcExpectedDamage:F2} pool={this.EnemyPoolNow:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
         + $" (shells routed to torso; reaction: jolt {this.WJoltSeen:F2})");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.SetWPhase(WeaponsPhase.Lrm);
@@ -377,7 +377,7 @@ public partial class Titans
   private enum WeaponsEnvStep { Stage, TreeHit, TreeSmoke, FarTargets }
 
   // Weapons-test timers, tolerances and staging (exact values).
-  private const double WPhaseTimeoutSeconds = 40;
+  private const double WPhaseTimeoutSeconds = 75; // above the longest legitimate phase: the class-10 kill (~46 s of fire + settle/arming) on the ladder pools
   private const double WSettleSeconds = 1.2;
   private const double WFirstShotSeconds = 0.1;
   private const double WLaserSecondShotSeconds = 0.65;
@@ -394,8 +394,13 @@ public partial class Titans
   private const float WBlockedTreeX = 22f, WBlockedTreeZ = -7f; // the planted blocker: on the LRM-flat line (x=22), 9u in front of the enemy
   private const float WBlockedTreeScale = 2.2f; // trunk radius 1.54u, crown radius 4.4u at this scale
   private const float WTolerance = 0.01f;
-  private const float WLaserExpectedDamage = 36f;
-  private const float WAcExpectedDamage = 52f;
+  // Expected volley damage on the fitted-class formula
+  // (spec section 1): the laser phase lands 3 beams of the
+  // staged energy family, the AC phase 2 shells of the
+  // staged ballistic family - each shot carries its share
+  // of the group budget (CombatMath.ShotDamage).
+  private float WLaserExpectedDamage => 3f * CombatMath.ShotDamage(this.GunsEnergy[0].Class, this.GunsEnergy[0].Def.Cooldown, this.GunsEnergy.Count);
+  private float WAcExpectedDamage => 2f * CombatMath.ShotDamage(this.GunsBallistic[0].Class, this.GunsBallistic[0].Def.Cooldown, this.GunsBallistic.Count);
   private const float WAcLegHpExpected = 90f;
   private const float WJoltMin = 0.3f;
   private const float WReturnFirePlayerZ = 20f;
@@ -410,7 +415,9 @@ public partial class Titans
   private const double WReturnFireTimeoutSeconds = 35;
   private const double WKillCaptureSeconds = 0.9;
   private const double WKillVerdictDelay = 1.8;
-  private const double WKillTimeoutSeconds = 30;
+  // Sized for Hector's class-10 pool (1800 shield+hull on the
+  // ladder); the old 30 s was sized for the pre-ladder 940.
+  private const double WKillTimeoutSeconds = 60;
   private const double WDeathShotSeconds = 0.3;
   private const double WDeathResetSeconds = 0.9;
   private const float WDeathDamage = 9999f;
@@ -454,7 +461,6 @@ public partial class Titans
   private const float WFarHillPitchEnd = -0.60f;
   private const float WFarHillPitchStep = 0.02f;
   private const float WFarHillMinDistance = 60f;
-  private const float WFarMinDamage = 11.9f;
   // FAR HILL staging: the enemy parks at (60, 60) while the
   // player tries the candidate pads around the origin and
   // a 16-step ring around each, looking for a firing spot.

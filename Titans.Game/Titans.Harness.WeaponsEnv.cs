@@ -229,11 +229,12 @@ public partial class Titans
     this.CdLaser = 0f;
     this.FireLaser(convF);
     float farDmg = (this.EnemySpec.MaxHp - this.HpEnemy) + (this.EnemySpec.ShieldCapacity - this.ShieldEnemy);
-    // The threshold scales with the matrix (2026-12-07):
-    // a full laser hit lands 12 nominal, halved to 6 by
-    // the Hounds laser resistance, so the old flat 12
-    // would fail a hit that landed exactly as ruled.
-    float wantFarDmg = WFarMinDamage * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+    // The threshold is one beam's share of the group
+    // budget on the fitted-class formula, scaled by the
+    // matrix: a single beam landing exactly as ruled
+    // must pass (more beams only add).
+    float wantFarDmg = CombatMath.ShotDamage(this.PlayerSpec.Class, WeaponCatalog.LargeLaser.Cooldown, this.GunsEnergy.Count)
+      * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
     if (farDmg < wantFarDmg - WTolerance)
     { this.WFail($"far cursor shot did not damage the Hector (hp={this.HpEnemy:F0})"); return; }
     Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {farDmg:F0}");

@@ -15,7 +15,7 @@ namespace Titans;
 public partial class Titans
 {
 
-  private void LaunchRocket(Vector3 aimPoint, bool left, WeaponDef def, RiderWalker lockTarget = null)
+  private void LaunchRocket(Vector3 aimPoint, bool left, WeaponDef def, float damage, RiderWalker lockTarget = null)
   {
     this.RocketsLaunched++;
     var muzzle = this.PodMuzzle(left);
@@ -83,7 +83,7 @@ public partial class Titans
     var vel = def.RocketSpread > 0f
       ? CoreVec.ToGodot(arc.VelocityAlong(CoreVec.ToCore(this.ApplyInaccuracy(toSolve.Normalized(), def.RocketSpread))))
       : CoreVec.ToGodot(arc.Velocity);
-    var proj = this.SpawnProjectile(muzzle, vel, grav, def.Damage, def.Splash, Roles.Player, rocket: true, def.Type, weaponWeight: def.PerRocketWeight);
+    var proj = this.SpawnProjectile(muzzle, vel, grav, damage, def.Splash, Roles.Player, rocket: true, def.Type, weaponWeight: def.PerRocketWeight);
     if (guided)
     {
       proj.GuideActive = true;

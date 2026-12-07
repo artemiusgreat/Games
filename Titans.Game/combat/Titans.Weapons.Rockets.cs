@@ -21,7 +21,7 @@ public partial class Titans
     {
       var q = this.LrmQueue[i];
       q.Delay -= dt;
-      if (q.Delay <= 0f) { this.LrmQueue.RemoveAt(i); this.LaunchRocket(q.Aim, q.Left, q.Def, q.Lock); }
+      if (q.Delay <= 0f) { this.LrmQueue.RemoveAt(i); this.LaunchRocket(q.Aim, q.Left, q.Def, q.Dmg, q.Lock); }
       else
       {
         this.LrmQueue[i] = q;
@@ -55,17 +55,22 @@ public partial class Titans
       this.CdLrm = Mathf.Max(this.CdLrm, g.Def.Cooldown);
     }
 
+    int family = 0;
+    foreach (var g in this.PodGunsL) { if (this.PartsPlayer.Alive(g.Slot)) { family++; } }
+    foreach (var g in this.PodGunsR) { if (this.PartsPlayer.Alive(g.Slot)) { family++; } }
     this.FireSalvoVolley(aimPoint,
-            podL ? this.PodGunsL : new List<(PartId Slot, WeaponDef Def)>(),
-            podR ? this.PodGunsR : new List<(PartId Slot, WeaponDef Def)>(),
-            lockTarget);
+            podL ? this.PodGunsL : new List<(PartId Slot, WeaponDef Def, int Class)>(),
+            podR ? this.PodGunsR : new List<(PartId Slot, WeaponDef Def, int Class)>(),
+            lockTarget, family);
   }
 
   private void FireSalvoVolley(Vector3 aimPoint,
-      List<(PartId Slot, WeaponDef Def)> podLGuns,
-      List<(PartId Slot, WeaponDef Def)> podRGuns,
-      RiderWalker lockTarget = null)
+      List<(PartId Slot, WeaponDef Def, int Class)> podLGuns,
+      List<(PartId Slot, WeaponDef Def, int Class)> podRGuns,
+      RiderWalker lockTarget = null,
+      int familySize = 0)
   {
+    int family = familySize > 0 ? familySize : podLGuns.Count + podRGuns.Count;
     // Past the close cast, the salvo solves onto the point
     // the crosshair actually rests on (the far cast's point);
     // LaunchRocket clamps it to each pack's own Range.
@@ -79,21 +84,35 @@ public partial class Titans
     // each pod fires every pack fitted in it (multi-fit),
     // the pods interleave and the launches stagger.
     var leftDefs = new List<WeaponDef>();
-    foreach (var (_, def) in podLGuns)
+    var leftDmg = new List<float>();
+    foreach (var (_, def, cls) in podLGuns)
     {
       leftDefs.Add(def);
+      float perRocket = CombatMath.ShotDamage(cls, def.Cooldown, family) / def.Rockets;
+      for (int i = 0; i < def.Rockets; i++)
+      {
+        leftDmg.Add(perRocket);
+      }
     }
 
     var rightDefs = new List<WeaponDef>();
-    foreach (var (_, def) in podRGuns)
+    var rightDmg = new List<float>();
+    foreach (var (_, def, cls) in podRGuns)
     {
       rightDefs.Add(def);
+      float perRocket = CombatMath.ShotDamage(cls, def.Cooldown, family) / def.Rockets;
+      for (int i = 0; i < def.Rockets; i++)
+      {
+        rightDmg.Add(perRocket);
+      }
     }
 
     var plan = SalvoPlan.Order(leftDefs, rightDefs, SalvoStagger);
+    int li = 0, ri = 0;
     foreach (var shot in plan)
     {
-      this.LrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget));
+      float dmg = shot.Left ? leftDmg[li++] : rightDmg[ri++];
+      this.LrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget, dmg));
     }
 
     this.PlaySfx(this.SfxRocket, this.PodMuzzle(podL), RocketLaunchVolumeDb);

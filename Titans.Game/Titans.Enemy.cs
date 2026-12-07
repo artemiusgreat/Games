@@ -170,7 +170,7 @@ public partial class Titans
     if (PickBallistic(a.Spec, a.Loadout, a.Parts, out var s, out var w))
     {
       a.BallisticSlot = s; a.DefBallistic = w;
-      a.Weapon = Titans.SyncWeapon(a.Weapon, w);
+      a.Weapon = Titans.SyncWeapon(a.Weapon, w, Titans.FittedClassOf(a.Loadout, s, w, a.Spec));
       return true;
     }
 
@@ -183,7 +183,7 @@ public partial class Titans
     if (PickBallistic(f.Spec, f.Loadout, f.Parts, out var s, out var w))
     {
       f.BallisticSlot = s; f.DefBallistic = w;
-      f.Weapon = Titans.SyncWeapon(f.Weapon, w);
+      f.Weapon = Titans.SyncWeapon(f.Weapon, w, Titans.FittedClassOf(f.Loadout, s, w, f.Spec));
       return true;
     }
 
@@ -196,14 +196,35 @@ public partial class Titans
   // while the pick stands, and replaced - with its
   // remaining time inherited - when a broken mount forces
   // a re-pick to a different weapon.
-  private static WeaponComponent SyncWeapon(WeaponComponent current, WeaponDef def)
+  // The fitted class of a def inside a loadout slot (the
+  // first fitted match), defaulting to the rider's class.
+  private static int FittedClassOf(LoadoutState loadout, PartId? slot, WeaponDef def, RiderSpec spec)
+  {
+    if (slot == null)
+    {
+      return spec.Class;
+    }
+
+    var fitted = loadout.WeaponsIn(slot.Value);
+    for (int i = 0; i < fitted.Count; i++)
+    {
+      if (WeaponCatalog.ById(fitted[i]) == def)
+      {
+        return loadout.ClassAt(slot.Value, i, spec);
+      }
+    }
+
+    return spec.Class;
+  }
+
+  private static WeaponComponent SyncWeapon(WeaponComponent current, WeaponDef def, int fittedClass)
   {
     if (current != null && current.Def == def)
     {
       return current;
     }
 
-    var next = new WeaponComponent(def);
+    var next = new WeaponComponent(def, fittedClass);
     if (current != null)
     {
       next.RestoreCooldown(current.CooldownRemaining);

@@ -271,7 +271,7 @@ public partial class Titans : Node3D
   private RiderSpec EnemySpec = RiderSpecs.Hector;
   private WeaponDef DefEnergy, DefBallistic, DefPodL, DefPodR, DefEnemyBallistic;
   private PartId? EnemyBallisticSlot;
-  private readonly List<(PartId Slot, WeaponDef Def)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),
+  private readonly List<(PartId Slot, WeaponDef Def, int Class)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),
     PodGunsR = new();
   // Firing groups (owner): the player assigns every fitted
   // weapon to a group in the lab; the duel fires the selected
@@ -286,12 +286,12 @@ public partial class Titans : Node3D
   // old group-cools-by-its-slowest rule is gone.
   private sealed class WpnGun
   {
-    public WpnGun(PartId slot, WeaponDef def, FirePath path)
+    public WpnGun(PartId slot, WeaponDef def, FirePath path, int fittedClass)
     {
       this.Slot = slot;
       this.Def = def;
       this.Path = path;
-      this.Component = new WeaponComponent(def);
+      this.Component = new WeaponComponent(def, fittedClass);
     }
 
     public PartId Slot;

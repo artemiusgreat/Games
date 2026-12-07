@@ -160,7 +160,7 @@ public partial class Titans
       (target, vel, tag) = t;
     }
     this.UpdateFoeGunnery(this.Enemy, this.PartsEnemy, this.DefEnemyBallistic, this.EnemyBallisticSlot,
-            Roles.Enemy, tag, target, vel, () =>
+            Roles.Enemy, tag, target, vel, this.EnemyWeapon?.Class ?? this.EnemySpec.Class, () =>
             {
               if (this.EnemyWeapon != null) { this.EnemyWeapon.StartCooldown(); }
               else { this.CdEnemy = NpcFallbackCooldown; }
@@ -208,7 +208,7 @@ public partial class Titans
       (target, vel, tag) = t;
     }
     this.UpdateFoeGunnery(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.DefBallistic, this.Foe0.BallisticSlot,
-            Roles.Foe, tag, target, vel, () => { this.Foe0.Weapon?.StartCooldown(); this.FoeShots++; });
+            Roles.Foe, tag, target, vel, this.Foe0.Weapon?.Class ?? this.Foe0.Spec.Class, () => { this.Foe0.Weapon?.StartCooldown(); this.FoeShots++; });
   }
 
   // Cannon gunnery, shared: range + line-of-sight gated, leads
@@ -218,7 +218,7 @@ public partial class Titans
   // player's does.
   private void UpdateFoeGunnery(RiderWalker w, RiderParts parts, WeaponDef def, PartId? slot,
       string tag, string targetTag, RiderWalker target, Vector3 targetVel,
-      Action onFired)
+      int weaponClass, Action onFired)
   {
     if (parts == null || !parts.Alive(slot ?? PartId.ArmR))
     {
@@ -244,7 +244,8 @@ public partial class Titans
     var aim = tp + targetVel * tof;
     var dir = this.ApplyInaccuracy((aim - muzzle).Normalized(),
         parts.Alive(PartId.Head) ? InaccuracySensedDeg : InaccuracyHeadlessDeg);
-    var shell = this.SpawnProjectile(muzzle, dir * speed, 0f, def?.Damage ?? FallbackShellDamage, 0f, tag, rocket: false,
+    float dmg = def == null ? FallbackShellDamage : CombatMath.ShotDamage(weaponClass, def.Cooldown, 1);
+    var shell = this.SpawnProjectile(muzzle, dir * speed, 0f, dmg, 0f, tag, rocket: false,
       def?.Type ?? WeaponSlotType.Ballistic, weaponWeight: def?.Weight ?? FallbackShellWeight); // shells fly straight (owner)
     if (def != null && speed > 0f)
     {

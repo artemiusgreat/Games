@@ -148,7 +148,7 @@ public partial class RiderLab : Control
         nm.AddThemeFontSizeOverride("font_size", WeaponNameFontSize);
         nm.AddThemeColorOverride("font_color", TextPrimary);
         texts.AddChild(nm);
-        var st = new Label { Text = StatsLine(w, full: true), MouseFilter = MouseFilterEnum.Ignore };
+        var st = new Label { Text = StatsLine(w, full: true, this.Spec.Class), MouseFilter = MouseFilterEnum.Ignore };
         st.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
         st.AddThemeColorOverride("font_color", TextMuted);
         texts.AddChild(st);

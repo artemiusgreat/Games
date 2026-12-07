@@ -83,7 +83,7 @@ public partial class RiderLab : Control
       Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. "
         + "A hardpoint fits as many weapons of its type as its tonnage allows. "
         + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
-        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel)."
+        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel); the C-button sets its class (never above the rider's)."
     };
     sub.AddThemeColorOverride("font_color", TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;

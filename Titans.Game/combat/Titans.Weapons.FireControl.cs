@@ -22,10 +22,10 @@ public partial class Titans
     }
 
     var grp = this.Groups[Mathf.Clamp(this.WeaponSel, 0, this.Groups.Count - 1)];
-    var las = new List<(PartId Slot, WeaponDef Def)>();
-    var can = new List<(PartId Slot, WeaponDef Def)>();
-    var podL = new List<(PartId Slot, WeaponDef Def)>();
-    var podR = new List<(PartId Slot, WeaponDef Def)>();
+    var las = new List<(PartId Slot, WeaponDef Def, int Class)>();
+    var can = new List<(PartId Slot, WeaponDef Def, int Class)>();
+    var podL = new List<(PartId Slot, WeaponDef Def, int Class)>();
+    var podR = new List<(PartId Slot, WeaponDef Def, int Class)>();
     var firedGuns = new List<WpnGun>();
     bool anyAlive = false;
     foreach (var g in grp.Guns)
@@ -42,7 +42,7 @@ public partial class Titans
       }
 
       firedGuns.Add(g);
-      var t = (g.Slot, g.Def);
+      var t = (g.Slot, g.Def, g.Component.Class);
       if (g.Path == FirePath.Energy)
       {
         las.Add(t);
@@ -73,23 +73,45 @@ public partial class Titans
 
     if (las.Count > 0)
     {
-      this.FireLaserVolley(aimPoint, las);
+      this.FireLaserVolley(aimPoint, las, this.FamilySize(FirePath.Energy));
     }
 
     if (can.Count > 0)
     {
-      this.FireCannonVolley(aimPoint, can);
+      this.FireCannonVolley(aimPoint, can, this.FamilySize(FirePath.Cannon));
     }
 
     if (podL.Count > 0 || podR.Count > 0)
     {
-      this.FireSalvoVolley(aimPoint, podL, podR, this.AimLockWalker());
+      this.FireSalvoVolley(aimPoint, podL, podR, this.AimLockWalker(),
+        this.FamilySize(FirePath.PodL) + this.FamilySize(FirePath.PodR));
     }
 
     foreach (var g in firedGuns)
     {
       g.Component.StartCooldown();
     }
+  }
+
+  // The firing family a shot's damage share is divided
+  // across (spec section 1: the weapons in a group share
+  // its budget): every alive fitted weapon of the path,
+  // across all of the player's fire groups.
+  private int FamilySize(FirePath path)
+  {
+    int n = 0;
+    foreach (var grp in this.Groups)
+    {
+      foreach (var g in grp.Guns)
+      {
+        if (g.Path == path && this.PartsPlayer.Alive(g.Slot))
+        {
+          n++;
+        }
+      }
+    }
+
+    return n;
   }
 
   private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this.Player, slot);

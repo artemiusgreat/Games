@@ -24,7 +24,10 @@ public sealed class WeaponDef
   public string ShortName { get; set; }    // panel row label
   public WeaponSlotType Type { get; set; }
   public float Weight { get; set; }        // tons (per launcher for missile packs)
-  public float Damage { get; set; }        // per hit (per rocket for missile packs)
+  // Damage is NOT data any more (spec section 1, owner's
+  // 2026-12-07 ruling): a fitted weapon's shot damage is
+  // CombatMath.ShotDamage of its fitted class, its own
+  // cooldown and its firing family - see Houses.cs.
   public float Cooldown { get; set; }      // seconds
   public int Rockets { get; set; }         // missile packs only: rockets per salvo
   public float Splash { get; set; }        // splash radius, 0 = direct only
@@ -83,7 +86,6 @@ public static class WeaponCatalog
     ShortName = "S LAS",
     Type = WeaponSlotType.Energy,
     Weight = 1f,
-    Damage = 5f,
     Cooldown = 0.25f,
     Range = 250f
   };
@@ -94,7 +96,6 @@ public static class WeaponCatalog
     ShortName = "M LAS",
     Type = WeaponSlotType.Energy,
     Weight = 3f,
-    Damage = 8f,
     Cooldown = 0.35f,
     Range = 500f
   };
@@ -105,7 +106,6 @@ public static class WeaponCatalog
     ShortName = "LAS",
     Type = WeaponSlotType.Energy,
     Weight = 5f,
-    Damage = 12f,
     Cooldown = 0.45f,
     Range = 750f
   };
@@ -116,7 +116,6 @@ public static class WeaponCatalog
     ShortName = "PPC",
     Type = WeaponSlotType.Energy,
     Weight = 9f,
-    Damage = 22f,
     Cooldown = 1.4f,
     Range = 1000f,
     Beam = BeamKind.Ppc
@@ -128,7 +127,6 @@ public static class WeaponCatalog
     ShortName = "MG",
     Type = WeaponSlotType.Ballistic,
     Weight = 2f,
-    Damage = 3f,
     Cooldown = 0.12f,
     Range = 250f,
     MuzzleSpeed = 4000f,
@@ -142,7 +140,6 @@ public static class WeaponCatalog
     ShortName = "AC",
     Type = WeaponSlotType.Ballistic,
     Weight = 12f,
-    Damage = 26f,
     Cooldown = 0.85f,
     Range = 750f,
     MuzzleSpeed = 4000f
@@ -154,7 +151,6 @@ public static class WeaponCatalog
     ShortName = "HVY",
     Type = WeaponSlotType.Ballistic,
     Weight = 16f,
-    Damage = 40f,
     Cooldown = 1.6f,
     Range = 750f,
     MuzzleSpeed = 4000f,
@@ -170,7 +166,6 @@ public static class WeaponCatalog
     ShortName = "SRM",
     Type = WeaponSlotType.Missile,
     Weight = 4f,
-    Damage = 5f,
     Cooldown = 2.0f,
     Rockets = 3,
     Splash = 2.0f,
@@ -187,7 +182,6 @@ public static class WeaponCatalog
     ShortName = "LRM",
     Type = WeaponSlotType.Missile,
     Weight = 10f,
-    Damage = 7f,
     Cooldown = 3.5f,
     Rockets = 4,
     Splash = 3.0f,

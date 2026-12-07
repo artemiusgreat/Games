@@ -15,13 +15,20 @@ namespace Titans.Core;
 // Guidance and SalvoPlan.
 public sealed class WeaponComponent
 {
-  public WeaponComponent(WeaponDef def)
+  public WeaponComponent(WeaponDef def, int fittedClass)
   {
     this.Def = def;
+    this.Class = fittedClass;
     this.CooldownRemaining = 0f;
   }
 
   public WeaponDef Def { get; }
+
+  // The class this fitted weapon carries (owner's ruling,
+  // 2026-12-07): its own rung of the weapon ladder, never
+  // above its rider's class - the carry gate refuses the
+  // fit otherwise. Shot damage derives from it (CombatMath).
+  public int Class { get; }
 
   // Seconds until the weapon can fire again; 0 = ready.
   public float CooldownRemaining { get; private set; }

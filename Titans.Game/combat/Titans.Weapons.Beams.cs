@@ -63,8 +63,9 @@ public partial class Titans
     this.FireLaserVolley(aimPoint, fired);
   }
 
-  private void FireLaserVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def)> fired)
+  private void FireLaserVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def, int Class)> fired, int familySize = 0)
   {
+    int family = familySize > 0 ? familySize : fired.Count;
     // Physical beams (owner, 2026-11-25): every gun casts
     // from its OWN muzzle along its line through the aim
     // point and hits the first surface within its own
@@ -153,17 +154,18 @@ public partial class Titans
           new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
       }
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
+      float dmg = CombatMath.ShotDamage(fired[i].Class, fired[i].Def.Cooldown, family);
       if (hit.Target == Roles.Enemy)
       {
-        this.ApplyDamage(this.Enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
+        this.ApplyDamage(this.Enemy, dmg, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (hit.Target == Roles.Foe && this.Foe0 != null)
       {
-        this.ApplyDamage(this.Foe0.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
+        this.ApplyDamage(this.Foe0.Walker, dmg, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (this.AllyByRole(hit.Target) is { } la)
       {
-        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
+        this.ApplyDamage(la.Walker, dmg, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (hit.Target == Roles.Prop)
       {
@@ -207,14 +209,15 @@ public partial class Titans
     this.FireCannonVolley(aimPoint, fired);
   }
 
-  private void FireCannonVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def)> fired)
+  private void FireCannonVolley(Vector3 aimPoint, List<(PartId Slot, WeaponDef Def, int Class)> fired, int familySize = 0)
   {
+    int family = familySize > 0 ? familySize : fired.Count;
     // Every fitted cannon fires (multi-fit volley), each from
     // its own hardpoint on the pointer line. No clamp needed:
     // the cannon fires the line directly with no range
     // compensation, so a far aim point changes nothing but
     // parallax. (Rockets were the mortar case - LaunchRocket.)
-    foreach (var (slot, def) in fired)
+    foreach (var (slot, def, cls) in fired)
     {
       var muzzle = this.MuzzleForSlot(slot);
       var toAim = aimPoint - muzzle;
@@ -237,7 +240,8 @@ public partial class Titans
       // the crosshair draws is the line the shell flies.
       // (Rockets keep their solved arcs.)
       (float spd, float grav) = (def.MuzzleSpeed, 0f);
-      var shell = this.SpawnProjectile(muzzle, dir * spd, grav, def.Damage, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
+      float dmg = CombatMath.ShotDamage(cls, def.Cooldown, family);
+      var shell = this.SpawnProjectile(muzzle, dir * spd, grav, dmg, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
       this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);
@@ -252,7 +256,7 @@ public partial class Titans
   // both pods gone = the LRM is offline.
   // The salvo's staggered launch queue (0.07s between
   // rockets): FireLrmSalvo fills it, the frame step drains it.
-  private readonly List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock)> LrmQueue = new();
+  private readonly List<(float Delay, bool Left, Vector3 Aim, WeaponDef Def, RiderWalker Lock, float Dmg)> LrmQueue = new();
 
 
 }
