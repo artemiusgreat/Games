@@ -8,10 +8,10 @@ public sealed class RiderSpec
 {
   public RiderId Id { get; set; }
   public string Name { get; set; }
-  // House affiliation (owner, 2026-11-23): five houses -
-  // Ravens, Scorpions, Hounds, Shadows, Dragons. Assigned
-  // randomly for now; the categorization (and the rider
-  // renames that follow from it) comes later at his word.
+  // House affiliation (owner, 2026-11-23; recategorized
+  // by fit, 2026-12-06): five houses - Harpies, Scorpions,
+  // Hounds, Shadows, Dragons. (The house the data called
+  // Ravens takes its spec name, Harpies, with the moves.)
   public string House { get; set; }
   public float Tonnage { get; set; }
   // Weight class for the lab label (owner, 2026-11-01):
@@ -82,7 +82,7 @@ public static partial class RiderSpecs
     Id = RiderId.Enyo,
     Name = "ENYO",
     Tonnage = 75f,
-    House = "Shadows",
+    House = "Harpies",
     JumpCapable = true,
     ModelPath = Paths.EnyoModel,
     MaxHp = 260f,
@@ -131,7 +131,7 @@ public static partial class RiderSpecs
     Id = RiderId.Hector,
     Name = "HECTOR",
     Tonnage = 100f,
-    House = "Ravens",
+    House = "Harpies",
     JumpCapable = false,
     ModelPath = Paths.HectorModel,
     MaxHp = 340f,
@@ -215,7 +215,7 @@ public static partial class RiderSpecs
     Id = RiderId.Medea,
     Name = "MEDEA",
     Tonnage = 85f,
-    House = "Scorpions",
+    House = "Harpies",
     JumpCapable = false,
     ModelPath = Paths.MedeaModel,
     MaxHp = 290f,
@@ -244,7 +244,7 @@ public static partial class RiderSpecs
     Id = RiderId.Demeter,
     Name = "DEMETER",
     Tonnage = 100f,
-    House = "Scorpions",
+    House = "Dragons",
     JumpCapable = false,
     ModelPath = Paths.DemeterModel,
     MaxHp = 340f,
