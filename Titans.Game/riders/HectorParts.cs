@@ -20,7 +20,7 @@ public static class HectorParts
     // units). The two cannons stay whole as the waist gun; the head is still
     // carved from Torso by SplitTorso below. (2026-11-21 evening: the owner's
     // own re-export from the reverted history - 16 objects with the clean part
-    // names, his rig and UVs, textures as Hector.fbm sidecars like Apollo's.
+    // names, his rig and UVs, textures as Hector.fbm sidecars.
     // Used AS IS. His merge folded the SRM pod into Left_Shoulder, so pod_L
     // claims no mesh until the pod is its own object again.)
     // Owner's clean split (2026-11-17): his 16 named

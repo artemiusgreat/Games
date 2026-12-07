@@ -34,7 +34,7 @@ public partial class RiderWalker : Node3D
     public float CollisionRadius { get; set; }
     // plantigrade chassis (Hector): mirror the rest-pose knee pole so the knee bends FORWARD, human-style (owner round 22)
     public bool FlipKneePole { get; set; }
-    // purify the rest pole to the sagittal plane, same side (Apollo: the rest pole's inward lateral part X-ed the legs)
+    // purify the rest pole to the sagittal plane, same side (a rest pole with an inward lateral part X-es the legs)
     public bool SagittalKneePole { get; set; }
   }
 

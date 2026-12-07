@@ -21,7 +21,6 @@ public static class RiderLayouts
         { RiderId.Demeter, DemeterParts.Build },
         { RiderId.Theseus, TheseusParts.Build },
         { RiderId.Hermes, HermesParts.Build },
-        { RiderId.Apollo, ApolloParts.Build },
         { RiderId.Hades, HadesParts.Build },
         { RiderId.Ares, AresParts.Build },
         { RiderId.Amadeus, AmadeusParts.Build },

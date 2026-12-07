@@ -70,14 +70,14 @@ public partial class RiderWalker : Node3D
 
     if (this.Cfg.SagittalKneePole)
     {
-      // Sagittal-only tracking (owner, Apollo 2026-11-17):
+      // Sagittal-only tracking (owner, 2026-11-17):
       // the leg bends purely in the forward/back plane -
       // the pole becomes the pure sagittal axis on the
       // SAME side as the rest pole (no mirror), so hip,
       // knee and ankle share one lateral coordinate and
-      // the legs can never X. Apollo's rest pole carried
-      // an inward lateral part (~22% of its length) that
-      // pulled both knees toward the centreline on every
+      // the legs can never X. A rest pole carrying an
+      // inward lateral part (~22% of its length) pulls
+      // both knees toward the centreline on every
       // stride.
       var lateral = (this.LegR.Hrest - this.LegL.Hrest).Normalized();
       foreach (var leg in new[] { this.LegL, this.LegR })

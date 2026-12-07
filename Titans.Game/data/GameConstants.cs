@@ -107,7 +107,7 @@ public enum PartId { None, ArmL, ArmR, Gun, Torso, PodL, PodR, Head, LegL, LegR 
 // strings - specs, part layouts and rider selections key on
 // this; the string form survives only where a name is parsed
 // at a boundary, e.g. the --player-rider harness flag).
-public enum RiderId { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Apollo, Hades, Ares, Amadeus }
+public enum RiderId { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Hades, Ares, Amadeus }
 
 /// <summary>
 /// Skeleton bone names. Every rider rig carries the same

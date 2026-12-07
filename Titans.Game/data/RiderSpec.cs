@@ -68,7 +68,6 @@ public static partial class RiderSpecs
   private const float AccelLow = 2.4f;
   private const float AccelStandard = 3f;
   private const float AccelBrisk = 3.4f;
-  private const float AccelFast = 4f;
   private const float AccelNimble = 4.2f;
 
   // Weapon capacity rule (owner, 2026-10-31, MW4 RiderLab
@@ -335,51 +334,6 @@ public static partial class RiderSpecs
         }
   };
 
-  // APOLLO (Tripo sculpt, 70t Heavy): the file's own Mixamo
-  // skeleton again (owner uploads, 2026-11-16), islands bound
-  // rigidly by surface-area majority with the arm corridor test
-  // and the leg-axis guard. The sculpt: a heavy cannon on the
-  // right arm, an energy left arm, the left shoulder cap split
-  // out as the missile pod, antennaed helmet as the head.
-  // Leanest of the four new chassis - the only one of them
-  // rated for thrusters. Knees bend FORWARD (owner, 2026-11-17)
-  // and the flag stays FALSE: the walker takes its pole from
-  // the rest pose, and with the pivots measured from the
-  // sculpt's own joint rings Apollo's rest knees already sit
-  // 0.10-0.12 forward of the hip-ankle line - the legs are
-  // almost straight, as authored. FlipKneePole MIRRORS the
-  // rest pole, so setting it here flipped a forward pole
-  // backward and Apollo walked like a bird (owner's catch,
-  // same day). The flag is only for rigs whose rest knees sit
-  // BACKWARD while the design bends forward (Hector).
-  // Caps sum to the 70t budget; all three types aboard.
-  public static readonly RiderSpec Apollo = new()
-  {
-    Id = RiderId.Apollo,
-    Name = "APOLLO",
-    Tonnage = 70f,
-    House = "Shadows",
-    JumpCapable = true,
-    ModelPath = Paths.ApolloModel,
-    MaxHp = 250f,
-    Height = 12.5f,
-    Radius = 2.1f,
-    StepTime = 0.48f,
-    StepThreshold = 1.7f,
-    StepLift = 0.9f,
-    Accel = AccelFast,
-    BaseSpeed = 50f / 9f,
-    FlipKneePole = false,
-    SagittalKneePole = true,
-    Slots = new[]
-      {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 26f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 16f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 13f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 15f },
-        }
-  };
-
   // HADES (Tripo sculpt, 75t Heavy): its own Mixamo skeleton,
   // same generic Tripo recipe. The sculpt: a heavy rotary
   // cannon on the right arm (its muzzle reaches past the fist -
@@ -480,7 +434,7 @@ public static partial class RiderSpecs
         }
   };
 
-  public static readonly RiderSpec[] AvailableRiders = { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Apollo, Hades, Ares, Amadeus };
+  public static readonly RiderSpec[] AvailableRiders = { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Hades, Ares, Amadeus };
 
   // The free-for-all's third rider is drawn from this
   // priority list: the first entry that is not already the
