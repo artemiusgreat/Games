@@ -87,6 +87,12 @@ public partial class Titans
   // they need a HitModel.Result from nowhere. The point
   // sits at the chest anchor - the same fraction of the
   // walker's height the LRM lock tracks.
+  // Combined pool (shield + hull) - the quantity hit checks
+  // read since shields landed (2026-12-07): a hit that only
+  // dents the shield still landed.
+  private float EnemyPoolNow => this.HpEnemy + this.ShieldEnemy;
+  private static float PoolOf(Ally a) => a.Hp + a.Shield;
+
   private static HitModel.Result DummyHit(RiderWalker w, string role) => new()
   {
     Hit = true,

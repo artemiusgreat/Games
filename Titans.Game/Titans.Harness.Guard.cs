@@ -232,7 +232,7 @@ public partial class Titans
         return;
       }
       this.PpcCastT = cast.T;
-      this.PpcHp0 = this.HpEnemy;
+      this.PpcHp0 = this.HpEnemy + this.ShieldEnemy; // combined pool (2026-12-07)
       this.FireLaser(this.TorsoAimPoint());
       Dbg.Print($"PPCCPROBE fired: laneTry={this.PpcTry} castT={cast.T:F1} playerToEnemy={this.Player.RootPos.DistanceTo(this.Enemy.RootPos):F1}"
         + $" enemyHp={this.PpcHp0:F0}");
@@ -240,16 +240,16 @@ public partial class Titans
     }
     else if (this.CurrentPpcPhase == PpcPhase.CheckDamage && this.PpcT > PpcCheckSeconds)
     {
-      if (this.HpEnemy < this.PpcHp0 - PpcHpTolerance)
+      if (this.HpEnemy + this.ShieldEnemy < this.PpcHp0 - PpcHpTolerance)
       {
-        Dbg.Print($"PPCCPROBE PASS: PPC damaged the enemy at castT={this.PpcCastT:F1} (hp {this.PpcHp0:F0} -> {this.HpEnemy:F0})");
+        Dbg.Print($"PPCCPROBE PASS: PPC damaged the enemy at castT={this.PpcCastT:F1} (hp {this.PpcHp0:F0} -> {this.HpEnemy + this.ShieldEnemy:F0})");
       }
       else
       {
-        Dbg.Err($"PPCCPROBE FAIL: no damage at castT={this.PpcCastT:F1} (hp {this.PpcHp0:F0} -> {this.HpEnemy:F0})");
+        Dbg.Err($"PPCCPROBE FAIL: no damage at castT={this.PpcCastT:F1} (hp {this.PpcHp0:F0} -> {this.HpEnemy + this.ShieldEnemy:F0})");
       }
 
-      this.GetTree().Quit(this.HpEnemy < this.PpcHp0 - PpcHpTolerance ? 0 : 1);
+      this.GetTree().Quit(this.HpEnemy + this.ShieldEnemy < this.PpcHp0 - PpcHpTolerance ? 0 : 1);
     }
   }
 

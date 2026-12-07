@@ -149,6 +149,7 @@ public partial class Titans
   {
     if (this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds)
     {
+      this.WLaserPool0 = this.EnemyPoolNow;
       this.FireLaser(this.EnemyAim());
       this.WShotsFired++;
       this.QueueCapture(ProofDir + "weapons_laser.png", CaptureTags.WLaser, CamMode.WpnSide);
@@ -162,13 +163,17 @@ public partial class Titans
         this.WFail($"laser events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 3 / 36)");
       }
 
-      if (Mathf.Abs(this.HpEnemy - WLaserHpExpected) > WTolerance)
+      // The hull alone no longer moves: the 36 nominal
+      // lands on the shield, halved by the Hounds laser
+      // resistance, so the COMBINED pool must drop by 18.
+      float wantLaserPool = this.WLaserPool0 - WLaserExpectedDamage * ShieldMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+      if (Mathf.Abs(this.EnemyPoolNow - wantLaserPool) > WTolerance)
       {
-        this.WFail($"laser hectorHp={this.HpEnemy:F1} (want 304)");
+        this.WFail($"laser pool={this.EnemyPoolNow:F1} (want {wantLaserPool:F1})");
       }
 
       if (this.FxLights <= 0) { this.WFail("laser hit lit no impact light"); return; }
-      Dbg.Print($"WPNTEST LASER PASS events=3 dmg=36 hectorHp={this.HpEnemy:F0} (hit reaction: impact light)");
+      Dbg.Print($"WPNTEST LASER PASS events=3 dmg=36 pool={this.EnemyPoolNow:F0} (hit reaction: impact light)");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.WJoltSeen = 0f;
       this.SetWPhase(WeaponsPhase.Autocannon);
@@ -186,7 +191,11 @@ public partial class Titans
     // untouched. Events/total are the invariant; the
     // routing follows the terrain, as documented before.
     if ((this.WShotsFired == 0 && this.WPhaseT > WFirstShotSeconds)
-        || (this.WShotsFired == 1 && this.WPhaseT > WAcSecondShotSeconds)) { this.FireAutocannon(this.EnemyAim()); this.WShotsFired++; }
+        || (this.WShotsFired == 1 && this.WPhaseT > WAcSecondShotSeconds))
+    {
+      if (this.WShotsFired == 0) { this.WAcPool0 = this.EnemyPoolNow; }
+      this.FireAutocannon(this.EnemyAim()); this.WShotsFired++;
+    }
     else if (this.WShotsFired == 2 && this.WPhaseT > WAcVerdictSeconds)
     {
       if (this.EnemyDmgEvents != 2 || Mathf.Abs(this.EnemyDmgTotal - WAcExpectedDamage) > WTolerance)
@@ -194,9 +203,10 @@ public partial class Titans
         this.WFail($"ac events={this.EnemyDmgEvents} dmg={this.EnemyDmgTotal:F1} (want 2 / 52)");
       }
 
-      if (Mathf.Abs(this.HpEnemy - WAcHpExpected) > WTolerance)
+      float wantAcPool = this.WAcPool0 - WAcExpectedDamage * ShieldMath.Multiplier(WeaponSlotType.Ballistic, this.EnemySpec.House);
+      if (Mathf.Abs(this.EnemyPoolNow - wantAcPool) > WTolerance)
       {
-        this.WFail($"ac hectorHp={this.HpEnemy:F1} (want 252 pool under terrain-step routing)");
+        this.WFail($"ac pool={this.EnemyPoolNow:F1} (want {wantAcPool:F1} pool under terrain-step routing)");
       }
 
       if (Mathf.Abs(this.PartsEnemy.HpOf(PartId.LegL) - WAcLegHpExpected) > WTolerance)
@@ -205,7 +215,7 @@ public partial class Titans
       }
 
       if (this.WJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this.WJoltSeen:F2})"); return; }
-      Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 hectorHp={this.HpEnemy:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
+      Dbg.Print($"WPNTEST AC PASS events=2 dmg=52 pool={this.EnemyPoolNow:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
         + $" (shells routed to torso; reaction: jolt {this.WJoltSeen:F2})");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.SetWPhase(WeaponsPhase.Lrm);
@@ -385,9 +395,7 @@ public partial class Titans
   private const float WBlockedTreeScale = 2.2f; // trunk radius 1.54u, crown radius 4.4u at this scale
   private const float WTolerance = 0.01f;
   private const float WLaserExpectedDamage = 36f;
-  private const float WLaserHpExpected = 304f;
   private const float WAcExpectedDamage = 52f;
-  private const float WAcHpExpected = 252f;
   private const float WAcLegHpExpected = 90f;
   private const float WJoltMin = 0.3f;
   private const float WReturnFirePlayerZ = 20f;

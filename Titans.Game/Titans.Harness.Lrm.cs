@@ -273,7 +273,7 @@ public partial class Titans
       this.FfMate.Hp = InvulnerableHp;
       this.Allies.Add(this.FfMate);
       this.RefreshHitCaps(); // a hand-made ally needs its hit capsule registered, like the roster-built ones
-      this.FfMateHp0 = this.FfMate.Hp; this.FfEnemyHp0 = this.HpEnemy;
+      this.FfMateHp0 = PoolOf(this.FfMate); this.FfEnemyHp0 = this.EnemyPoolNow; // combined pools (2026-12-07)
       this.CurrentFfPhase = FfPhase.ConstructLine; this.FfT = 0f;
     }
     else if (this.CurrentFfPhase == FfPhase.ConstructLine)
@@ -328,9 +328,9 @@ public partial class Titans
     }
     else if (this.CurrentFfPhase == FfPhase.ResolveBehind && this.FfT > FfResolveSeconds)
     {
-      bool mateSafe = this.FfMate.Hp >= this.FfMateHp0 - FfHpTolerance;
-      bool enemyHit = this.HpEnemy < this.FfEnemyHp0 - FfHpTolerance;
-      Dbg.Print($"FFPROBE mate {this.FfMateHp0:F0} -> {this.FfMate.Hp:F0}; enemy {this.FfEnemyHp0:F0} -> {this.HpEnemy:F0}");
+      bool mateSafe = PoolOf(this.FfMate) >= this.FfMateHp0 - FfHpTolerance;
+      bool enemyHit = this.EnemyPoolNow < this.FfEnemyHp0 - FfHpTolerance;
+      Dbg.Print($"FFPROBE mate {this.FfMateHp0:F0} -> {PoolOf(this.FfMate):F0}; enemy {this.FfEnemyHp0:F0} -> {this.EnemyPoolNow:F0}");
       Dbg.Print(mateSafe && enemyHit ? "FFPROBE PASS" : "FFPROBE FAIL");
       this.FfCase1 = mateSafe && enemyHit;
       // Case 2 (owner's follow-up, same day): the mate in
@@ -341,7 +341,7 @@ public partial class Titans
       var mSpot = home + new Vector3(0f, 0f, FfMateFrontZ); mSpot.Y = Main.HeightAt(mSpot.X, mSpot.Z);
       this.FfMate.Walker.Teleport(mSpot, 0f);
       this.FfMate.Hp = InvulnerableHp; this.HpEnemy = InvulnerableHp;
-      this.FfMateHp0 = this.FfMate.Hp; this.FfEnemyHp0 = this.HpEnemy;
+      this.FfMateHp0 = this.FfMate.Hp + this.FfMate.Shield; this.FfEnemyHp0 = this.HpEnemy + this.ShieldEnemy; // combined pools (2026-12-07)
       this.CurrentFfPhase = FfPhase.AimAndFireFront; this.FfT = 0f;
     }
     else if (this.CurrentFfPhase == FfPhase.AimAndFireFront)
@@ -365,9 +365,9 @@ public partial class Titans
     }
     else if (this.CurrentFfPhase == FfPhase.ResolveFront && this.FfT > FfResolveSeconds)
     {
-      bool mateHit = this.FfMate.Hp < this.FfMateHp0 - FfHpTolerance;
-      bool enemyClean = this.HpEnemy >= this.FfEnemyHp0 - FfHpTolerance;
-      Dbg.Print($"FFPROBE2 mate {this.FfMateHp0:F0} -> {this.FfMate.Hp:F0}; enemy {this.FfEnemyHp0:F0} -> {this.HpEnemy:F0}");
+      bool mateHit = PoolOf(this.FfMate) < this.FfMateHp0 - FfHpTolerance;
+      bool enemyClean = this.EnemyPoolNow >= this.FfEnemyHp0 - FfHpTolerance;
+      Dbg.Print($"FFPROBE2 mate {this.FfMateHp0:F0} -> {PoolOf(this.FfMate):F0}; enemy {this.FfEnemyHp0:F0} -> {this.EnemyPoolNow:F0}");
       Dbg.Print(mateHit && enemyClean ? "FFPROBE2 PASS" : "FFPROBE2 FAIL");
       this.GetTree().Quit(this.FfCase1 && mateHit && enemyClean ? 0 : 1);
     }

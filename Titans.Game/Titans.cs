@@ -356,7 +356,7 @@ public partial class Titans : Node3D
   private double WDeathT, WStrafeT, WLastShotT;
   private float WStrafeDir = 1f;
   private int WPrevShots;
-  private float WHpSnapshot;
+  private float WHpSnapshot, WLaserPool0, WAcPool0; // combined pools at each phase's first shot
   private int EnemyShots;
   private int EnemyDmgEvents, PlayerDmgEvents;
   private float EnemyDmgTotal, PlayerDmgTotal;

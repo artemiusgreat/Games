@@ -45,6 +45,10 @@ public partial class Titans
   // player-death hit.
   private void CraftHit(RiderWalker target, PartId partId, float dmg)
   {
+    // Crafted hits judge PARTS, not shields (2026-12-07): the
+    // target's shield starts dead - and a dead shield never
+    // regenerates, so it stays out of the whole break test.
+    if (target == this.Player) { this.ShieldPlayer = 0f; } else { this.ShieldEnemy = 0f; }
     var parts = target == this.Player ? this.PartsPlayer : this.PartsEnemy;
     var hit = new HitModel.Result
     {
@@ -79,6 +83,7 @@ public partial class Titans
       from = aim + Vector3.Up * CraftRayDropHeight;
     }
 
+    if (target == this.Player) { this.ShieldPlayer = 0f; } else { this.ShieldEnemy = 0f; }
     var res = this.Hit.Ray(from, (aim - from).Normalized(), CraftRayLength, target == this.Player ? Roles.Enemy : Roles.Player);
     Dbg.Print($"BRK CRAFTRAY {partId} hit={res.Hit} target={res.Target} part={res.Part} point={res.Point}");
     if (!res.Hit || res.Part != partId)
@@ -267,6 +272,10 @@ public partial class Titans
       Dbg.Print("BRKTEST SALVODENIED PASS both pods gone -> LRM denied, 0 rockets");
       this.ResetDuel();
       this.BSetup(new Vector3(0f, Main.HeightAt(0f, BGunPlayerZ), BGunPlayerZ), new Vector3(0f, Main.HeightAt(0f, BGunEnemyZ), BGunEnemyZ));
+      // The gun break judges the part, not the shield
+      // (2026-12-07): a live shield eats every shell and
+      // the part can never break under real fire.
+      this.ShieldEnemy = 0f;
       this.SetBPhase(BreakPhase.Gun);
     }
   }

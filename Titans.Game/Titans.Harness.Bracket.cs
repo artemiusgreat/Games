@@ -198,6 +198,8 @@ public partial class Titans
       float moved0 = new Vector2(this.Enemy.RootPos.X - this.FfaHome0.X, this.Enemy.RootPos.Z - this.FfaHome0.Z).Length();
       float moved1 = new Vector2(this.Foe0.Walker.RootPos.X - this.FfaHome1.X, this.Foe0.Walker.RootPos.Z - this.FfaHome1.Z).Length();
       bool dmg = this.HpPlayer < this.PlayerSpec.MaxHp || this.HpEnemy < this.EnemySpec.MaxHp || this.Foe0.Hp < this.Foe0.Spec.MaxHp
+          || this.ShieldPlayer < this.PlayerSpec.ShieldCapacity || this.ShieldEnemy < this.EnemySpec.ShieldCapacity
+          || this.Foe0.Shield < this.Foe0.Spec.ShieldCapacity
           || AnyPartDamaged(this.PartsPlayer) || AnyPartDamaged(this.PartsEnemy) || AnyPartDamaged(this.Foe0.Parts);
       Dbg.Print($"FFATEST moved foe0={moved0:F1} foe={moved1:F1} shots foe0={this.EnemyShots} foe={this.FoeShots} anyDamage={dmg} hp P={this.HpPlayer:F0}"
         + $" E={this.HpEnemy:F0} F1={this.Foe0.Hp:F0}");

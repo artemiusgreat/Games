@@ -118,6 +118,9 @@ public partial class Titans
       case DuelPhase.Aim: // AIM: the aim follows the CAMERA AXIS (owner's
         this.DuelAim(delta);
         break;
+      case DuelPhase.Shield: // SHIELD: the shield rules through ApplyDamage (2026-12-07)
+        this.DuelShield(delta);
+        break;
     }
   }
 

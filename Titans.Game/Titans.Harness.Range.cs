@@ -20,15 +20,15 @@ public partial class Titans
       this.CamMode = CamMode.Chase;
       float d0 = this.Player.RootPos.DistanceTo(this.Enemy.RootPos);
       this.AimAxisAt(chest);
-      this.RgHp0 = this.HpEnemy;
+      this.RgHp0 = this.HpEnemy + this.ShieldEnemy; // combined pool (shield + hull) since 2026-12-07
       this.FireLaser(this.TorsoAimPoint());
-      Dbg.Print($"RANGE A fired: dist={d0:F0} enemyHp={this.RgHp0:F0} (Large Laser range 600 - must NOT reach)");
+      Dbg.Print($"RANGE A fired: dist={d0:F0} enemyHp={this.RgHp0:F0} (Large Laser range 750 - must NOT reach)");
       this.RgPhase = RangePhase.CheckFar; this.RgT = 0f;
     }
     else if (this.RgPhase == RangePhase.CheckFar && this.RgT > RgCheckFarSeconds)
     {
-      if (this.HpEnemy < this.RgHp0 - RgHpEpsilon)
-      { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this.RgHp0:F0} -> {this.HpEnemy:F0})"); this.GetTree().Quit(1); return; }
+      if (this.EnemyPoolNow < this.RgHp0 - RgHpEpsilon)
+      { Dbg.Err($"RANGE FAIL A: laser damaged the enemy past its range ({this.RgHp0:F0} -> {this.EnemyPoolNow:F0})"); this.GetTree().Quit(1); return; }
       Dbg.Print("RANGE A PASS: no damage beyond range");
       var home = PadWorld(0);
       var dirIn = (home - this.Enemy.RootPos); dirIn.Y = 0f; dirIn = dirIn.Normalized();
@@ -57,20 +57,24 @@ public partial class Titans
         this.RgT = 0f;
         return;
       }
-      this.RgHp0 = this.HpEnemy;
+      this.RgHp0 = this.HpEnemy + this.ShieldEnemy;
       this.FireLaser(this.TorsoAimPoint());
       Dbg.Print($"RANGE B fired at 180u (lane try {this.RgTry}), enemyHp={this.RgHp0:F0} (must drop)");
       this.RgPhase = RangePhase.CheckNear; this.RgT = 0f;
     }
     else if (this.RgPhase == RangePhase.CheckNear && this.RgT > RgCheckNearSeconds)
     {
-      if (this.HpEnemy > this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL B: laser did no damage inside its range"); this.GetTree().Quit(1); return; }
-      Dbg.Print($"RANGE B PASS: hp {this.RgHp0:F0} -> {this.HpEnemy:F0}");
-      this.RgHp0 = this.HpEnemy;
+      if (this.EnemyPoolNow > this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL B: laser did no damage inside its range"); this.GetTree().Quit(1); return; }
+      Dbg.Print($"RANGE B PASS: hp {this.RgHp0:F0} -> {this.EnemyPoolNow:F0}");
+      this.RgHp0 = this.HpEnemy + this.ShieldEnemy;
       // Re-stage base-to-base (1074u) for the missile
-      // clamp: the LRM's Sarna range is 1000, so from the
-      // home pad the salvo must fall ~74u short of the
-      // enemy base. No lane search - it just must not arrive.
+      // reach: the LRM's shipped range is 1500u (spec
+      // 1.5 km), so from the home pad the salvo MUST
+      // arrive - the old "range 1000" fall-short premise
+      // was stale against the data, and no fall-short is
+      // demonstrable on this map (max separation ~1074u
+      // < 1500u). The range cap itself is covered by
+      // phase D's shell burnout and the LaunchRocket clamp.
       var homeC = PadWorld(0); homeC.Y = Main.HeightAt(homeC.X, homeC.Z);
       var baseC = PadWorld(1); baseC.Y = Main.HeightAt(baseC.X, baseC.Z);
       var dirC = (baseC - homeC); dirC.Y = 0f; dirC = dirC.Normalized();
@@ -78,14 +82,14 @@ public partial class Titans
       this.Enemy.Teleport(baseC, RiderWalker.YawOf(-dirC));
       this.AimAxisAt(this.Enemy.RootPos + Vector3.Up * RgChestAimHeight);
       this.FireLrmSalvo(this.TorsoAimPoint());
-      Dbg.Print("RANGE C salvo fired base-to-base at 1074u (LRM range 1000 - must fall short)");
+      Dbg.Print("RANGE C salvo fired base-to-base at 1074u (LRM range 1500 - must reach)");
       this.RgPhase = RangePhase.MissileCheck; this.RgT = 0f;
     }
     else if (this.RgPhase == RangePhase.MissileCheck && this.RgT > RgMissileSeconds)
     {
-      if (this.HpEnemy < this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL C: rockets reached past their range"); this.GetTree().Quit(1); return; }
+      if (this.EnemyPoolNow > this.RgHp0 - RgHpEpsilon) { Dbg.Err("RANGE FAIL C: LRM salvo did not reach inside its range"); this.GetTree().Quit(1); return; }
       if (this.RocketsLaunched == 0) { Dbg.Err("RANGE FAIL C: no rockets launched"); this.GetTree().Quit(1); return; }
-      Dbg.Print($"RANGE C PASS: {this.RocketsLaunched} rockets, enemy untouched");
+      Dbg.Print($"RANGE C PASS: {this.RocketsLaunched} rockets reached at 1074u (LRM range 1500), pool {this.RgHp0:F0} -> {this.EnemyPoolNow:F0}");
       this.Player.AimPitchWide = RgMissilePitch; // climbs clear of the proven laser lane - only the range cap may end this flight
       this.UpdateCamera(0f);
       int before = this.Shots.Count;

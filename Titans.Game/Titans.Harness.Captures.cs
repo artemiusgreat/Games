@@ -288,7 +288,7 @@ public partial class Titans
       this.AimDir = (chest - camPos).Normalized();
       this.FarConverge = camPos.DistanceTo(chest);
       this.AimParallel = true;
-      float hpBefore = this.HpEnemy;
+      float hpBefore = this.HpEnemy + this.ShieldEnemy; // combined pool (2026-12-07)
       // ARM guns only: their muzzles sit ~4.5u off the
       // axis, so the pre-fix volley straddles the target
       // at this range (the owner's repro exactly) while
@@ -296,7 +296,7 @@ public partial class Titans
       var arm = this.GunsEnergy.FindAll(g => g.Slot == PartId.ArmL || g.Slot == PartId.ArmR);
       this.FireLaserVolley(camPos + this.AimDir * Aim.ConvergenceRange, arm);
       Dbg.Print($"BEAMSHOT LONG range={this.FarConverge:F0} rootDist={this.Player.RootPos.DistanceTo(this.Enemy.RootPos):F0} "
-        + $"armGuns={arm.Count} hp {hpBefore:F0} -> {this.HpEnemy:F0} {(this.HpEnemy < hpBefore ? "HIT" : "MISS")}");
+        + $"armGuns={arm.Count} hp {hpBefore:F0} -> {this.HpEnemy + this.ShieldEnemy:F0} {(this.HpEnemy + this.ShieldEnemy < hpBefore ? "HIT" : "MISS")}");
       this.AimParallel = false;
       this.BsPhase = BeamPhase.LongFrame; this.BsT = 0;
     }

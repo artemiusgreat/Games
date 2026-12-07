@@ -303,7 +303,7 @@ public partial class Titans
       this.QueueCapture(ProofDir + "duel_aim.png", CaptureTags.Aim, CamMode.Chase, () =>
                   {
                     this.QueueCapture(ProofDir + "duel_collision_rider.png", CaptureTags.Rider, CamMode.RiderSide);
-                    this.SetPhase(DuelPhase.Captures);
+                    this.SetPhase(DuelPhase.Shield);
                   });
     }
   }

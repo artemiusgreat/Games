@@ -214,6 +214,14 @@ public partial class Titans : Node3D
     var padE = Main.SpawnPads[1];
     this.Player = this.BuildRider(this.PlayerSpec, "Player", PadPos(padP), SpawnYaw(padP));
     this.Enemy = this.BuildRider(this.EnemySpec, "Enemy", PadPos(padE), SpawnYaw(padE));
+    // Shields start full wherever the seats are built
+    // (2026-12-07): the field defaults are 0, so a seat
+    // built here and never reset (mission modes, probes)
+    // fought shieldless until now.
+    this.ShieldPlayer = this.PlayerSpec.ShieldCapacity;
+    this.ShieldEnemy = this.EnemySpec.ShieldCapacity;
+    this.LastHitPlayerT = this.CombatClock;
+    this.LastHitEnemyT = this.CombatClock;
     this.PlayerYaw = SpawnYaw(padP);
     this.EnemyYaw = SpawnYaw(padE);
 

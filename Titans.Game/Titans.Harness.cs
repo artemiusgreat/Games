@@ -74,7 +74,7 @@ public partial class Titans
   }
 
 
-  private enum DuelPhase { Settle, EnemyWalk, Twist, Stomp, HeadOn, PlayerLimp, Aim, Captures }
+  private enum DuelPhase { Settle, EnemyWalk, Twist, Stomp, HeadOn, PlayerLimp, Aim, Shield, Captures }
   // Which stride capture the enemy-walk phase has taken
   // (owner, 2026-11-27: a counted state is an enum, not
   // a bare integer compared against literals).

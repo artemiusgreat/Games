@@ -228,9 +228,15 @@ public partial class Titans
     if (!onFar) { this.WFail("no bearing on the 85u circle gives the cursor and a gun a clear line to the far Hector"); return; }
     this.CdLaser = 0f;
     this.FireLaser(convF);
-    if (this.EnemySpec.MaxHp - this.HpEnemy < WFarMinDamage)
+    float farDmg = (this.EnemySpec.MaxHp - this.HpEnemy) + (this.EnemySpec.ShieldCapacity - this.ShieldEnemy);
+    // The threshold scales with the matrix (2026-12-07):
+    // a full laser hit lands 12 nominal, halved to 6 by
+    // the Hounds laser resistance, so the old flat 12
+    // would fail a hit that landed exactly as ruled.
+    float wantFarDmg = WFarMinDamage * ShieldMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
+    if (farDmg < wantFarDmg - WTolerance)
     { this.WFail($"far cursor shot did not damage the Hector (hp={this.HpEnemy:F0})"); return; }
-    Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {this.EnemySpec.MaxHp - this.HpEnemy:F0}");
+    Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {farDmg:F0}");
     // FAR HILL (owner, round 13): the cursor on a
     // distant hillside with a clear line must
     // converge on the hill itself, not the sky. The
