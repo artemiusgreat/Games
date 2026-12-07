@@ -271,18 +271,12 @@ void fragment() {
     rkNor += tw.x * texture(rock_nor, uv1zy).rgb;
     rkNor += tw.z * texture(rock_nor, uv1xy).rgb;
     // Fine fracture detail (owner, 2026-12-06: Babylon's
-    // mountains read as smooth dunes next to the Tripo
-    // lunar frame's jagged rock). The world-anchored rock
-    // sample above wears a ~90u period on Babylon - right
-    // for vistas, smooth at gameplay distance. This layer
-    // re-samples the same scanned normal at fixed 8u and
-    // 11u periods (physical scale, not world scale), two
-    // rotated copies noise-blended so the tiling stays
-    // unreadable, and gates it to STEEP faces only:
-    // mountains get fracture, walkable ground stays
-    // smooth - the split the reference frame gets from
-    // using separate meshes for floor and rock. The layer
-    // fades with the far range like the rest of the
+    // mountains read as smooth dunes next to the Tripo lunar
+    // frame's jagged rock). This layer re-samples the same
+    // scanned normal at fixed 8u/11u periods, two rotated
+    // copies noise-blended, gated to STEEP faces only:
+    // mountains get fracture, walkable ground stays smooth.
+    // It fades with the far range like the rest of the
     // normal relief, and the snow branch's deepened rock normal inherits it.
     if (lunar_detail > 0.5) {
         float steepW = smoothstep(0.88, 0.60, wnorm.y);
@@ -325,29 +319,21 @@ void fragment() {
     if (snow_mode > 0.5) {
         // The snow/rock split has ONE driver (owner,
         // 2026-12-05 round 3: the sharp line survived the
-        // band widening). Two slope rules were drawing it
-        // together: the splat's rock weight (finite
-        // differences of the heightfield) and the steep
-        // term below - and on Babylon both knife at the
-        // sculpt's shoulder crease, where the surface
-        // normal jumps across a single triangle row, so no
-        // band width in normal space softens the line. The
-        // steep factor is computed FIRST here, its
-        // threshold wandered by noise scaled WITH the
-        // slope (full strength on the faces, where the
-        // line lives; fading to nothing on flat ground,
-        // where a noise valley must never grow a rock
-        // patch), and the snow reach defers to it - so the
-        // boundary follows the noise, not the crease.
+        // band widening): the splat's rock weight and the
+        // steep term both knifed at the sculpt's shoulder
+        // crease, where the normal jumps across one triangle
+        // row. The steep factor is computed FIRST, its
+        // threshold wandered by noise scaled WITH the slope
+        // (full strength on the faces, fading to nothing on
+        // flat ground), and the snow reach defers to it - so
+        // the boundary follows the noise, not the crease.
         float slopeK = smoothstep(1.0, 0.62, wnorm.y);
         // The fine octaves are sampled rotated and at
-        // incommensurate scales (round 4: the transition
-        // read as a set of squares; round 11, owner: the
-        // seam still read as a straight line at face
-        // scale - the 50u main wander is longer than a
-        // face, so its contour looks straight up close;
-        // the mid octave now carries real weight and the
-        // band is wider, breaking the line at ~10u).
+        // incommensurate scales (round 4: the transition read
+        // as squares; round 11: the 50u main wander's contour
+        // reads straight at face scale, so the mid octave now
+        // carries real weight in a wider band, breaking the
+        // line at ~10u).
         float snz = (vnoise(wpos.xz * 0.02) - 0.5) * 0.55
                   + (vnoise(rot38(wpos.xz * 0.09)) - 0.5) * 0.38
                   + (vnoise(rot38(wpos.xz * 0.131) + 7.3) - 0.5) * 0.16;
@@ -372,7 +358,16 @@ void fragment() {
         // Lunar maps (owner, 2026-12-06): dim snow to regolith grey.
         snowCol *= mix(1.0, 0.7, lunar_detail);
         alb = mix(alb, snowCol, ws);
-        nrm = mix(nrm, vec3(0.5, 0.5, 1.0), ws * 0.50);
+        // The snowfield's relief (owner, 2026-12-07 round 12: the
+        // old half-strength flattening let the 90u rock normal's
+        // strata read through as straight-edged patches - A/B:
+        // flat normals removed 72% of the patch edges, every other
+        // system innocent). Snow wears the fracture layer's fine
+        // sampling instead: same normal at 8u/11u, depth tamed.
+        vec3 snwDet = mix(texture(rock_nor, wpos.xz / 8.0).rgb,
+                          texture(rock_nor, rot38(wpos.xz / 11.0) + 0.41).rgb, vnoise(wpos.xz * 0.05));
+        vec3 snwNor = vec3(0.5, 0.5, 1.0) + (snwDet - vec3(0.5, 0.5, 1.0)) * 0.6;
+        nrm = mix(nrm, snwNor, ws * 0.9);
         arm.g = mix(arm.g, 0.42 + 0.26 * grain, ws);
         arm.r = mix(arm.r, 1.0, ws);
         // Stones show on the steeps (owner, 2026-11-23: he
