@@ -382,7 +382,6 @@ public partial class Titans
   private const float CraftRayDropHeight = 15f;   // non-head craft-rays drop from this height
   private const float CraftRayLength = 40f;
   private const float BLegFullHp = 90f;
-  private const float BHeadPoolAfterHits = 290f;
   private const float BLimpBaselineMinSpeed = 0.1f;
   private const float BCrawlFactorExpected = 0.25f;
   private const float BFullSpeedFactor = 1f;

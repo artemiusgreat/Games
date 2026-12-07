@@ -283,22 +283,24 @@ public partial class Titans
       {
         this.WFail($"hector return fire: 0 hits in {this.EnemyShots} shots");
       }
-      // Pass band at 150 u/s: 5..6 hits of 6. The one
+      // Pass band at 150 u/s: 5..6 hits. The one
       // allowed miss is the seeded ±1.2° cone at long
       // range plus pacing luck in the reversal cycle;
       // anything less means return fire broke. The old
       // 2..5 dodge band (measured at 50 u/s, verify21..26)
       // died with the dodge window itself. The sharp
       // assertion stays the exact damage total below
-      // (hits x 40, no tolerance games there).
+      // (hits x the class-formula per-hit damage, no
+      // tolerance games there).
       if (hits < WReturnFireMinHits)
       {
         this.WFail($"hector return fire unreliable at matched speed: {hits} hits in {this.EnemyShots} shots");
       }
 
-      if (Mathf.Abs(this.PlayerDmgTotal - hits * WReturnFireDamagePerHit) > WTolerance)
+      float perHit = CombatMath.ShotDamage(this.EnemyWeapon?.Class ?? this.EnemySpec.Class, this.DefEnemyBallistic.Cooldown, 1);
+      if (Mathf.Abs(this.PlayerDmgTotal - hits * perHit) > WTolerance)
       {
-        this.WFail($"hector dmg total={this.PlayerDmgTotal:F1} != hits*40 ({hits * 40})");
+        this.WFail($"hector dmg total={this.PlayerDmgTotal:F1} != hits*{perHit:F1} ({hits * perHit:F1})");
       }
 
       Dbg.Print($"WPNTEST HECTORFIRE PASS shots={this.EnemyShots} hits={hits} misses={misses} playerHp={this.HpPlayer:F0}");

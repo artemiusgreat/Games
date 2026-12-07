@@ -147,12 +147,13 @@ public partial class Titans
         this.BFail("hector head alive after 50 damage");
       }
 
-      if (Mathf.Abs(this.HpEnemy - BHeadPoolAfterHits) > BTolerance)
+      float headPoolWant = this.EnemySpec.MaxHp - 2f * BHeadHitDamage;
+      if (Mathf.Abs(this.HpEnemy - headPoolWant) > BTolerance)
       {
-        this.BFail($"head->pool rule: hectorHp={this.HpEnemy:F1} (want 290 = 340 - 50)");
+        this.BFail($"head->pool rule: hectorHp={this.HpEnemy:F1} (want {headPoolWant:F1} = {this.EnemySpec.MaxHp:F0} - {2f * BHeadHitDamage:F0})");
       }
 
-      Dbg.Print("BRKTEST HEADPOOL PASS head hits burned head HP and pool (340 -> 290)");
+      Dbg.Print($"BRKTEST HEADPOOL PASS head hits burned head HP and pool ({this.EnemySpec.MaxHp:F0} -> {headPoolWant:F0})");
       // Proof frame: the wrecked head must stay ON the
       // neck, charred and lolled in place (owner,
       // 2026-11-15: pieces sank/floated when the wreck

@@ -411,7 +411,6 @@ public partial class Titans
   private const double WReturnFireSettleSeconds = 1.4;
   private const int WReturnFireMinHits = 5;
   // the Heavy Cannon's damage (WeaponDef): Hector's waist gun since the AC/20 was deleted (2026-11-25) - the 18 this held was the AC/20's
-  private const float WReturnFireDamagePerHit = 40f;
   private const double WReturnFireTimeoutSeconds = 35;
   private const double WKillCaptureSeconds = 0.9;
   private const double WKillVerdictDelay = 1.8;
