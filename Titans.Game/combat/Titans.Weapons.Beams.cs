@@ -155,15 +155,15 @@ public partial class Titans
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       if (hit.Target == Roles.Enemy)
       {
-        this.ApplyDamage(this.Enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+        this.ApplyDamage(this.Enemy, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (hit.Target == Roles.Foe && this.Foe0 != null)
       {
-        this.ApplyDamage(this.Foe0.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+        this.ApplyDamage(this.Foe0.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (this.AllyByRole(hit.Target) is { } la)
       {
-        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser);
+        this.ApplyDamage(la.Walker, fired[i].Def.Damage, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
       }
       else if (hit.Target == Roles.Prop)
       {
@@ -237,7 +237,7 @@ public partial class Titans
       // the crosshair draws is the line the shell flies.
       // (Rockets keep their solved arcs.)
       (float spd, float grav) = (def.MuzzleSpeed, 0f);
-      var shell = this.SpawnProjectile(muzzle, dir * spd, grav, def.Damage, 0f, Roles.Player, rocket: false, weaponWeight: def.Weight);
+      var shell = this.SpawnProjectile(muzzle, dir * spd, grav, def.Damage, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
       this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);

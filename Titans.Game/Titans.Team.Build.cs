@@ -41,6 +41,8 @@ public partial class Titans
     a.Parts.OnBreak = (id, c) => this.OnPartBroken(a.Parts, id, c);
     a.Walker.RefreshMaterials();
     a.Hp = spec.MaxHp;
+    a.Shield = spec.ShieldCapacity;
+    a.LastHitT = this.CombatClock;
     a.PrevRoot = a.Walker.RootPos;
     var eb = SlotOf(spec, WeaponSlotType.Ballistic);
     a.BallisticSlot = eb;
@@ -269,6 +271,8 @@ public partial class Titans
       Spec = this.PlayerSpec,
       Loadout = this.Loadout,
       Hp = this.HpPlayer,
+      Shield = this.ShieldPlayer,
+      LastHitT = this.LastHitPlayerT,
       Dead = this.PlayerDead,
       Role = ally.Role,
       Slot = this.LeaderSlot,
@@ -289,6 +293,7 @@ public partial class Titans
     // Promote the chosen teammate into the player fields.
     this.Player = ally.Walker; this.PartsPlayer = ally.Parts; this.PlayerSpec = ally.Spec;
     this.Loadout = ally.Loadout; this.HpPlayer = ally.Hp; this.PlayerDead = false;
+    this.ShieldPlayer = ally.Shield; this.LastHitPlayerT = ally.LastHitT;
     this.PlayerDroopT = ally.DroopT;
     this.PlayerYaw = ally.Yaw;
     this.TorsoWorldYaw = this.PlayerYaw + this.Player.TorsoTwist;
@@ -331,6 +336,8 @@ public partial class Titans
     foreach (var a in this.Allies)
     {
       a.Hp = a.Spec.MaxHp;
+      a.Shield = a.Spec.ShieldCapacity;
+      a.LastHitT = this.CombatClock;
       a.Dead = false;
       a.Alerted = false;
       a.Weapon?.Reset();

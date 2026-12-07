@@ -83,7 +83,7 @@ public partial class Titans
     var vel = def.RocketSpread > 0f
       ? CoreVec.ToGodot(arc.VelocityAlong(CoreVec.ToCore(this.ApplyInaccuracy(toSolve.Normalized(), def.RocketSpread))))
       : CoreVec.ToGodot(arc.Velocity);
-    var proj = this.SpawnProjectile(muzzle, vel, grav, def.Damage, def.Splash, Roles.Player, rocket: true, weaponWeight: def.PerRocketWeight);
+    var proj = this.SpawnProjectile(muzzle, vel, grav, def.Damage, def.Splash, Roles.Player, rocket: true, def.Type, weaponWeight: def.PerRocketWeight);
     if (guided)
     {
       proj.GuideActive = true;
@@ -154,7 +154,7 @@ public partial class Titans
     else { direct = this.AllyByRole(hit.Target)?.Walker; }
     if (direct != null)
     {
-      this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, HitKinds.Rocket);
+      this.ApplyDamage(direct, p.Damage, hit, p.OwnerId, HitKinds.Rocket, p.Type);
     }
 
     var roster = new List<(RiderWalker, string)> { (this.Player, Roles.Player), (this.Enemy, Roles.Enemy) };
@@ -181,13 +181,13 @@ public partial class Titans
         var splashHit = hit;
         splashHit.Target = id;
         splashHit.Zone = HitZone.Splash;
-        this.ApplyDamage(w, p.Damage * (1f - d / p.SplashRadius), splashHit, p.OwnerId, HitKinds.Rocket);
+        this.ApplyDamage(w, p.Damage * (1f - d / p.SplashRadius), splashHit, p.OwnerId, HitKinds.Rocket, p.Type);
       }
     }
   }
 
   private Projectile SpawnProjectile(Vector3 pos, Vector3 vel, float gravity, float dmg,
-      float splash, string owner, bool rocket, float weaponWeight = 0f)
+      float splash, string owner, bool rocket, WeaponSlotType type, float weaponWeight = 0f)
   {
     var p = new Projectile
     {
@@ -196,7 +196,8 @@ public partial class Titans
       Damage = dmg,
       SplashRadius = splash,
       OwnerId = owner,
-      WeaponWeight = weaponWeight
+      WeaponWeight = weaponWeight,
+      Type = type
     };
     var vis = rocket ? WeaponFx.MakeRocket() : WeaponFx.MakeTracer();
     vis.Scale = Vector3.One * ProjectileScale; // owner: projectiles slightly larger, one scale for both kinds (2026-11-25)
@@ -255,19 +256,19 @@ public partial class Titans
     string kind = p.WeaponWeight >= HeavyKindWeight ? HitKinds.Cannon : HitKinds.Mg;
     if (hit.Target == Roles.Player)
     {
-      this.ApplyDamage(this.Player, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Player, p.Damage, hit, p.OwnerId, kind, p.Type);
     }
     else if (hit.Target == Roles.Enemy)
     {
-      this.ApplyDamage(this.Enemy, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Enemy, p.Damage, hit, p.OwnerId, kind, p.Type);
     }
     else if (hit.Target == Roles.Foe && this.Foe0 != null)
     {
-      this.ApplyDamage(this.Foe0.Walker, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(this.Foe0.Walker, p.Damage, hit, p.OwnerId, kind, p.Type);
     }
     else if (this.AllyByRole(hit.Target) is { } pa)
     {
-      this.ApplyDamage(pa.Walker, p.Damage, hit, p.OwnerId, kind);
+      this.ApplyDamage(pa.Walker, p.Damage, hit, p.OwnerId, kind, p.Type);
     }
   }
 

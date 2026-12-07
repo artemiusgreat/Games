@@ -32,6 +32,8 @@ public partial class Titans
     public RiderSpec Spec;
     public LoadoutState Loadout;
     public float Hp;
+    public float Shield;
+    public float LastHitT;
     public bool Dead;
     public string Role;   // Roles.AllyPrefix + roster slot
     public int Slot;      // roster index within its team

@@ -203,6 +203,8 @@ public partial class Titans : Node3D
     public RiderSpec Spec;
     public LoadoutState Loadout;
     public float Hp;
+    public float Shield;
+    public float LastHitT;
     public bool Dead;
     public WeaponDef DefBallistic;
     public PartId? BallisticSlot;
@@ -212,9 +214,7 @@ public partial class Titans : Node3D
     public WeaponComponent Weapon;
     public float Yaw = Mathf.Pi;
     public float OrbitDir = 1f;
-    public float OrbitTimer;
-    public float ThinkT;
-    public float DroopT;
+    public float OrbitTimer, ThinkT, DroopT;
     public Vector3 PrevRoot;
     public Vector3 Vel;
     // Mission guard duty: engagement latch + patrol point.

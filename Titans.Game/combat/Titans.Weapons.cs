@@ -194,7 +194,8 @@ public partial class Titans
 
   private const float BeamMinDrawLength = 0.1f; // a shorter beam is not drawn (see SpawnBeam)
 
-  private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, string kind = "")
+  private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, string kind = "",
+      WeaponSlotType? wtype = null)
   {
     bool isPlayer = target == this.Player;
     bool isFoe = this.Foe0 != null && target == this.Foe0.Walker;
@@ -235,20 +236,28 @@ public partial class Titans
     if (isPlayer) { poolMax = this.PlayerSpec.MaxHp; }
     else if (isFoe) { poolMax = this.Foe0.Spec.MaxHp; }
     else if (isAlly) { poolMax = ally.Spec.MaxHp; }
+    var specNow = this.EnemySpec;
+    if (isPlayer) { specNow = this.PlayerSpec; }
+    else if (isFoe) { specNow = this.Foe0.Spec; }
+    else if (isAlly) { specNow = ally.Spec; }
+    // Shield (spec rev. 6, 2026-12-07): the matrix scales the
+    // hit, the shield absorbs it, only the through damage
+    // reaches the parts and the pool (Titans.Shields.cs).
+    float through = this.BurnShield(isPlayer, isFoe, ally, specNow, dmg, wtype, out float shieldLeft);
     // Arm-break gate (owner, 2026-11-12; PartRules):
     // while the pool after this hit is still above the
     // gate, arm damage is capped so the arm keeps 1 HP -
     // shot to pieces but attached. Once the rider is
     // critical the cap lifts and the arm can come off.
     // The pool itself burns exactly as before.
-    float partDmg = dmg;
+    float partDmg = through;
     if ((partId == PartId.ArmL || partId == PartId.ArmR)
-        && poolNow - dmg > poolMax * PartRules.ArmBreakPoolFraction)
+        && poolNow - through > poolMax * PartRules.ArmBreakPoolFraction)
     {
-      partDmg = Mathf.Min(dmg, Mathf.Max(parts.HpOf(partId) - 1f, 0f));
+      partDmg = Mathf.Min(through, Mathf.Max(parts.HpOf(partId) - 1f, 0f));
     }
 
-    float poolDmg = dmg;
+    float poolDmg = through;
     parts.DamagePart(partId, partDmg); // torso is pool-owned: a no-op there
     if (poolDmg > 0f)
     {
@@ -278,7 +287,7 @@ public partial class Titans
     else if (isFoe) { targetRole = Roles.Foe; }
     else if (isAlly) { targetRole = ally.Role; }
     Dbg.Print($"WPN DMG target={targetRole} dmg={dmg:F1} zone={hit.Zone} part={partId}"
-      + $" poolDmg={poolDmg:F1} hp={hp:F1} src={source}");
+      + $" poolDmg={poolDmg:F1} hp={hp:F1} shield={shieldLeft:F1} src={source}");
     // Detection (owner, 2026-11-25): being HIT by the
     // player alerts a defender at any distance - it knows
     // it is under attack and engages, sight or no sight.

@@ -150,6 +150,7 @@ public partial class Titans
     this.Foe0.Parts.OnBreak = (id, c) => this.OnPartBroken(this.Foe0.Parts, id, c);
     this.Foe0.Walker.RefreshMaterials();
     this.Foe0.Hp = spec.MaxHp;
+    this.Foe0.Shield = spec.ShieldCapacity;
     this.Foe0.PrevRoot = this.Foe0.Walker.RootPos;
     var eb = SlotOf(spec, WeaponSlotType.Ballistic);
     this.Foe0.BallisticSlot = eb;
@@ -176,6 +177,7 @@ public partial class Titans
     this.Foe0.Parts.OnBreak = (id, c) => this.OnPartBroken(this.Foe0.Parts, id, c);
     this.Foe0.Walker.RefreshMaterials();
     this.Foe0.Hp = spec.MaxHp;
+    this.Foe0.Shield = spec.ShieldCapacity;
     this.Foe0.PrevRoot = this.Foe0.Walker.RootPos;
     var eb = SlotOf(spec, WeaponSlotType.Ballistic);
     this.Foe0.BallisticSlot = eb;
@@ -200,6 +202,7 @@ public partial class Titans
       this.PartsPlayer.OnBreak = (id, c) => this.OnPartBroken(this.PartsPlayer, id, c);
       this.Player.RefreshMaterials();
       this.HpPlayer = this.PlayerSpec.MaxHp; this.PlayerDead = false;
+      this.ShieldPlayer = this.PlayerSpec.ShieldCapacity;
       this.PrevPlayerRoot = this.Player.RootPos;
     }
     else
@@ -211,6 +214,7 @@ public partial class Titans
       this.PartsEnemy.OnBreak = (id, c) => this.OnPartBroken(this.PartsEnemy, id, c);
       this.Enemy.RefreshMaterials();
       this.HpEnemy = this.EnemySpec.MaxHp; this.EnemyDead = false;
+      this.ShieldEnemy = this.EnemySpec.ShieldCapacity;
     }
     // A rider rebuilt by the lab slider while the lab is
     // open is a fresh node - the stand's hide snapshot

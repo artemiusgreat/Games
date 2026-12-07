@@ -42,6 +42,9 @@ public partial class Titans : Node3D
     this.Feed.Clear(); // emptied, not hidden: the next order's AddFeed shows the feed again (2026-11-24)
     this.HpPlayer = this.PlayerSpec.MaxHp;
     this.HpEnemy = this.EnemySpec.MaxHp;
+    this.ShieldPlayer = this.PlayerSpec.ShieldCapacity;
+    this.ShieldEnemy = this.EnemySpec.ShieldCapacity;
+    this.LastHitPlayerT = this.LastHitEnemyT = this.CombatClock;
     this.PlayerDead = this.EnemyDead = false;
     this.TargetIdx = -1; // a reset re-picks the nearest living foe
     this.Foe0Alerted = false; // a reset also clears what the defenders know
@@ -52,6 +55,8 @@ public partial class Titans : Node3D
     if (this.Foe0 != null)
     {
       this.Foe0.Hp = this.Foe0.Spec.MaxHp;
+      this.Foe0.Shield = this.Foe0.Spec.ShieldCapacity;
+      this.Foe0.LastHitT = this.CombatClock;
       this.Foe0.Dead = false;
       this.Foe0.Alerted = false;
       this.Foe0.Weapon?.Reset();
@@ -194,6 +199,7 @@ public partial class Titans : Node3D
     this.DenyAcT = Mathf.Max(this.DenyAcT - dt, 0f);
     this.DenyLrmT = Mathf.Max(this.DenyLrmT - dt, 0f);
     this.HudFlickerT = Mathf.Max(this.HudFlickerT - dt, 0f);
+    this.TickShields(dt);
     this.ProcessLrmQueue(dt);
     for (int i = this.Shots.Count - 1; i >= 0; i--)
     {

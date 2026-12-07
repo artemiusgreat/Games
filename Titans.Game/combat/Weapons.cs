@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using Titans.Core;
+using Titans.Definitions;
 
 namespace Titans;
 
@@ -20,6 +21,7 @@ public partial class Projectile : Node3D
   public float SplashRadius { get; set; } // 0 = direct damage only
   public string OwnerId { get; set; }
   public float WeaponWeight { get; set; } // firing weapon's tonnage (knockdown-by-weight)
+  public WeaponSlotType Type { get; set; } // firing weapon's type (the shield matrix keys off it)
   public float Life { get; set; }
   public bool Dead { get; set; }
   public Action<HitModel.Result, Projectile> OnHit { get; set; }
