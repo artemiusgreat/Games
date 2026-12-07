@@ -55,6 +55,24 @@ public class CombatMathTests
     }
   }
 
+  // The budget is a rate: a family's sustained damage is
+  // 5 x class per second whatever its cooldown mix, so a
+  // homogeneous volley of n identical weapons totals the
+  // budget share its cycle spans.
+  [Fact]
+  public void ShotDamageSharesTheBudgetAcrossTheFamily()
+  {
+    // Solo Large Laser, class 10: 100 x 0.45 / 2 = 22.5 a shot.
+    Assert.Equal(22.5f, CombatMath.ShotDamage(10, 0.45f, 1));
+    // Four of them fitted: each beam carries a quarter.
+    Assert.Equal(5.625f, CombatMath.ShotDamage(10, 0.45f, 4));
+    // A class-5 machine gun alone: 50 x 0.12 / 2 = 3 a shot -
+    // the stream still sums to the same 25 damage a second.
+    Assert.Equal(3f, CombatMath.ShotDamage(5, 0.12f, 1));
+    // Family size never divides by zero.
+    Assert.Equal(22.5f, CombatMath.ShotDamage(10, 0.45f, 0));
+  }
+
   [Fact]
   public void ShieldCapacityIsHalfTheHullLine()
   {

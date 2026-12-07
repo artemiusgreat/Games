@@ -29,6 +29,11 @@ public static class CombatMath
   // group's volley deals 10 x class in total - the weapons
   // in the group share the budget.
   public const float VolleyDamagePerClassStep = 10f;
+  // The spec's fight-length model fires one group volley
+  // every 2 seconds (spec sections 1/2) - the reference
+  // cycle a weapon's own cooldown is measured against when
+  // its per-shot share of the budget is computed.
+  public const float VolleyCycleSeconds = 2f;
   // Resistance (spec section 3, RULED): a resisted base weapon
   // type deals half damage to the shield's house, never zero.
   public const float ResistedFactor = 0.5f;
@@ -50,6 +55,17 @@ public static class CombatMath
 
   public static float GroupVolleyDamage(int weaponClass) =>
     VolleyDamagePerClassStep * weaponClass;
+
+  // One shot's damage (owner's ruling, 2026-12-07: every
+  // fitted weapon carries its own class, at most its
+  // rider's). The group's budget is a RATE - 10 x class per
+  // VolleyCycleSeconds - so a shot carries the share its
+  // own cooldown spans, divided across the fitted weapons
+  // of its firing family: a family's sustained damage is
+  // 5 x class per second whatever its mix of cooldowns,
+  // and a homogeneous volley totals exactly the budget.
+  public static float ShotDamage(int weaponClass, float cooldown, int familySize) =>
+    GroupVolleyDamage(weaponClass) * cooldown / VolleyCycleSeconds / Math.Max(1, familySize);
 
   // The matrix's base-weapon column (spec section 3, RULED,
   // assigned by each shield's character): Harpies Kinetic
