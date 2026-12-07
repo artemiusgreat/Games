@@ -12,7 +12,12 @@ public sealed class RiderSpec
   // by fit, 2026-12-06): five houses - Harpies, Scorpions,
   // Hounds, Shadows, Dragons. (The house the data called
   // Ravens takes its spec name, Harpies, with the moves.)
-  public string House { get; set; }
+  // Typed since the shields implementation (2026-12-07): the
+  // shield matrix keys off it.
+  public House House { get; set; }
+  // Shield capacity rides the class ladder (spec rev. 6
+  // section 2): 50 x (class + 2) off the tonnage class.
+  public float ShieldCapacity => ShieldMath.ShieldCapacity(ShieldMath.ClassOf(this.Tonnage));
   public float Tonnage { get; set; }
   // Weight class for the lab label (owner, 2026-11-01):
   // Light under 40t, Medium under 60t, Heavy from 60t.
@@ -81,7 +86,7 @@ public static partial class RiderSpecs
     Id = RiderId.Enyo,
     Name = "ENYO",
     Tonnage = 75f,
-    House = "Harpies",
+    House = House.Harpies,
     JumpCapable = true,
     ModelPath = Paths.EnyoModel,
     MaxHp = 260f,
@@ -130,7 +135,7 @@ public static partial class RiderSpecs
     Id = RiderId.Hector,
     Name = "HECTOR",
     Tonnage = 100f,
-    House = "Hounds",
+    House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.HectorModel,
     MaxHp = 340f,
@@ -182,7 +187,7 @@ public static partial class RiderSpecs
     Id = RiderId.Prometheus,
     Name = "PROMETHEUS",
     Tonnage = 65f,
-    House = "Shadows",
+    House = House.Shadows,
     JumpCapable = true,
     ModelPath = Paths.PrometheusModel,
     MaxHp = 235f,
@@ -214,7 +219,7 @@ public static partial class RiderSpecs
     Id = RiderId.Medea,
     Name = "MEDEA",
     Tonnage = 85f,
-    House = "Harpies",
+    House = House.Harpies,
     JumpCapable = false,
     ModelPath = Paths.MedeaModel,
     MaxHp = 290f,
@@ -243,7 +248,7 @@ public static partial class RiderSpecs
     Id = RiderId.Demeter,
     Name = "DEMETER",
     Tonnage = 100f,
-    House = "Dragons",
+    House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.DemeterModel,
     MaxHp = 340f,
@@ -273,7 +278,7 @@ public static partial class RiderSpecs
     Id = RiderId.Theseus,
     Name = "THESEUS",
     Tonnage = 95f,
-    House = "Hounds",
+    House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.TheseusModel,
     MaxHp = 320f,
@@ -313,7 +318,7 @@ public static partial class RiderSpecs
     Id = RiderId.Hermes,
     Name = "HERMES",
     Tonnage = 75f,
-    House = "Scorpions",
+    House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.HermesModel,
     MaxHp = 260f,
@@ -347,7 +352,7 @@ public static partial class RiderSpecs
     Id = RiderId.Hades,
     Name = "HADES",
     Tonnage = 75f,
-    House = "Dragons",
+    House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.HadesModel,
     MaxHp = 265f,
@@ -378,7 +383,7 @@ public static partial class RiderSpecs
     Id = RiderId.Ares,
     Name = "ARES",
     Tonnage = 85f,
-    House = "Shadows",
+    House = House.Shadows,
     JumpCapable = false,
     ModelPath = Paths.AresModel,
     MaxHp = 295f,
@@ -413,7 +418,7 @@ public static partial class RiderSpecs
     Id = RiderId.Amadeus,
     Name = "AMADEUS",
     Tonnage = 90f,
-    House = "Scorpions",
+    House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.AmadeusModel,
     MaxHp = 310f,
