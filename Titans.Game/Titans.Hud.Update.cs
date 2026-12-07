@@ -21,20 +21,19 @@ public partial class Titans
 
     this.UpdateTargetFrame();
     this.BarPlayer.Value = this.HpPlayer / this.PlayerSpec.MaxHp;
-    this.LblPlayerHp.Text = $"{this.PlayerSpec.Name} - {this.HpPlayer:F0} HP";
+    this.BarPlayerShield.Value = this.ShieldPlayer / this.PlayerSpec.ShieldCapacity;
+    this.LblPlayerHp.Text = $"{this.PlayerSpec.Name} - {this.HpPlayer:F0} HP · {this.ShieldPlayer:F0} SH";
     this.UpdateTeamHp();
-    // Group aliveness (owner's lab groups): a group is
-    // dead when every mounting part that carries it is lost.
+    // Group aliveness (owner's lab groups): a group is dead when every mounting part that carries it is lost.
     var grpDead = new bool[this.Groups.Count];
     for (int gi = 0; gi < this.Groups.Count; gi++)
     {
       grpDead[gi] = !this.WeaponAlive(gi);
     }
 
-    // ONE active enemy (owner): Tab cycles the living foes,
-    // and the red bar belongs to the active one only - and
-    // even then it appears only while at least one living
-    // weapon group can reach that enemy.
+    // ONE active enemy (owner): Tab cycles the living foes, and
+    // the red bar belongs to the active one only - and even then
+    // it appears only while a living weapon group can reach it.
     var foes = this.OpposingTargets();
     this.PickTargetIdx(foes); // a live pick stands; an empty/dead one becomes the nearest living foe
     var tgt = foes[this.TargetIdx];
@@ -61,10 +60,12 @@ public partial class Titans
     bool tgtShown = tgt.W != null && !tgt.Dead && tgtRange <= reach;
     this.LblEnemyHp.Visible = tgtShown;
     this.BarEnemy.Visible = tgtShown;
+    this.BarEnemyShield.Visible = tgtShown;
     if (tgtShown)
     {
-      this.LblEnemyHp.Text = $"{tgt.Spec.Name} - {tgt.Hp:F0} HP";
+      this.LblEnemyHp.Text = $"{tgt.Spec.Name} - {tgt.Hp:F0} HP · {tgt.Shield:F0} SH";
       this.BarEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
+      this.BarEnemyShield.Value = tgt.Shield / tgt.Spec.ShieldCapacity;
     }
     // The second foe's own readout is retired - one target only.
     this.LblFoeHp.Visible = false;
@@ -213,10 +214,10 @@ public partial class Titans
 
       var (tlab, tbar, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
-      tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP";
+      tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH";
       tlab.AddThemeColorOverride("font_color",
           a.Dead ? CdLabelDead : HealthTextColor);
-      tbar.Value = a.Spec.MaxHp > 0f ? a.Hp / a.Spec.MaxHp : 0f;
+      tbar.Value = a.Spec.MaxHp > 0f ? (a.Hp + a.Shield) / (a.Spec.MaxHp + a.Spec.ShieldCapacity) : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {

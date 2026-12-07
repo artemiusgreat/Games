@@ -155,7 +155,7 @@ public partial class Titans
   // immediately, never hold it across calls.
   private struct TargetInfo
   {
-    public RiderSpec Spec; public RiderWalker W; public float Hp; public bool Dead;
+    public RiderSpec Spec; public RiderWalker W; public float Hp; public float Shield; public bool Dead;
   }
 
   private readonly List<TargetInfo> TargetsScratch = new();
@@ -196,10 +196,10 @@ public partial class Titans
   {
     var list = this.TargetsScratch;
     list.Clear();
-    list.Add(new TargetInfo { Spec = this.EnemySpec, W = this.Enemy, Hp = this.HpEnemy, Dead = this.EnemyDead });
+    list.Add(new TargetInfo { Spec = this.EnemySpec, W = this.Enemy, Hp = this.HpEnemy, Shield = this.ShieldEnemy, Dead = this.EnemyDead });
     if (this.Foe0 != null)
     {
-      list.Add(new TargetInfo { Spec = this.Foe0.Spec, W = this.Foe0.Walker, Hp = this.Foe0.Hp, Dead = this.Foe0.Dead });
+      list.Add(new TargetInfo { Spec = this.Foe0.Spec, W = this.Foe0.Walker, Hp = this.Foe0.Hp, Shield = this.Foe0.Shield, Dead = this.Foe0.Dead });
     }
     // Hostile NPC records: the tournament bracket's riders,
     // and in missions the Ascent's guard groups (the only
@@ -211,7 +211,7 @@ public partial class Titans
         continue;
       }
 
-      list.Add(new TargetInfo { Spec = a.Spec, W = a.Walker, Hp = a.Hp, Dead = a.Dead });
+      list.Add(new TargetInfo { Spec = a.Spec, W = a.Walker, Hp = a.Hp, Shield = a.Shield, Dead = a.Dead });
     }
     return list;
   }
@@ -233,12 +233,12 @@ public partial class Titans
 
   // The whole player team, leader first: the driven rider
   // plus every NPC teammate record (dead or alive).
-  private IEnumerable<(RiderWalker W, RiderSpec Spec, float Hp, bool Dead, int Slot)> TeamMembers()
+  private IEnumerable<(RiderWalker W, RiderSpec Spec, float Hp, float Shield, bool Dead, int Slot)> TeamMembers()
   {
-    yield return (this.Player, this.PlayerSpec, this.HpPlayer, this.PlayerDead, this.LeaderSlot);
+    yield return (this.Player, this.PlayerSpec, this.HpPlayer, this.ShieldPlayer, this.PlayerDead, this.LeaderSlot);
     foreach (var a in this.Allies.Where(a => a.Team == 0).OrderBy(a => a.Slot))
     {
-      yield return (a.Walker, a.Spec, a.Hp, a.Dead, a.Slot);
+      yield return (a.Walker, a.Spec, a.Hp, a.Shield, a.Dead, a.Slot);
     }
   }
 

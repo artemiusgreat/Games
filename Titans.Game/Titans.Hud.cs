@@ -116,6 +116,7 @@ public partial class Titans
   private static readonly Color HeaderTextColor = new(0.90f, 0.96f, 1.0f);
   private static readonly Color HealthTextColor = new(0.85f, 0.95f, 0.85f);
   private static readonly Color HealthFillColor = new(0.3f, 0.85f, 0.32f);
+  private static readonly Color ShieldFillColor = new(0.45f, 0.7f, 1f); // steel blue: the shield line under the green hull
   private static readonly Color PartTextColor = new(0.75f, 0.8f, 0.85f);
   private static readonly Color PartFillColor = new(0.45f, 0.75f, 0.5f);
   private static readonly Color GroupTextColor = new(0.62f, 0.85f, 0.95f);
@@ -288,6 +289,8 @@ public partial class Titans
     leftBox.AddChild(this.LblPlayerHp);
     this.BarPlayer = MakeBar(HealthFillColor, new Vector2(DashboardWidth, MainBarHeight));
     leftBox.AddChild(this.BarPlayer);
+    this.BarPlayerShield = MakeBar(ShieldFillColor, new Vector2(DashboardWidth, MainBarHeight / 2f));
+    leftBox.AddChild(this.BarPlayerShield);
     var grid = new GridContainer { Columns = PartGridColumns };
     grid.AddThemeConstantOverride("h_separation", PartGridHSeparation);
     grid.AddThemeConstantOverride("v_separation", PartGridVSeparation);
@@ -415,6 +418,8 @@ public partial class Titans
     rightBox.AddChild(this.LblEnemyHp);
     this.BarEnemy = MakeBar(EnemyBarFillColor, new Vector2(DashboardWidth, MainBarHeight));
     rightBox.AddChild(this.BarEnemy);
+    this.BarEnemyShield = MakeBar(ShieldFillColor, new Vector2(DashboardWidth, MainBarHeight / 2f));
+    rightBox.AddChild(this.BarEnemyShield);
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).

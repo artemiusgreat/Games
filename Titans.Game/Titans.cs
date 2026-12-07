@@ -394,7 +394,7 @@ public partial class Titans : Node3D
 
   private Crosshair Cross;
   private SniperScope Scope;
-  private ProgressBar BarPlayer, BarEnemy, BarFoe, CdBarThr;
+  private ProgressBar BarPlayer, BarEnemy, BarFoe, CdBarThr, BarPlayerShield, BarEnemyShield;
   // The weapons panel lists EVERY fitted weapon (owner,
   // MW4-style): a row per weapon instance, pooled here.
   private const int MaxWeaponRows = 18;

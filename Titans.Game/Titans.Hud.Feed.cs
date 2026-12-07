@@ -59,7 +59,7 @@ public partial class Titans
     var rows = new List<(string Name, float HpFrac, bool Dead, bool Leader, int Slot)>();
     foreach (var m in this.TeamMembers())
     {
-      rows.Add((m.Spec.Name, m.Spec.MaxHp > 0f ? m.Hp / m.Spec.MaxHp : 0f, m.Dead, m.Slot == this.LeaderSlot, m.Slot));
+      rows.Add((m.Spec.Name, m.Spec.MaxHp > 0f ? (m.Hp + m.Shield) / (m.Spec.MaxHp + m.Spec.ShieldCapacity) : 0f, m.Dead, m.Slot == this.LeaderSlot, m.Slot));
     }
 
     rows.Sort((x, y) => x.Slot.CompareTo(y.Slot));
