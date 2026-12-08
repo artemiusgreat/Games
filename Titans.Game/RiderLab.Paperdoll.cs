@@ -371,6 +371,14 @@ public partial class RiderLab : Control
           b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
         }
       }
+      // The level-pair spread above moves panels in X
+      // considering only its own pair: a push can shove
+      // a panel into a third panel at another stack
+      // level (Hector's chest cluster, owner's
+      // screenshot 2026-12-07). The pairwise separation
+      // is documented as the final word, so it runs
+      // once more after the spread.
+      this.RelaxPanelOverlaps(placed);
     }
 
     public override void _Draw()
