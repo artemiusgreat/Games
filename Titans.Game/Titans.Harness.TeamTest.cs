@@ -340,9 +340,9 @@ public partial class Titans
 
     Dbg.Print("TEAMTEST ATTACK PASS the order fell back to Follow me on the kill; the team never engaged the other foe");
     // NEARBY setup: the surviving foe is re-staged inside
-    // the trigger range of the first ally - Attack
-    // closest must latch onto it, clear it, and fall
-    // back on its own.
+    // the trigger range of the LEADER (the 2026-12-07
+    // anchor rule) - Attack closest must latch onto it,
+    // clear it, and fall back on its own.
     RiderWalker survivor = null;
     foreach (var t in this.OpposingTargets())
     {
@@ -356,7 +356,7 @@ public partial class Titans
     }
 
     this.TeamNearbyW = survivor;
-    var from = this.Allies[0].Walker.RootPos;
+    var from = this.Player.RootPos;
     var dir = survivor.RootPos - from; dir.Y = 0f;
     dir = dir.LengthSquared() > 1f ? dir.Normalized() : new Vector3(1f, 0f, 0f);
     var spot = from + dir * TeamNearbyStageDist;
@@ -455,7 +455,7 @@ public partial class Titans
   private const float TeamAttackStageDist = 120f;
   private const float TeamFallbackSeconds = 6f;
   private const float TeamNearbySeconds = 14f;
-  private const float TeamNearbyStageDist = 150f;
+  private const float TeamNearbyStageDist = 120f; // inside the leader-anchored trigger (150)
   private const float TeamProtectSeconds = 5f;
   private const float TeamRunPeakFactor = 1.5f; // order movement must peak past walk x this - the run gait is x3
   private int TeamAttackShots, TeamNearbyShots;
@@ -471,7 +471,7 @@ public partial class Titans
   private const float TeamFormDriftMax = 0.5f;
   private const float TeamFormReachMax = 30f;
   private const float TeamSepSlack = 0.75f;
-  private const float TeamFightPlayerOffset = 150f;
+  private const float TeamFightPlayerOffset = 120f; // inside the leader-anchored Follow trigger (150): the foe must be in the LEADER's range
   private const float TeamFightAllyOffset = 138f;
   private const float TeamFightAllySide = 14f;
   private const float TeamFightSeconds = 26f;

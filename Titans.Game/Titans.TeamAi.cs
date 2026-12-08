@@ -53,7 +53,7 @@ public partial class Titans
   // engages what closes within it of the ally itself,
   // Attack closest is triggered by it, and Protect
   // measures it from the companion.
-  private const float FollowEngageRange = 260f;
+  private const float FollowEngageRange = 150f; // tightened by the owner (2026-12-07): the team reacts only to what is close to the leader
 
   // Follow formation (FormationPoint / MoveToward): the
   // echelon's lateral spread and depth behind the leader,
@@ -66,14 +66,21 @@ public partial class Titans
   private TeamOrder CurrentTeamOrder = TeamOrder.Follow;
   private int AllyShots; // harness counter (the team test reads it)
 
-  private void SetTeamOrder(TeamOrder o)
+  private void SetTeamOrder(TeamOrder o, bool voiced = true)
   {
     if (o != TeamOrder.AttackTarget) { this.OrderedTargetW = null; }
     if (o != TeamOrder.AttackNearby) { this.AttackNearbyHot = false; }
     if (o != TeamOrder.ProtectCompanion) { this.BoundCompanion = null; }
     this.CurrentTeamOrder = o;
     Dbg.Print($"TEAM order={o}");
-    this.AnnounceOrder(o); // the voice clip rides the feed line (owner, 2026-11-25)
+    // The voice clip is for the player's own orders only
+    // (owner, 2026-12-07): an automatic fallback to Follow
+    // me is silent - the feed line likewise only ever
+    // names orders the player actually gave (Player.cs).
+    if (voiced)
+    {
+      this.AnnounceOrder(o);
+    }
   }
 
   // The active companion (owner, 2026-11-23): CTRL+TAB
@@ -186,21 +193,14 @@ public partial class Titans
     return true;
   }
 
-  // The AttackClosest trigger zone: a living foe inside
-  // Follow's engage range of any living teammate.
-  private bool AnyFoeInOrderRange()
-  {
-    foreach (var a in this.Allies)
-    {
-      if (a.Team == 0 && !a.Guard && !a.Dead && a.Walker != null
-          && this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange) != null)
-      {
-        return true;
-      }
-    }
-
-    return false;
-  }
+  // The AttackClosest trigger zone (owner, 2026-12-07):
+  // a living foe inside Follow's engage range of the
+  // LEADER. Every order's engagement range is measured
+  // from the player's rider, so a leader standing far
+  // from the fight has a quiet zone - his team disengages
+  // and comes to him instead of fighting on where it is.
+  private bool AnyFoeInOrderRange() =>
+    this.Player != null && this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange) != null;
 
   private RiderWalker NearestEnemyWalker(Vector3 from, float maxDist)
   {
@@ -314,7 +314,7 @@ public partial class Titans
       var at = this.ActiveTargetWalker();
       if (this.OrderedTargetW != null && this.WalkerDead(this.OrderedTargetW))
       {
-        this.SetTeamOrder(TeamOrder.Follow);
+        this.SetTeamOrder(TeamOrder.Follow, voiced: false);
       }
       else if (at != null && at != this.OrderedTargetW)
       {
@@ -326,7 +326,7 @@ public partial class Titans
     {
       // Attack closest enemy is a bounded order too
       // (owner, 2026-12-06): Follow's own range is the
-      // trigger - a foe inside it of any ally latches
+      // trigger - a foe inside it of the LEADER latches
       // the order hot, the team fights until the range
       // is clear, then the order falls back to Follow
       // me on its own.
@@ -337,7 +337,7 @@ public partial class Titans
       else if (this.AttackNearbyHot)
       {
         this.AttackNearbyHot = false;
-        this.SetTeamOrder(TeamOrder.Follow);
+        this.SetTeamOrder(TeamOrder.Follow, voiced: false);
       }
     }
 
@@ -351,7 +351,7 @@ public partial class Titans
       var ac = this.ActiveCompanion();
       if (this.BoundCompanion != null && this.BoundCompanion.Dead)
       {
-        this.SetTeamOrder(TeamOrder.Follow);
+        this.SetTeamOrder(TeamOrder.Follow, voiced: false);
       }
       else if (ac != null && ac != this.BoundCompanion)
       {
@@ -359,7 +359,7 @@ public partial class Titans
       }
       else if (ac == null)
       {
-        this.SetTeamOrder(TeamOrder.Follow);
+        this.SetTeamOrder(TeamOrder.Follow, voiced: false);
       }
     }
   }
@@ -411,10 +411,10 @@ public partial class Titans
       }
       RiderWalker tgt = this.CurrentTeamOrder switch
       {
-        TeamOrder.Follow => this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange),
+        TeamOrder.Follow => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange),
         TeamOrder.AttackTarget => this.OrderedTargetW,
         TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
-        _ => this.NearestEnemyWalker(a.Walker.RootPos, FollowEngageRange)
+        _ => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange)
       };
       if (tgt != null)
       {
