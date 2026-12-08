@@ -295,10 +295,15 @@ public partial class Titans
     grid.AddThemeConstantOverride("h_separation", PartGridHSeparation);
     grid.AddThemeConstantOverride("v_separation", PartGridVSeparation);
     leftBox.AddChild(grid);
+    // Only the destroyable slots earn a cell (owner,
+    // 2026-12-07): head and legs never detach - a wrecked
+    // head would mean a dead pilot - so their HP is not
+    // shown. A slot the chassis lacks hides itself in
+    // UpdatePartCells, as before.
     foreach (var (id, name) in new[]
     {
-            (PartId.Head, "HEAD"), (PartId.ArmL, "ARM L"), (PartId.ArmR, "ARM R"), (PartId.Gun, "GUN"), (PartId.PodL, "POD L"),
-            (PartId.PodR, "POD R"), (PartId.LegL, "LEG L"), (PartId.LegR, "LEG R"),
+            (PartId.ArmL, "ARM L"), (PartId.ArmR, "ARM R"), (PartId.PodL, "POD L"),
+            (PartId.PodR, "POD R"), (PartId.Torso, "TORSO"),
         })
     {
       var cell = new VBoxContainer();
