@@ -288,10 +288,12 @@ public partial class Titans
     else if (isAlly) { targetRole = ally.Role; }
     Dbg.Print($"WPN DMG target={targetRole} dmg={dmg:F1} zone={hit.Zone} part={partId}"
       + $" poolDmg={poolDmg:F1} hp={hp:F1} shield={shieldLeft:F1} src={source}");
-    // Detection (owner, 2026-11-25): being HIT by the
-    // player alerts a defender at any distance - it knows
-    // it is under attack and engages, sight or no sight.
-    if (source == Roles.Player)
+    // Detection (owner, 2026-11-25; revised 2026-12-09):
+    // a hit by the player's side alerts a defender at any
+    // distance - before, only the player's own hits did,
+    // so a teammate opening fire left the guard passive.
+    bool hitByPlayerSide = source == Roles.Player || (this.AllyByRole(source) is { } srcAlly && srcAlly.Team == 0);
+    if (hitByPlayerSide)
     {
       if (isFoe)
       {
