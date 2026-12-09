@@ -3,12 +3,12 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Shield upkeep (spec rev. 6, 2026-12-07; delay removed
-// by the owner's experiment the same day): every
-// combatant's shield regenerates at
+// Shield upkeep (spec rev. 6, 2026-12-07; the no-delay
+// experiment of that evening was reverted by the owner
+// on 2026-12-08): every combatant's shield regenerates at
 // CombatMath.RegenRatePerSecond of its capacity, starting
-// at once - CombatMath.RegenDelaySeconds is the gate and
-// currently stands at 0. A shield at 0 is dead - it never
+// CombatMath.RegenDelaySeconds after the last hit. A
+// shield at 0 is dead - it never
 // regenerates; only an outpost restores it (a later phase).
 // Damage itself lands in ApplyDamage (Titans.Weapons.cs);
 // this file is only the per-frame tick, one rule for the

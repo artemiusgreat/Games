@@ -42,11 +42,9 @@ public static class CombatMath
   // A shield at 0 is dead and does not regenerate - only an
   // outpost restores it (the game side enforces the dead half).
   public const float RegenRatePerSecond = 0.01f;
-  // Owner's experiment (2026-12-07): no delay - a live
-  // shield starts restoring at once, every second counts.
-  // (Spec rev. 6 said 5 s; the experiment supersedes it
-  // until he rules otherwise.)
-  public const float RegenDelaySeconds = 0f;
+  // The no-delay experiment (2026-12-07) was reverted by
+  // the owner the next day: the 5 s delay stands.
+  public const float RegenDelaySeconds = 5f;
 
   public static int ClassOf(float tonnage) =>
     Math.Max(1, (int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1);
