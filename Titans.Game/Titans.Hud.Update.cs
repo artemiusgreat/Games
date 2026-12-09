@@ -307,42 +307,12 @@ public partial class Titans
 
   }
 
-  private void UpdatePartCells()
-  {
-    // Per-part status cells (player rider).
-    foreach (var (id, cell) in this.PartCells)
-    {
-      var part = this.PartsPlayer.GetPart(id);
-      var cellBox = cell.Lab.GetParent() as Control;
-      if (part == null) { if (cellBox != null) { cellBox.Visible = false; } continue; } // chassis lacks this part (Hector: no pods)
-      if (cellBox != null)
-      {
-        cellBox.Visible = true;
-      }
-
-      float frac = part.MaxHp > 0f ? part.Hp / part.MaxHp : 0f;
-      cell.Bar.Value = frac;
-      var fg = cell.Bar.GetThemeStylebox("fill") as StyleBoxFlat;
-      if (fg != null)
-      {
-        var fillColor = PartFillColor;
-        if (part.Destroyed) { fillColor = CdDead; }
-        else if (frac < PartLowHealthFraction) { fillColor = PartWarningFillColor; }
-        fg.BgColor = fillColor;
-      }
-
-      cell.Lab.AddThemeColorOverride("font_color",
-                part.Destroyed ? CdLabelDead : PartTextColor);
-    }
-
-    // Systems readouts. TARGET RANGE is the distance to
-    // the ACTIVE TARGET (owner, corrected 2026-11-23: the
-    // reticle rangefinder reading was mistaken for the
-    // target's range at 0.91 km - the number now always
-    // names the target). The old rangefinder survives only
-    // as the no-target fallback (harness cameras, no foes).
-  }
-
+  // Systems readouts. TARGET RANGE is the distance to
+  // the ACTIVE TARGET (owner, corrected 2026-11-23: the
+  // reticle rangefinder reading was mistaken for the
+  // target's range at 0.91 km - the number now always
+  // names the target). The old rangefinder survives only
+  // as the no-target fallback (harness cameras, no foes).
   private void UpdateRangeReadout(TargetInfo tgt, float tgtRange)
   {
     bool liveTgt = tgt.W != null && !tgt.Dead;
