@@ -187,7 +187,9 @@ public static class StoryProgress
 
   // Mark a mission complete: unlocks the NEXT mission on
   // the same planet. Replays never shrink the unlocked set,
-  // and other planets are untouched.
+  // and other planets are untouched. A completed contract
+  // also raises standing with the employer's house (phase
+  // 3a: reputation gain = 5 per threat level).
   public static void Complete(int planet, int mission)
   {
     if (planet < 0 || planet >= PlanetCount)
@@ -199,6 +201,8 @@ public static class StoryProgress
     {
       DoneMasks[planet] |= 1 << mission;
       SaveDone();
+      var m = MissionCatalog.Planets[planet].Missions[mission];
+      Reputation.ApplyContract(m.House, m.Threat);
     }
     int cap = MissionCatalog.Planets[planet].Missions.Count;
     int want = Mathf.Min(mission + 2, cap);

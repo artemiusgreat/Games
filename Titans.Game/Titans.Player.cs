@@ -315,6 +315,23 @@ public partial class Titans
         this.GetTree().Paused = true;
       }
     }
+    else if (@event is InputEventKey kr && kr.Pressed && !kr.Echo && kr.Keycode == Key.F3)
+    {
+      // Reputation screen (owner, 2026-12-09; phase 3a):
+      // F3 lists standing with each house. Same pause
+      // contract as the other dialogs; F3 or Esc closes
+      // it (the dialog's own input handler).
+      bool leaveUp = this.LeaveDialog != null && this.LeaveDialog.Visible;
+      bool teamUp = this.TeamDialog != null && this.TeamDialog.Visible;
+      bool ctlUp = this.ControlsDialog != null && this.ControlsDialog.Visible;
+      bool repUp = this.ReputationDialog != null && this.ReputationDialog.Visible;
+      if (!leaveUp && !teamUp && !ctlUp && !repUp && !this.LabOpen && this.ReputationDialog != null)
+      {
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        this.ReputationDialog.Open();
+        this.GetTree().Paused = true;
+      }
+    }
     else if (@event is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !this.Test)
     {
       // The mouse owns the torso's WORLD bearing (round 7);

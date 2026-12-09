@@ -75,6 +75,7 @@ public partial class Titans
                 ("Reset", "R"),
                 ("Controls", "F1"),
                 ("Team", "F2"),
+                ("Reputation", "F3"),
             }),
         };
 

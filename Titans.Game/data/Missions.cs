@@ -31,6 +31,14 @@ public sealed class MissionDef
   public Vector2 SitePos { get; set; } // disc-relative marker position (-1..1)
   public string Type { get; set; } // "Base Assault"
   public string Employer { get; set; } // "House Asterion"
+  // The house the contract is flown FOR (owner, 2026-12-09,
+  // phase 3a): the reputation faction. Typed per the
+  // enums-not-strings rule - the Employer above stays as the
+  // narrative display name, this is what reputation keys
+  // off. Babylon flies for Harpies (Muse pick, flagged);
+  // the other demo missions' houses are provisional
+  // (owner: assign randomly for the prototype, review later).
+  public House House { get; set; }
   public long Payment { get; set; } // credits
   public int Threat { get; set; } // 1..5
   public string Briefing { get; set; } // two or three sentences
@@ -99,7 +107,7 @@ public static class MissionCatalog
   public static readonly List<PlanetDef> Planets = Build();
 
   private static MissionDef M(PlanetDef p, string name, string site, float sx, float sy,
-      string type, string employer, long pay, int threat, string briefing,
+      string type, string employer, House house, long pay, int threat, string briefing,
       string patron, string pitch, WorldConfig.BiomeKind biome, int cityKit = -1,
       bool flat = false, string sky = "", bool snow = false,
       bool stars = false, MapKind map = MapKind.Standard, bool alwaysAvailable = false,
@@ -112,6 +120,7 @@ public static class MissionCatalog
       SitePos = new Vector2(sx, sy),
       Type = type,
       Employer = employer,
+      House = house,
       Payment = pay,
       Threat = threat,
       Briefing = briefing,
@@ -150,23 +159,23 @@ public static class MissionCatalog
       PolarColor = new Color(0.85f, 0.66f, 0.42f)
     };
     M(ares, "York", "North Yorkshire", -0.38f, 0.30f,
-        "Base Assault", "House Asterion", 480000, 4,
+        "Base Assault", "House Asterion", House.Harpies, 480000, 4,
         "Move overland to the York depot and destroy the Corvane garrison before their relief column arrives. " +
         "Rally in the depot courtyard. Ensure the safety of Liaison Officer Petra Davion - the new mission depends on her signature.",
         "Colonel Mara Voss", "Asterion needs that depot rubble by dawn. You look like dawn to me.", WorldConfig.BiomeKind.Desert);
     M(ares, "Bath", "Somerset", 0.34f, -0.18f,
-        "Convoy Escort", "Asterion Logistics", 210000, 2,
+        "Convoy Escort", "Asterion Logistics", House.Scorpions, 210000, 2,
         "A supply convoy crawls from the Somerset depot to the front at first light. Raiders have hit the last two. " +
         "Walk with the trucks, keep the machines off them, and the fort pays a clean bonus per truck that arrives.",
         "Quartermaster Ilya Brandt", "Simple work: walk next to trucks, shoot what I point at. Mostly trucks arrive.", WorldConfig.BiomeKind.Desert);
     M(ares, "London", "Westminster", 0.52f, -0.52f,
-        "Base Assault", "House Asterion", 480000, 5,
+        "Base Assault", "House Asterion", House.Hounds, 480000, 5,
         "A Corvane garrison holds the Westminster depot and the road junction it guards. Cross the " +
         "flats, destroy the garrison riders, and hold the junction until Asterion's relief column " +
         "arrives. The depot's fuel pays for the next campaign - Asterion wants it intact.",
         "Colonel Mara Voss", "Westminster by dawn, rider. The depot stands - the garrison doesn't.", WorldConfig.BiomeKind.Desert);
     M(ares, "Oxford", "Oxfordshire", 0.28f, 0.40f,
-        "Recon Sweep", "Boreas Research Trust", 180000, 2,
+        "Recon Sweep", "Boreas Research Trust", House.Shadows, 180000, 2,
         "A Trust survey team went silent near Oxford six days ago. Cross the shelf, find their " +
         "beacon, and bring back the data core - or word of what found them first.",
         "Dr. Ingrid Halvorsen", "Six days of silence. The ice keeps secrets; bring me back one of them.", WorldConfig.BiomeKind.Desert);
@@ -187,7 +196,7 @@ public static class MissionCatalog
     // it is the mission under active testing, so it is the
     // planet's first available mission in Story mode.
     M(thalassa, "Babylon", "Suffolk", -0.60f, 0.28f,
-        "Valley Campaign", "Meridian Combine", 900000, 4,
+        "Valley Campaign", "Meridian Combine", House.Harpies, 900000, 4,
         "The Suffolk valley climbs from the lowland mouth to a fortified camp on the summit " +
         "plateau - six villages on the way up, each with its own riders, two rivers to cross, " +
         "and ten defenders waiting on top. Take the villages one by one, slip past them, or " +
@@ -196,23 +205,23 @@ public static class MissionCatalog
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
           flat: false, sky: Paths.SkyGalaxy, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true, lunarDay: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
-        "Convoy Escort", "Meridian Combine", 275000, 3,
+        "Convoy Escort", "Meridian Combine", House.Dragons, 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +
         "have started shooting at the lamp house and picking the dark water for stragglers. Walk the " +
         "causeway with the convoy and keep the light burning until the last barge is in.",
         "Keeper Ana Serra", "Barges steer by my light, rider. Keep it lit - and keep me alive to tend it.", WorldConfig.BiomeKind.City);
     M(thalassa, "Albany", "Rensselaer", 0.42f, 0.22f,
-        "Raid", "House Corvane", 520000, 5,
+        "Raid", "House Corvane", House.Scorpions, 520000, 5,
         "The Albany platforms refine for Asterion now. Corvane wants it dark: cross the flats at low tide, " +
         "drop the platform's defense riders, and be gone before the response fleet clears the horizon.",
         "A Corvane spymaster", "Names are a luxury neither of us can afford. The credits, however, are real.", WorldConfig.BiomeKind.City);
     M(thalassa, "Rochester", "Monroe", 0.10f, 0.52f,
-        "Duel Challenge", "Rochester Yards", 350000, 3,
+        "Duel Challenge", "Rochester Yards", House.Hounds, 350000, 3,
         "The Combine settles salvage claims the old way: one rider against theirs, in the yards, at noon. " +
         "Their champion rides a Hector-class frame and has never lost a claim. The purse says that changes today.",
         "Fixer known as 'Ledger'", "No armies, no ambush. One machine against one machine. My money is flexible.", WorldConfig.BiomeKind.City);
     M(thalassa, "Buffalo", "Erie", 0.58f, -0.42f,
-        "Base Assault", "House Asterion", 560000, 5,
+        "Base Assault", "House Asterion", House.Shadows, 560000, 5,
         "A machine nest has taken Buffalo, a walled port town on the trade lane, and grows " +
         "bolder every week. Asterion wants the city cleared and the nest burned out, whatever it " +
         "costs in frames. The largest purse on the planet.",
@@ -231,18 +240,18 @@ public static class MissionCatalog
       PolarColor = new Color(0.97f, 0.99f, 1.0f)
     };
     M(kryos, "Munich", "Upper Bavaria", -0.44f, -0.10f,
-        "Base Defense", "Boreas Research Trust", 430000, 4,
+        "Base Defense", "Boreas Research Trust", House.Dragons, 430000, 4,
         "Something is coming down out of the northern ice in numbers the Trust won't say out loud. Hold " +
         "the Munich perimeter for one night cycle. Salvage rights on everything you drop are yours.",
         "Dr. Ingrid Halvorsen", "We are scientists, not soldiers. Whatever walks out of that ice, please stop it.", WorldConfig.BiomeKind.Forest);
     M(kryos, "Nuremberg", "Middle Franconia", 0.48f, -0.42f,
-        "Base Assault", "House Asterion", 540000, 5,
+        "Base Assault", "House Asterion", House.Harpies, 540000, 5,
         "The Nuremberg pass is the only road out of the northern ice, and a machine nest has sealed it. " +
         "Asterion wants it open before the thaw strands three garrisons on the wrong side: go up the " +
         "mountain, clear the nest out of the narrows, and hold the road until their engineers arrive.",
         "Colonel Mara Voss", "Three garrisons are counting on that road, rider. Open it, and Asterion remembers its friends.", WorldConfig.BiomeKind.Forest);
     M(kryos, "Augsburg", "Swabia", 0.02f, -0.55f,
-        "Convoy Intercept", "Free Captains' League", 260000, 3,
+        "Convoy Intercept", "Free Captains' League", House.Scorpions, 260000, 3,
         "A Combine fuel convoy leaves the Augsburg refinery under light escort. The League wants the fuel, not a " +
         "war: disable the escorts, take the tankers intact, and nobody's House colors get involved.",
         "Captain Rurik Hale", "Fuel is money that burns, friend. Help me carry some of it away.", WorldConfig.BiomeKind.Forest);

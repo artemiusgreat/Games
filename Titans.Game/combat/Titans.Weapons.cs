@@ -426,6 +426,14 @@ public partial class Titans
     {
       da.Dead = true;
       Dbg.Print($"WPN DEATH {da.Role}");
+      // Destroying a house's rider lowers standing with
+      // that house (phase 3a): only enemy riders in a
+      // mission count - teammates are the player's own
+      // side, and duels carry no reputation.
+      if (WorldConfig.IsMission && da.Team == 1)
+      {
+        Reputation.ApplyRiderLoss(da.Spec.House, da.Spec.Class);
+      }
     }
     else { this.EnemyDead = true; Dbg.Print("WPN DEATH ENEMY"); }
     this.OnDeath(w);

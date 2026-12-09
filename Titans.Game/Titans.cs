@@ -413,6 +413,7 @@ public partial class Titans : Node3D
   private MissionEndOverlay EndDialog;
   private TeamOverlay TeamDialog;
   private ControlsOverlay ControlsDialog;
+  private ReputationOverlay ReputationDialog;
   private CanvasLayer LabLoad; // loading cover held over the lab until the warmup settles (owner)
   private Control LabLoadArt; // the blinking loading art inside the cover (owner)
   private double LabLoadT;

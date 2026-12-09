@@ -468,15 +468,16 @@ public partial class Titans
     this.ControlsDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
     layer.AddChild(this.ControlsDialog);
 
-    // The team screen rides the same pause/unpause contract.
+    // The team and reputation screens ride the same contract.
     this.TeamDialog = new TeamOverlay();
-    this.TeamDialog.LeaderChosen += slot =>
-        {
-          this.SetLeader(slot);
-        };
+    this.TeamDialog.LeaderChosen += slot => this.SetLeader(slot);
     this.TeamDialog.LeaveRequested += this.OnLeaveConfirmed;
     this.TeamDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
     layer.AddChild(this.TeamDialog);
+
+    this.ReputationDialog = new ReputationOverlay();
+    this.ReputationDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
+    layer.AddChild(this.ReputationDialog);
 
     // Death banner.
     this.Banner = MakeLabel(BannerFontSize, Colors.White);
