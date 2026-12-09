@@ -427,12 +427,15 @@ public partial class Titans
       da.Dead = true;
       Dbg.Print($"WPN DEATH {da.Role}");
       // Destroying a house's rider lowers standing with
-      // that house (phase 3a): only enemy riders in a
+      // that house (phase 3a/3b): only enemy riders in a
       // mission count - teammates are the player's own
-      // side, and duels carry no reputation.
+      // side, and duels carry no reputation. The loss is
+      // keyed to the guard's CAMP house, not its spec:
+      // a rogue camp's guards carry House.None, so
+      // destroying one costs no standing with any house.
       if (WorldConfig.IsMission && da.Team == 1)
       {
-        Reputation.ApplyRiderLoss(da.Spec.House, da.Spec.Class);
+        Reputation.ApplyRiderLoss(da.House, da.Spec.Class);
       }
     }
     else { this.EnemyDead = true; Dbg.Print("WPN DEATH ENEMY"); }
@@ -464,10 +467,12 @@ public partial class Titans
       return;
     }
     // The Ascent fields its defenders as guard records:
-    // every one of them counts (on other contracts there
-    // are none, and this reduces to the two seats).
+    // only HOSTILE ones count (phase 3b) - a welcoming
+    // camp's guards patrol and never block completion.
+    // (On other contracts there are none, and this reduces
+    // to the two seats.)
     bool defendersDead = this.EnemyDead && (this.Foe0 == null || this.Foe0.Dead)
-            && !this.Allies.Any(a => a.Team == 1 && !a.Dead);
+            && !this.Allies.Any(a => a.Team == 1 && !a.Dead && Titans.IsGuardHostile(a));
     if (defendersDead && this.TeamAlive)
     {
       this.MissionDone = true;

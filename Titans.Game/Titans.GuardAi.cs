@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using Titans.Core;
+using Titans.Definitions;
 
 namespace Titans;
 
@@ -17,6 +18,34 @@ public partial class Titans
   // makes the valley non-linear: a village the player never
   // approaches never leaves its patrol, and one he slips
   // past lets him go at the leash line.
+  // Phase 3b (owner, 2026-12-09): a guard's hostility
+  // follows its camp's standing with the player. A rogue
+  // camp (House.None) never turns hostile; a house camp
+  // turns hostile only when the standing with that house
+  // is negative; the mission objective is always hostile
+  // (the contract is to take it); and a guard the player
+  // has HIT is hostile (alerted) whatever its camp -
+  // shooting a friendly outpost's guard makes it fight.
+  private static bool IsGuardHostile(Ally a)
+  {
+    if (a.Alerted)
+    {
+      return true;
+    }
+
+    if (a.Objective)
+    {
+      return true;
+    }
+
+    if (a.House == House.None)
+    {
+      return false;
+    }
+
+    return !Reputation.IsWelcome(a.House);
+  }
+
   private void UpdateGuardAI(float dt)
   {
     if (!WorldConfig.IsMission)
@@ -39,7 +68,7 @@ public partial class Titans
 
       dt = this.TickDt(a.Walker, dtFrame);
       if (a.Dead) { a.Walker.SetDrive(a.Yaw, 0f); a.TargetW = null; continue; }
-      if (!this.GuardGate(a.Walker, ref a.Engaged, a.Alerted))
+      if (!Titans.IsGuardHostile(a) || !this.GuardGate(a.Walker, ref a.Engaged, a.Alerted))
       {
         a.TargetW = null;
         this.PatrolMove(a.Walker, a.Parts, a.Spec, a.GuardHome, ref a.Yaw,

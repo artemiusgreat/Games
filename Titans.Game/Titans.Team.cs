@@ -63,6 +63,13 @@ public partial class Titans
     public bool Alerted; // hit by the player: engages at any distance (owner, 2026-11-25)
     public Vector3 Patrol;
     public float PatrolT;
+    // Phase 3b (owner, 2026-12-09): the guard's camp
+    // affiliation - the house whose outpost it guards.
+    // House.None is a rogue camp (no standing, no rep
+    // loss). Objective is the mission's camp to take
+    // (the Citadel on Babylon): always hostile.
+    public House House;
+    public bool Objective;
   }
 
   // Muster-ring staging (owner): teammates and guards ring

@@ -47,13 +47,25 @@ public static class Babylon
     public int Guards { get; }
     public float BlockR { get; } // the building's solid footprint radius (rider push-out)
     public float BldH { get; }   // the building's height over its pad (push-out's roof line)
-    public Site(float x, float z, float r, int guards, float blockR, float bldH)
+    // The camp's house affiliation (owner, 2026-12-09;
+    // phase 3b): the outpost's faction. House.None is a
+    // rogue / independent outpost - it takes anyone.
+    public House House { get; }
+    // The mission objective (owner, 2026-12-09; phase 3b):
+    // the camp the contract is fought to take. Its guards
+    // are always hostile, whatever the standing - the
+    // contract is to take it. Other camps' guards follow
+    // reputation.
+    public bool Objective { get; }
+    public Site(float x, float z, float r, int guards, float blockR, float bldH, House house, bool objective)
     {
       this.C = new Vector2(x, z);
       this.R = r;
       this.Guards = guards;
       this.BlockR = blockR;
       this.BldH = bldH;
+      this.House = house;
+      this.Objective = objective;
     }
   }
 
@@ -73,10 +85,15 @@ public static class Babylon
   // the BlockR circle up to the pad + BldH roof line.
   public static readonly Site[] Camps =
   {
-        new(-441.4f, -440.6f, 200f, 5, 127f, 63f),
-        new(-500.0f, 423.1f, 100f, 2, 55f, 52f),
-        new(559.0f, 71.7f, 98f, 1, 53f, 38f),
-        new(520.8f, 340.4f, 80f, 3, 38f, 63f),
+        // The Citadel (Shadows) is the mission objective;
+        // OutpostA is rogue / neutral, OutpostB is Harpies,
+        // OutpostC is Dragons (owner, 2026-12-09; phase 3b).
+        // The house assignment is provisional (owner: a
+        // prototype, review later).
+        new(-441.4f, -440.6f, 200f, 5, 127f, 63f, House.Shadows, true),
+        new(-500.0f, 423.1f, 100f, 2, 55f, 52f, House.None, false),
+        new(559.0f, 71.7f, 98f, 1, 53f, 38f, House.Harpies, false),
+        new(520.8f, 340.4f, 80f, 3, 38f, 63f, House.Dragons, false),
     };
 
   // The player's team appears here (his word, 2026-12-05:

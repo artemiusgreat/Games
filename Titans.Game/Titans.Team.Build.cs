@@ -146,29 +146,38 @@ public partial class Titans
   // Babylon's defenders (owner, 2026-12-05): one guard
   // group per authored camp - the Citadel and the three
   // outposts, nowhere else - each an NPC record on team 1
-  // with its own patrol ground (maps/Babylon.cs). Specs
-  // rotate through the roster deterministically so every
-  // camp fields a different mix. The mission is won only
-  // when every guard is down (CheckMissionEnd counts them).
+  // with its own patrol ground (maps/Babylon.cs). Phase 3b
+  // (owner, 2026-12-09): a camp's guards are its own
+  // house's riders - Outpost C fields Dragons, Outpost B
+  // fields Harpies, the Citadel fields Shadows. A rogue
+  // camp (House.None) takes anyone, so it musters from the
+  // whole roster - but its guards carry House.None, so
+  // destroying one costs no standing with any house. The
+  // mission is won only when every HOSTILE guard is down
+  // (CheckMissionEnd counts them): a welcoming camp's
+  // guards patrol and never block completion.
   // The Babylon map's muster (called through
   // BabylonMap.MusterGuards; the harness gate sits at the
   // call site in Titans.cs).
   internal void MusterBabylonGuards()
   {
     int n = 0;
-    void Muster(Vector2 centre, int count, int seed, float ring)
+    void Muster(Babylon.Site site, int seed)
     {
-      var home = new Vector3(centre.X, Main.HeightAt(centre.X, centre.Y), centre.Y);
-      for (int k = 0; k < count; k++)
+      var home = new Vector3(site.C.X, Main.HeightAt(site.C.X, site.C.Y), site.C.Y);
+      var pool = site.House == House.None ? RiderSpecs.AvailableRiders : RiderSpecs.OfHouse(site.House);
+      for (int k = 0; k < site.Guards; k++)
       {
-        var spec = RiderSpecs.AvailableRiders[(seed + k * 5 + 1) % RiderSpecs.AvailableRiders.Length];
+        var spec = pool[(seed + k) % pool.Length];
         float ang = k * GuardRingStep + seed;
-        var pos = home + new Vector3(Mathf.Sin(ang) * ring, 0f, Mathf.Cos(ang) * ring);
+        var pos = home + new Vector3(Mathf.Sin(ang) * site.R, 0f, Mathf.Cos(ang) * site.R);
         pos.Y = Main.HeightAt(pos.X, pos.Z);
-        float yaw = Mathf.Atan2(centre.X - pos.X, centre.Y - pos.Z);
+        float yaw = Mathf.Atan2(site.C.X - pos.X, site.C.Y - pos.Z);
         var a = this.MakeAlly(TeamRoster.Make(spec), $"{Roles.AllyPrefix}G{n}", 100 + n, 1, pos, yaw, $"Guard{n}");
         a.Guard = true;
         a.GuardHome = home;
+        a.House = site.House;
+        a.Objective = site.Objective;
         this.Allies.Add(a);
         n++;
       }
@@ -177,7 +186,7 @@ public partial class Titans
     {
       // The ring stands on the camp's ground radius: clear
       // of the building, on its pad ground.
-      Muster(Babylon.Camps[s].C, Babylon.Camps[s].Guards, s * 3, Babylon.Camps[s].R);
+      Muster(Babylon.Camps[s], s * 3);
     }
 
     Dbg.Print($"BABYLON guards built: {n} defenders across {Babylon.Camps.Length} camps");

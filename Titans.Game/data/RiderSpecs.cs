@@ -21,6 +21,23 @@ public static partial class RiderSpecs
     return Enyo;
   }
 
+  // Phase 3b: the riders of one house - a camp's guards
+  // are mustered from its own house (a rogue camp takes
+  // anyone, so it uses the whole roster instead).
+  public static RiderSpec[] OfHouse(House house)
+  {
+    var list = new List<RiderSpec>();
+    foreach (var s in AvailableRiders)
+    {
+      if (s.House == house)
+      {
+        list.Add(s);
+      }
+    }
+
+    return list.ToArray();
+  }
+
   // Default fits (owner's rule: every slot filled) - pure
   // data, one row per rider: slot id -> weapon ids in fit
   // order. LoadoutState.DefaultFor builds any rider's factory
