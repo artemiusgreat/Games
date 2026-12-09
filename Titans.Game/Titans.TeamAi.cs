@@ -230,6 +230,34 @@ public partial class Titans
     return best;
   }
 
+  // The nearest hostile guard currently engaging the
+  // player (owner, 2026-12-09): an attack on the leader
+  // is answered even beyond Follow's engage range. A
+  // guard only holds a target while hostile and gated,
+  // so this is exactly "an attacker". Null when no guard
+  // is engaging the player.
+  private RiderWalker AttackerOfPlayer()
+  {
+    if (this.Player == null)
+    {
+      return null;
+    }
+
+    RiderWalker best = null;
+    float bd = float.MaxValue;
+    foreach (var a in this.Allies)
+    {
+      if (!a.Guard || a.Dead || a.Team == 0 || !Titans.IsGuardHostile(a) || a.TargetW != this.Player)
+      {
+        continue;
+      }
+
+      float d = this.Player.RootPos.DistanceSquaredTo(a.Walker.RootPos);
+      if (d < bd) { bd = d; best = a.Walker; }
+    }
+    return best;
+  }
+
   // The ally's station when it is not engaging: a loose
   // echelon behind the leader, spread by team position.
   // Widened 2026-11-18 (owner): more minimum distance
@@ -420,13 +448,19 @@ public partial class Titans
         a.TargetW = null;
         continue;
       }
-      RiderWalker tgt = this.CurrentTeamOrder switch
-      {
-        TeamOrder.Follow => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange),
-        TeamOrder.AttackTarget => this.OrderedTargetW,
-        TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
-        _ => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange)
-      };
+      // Defend the leader (owner, 2026-12-09): when a
+      // hostile guard is engaging the player, the team
+      // answers it even beyond Follow's engage range.
+      // An explicit AttackTarget order is the player's
+      // own choice and is never overridden.
+      RiderWalker tgt = this.CurrentTeamOrder == TeamOrder.AttackTarget
+          ? this.OrderedTargetW
+          : this.AttackerOfPlayer() ?? this.CurrentTeamOrder switch
+          {
+            TeamOrder.Follow => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange),
+            TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
+            _ => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange)
+          };
       if (tgt != null)
       {
         a.TargetW = tgt;
