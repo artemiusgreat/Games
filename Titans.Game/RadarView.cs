@@ -37,6 +37,12 @@ public partial class RadarView : Control
   // Tournament bracket (Stage D3): opposing-team NPC riders
   // beyond the two seats, drawn as ordinary enemy contacts.
   public List<(RiderWalker W, bool Down)> Foes { get; }
+  // Neutral contacts (owner, 2026-12-09): a guard that is
+  // not hostile - a rogue camp, or a house camp the player
+  // stands well with - reads in white, so it is distinct
+  // from a hostile foe (orange-red) at a glance. The HUD
+  // sorts Team-1 records into Foes or Neutrals each frame.
+  public List<(RiderWalker W, bool Down)> Neutrals { get; }
 
   // Scope range in world units (owner, 2026-11-11 round 6:
   // 'radar seems broken, dot positions don't change' - at
@@ -59,6 +65,7 @@ public partial class RadarView : Control
   {
     this.Allies = new();
     this.Foes = new();
+    this.Neutrals = new();
     this.Range = 160f;
     this.Reach = float.MaxValue;
   }
@@ -68,6 +75,7 @@ public partial class RadarView : Control
   private static readonly Color ScopeInkColor = new(0.45f, 0.9f, 0.95f);
   private static readonly Color PanelColor = new(0.03f, 0.06f, 0.09f, 0.5f);
   private static readonly Color EnemyContactColor = new(Colors.OrangeRed, 0.95f);
+  private static readonly Color NeutralContactColor = new(Colors.White, 0.95f);
   private static readonly Color FriendlyColor = new(Colors.Blue, 0.95f);
   private static readonly Color HeightDeepColor = new(0.05f, 0.10f, 0.13f);
   private static readonly Color HeightMidColor = new(0.13f, 0.23f, 0.22f);
@@ -337,6 +345,8 @@ public partial class RadarView : Control
     {
       this.DrawContact(fw, fdown, c, px, half - ContactRimInset);
     }
+    // Neutral contacts in white.
+    foreach (var (nw, ndown) in this.Neutrals) { this.DrawContact(nw, ndown, c, px, half - ContactRimInset, NeutralContactColor); }
     // Friendly contacts in blue.
     foreach (var (aw, adown) in this.Allies)
     {

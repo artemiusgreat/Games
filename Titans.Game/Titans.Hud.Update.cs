@@ -372,16 +372,12 @@ public partial class Titans
       this.Radar.Enemy2Down = this.Foe0?.Dead ?? true;
       this.Radar.Allies.Clear();
       this.Radar.Foes.Clear();
+      this.Radar.Neutrals.Clear();
       foreach (var a in this.Allies)
       {
-        if (a.Team == 0)
-        {
-          this.Radar.Allies.Add((a.Walker, a.Dead));
-        }
-        else
-        {
-          this.Radar.Foes.Add((a.Walker, a.Dead));
-        }
+        if (a.Team == 0) { this.Radar.Allies.Add((a.Walker, a.Dead)); }
+        else if (a.Guard && !Titans.IsGuardHostile(a)) { this.Radar.Neutrals.Add((a.Walker, a.Dead)); }
+        else { this.Radar.Foes.Add((a.Walker, a.Dead)); }
       }
       this.Radar.QueueRedraw();
     }
