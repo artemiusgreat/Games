@@ -87,7 +87,7 @@ public partial class Titans
 
       var sub = new Label
       {
-        Text = "A house outpost refuses you while standing is negative. Rogue outposts take anyone.",
+        Text = "A house outpost refuses you while standing is negative. Rogue outposts take anyone. Press R to reset all standings to neutral.",
         HorizontalAlignment = HorizontalAlignment.Center,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
       };
@@ -142,10 +142,21 @@ public partial class Titans
         return; // the opening key
       }
 
-      if (e is InputEventKey k && k.Pressed && !k.Echo && (k.Keycode == Key.Escape || k.Keycode == Key.F3))
+      if (e is InputEventKey k && k.Pressed && !k.Echo)
       {
-        this.Visible = false;
-        this.GetViewport().SetInputAsHandled();
+        if (k.Keycode == Key.Escape || k.Keycode == Key.F3)
+        {
+          this.Visible = false;
+          this.GetViewport().SetInputAsHandled();
+        }
+        else if (k.Keycode == Key.R)
+        {
+          // Reset (owner, 2026-12-09): all houses back
+          // to neutral, on the player's word.
+          Reputation.Reset();
+          this.Rebuild();
+          this.GetViewport().SetInputAsHandled();
+        }
       }
     }
 
