@@ -332,6 +332,14 @@ public partial class Titans
         this.GetTree().Paused = true;
       }
     }
+    else if (@event is InputEventKey ke && ke.Pressed && !ke.Echo && ke.Keycode == Key.E)
+    {
+      // Outpost repair (owner, 2026-12-09; phase 3b):
+      // E repairs the driven rider at a welcoming
+      // outpost under the player. No dialog, no pause -
+      // the feed announces when one is in range.
+      this.RepairAtOutpost();
+    }
     else if (@event is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !this.Test)
     {
       // The mouse owns the torso's WORLD bearing (round 7);

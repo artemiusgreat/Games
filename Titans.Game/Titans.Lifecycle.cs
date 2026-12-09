@@ -131,6 +131,7 @@ public partial class Titans : Node3D
         this.Feed[i] = (this.Feed[i].Text, life);
       }
     }
+    this.UpdateOutpostPrompt();
     this.UpdateHud();
     // No crosshair sway: the reticle stays on screen centre
     // whatever state the rider is in (owner, 2026-11-15 - the

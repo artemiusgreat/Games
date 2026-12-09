@@ -76,6 +76,7 @@ public partial class Titans
                 ("Controls", "F1"),
                 ("Team", "F2"),
                 ("Reputation", "F3"),
+                ("Repair at outpost", "E"),
             }),
         };
 
