@@ -27,11 +27,11 @@ public static class CombatMath
   public const float HullPerClassStep = 100f;
   // Group volley damage (spec section 1, RULED, raised
   // 2026-12-09 by the owner: 10 x class took too many shots
-  // to drop a rider, so the volley is now 20 x class - a
-  // round value, and the 30 s floor becomes ~15 s). A
-  // weapon group's volley deals 20 x class in total - the
+  // to drop a rider, so the volley is now 25 x class - a
+  // round value, and the 30 s floor becomes ~12 s). A
+  // weapon group's volley deals 25 x class in total - the
   // weapons in the group share the budget.
-  public const float VolleyDamagePerClassStep = 20f;
+  public const float VolleyDamagePerClassStep = 25f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when
