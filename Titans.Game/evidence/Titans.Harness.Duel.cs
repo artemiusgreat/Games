@@ -14,6 +14,17 @@ public partial class Titans
   private const float StompChargeSpeed = 2.6f;   // the stomp phase's charge at the tree
   private const float HeadOnPlayerSpeed = 2.2f;  // the head-on phase's player drive
   private const float TwistStagedAngle = 1.15f; // the twist phase's staged torso angle (+66 deg)
+  private const float TwistAngleToleranceDeg = 10f; // how far the measured twist may sit from the staged angle
+
+  // Entry staging flags (owner, 2026-12-08): each phase stages
+  // itself on its first frame, so a filtered run starts where
+  // the full run does. Staging used to ride in the PREVIOUS
+  // phase's capture callback, which a filtered run never runs -
+  // stomp/headon timed out from the wrong start marks, and
+  // twist "passed" with the angle never applied.
+  private bool TwistStaged;
+  private bool StompStaged;
+  private bool HeadOnStaged;
   private const float AimPitchUp = 0.40f;        // aim phase: pitch staged up
   private const float AimPitchDown = -0.30f;     // aim phase: pitch staged down
   private const float AimTwistAngle = 1.2f;      // aim phase: staged torso twist
@@ -86,6 +97,9 @@ public partial class Titans
 
   private void SetPhase(DuelPhase p)
   {
+    if (p == DuelPhase.Twist) { this.TwistStaged = false; }
+    if (p == DuelPhase.Stomp) { this.StompStaged = false; }
+    if (p == DuelPhase.HeadOn) { this.HeadOnStaged = false; }
     if (this.DuelPhaseOnly is DuelPhase only)
     {
       if (this.Phase == only)
@@ -269,8 +283,6 @@ public partial class Titans
         this.QueueCapture(ProofDir + "duel_main.png", CaptureTags.Main, CamMode.Wide, () =>
                     {
                       this.SetPhase(DuelPhase.Twist);
-                      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
-                      this.Player.TorsoTwist = TwistStagedAngle;
                     });
       }
     }
@@ -279,6 +291,13 @@ public partial class Titans
 
   private void DuelTwist()
   {
+    if (!this.TwistStaged)
+    {
+      this.TwistStaged = true;
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, DuelStartLineZ), DuelStartLineZ), 0f);
+      this.Player.TorsoTwist = TwistStagedAngle;
+    }
+
     this.Player.SetDrive(0f, DuelWalkSpeed);
     this.Enemy.SetDrive(Mathf.Pi, 0f);
     if (this.PhaseT > TwistLogSeconds && !this.TwistLogged)
@@ -289,13 +308,16 @@ public partial class Titans
       float rel = Mathf.RadToDeg(RiderWalker.WrapAngle(torso - legs));
       Dbg.Print($"DUEL TWIST legsYaw={Mathf.RadToDeg(legs):F1}deg torsoWorldYaw(engine)={Mathf.RadToDeg(torso):F1}deg relative={rel:F1}"
         + $"deg twistCmd={Mathf.RadToDeg(this.Player.TorsoTwist):F1}deg");
+      if (Mathf.Abs(rel - Mathf.RadToDeg(TwistStagedAngle)) > TwistAngleToleranceDeg)
+      {
+        Dbg.Err($"DUEL FAIL: twist angle {rel:F1}deg, staged {Mathf.RadToDeg(TwistStagedAngle):F1}deg");
+        this.GetTree().Quit(1);
+        return;
+      }
       this.QueueCapture(ProofDir + "duel_torso_twist.png", "twist", CamMode.Twist, () =>
                 {
                   this.SetPhase(DuelPhase.Stomp);
                   this.Player.TorsoTwist = 0f;
-                  this.Player.Teleport(new Vector3(StompTreeX, Main.HeightAt(StompTreeX, StompPlayerStartZ), StompPlayerStartZ), 0f);
-                  this.MinTreeSep = UnmeasuredSeparation;
-                  this.LastPlayerPos = this.Player.RootPos;
                 });
     }
   }
@@ -320,9 +342,6 @@ public partial class Titans
       this.QueueCapture(ProofDir + "duel_collision_prop.png", "prop", CamMode.Prop, () =>
                   {
                     this.SetPhase(DuelPhase.HeadOn);
-                    this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnPlayerStartZ), HeadOnPlayerStartZ), 0f);
-                    this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnEnemyStartZ), HeadOnEnemyStartZ), Mathf.Pi);
-                    this.MinRiderSep = UnmeasuredSeparation;
                   });
     }
     if (this.Player.RootPos.Z < StompTreeApproachZ && (treeD == null || treeD.State == DestrState.Intact))
@@ -332,6 +351,14 @@ public partial class Titans
 
   private void DuelStomp()
   {
+    if (!this.StompStaged)
+    {
+      this.StompStaged = true;
+      this.Player.Teleport(new Vector3(StompTreeX, Main.HeightAt(StompTreeX, StompPlayerStartZ), StompPlayerStartZ), 0f);
+      this.MinTreeSep = UnmeasuredSeparation;
+      this.LastPlayerPos = this.Player.RootPos;
+    }
+
     this.Player.SetDrive(0f, StompChargeSpeed);
     this.Enemy.SetDrive(Mathf.Pi, 0f);
     this.StompTrackSeparation();
@@ -367,6 +394,13 @@ public partial class Titans
 
   private void DuelHeadOn(float delta)
   {
+    if (!this.HeadOnStaged)
+    {
+      this.HeadOnStaged = true;
+      this.Player.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnPlayerStartZ), HeadOnPlayerStartZ), 0f);
+      this.Enemy.Teleport(new Vector3(0f, Main.HeightAt(0f, HeadOnEnemyStartZ), HeadOnEnemyStartZ), Mathf.Pi);
+      this.MinRiderSep = UnmeasuredSeparation;
+    }
     this.Player.SetDrive(0f, HeadOnPlayerSpeed);
     this.Enemy.SetDrive(Mathf.Pi, DuelWalkSpeed);
     this.HeadOnTrackSeparation(delta);
