@@ -241,17 +241,17 @@ public partial class Titans
       // Extra air above the button and the deeper bottom
       // inset (owner): Resume gets room at the bottom.
       v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
-      var resume = new Button { Text = "Resume", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
-      resume.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
+      done.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
       var sb = new StyleBoxFlat { BgColor = PopupFaceColor, BorderColor = PopupSteelColor };
       sb.SetBorderWidthAll(PopupBorderWidth);
-      resume.AddThemeStyleboxOverride("normal", sb);
-      resume.AddThemeStyleboxOverride("hover", sb);
-      resume.AddThemeStyleboxOverride("pressed", sb);
-      resume.AddThemeStyleboxOverride("focus", sb);
-      resume.AddThemeColorOverride("font_color", ink);
-      resume.Pressed += () => this.Visible = false;
-      v.AddChild(resume);
+      done.AddThemeStyleboxOverride("normal", sb);
+      done.AddThemeStyleboxOverride("hover", sb);
+      done.AddThemeStyleboxOverride("pressed", sb);
+      done.AddThemeStyleboxOverride("focus", sb);
+      done.AddThemeColorOverride("font_color", ink);
+      done.Pressed += () => this.Visible = false;
+      v.AddChild(done);
 
       // The white corner brackets, same as the exit and
       // team popups (owner).

@@ -471,7 +471,6 @@ public partial class Titans
     // The team and reputation screens ride the same contract.
     this.TeamDialog = new TeamOverlay();
     this.TeamDialog.LeaderChosen += slot => this.SetLeader(slot);
-    this.TeamDialog.LeaveRequested += this.OnLeaveConfirmed;
     this.TeamDialog.Hidden += () => { if (this.GetTree().Paused) { this.GetTree().Paused = false; } this.RecaptureMouse(); };
     layer.AddChild(this.TeamDialog);
 

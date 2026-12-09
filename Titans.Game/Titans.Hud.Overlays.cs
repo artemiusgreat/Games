@@ -256,7 +256,6 @@ public partial class Titans
   private sealed partial class TeamOverlay : Control
   {
     public event Action<int> LeaderChosen;
-    public event Action LeaveRequested;
     private readonly VBoxContainer Rows;
     private readonly Control Root;
     private const float BaseHeight = 210f; // the team panel's height before its rows
@@ -330,7 +329,7 @@ public partial class Titans
       v.AddChild(title);
       var sub = new Label
       {
-        Text = "Select a rider to take command of it, or leave the mission.",
+        Text = "Select a rider to take command of it.",
         HorizontalAlignment = HorizontalAlignment.Center
       };
       sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
@@ -345,15 +344,12 @@ public partial class Titans
       var row = new HBoxContainer();
       row.AddThemeConstantOverride("separation", ButtonRowSeparation);
       v.AddChild(row);
-      // Both buttons on the right (owner, 2026-11-14):
-      // Leave first, then Resume.
+      // The one button on the right (owner, 2026-12-09:
+      // the Leave button is gone - leaving is Esc's job).
       row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-      var exit = LeaveOverlay.MakeBtn("Leave", dark: false); // same face as Resume (owner, 2026-11-15)
-      exit.Pressed += () => LeaveRequested?.Invoke();
-      row.AddChild(exit);
-      var resume = LeaveOverlay.MakeBtn("Resume", dark: false);
-      resume.Pressed += () => this.Visible = false;
-      row.AddChild(resume);
+      var done = LeaveOverlay.MakeBtn("Done", dark: false);
+      done.Pressed += () => this.Visible = false;
+      row.AddChild(done);
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);

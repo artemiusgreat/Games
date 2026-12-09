@@ -101,17 +101,17 @@ public partial class Titans
       v.AddChild(this.List);
 
       v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
-      var resume = new Button { Text = "Resume", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
-      resume.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
+      done.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
       var sb = new StyleBoxFlat { BgColor = PopupFaceColor, BorderColor = PopupSteelColor };
       sb.SetBorderWidthAll(PopupBorderWidth);
-      resume.AddThemeStyleboxOverride("normal", sb);
-      resume.AddThemeStyleboxOverride("hover", sb);
-      resume.AddThemeStyleboxOverride("pressed", sb);
-      resume.AddThemeStyleboxOverride("focus", sb);
-      resume.AddThemeColorOverride("font_color", PopupInkColor);
-      resume.Pressed += () => this.Visible = false;
-      v.AddChild(resume);
+      done.AddThemeStyleboxOverride("normal", sb);
+      done.AddThemeStyleboxOverride("hover", sb);
+      done.AddThemeStyleboxOverride("pressed", sb);
+      done.AddThemeStyleboxOverride("focus", sb);
+      done.AddThemeColorOverride("font_color", PopupInkColor);
+      done.Pressed += () => this.Visible = false;
+      v.AddChild(done);
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
