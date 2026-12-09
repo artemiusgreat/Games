@@ -86,6 +86,21 @@ public partial class Titans
 
   private void SetPhase(DuelPhase p)
   {
+    if (this.DuelPhaseOnly is DuelPhase only)
+    {
+      if (this.Phase == only)
+      {
+        Dbg.Print($"DUEL PHASE-ONLY {only} done");
+        this.GetTree().Quit(0);
+        return;
+      }
+
+      if (p != only && only != DuelPhase.Settle)
+      {
+        p = only; // a filtered run skips ahead to its one phase
+      }
+    }
+
     this.Phase = p;
     this.PhaseT = 0;
     this.StallTimer = 0f;

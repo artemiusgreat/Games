@@ -44,10 +44,7 @@ public partial class Titans : Node3D
 
   private void ParseTestArg(string arg)
   {
-    if (arg == "--duel-test")
-    {
-      this.Test = true;
-    }
+    this.ParseDuelTestArg(arg);
 
     if (arg == "--mission")
     {
@@ -157,6 +154,33 @@ public partial class Titans : Node3D
       this.EnemySpec = RiderSpecs.ById(er);
     }
 
+  }
+
+  // --duel-test runs the whole duel battery; --duel-test=<phase>
+  // runs one phase only (owner, 2026-12-08: the evidence split -
+  // a verdict must not need one long launch). Captures is not
+  // selectable: its frames are queued by the walk/twist/stomp/
+  // head-on phases themselves.
+  private void ParseDuelTestArg(string arg)
+  {
+    if (arg == "--duel-test")
+    {
+      this.Test = true;
+    }
+
+    if (arg.StartsWith("--duel-test=", StringComparison.Ordinal))
+    {
+      this.Test = true;
+      var name = arg["--duel-test=".Length..];
+      if (Enum.TryParse<DuelPhase>(name, true, out var phase) && phase != DuelPhase.Captures)
+      {
+        this.DuelPhaseOnly = phase;
+      }
+      else
+      {
+        Dbg.Err($"DUEL unknown or unselectable phase '{name}' - running the full sequence");
+      }
+    }
   }
 
   private void ParseScenarioArg(string arg)

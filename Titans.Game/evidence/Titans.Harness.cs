@@ -75,6 +75,14 @@ public partial class Titans
 
 
   private enum DuelPhase { Settle, EnemyWalk, Twist, Stomp, HeadOn, PlayerLimp, Aim, Shield, Captures }
+
+  // Single-phase duel runs (owner, 2026-12-08): --duel-test=<phase>
+  // runs ONLY that phase and quits when it ends, so a battery
+  // verdict no longer needs one long launch. Null = the full
+  // sequence. Captures is not selectable: its proof frames are
+  // queued by the EnemyWalk/Twist/Stomp/HeadOn phases themselves,
+  // so those solo runs produce the frames.
+  private DuelPhase? DuelPhaseOnly;
   // Which stride capture the enemy-walk phase has taken
   // (owner, 2026-11-27: a counted state is an enum, not
   // a bare integer compared against literals).
