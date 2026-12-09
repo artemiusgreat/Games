@@ -25,10 +25,13 @@ public static class CombatMath
   public const int PoolClassOffset = 2;
   // Hull capacity (spec section 2, RULED): 100 x (class + 2).
   public const float HullPerClassStep = 100f;
-  // Group volley damage (spec section 1, RULED): a weapon
-  // group's volley deals 10 x class in total - the weapons
-  // in the group share the budget.
-  public const float VolleyDamagePerClassStep = 10f;
+  // Group volley damage (spec section 1, RULED, raised
+  // 2026-12-09 by the owner: 10 x class took too many shots
+  // to drop a rider, so the volley is now 20 x class - a
+  // round value, and the 30 s floor becomes ~15 s). A
+  // weapon group's volley deals 20 x class in total - the
+  // weapons in the group share the budget.
+  public const float VolleyDamagePerClassStep = 20f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when

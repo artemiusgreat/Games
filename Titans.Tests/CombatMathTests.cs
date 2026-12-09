@@ -33,44 +33,45 @@ public class CombatMathTests
   }
 
   [Fact]
-  public void GroupVolleyDamageIsTenPerClass()
+  public void GroupVolleyDamageIsTwentyPerClass()
   {
-    Assert.Equal(10f, CombatMath.GroupVolleyDamage(1));
-    Assert.Equal(50f, CombatMath.GroupVolleyDamage(5));
-    Assert.Equal(100f, CombatMath.GroupVolleyDamage(10));
+    Assert.Equal(20f, CombatMath.GroupVolleyDamage(1));
+    Assert.Equal(100f, CombatMath.GroupVolleyDamage(5));
+    Assert.Equal(200f, CombatMath.GroupVolleyDamage(10));
   }
 
-  // The spec's governing check (section 1/2): sustained
-  // volleys every 2 s, two classes up kills in exactly 15
-  // volleys = 30 s at every class - the floor binds there
-  // by construction.
+  // The spec's governing check (section 1/2), re-based
+  // 2026-12-09 when the owner raised the volley to 20 x
+  // class: sustained volleys every 2 s, two classes up
+  // kills in 7.5 volleys = 15 s at every class - the
+  // floor binds there by construction.
   [Fact]
-  public void TwoClassesUpIsExactlyTheThirtySecondFloor()
+  public void TwoClassesUpIsExactlyTheFifteenSecondFloor()
   {
     for (int c = 1; c <= 8; c++)
     {
       float pool = CombatMath.HullCapacity(c) + CombatMath.ShieldCapacity(c);
       float volley = CombatMath.GroupVolleyDamage(c + 2);
-      Assert.Equal(15f, pool / volley);
+      Assert.Equal(7.5f, pool / volley);
     }
   }
 
   // The budget is a rate: a family's sustained damage is
-  // 5 x class per second whatever its cooldown mix, so a
+  // 10 x class per second whatever its cooldown mix, so a
   // homogeneous volley of n identical weapons totals the
   // budget share its cycle spans.
   [Fact]
   public void ShotDamageSharesTheBudgetAcrossTheFamily()
   {
-    // Solo Large Laser, class 10: 100 x 0.45 / 2 = 22.5 a shot.
-    Assert.Equal(22.5f, CombatMath.ShotDamage(10, 0.45f, 1));
+    // Solo Large Laser, class 10: 200 x 0.45 / 2 = 45 a shot.
+    Assert.Equal(45f, CombatMath.ShotDamage(10, 0.45f, 1));
     // Four of them fitted: each beam carries a quarter.
-    Assert.Equal(5.625f, CombatMath.ShotDamage(10, 0.45f, 4));
-    // A class-5 machine gun alone: 50 x 0.12 / 2 = 3 a shot -
-    // the stream still sums to the same 25 damage a second.
-    Assert.Equal(3f, CombatMath.ShotDamage(5, 0.12f, 1));
+    Assert.Equal(11.25f, CombatMath.ShotDamage(10, 0.45f, 4));
+    // A class-5 machine gun alone: 100 x 0.12 / 2 = 6 a shot -
+    // the stream still sums to the same 50 damage a second.
+    Assert.Equal(6f, CombatMath.ShotDamage(5, 0.12f, 1));
     // Family size never divides by zero.
-    Assert.Equal(22.5f, CombatMath.ShotDamage(10, 0.45f, 0));
+    Assert.Equal(45f, CombatMath.ShotDamage(10, 0.45f, 0));
   }
 
   [Fact]
