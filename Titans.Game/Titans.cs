@@ -339,7 +339,6 @@ public partial class Titans : Node3D
   private bool Exploding; // true while a death explosion breaks every part at once
   private static readonly BoxMesh SparkMesh = new() { Size = new Vector3(0.11f, 0.11f, 0.11f) };
   private readonly Dictionary<Projectile, Vector3> LastPuff = new();
-  private readonly List<(Label3D L, float Life)> DmgNums = new();
   // ---------- weapons test ----------
   private bool WeaponsTest;
   private bool EnemyMayFire;

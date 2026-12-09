@@ -93,12 +93,6 @@ public partial class Titans : Node3D
 
     this.Shots.Clear();
     this.LastPuff.Clear();
-    foreach (var (l, _) in this.DmgNums)
-    {
-      l.QueueFree();
-    }
-
-    this.DmgNums.Clear();
     this.Player.Halted = false;
     this.Enemy.Halted = false;
     this.Player.Droop = 0f;
@@ -208,17 +202,6 @@ public partial class Titans : Node3D
       if (p.Dead) { this.Shots.RemoveAt(i); this.LastPuff.Remove(p); p.QueueFree(); }
     }
     this.Shake = Mathf.Max(this.Shake - dt * ShakeDecayRate, 0f);
-    for (int i = this.DmgNums.Count - 1; i >= 0; i--)
-    {
-      var (l, life0) = this.DmgNums[i];
-      float life = life0 - dt;
-      if (life <= 0f) { l.QueueFree(); this.DmgNums.RemoveAt(i); continue; }
-      l.GlobalPosition += Vector3.Up * DmgNumberRiseSpeed * dt;
-      var m = l.Modulate;
-      m.A = Mathf.Clamp(life / DmgNumberLifeSeconds, 0f, 1f);
-      l.Modulate = m;
-      this.DmgNums[i] = (l, life);
-    }
     for (int i = this.Puffs.Count - 1; i >= 0; i--)
     {
       float life = this.Puffs[i].Life - dt;

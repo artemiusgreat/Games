@@ -306,7 +306,7 @@ public partial class Titans
         this.Foe0Alerted = true;
       }
     }
-    this.OnDamaged(target, dmg, hit.Point, source, kind);
+    this.OnDamaged(target, hit.Point, source, kind);
     if (hp <= 0f) { this.Die(target); }
     // Knockdown (owner's rule, current): weapon impacts NEVER topple
     // a rider, however heavy. A rider falls only when it loses a leg

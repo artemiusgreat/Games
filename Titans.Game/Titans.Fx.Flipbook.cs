@@ -135,7 +135,7 @@ public partial class Titans
   // RiderLab against the current player spec + selections.
   // ---------- damage feedback / death / HUD ----------
 
-  private void OnDamaged(RiderWalker target, float dmg, Vector3 point, string source, string kind = "")
+  private void OnDamaged(RiderWalker target, Vector3 point, string source, string kind = "")
   {
     // The reaction carries the weapon: jolt per kind. (The hit
     // flash that used to blink the struck rider is REMOVED -
@@ -189,7 +189,8 @@ public partial class Titans
       }
     }
     bool onEnemy = target == this.Enemy;
-    this.SpawnDmgNumber(point, dmg, onEnemy ? DmgNumberEnemyColor : DmgNumberPlayerColor);
+    // No numeric damage display (owner, 2026-12-08): the
+    // hit sparkles and explosions carry the feedback.
     if (onEnemy && source == Roles.Player)
     {
       this.Cross.Hitmark = 1f;
@@ -242,23 +243,5 @@ public partial class Titans
     // the centre banner any more.
   }
 
-  private void SpawnDmgNumber(Vector3 point, float dmg, Color col)
-  {
-    var l = new Label3D
-    {
-      Text = $"{dmg:F0}",
-      FontSize = DmgNumberFontSize,
-      PixelSize = DmgNumberPixelSize,
-      Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-      Modulate = col,
-      OutlineSize = DmgNumberOutlineSize,
-      OutlineModulate = DmgNumberOutlineColor,
-      NoDepthTest = true
-    };
-    this.AddChild(l);
-    l.GlobalPosition = point + Vector3.Up * DmgNumberRise
-        + new Vector3((float)this.Rng.NextDouble() - 0.5f, 0f, (float)this.Rng.NextDouble() - 0.5f) * DmgNumberJitter;
-    this.DmgNums.Add((l, DmgNumberLifeSeconds));
-  }
 
 }

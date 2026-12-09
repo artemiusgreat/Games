@@ -36,9 +36,6 @@ public partial class Titans
   private static readonly Color DeathFlashColor = new(1f, 0.72f, 0.3f);
   private static readonly Color DeathCoreColor = new(1f, 0.95f, 0.72f);
   private static readonly Color DeathLowColor = new(1f, 0.5f, 0.18f);
-  private static readonly Color DmgNumberEnemyColor = new(1f, 0.78f, 0.3f);
-  private static readonly Color DmgNumberPlayerColor = new(1f, 0.38f, 0.3f);
-  private static readonly Color DmgNumberOutlineColor = new(0f, 0f, 0f, 0.9f);
   private const float DenyFlashSeconds = 0.5f;         // denied-shot cooldown-bar flash
   private const float HitSfxThrottleSeconds = 0.06f;   // ordinary hit-sound floor
   private const float RocketHitSfxThrottleSeconds = 1.1f; // one boom per salvo (see OnDamaged)
@@ -49,12 +46,6 @@ public partial class Titans
   private const float BurnStopFadeSeconds = 1.8f;      // emitter tail after a burn stops
   private const float ParticleAabbHalf = 45f;          // particle visibility box half-extent
   private const int FlipbookCell = 128, FlipbookFrameCount = 64, FlipbookColumns = 8;
-  private const int DmgNumberFontSize = 128, DmgNumberOutlineSize = 16;
-  private const float DmgNumberPixelSize = 0.016f;
-  private const float DmgNumberRise = 0.7f;            // damage number spawns this far above the hit point
-  private const float DmgNumberJitter = 0.9f;          // horizontal spawn scatter around the hit point
-  private const float DmgNumberLifeSeconds = 0.9f;
-  private const float DmgNumberRiseSpeed = 1.7f;       // damage numbers drift upward at this rate
   private const float SparkGravity = 3.4f;             // spark sprays fall at this rate
   private const float PuffFadePeakAlpha = 0.45f;       // a trail puff's alpha at spawn (its colour's alpha), fading with life
                                                        // Particle factory (MakeParticles): emission/damping and
