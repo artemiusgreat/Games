@@ -213,6 +213,17 @@ public partial class Titans
         continue;
       }
 
+      // Phase 3b (owner, 2026-12-09): a guard that is not
+      // hostile - a rogue camp, or a house camp the player
+      // stands well with - is not an enemy, so the team
+      // must not open fire on it on its own. An explicit
+      // AttackTarget order can still bind to it; that path
+      // does not use this picker.
+      if (this.AllyOf(t.W) is { } ga && ga.Guard && !Titans.IsGuardHostile(ga))
+      {
+        continue;
+      }
+
       float d = from.DistanceSquaredTo(t.W.RootPos);
       if (d < bd) { bd = d; best = t.W; }
     }
