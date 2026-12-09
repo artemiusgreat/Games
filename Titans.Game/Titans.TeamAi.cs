@@ -450,17 +450,19 @@ public partial class Titans
       }
       // Defend the leader (owner, 2026-12-09): when a
       // hostile guard is engaging the player, the team
-      // answers it even beyond Follow's engage range.
-      // An explicit AttackTarget order is the player's
-      // own choice and is never overridden.
-      RiderWalker tgt = this.CurrentTeamOrder == TeamOrder.AttackTarget
-          ? this.OrderedTargetW
-          : this.AttackerOfPlayer() ?? this.CurrentTeamOrder switch
-          {
-            TeamOrder.Follow => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange),
-            TeamOrder.ProtectCompanion => this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
-            _ => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange)
-          };
+      // answers it even beyond Follow's engage range -
+      // except on Follow me, where the player is
+      // regrouping and the order overrides: the team comes
+      // back instead of chasing a distant attacker. An
+      // explicit AttackTarget order is the player's own
+      // choice and is never overridden.
+      RiderWalker tgt = this.CurrentTeamOrder switch
+      {
+        TeamOrder.AttackTarget => this.OrderedTargetW,
+        TeamOrder.Follow => this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange),
+        TeamOrder.ProtectCompanion => this.AttackerOfPlayer() ?? this.NearestEnemyWalker(this.ProtectAnchor(), FollowEngageRange),
+        _ => this.AttackerOfPlayer() ?? this.NearestEnemyWalker(this.Player.RootPos, FollowEngageRange)
+      };
       if (tgt != null)
       {
         a.TargetW = tgt;
