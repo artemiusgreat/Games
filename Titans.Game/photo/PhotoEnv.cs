@@ -270,24 +270,29 @@ void fragment() {
     rkNor += tw.y * texture(rock_nor, uv1).rgb;
     rkNor += tw.x * texture(rock_nor, uv1zy).rgb;
     rkNor += tw.z * texture(rock_nor, uv1xy).rgb;
-    // Fine fracture detail (owner, 2026-12-06: Babylon's
-    // mountains read as smooth dunes next to the Tripo lunar
-    // frame's jagged rock). This layer re-samples the same
-    // scanned normal at fixed 8u/11u periods, two rotated
-    // copies noise-blended, gated to STEEP faces only:
-    // mountains get fracture, walkable ground stays smooth.
-    // It fades with the far range like the rest of the
-    // normal relief, and the snow branch's deepened rock normal inherits it.
+    // Two-scale, like the albedo (owner, 2026-12-08: the
+    // single-scale 90u normal tiled as quadratic patches -
+    // A/B: -70% of slope edge energy lived on this path).
+    vec3 rkNor2 = vec3(0.0);
+    rkNor2 += tw.y * texture(rock_nor, uv2).rgb;
+    rkNor2 += tw.x * texture(rock_nor, uv2zy).rgb;
+    rkNor2 += tw.z * texture(rock_nor, uv2xy).rgb;
+    rkNor = mix(rkNor, rkNor2, detmix);
+    // Fine fracture detail (owner, 2026-12-06): the same
+    // scanned normal re-sampled at fixed 24u/34u periods
+    // (8u/11u until 2026-12-08, when it read as a quadratic
+    // lattice), two rotated copies noise-blended, gated to
+    // STEEP faces only; fades with the far range.
     if (lunar_detail > 0.5) {
         float steepW = smoothstep(0.88, 0.60, wnorm.y);
         float dmix = vnoise(wpos.xz * 0.05);
         vec3 rkDet = vec3(0.0);
-        rkDet += tw.y * mix(texture(rock_nor, wpos.xz / 8.0).rgb,
-                            texture(rock_nor, rot38(wpos.xz / 11.0) + 0.41).rgb, dmix);
-        rkDet += tw.x * mix(texture(rock_nor, wpos.zy / 8.0).rgb,
-                            texture(rock_nor, rot38(wpos.zy / 11.0) + 0.41).rgb, dmix);
-        rkDet += tw.z * mix(texture(rock_nor, wpos.xy / 8.0).rgb,
-                            texture(rock_nor, rot38(wpos.xy / 11.0) + 0.41).rgb, dmix);
+        rkDet += tw.y * mix(texture(rock_nor, wpos.xz / 24.0).rgb,
+                            texture(rock_nor, rot38(wpos.xz / 34.0) + 0.41).rgb, dmix);
+        rkDet += tw.x * mix(texture(rock_nor, wpos.zy / 24.0).rgb,
+                            texture(rock_nor, rot38(wpos.zy / 34.0) + 0.41).rgb, dmix);
+        rkDet += tw.z * mix(texture(rock_nor, wpos.xy / 24.0).rgb,
+                            texture(rock_nor, rot38(wpos.xy / 34.0) + 0.41).rgb, dmix);
         float detK = steepW * (1.0 - far_k * 0.6) * 1.2;
         rkNor = vec3(0.5, 0.5, 1.0) + (rkNor - vec3(0.5, 0.5, 1.0))
               + (rkDet - vec3(0.5, 0.5, 1.0)) * detK;
@@ -358,15 +363,15 @@ void fragment() {
         // Lunar maps (owner, 2026-12-06): dim snow to regolith grey.
         snowCol *= mix(1.0, 0.7, lunar_detail);
         alb = mix(alb, snowCol, ws);
-        // The snowfield's relief (owner, 2026-12-07 round 12: the
-        // old half-strength flattening let the 90u rock normal's
-        // strata read through as straight-edged patches - A/B:
-        // flat normals removed 72% of the patch edges, every other
-        // system innocent). Snow wears the fracture layer's fine
-        // sampling instead: same normal at 8u/11u, depth tamed.
-        vec3 snwDet = mix(texture(rock_nor, wpos.xz / 8.0).rgb,
-                          texture(rock_nor, rot38(wpos.xz / 11.0) + 0.41).rgb, vnoise(wpos.xz * 0.05));
-        vec3 snwNor = vec3(0.5, 0.5, 1.0) + (snwDet - vec3(0.5, 0.5, 1.0)) * 0.6;
+        // The snowfield's relief (owner, 2026-12-07 round 12:
+        // the old flattening let the 90u rock normal's strata
+        // read through as straight-edged patches). Snow wears
+        // the fracture layer's fine sampling instead: same
+        // normal at 24u/34u, depth 0.35 (the 8u/11u sampling
+        // read as a quadratic lattice, A/B 2026-12-08).
+        vec3 snwDet = mix(texture(rock_nor, wpos.xz / 24.0).rgb,
+                          texture(rock_nor, rot38(wpos.xz / 34.0) + 0.41).rgb, vnoise(wpos.xz * 0.05));
+        vec3 snwNor = vec3(0.5, 0.5, 1.0) + (snwDet - vec3(0.5, 0.5, 1.0)) * 0.35;
         nrm = mix(nrm, snwNor, ws * 0.9);
         arm.g = mix(arm.g, 0.42 + 0.26 * grain, ws);
         arm.r = mix(arm.r, 1.0, ws);
