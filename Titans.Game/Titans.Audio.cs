@@ -32,20 +32,22 @@ public partial class Titans
   private const float SfxBaseVolumeDb = -6f;           // pool baseline; callers offset from it
   private const float VoxVolumeDb = -4f;               // order-announcement level
   private const float AmbienceSilentDb = -60f;         // the ambience floor (effectively off)
-  private const float WindWorldDb = -46f;              // wind bed level in the world (silent in the lab)
+  private const float WindWorldDb = -38f;              // wind bed level in the world (silent in the lab)
   private const float WindFadeRate = 9f, ServoFadeRate = 26f;
-  private const float ServoConstantDb = -46f;          // servo bed level (owner, 2026-12-09: a constant bed like the wind)
-  private const float ServoPitchBase = 0.92f;
+  private const float ServoBaseDb = -30f, ServoActivityDb = 14f;
+  private const float ServoPitchBase = 0.92f, ServoPitchRange = 0.16f;
   private const float PitchJitterMin = 0.94f, PitchJitterMax = 1.06f;
   private const float RunStepSpeedThreshold = 7f;      // gait speed that counts as running, for step sounds
   private const float PlayerStepDb = -1f, NpcStepDb = -3f, RunStepDbBonus = 2.5f, RunStepPitch = 0.9f;
   private const float ThrusterMaxDistance = 260f, ThrusterVolumeDb = -13f;
   private const float ThrusterSoundHeight = 2f;        // thruster loop rides this far above the rider's root
-                                                       // Ambience beds (owner, 2026-12-09): wind and servo
-                                                       // are both constant beds - neither follows the
-                                                       // player's activity, so the ambient is the same
-                                                       // standing or walking, and both sit lower now.
-  private float WindDb = AmbienceSilentDb, ServoDb = AmbienceSilentDb;
+                                                       // Servo-bed activity mix: ground speed and torso yaw rate,
+                                                       // each normalized by its scale and weighted; at or below
+                                                       // the idle threshold the bed drops to the silent floor.
+  private const float ServoSpeedScale = 4.2f, ServoSpeedWeight = 0.75f;
+  private const float ServoYawScale = 1.2f, ServoYawWeight = 0.6f;
+  private const float ServoIdleThreshold = 0.02f;
+  private float WindDb = AmbienceSilentDb, ServoDb = AmbienceSilentDb, PrevTorsoYaw;
   private readonly List<AudioStreamPlayer3D> SfxPool = new();
   private readonly List<bool> SfxProtected = new();
   private int SfxNext;
@@ -148,12 +150,9 @@ public partial class Titans
   // Ambience step (owner, 2026-11-24): fades only - the two
   // loops run continuously, so state changes never click.
   // Wind belongs to the world (silent in the lab); the
-  // servo bed is a constant bed like the wind (owner,
-  // 2026-12-09): it no longer follows the player's own
-  // activity, so the ambient is the same standing or
-  // walking - the old activity mix sat silent at rest and
-  // rose to -16 at walk speed, which read as the wind
-  // getting very loud. Both beds sit lower now.
+  // servo bed follows the player's OWN activity - ground
+  // speed plus torso twist rate - and sits at the floor
+  // when he stands still.
   private void StepAmbient(float dt)
   {
     if (this.WindPlayer == null || dt <= 0f)
@@ -165,10 +164,20 @@ public partial class Titans
     this.WindDb = Mathf.MoveToward(this.WindDb, windTarget, dt * WindFadeRate);
     this.WindPlayer.VolumeDb = this.WindDb;
 
-    float servoTarget = this.LabOpen ? AmbienceSilentDb : ServoConstantDb;
+    float torso = this.Player != null ? this.Player.TorsoYawWorld : 0f;
+    float yawRate = Mathf.Abs(Mathf.Wrap(torso - this.PrevTorsoYaw, -Mathf.Pi, Mathf.Pi)) / dt;
+    this.PrevTorsoYaw = torso;
+    float activity = 0f;
+    if (!this.LabOpen && this.Player != null && !this.PlayerDead)
+    {
+      activity = Mathf.Clamp(this.PlayerVel.Length() / ServoSpeedScale, 0f, 1f) * ServoSpeedWeight
+               + Mathf.Clamp(yawRate / ServoYawScale, 0f, 1f) * ServoYawWeight;
+      activity = Mathf.Clamp(activity, 0f, 1f);
+    }
+    float servoTarget = activity <= ServoIdleThreshold ? AmbienceSilentDb : ServoBaseDb + activity * ServoActivityDb;
     this.ServoDb = Mathf.MoveToward(this.ServoDb, servoTarget, dt * ServoFadeRate);
     this.ServoPlayer.VolumeDb = this.ServoDb;
-    this.ServoPlayer.PitchScale = ServoPitchBase;
+    this.ServoPlayer.PitchScale = ServoPitchBase + ServoPitchRange * activity;
   }
 
   private void PlaySfx(AudioStream stream, Vector3 pos, float volDb = 0f, float pitch = 1f)

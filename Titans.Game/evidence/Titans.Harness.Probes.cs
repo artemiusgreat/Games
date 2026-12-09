@@ -383,27 +383,24 @@ public partial class Titans
 
 
   // ---------- Ambient probe ----------
-  // Owner (2026-11-24, revised 2026-12-09): the wind and
-  // servo beds. The harness replaces the live step, so
-  // the probe steps StepAmbient itself. Both beds are
-  // constant now - neither follows the player's activity,
-  // so the ambient is the same standing or walking. At
-  // rest and at full walk speed the wind must sit at its
-  // field level and the servo at its constant level; the
-  // servo must NOT rise when walking.
+  // Owner (2026-11-24): the wind and servo beds. The
+  // harness replaces the live step, so the probe steps
+  // StepAmbient itself: at rest the wind must sit at its
+  // field level and the servo at the floor; with the
+  // player at full walk speed (fed into PlayerVel, the
+  // field the live step maintains) the servo must rise.
   private enum AmbientPhase { Rest, Walking }
   private const float AmbStepSeconds = 0.05f;
   private const double AmbRestSeconds = 5.0;
   private const double AmbWalkSeconds = 2.0;
   private const float AmbWalkSpeedZ = 4.2f;
-  private const float AmbWindDbMin = -49f;
-  private const float AmbWindDbMax = -43f;
-  private const float AmbServoDbMin = -49f;
-  private const float AmbServoDbMax = -43f;
-  private const float AmbServoWalkRiseMaxDb = 3f;
+  private const float AmbWindDbMin = -41f;
+  private const float AmbWindDbMax = -35f;
+  private const float AmbRestServoMaxDb = -50f;
+  private const float AmbWalkServoMinDb = -25f;
   private AmbientPhase AmbPhase;
   private double AmbT;
-  private float AmbRestServo, AmbRestWind;
+  private float AmbRestServo;
 
 
 
