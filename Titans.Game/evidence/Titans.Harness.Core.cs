@@ -206,7 +206,8 @@ public partial class Titans
     if (this.AmbPhase == AmbientPhase.Rest && this.AmbT > AmbRestSeconds)
     {
       this.AmbRestServo = this.ServoPlayer.VolumeDb;
-      Dbg.Print($"AMBPROBE rest: windPlaying={this.WindPlayer.Playing} windDb={this.WindPlayer.VolumeDb:F1} servoPlaying={this.ServoPlayer.Playing}"
+      this.AmbRestWind = this.WindPlayer.VolumeDb;
+      Dbg.Print($"AMBPROBE rest: windPlaying={this.WindPlayer.Playing} windDb={this.AmbRestWind:F1} servoPlaying={this.ServoPlayer.Playing}"
         + $" servoDb={this.AmbRestServo:F1}");
       this.AmbPhase = AmbientPhase.Walking; this.AmbT = 0;
     }
@@ -215,7 +216,7 @@ public partial class Titans
       this.PlayerVel = new Vector3(0f, 0f, AmbWalkSpeedZ);
       if (this.AmbT > AmbWalkSeconds)
       {
-        Dbg.Print($"AMBPROBE walking: servoDb={this.ServoPlayer.VolumeDb:F1} pitch={this.ServoPlayer.PitchScale:F2}");
+        Dbg.Print($"AMBPROBE walking: windDb={this.WindPlayer.VolumeDb:F1} servoDb={this.ServoPlayer.VolumeDb:F1} pitch={this.ServoPlayer.PitchScale:F2}");
         // Playing itself is not asserted: on this
         // VM's headless dummy audio driver it reads
         // False even for the pool voices that are
@@ -223,9 +224,16 @@ public partial class Titans
         // probe showed the same). Stream assignment
         // and the gain/pitch mapping are the parts
         // observable here; audibility is his playtest.
+        // Both beds are constant now (owner, 2026-12-09):
+        // the wind sits at its field level and the servo
+        // at its constant level in both phases, and the
+        // servo must not rise when walking.
         bool ok = this.WindPlayer.Stream == this.SfxWind && this.ServoPlayer.Stream == this.SfxServo
+                  && this.AmbRestWind > AmbWindDbMin && this.AmbRestWind < AmbWindDbMax
                   && this.WindPlayer.VolumeDb > AmbWindDbMin && this.WindPlayer.VolumeDb < AmbWindDbMax
-                  && this.AmbRestServo <= AmbRestServoMaxDb && this.ServoPlayer.VolumeDb > AmbWalkServoMinDb;
+                  && this.AmbRestServo > AmbServoDbMin && this.AmbRestServo < AmbServoDbMax
+                  && this.ServoPlayer.VolumeDb > AmbServoDbMin && this.ServoPlayer.VolumeDb < AmbServoDbMax
+                  && this.ServoPlayer.VolumeDb - this.AmbRestServo <= AmbServoWalkRiseMaxDb;
         Dbg.Print(ok ? "AMBPROBE PASS" : "AMBPROBE FAIL");
         this.GetTree().Quit(ok ? 0 : 1);
       }
