@@ -34,7 +34,7 @@ public partial class Titans
   private const float AmbienceSilentDb = -60f;         // the ambience floor (effectively off)
   private const float WindWorldDb = -38f;              // wind bed level in the world (silent in the lab)
   private const float WindFadeRate = 9f, ServoFadeRate = 26f;
-  private const float ServoBaseDb = -30f, ServoActivityDb = 14f;
+  private const float ServoBaseDb = -46f, ServoActivityDb = 6f; // owner, 2026-12-09: much quieter (max -40, was -16); wind unchanged
   private const float ServoPitchBase = 0.92f, ServoPitchRange = 0.16f;
   private const float PitchJitterMin = 0.94f, PitchJitterMax = 1.06f;
   private const float RunStepSpeedThreshold = 7f;      // gait speed that counts as running, for step sounds

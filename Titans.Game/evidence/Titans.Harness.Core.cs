@@ -225,7 +225,7 @@ public partial class Titans
         // observable here; audibility is his playtest.
         bool ok = this.WindPlayer.Stream == this.SfxWind && this.ServoPlayer.Stream == this.SfxServo
                   && this.WindPlayer.VolumeDb > AmbWindDbMin && this.WindPlayer.VolumeDb < AmbWindDbMax
-                  && this.AmbRestServo <= AmbRestServoMaxDb && this.ServoPlayer.VolumeDb > AmbWalkServoMinDb;
+                  && this.AmbRestServo <= AmbRestServoMaxDb && this.ServoPlayer.VolumeDb > AmbWalkServoMinDb && this.ServoPlayer.VolumeDb < AmbWalkServoMaxDb;
         Dbg.Print(ok ? "AMBPROBE PASS" : "AMBPROBE FAIL");
         this.GetTree().Quit(ok ? 0 : 1);
       }
