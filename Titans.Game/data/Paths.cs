@@ -9,6 +9,12 @@ public static class Paths
 {
   // Scenes
   public const string FlowScene = "res://flow/Flow.tscn";
+  // The single save file (owner, 2026-12-09): all player
+  // data lives in one user://titans_data.cfg in Godot
+  // ConfigFile format. The three old comma-separated
+  // files below are legacy - migrated once on first load,
+  // kept as .bak.
+  public const string TitansSave = "user://titans_data.cfg";
   public const string StoryProgressSave = "user://story_progress.cfg";
   public const string StoryCompletedSave = "user://story_completed.cfg";
   public const string ReputationSave = "user://reputation.cfg";

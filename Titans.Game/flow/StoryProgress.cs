@@ -10,13 +10,12 @@ namespace Titans;
 // mission. Completing a mission unlocks the next mission ON
 // THAT PLANET - the planets progress independently, in any
 // order the player chooses. Progress persists between
-// sessions in user://story_progress.cfg (one unlocked-count
-// per planet, comma-separated).
+// sessions in the shared user://save.cfg (GameSave),
+// [story] section: one unlocked-count and one completed
+// bitmask per planet, comma-separated.
 public static class StoryProgress
 {
   private const int MissionMaskBits = 31; // completed-mission bitmask width (mission indices 0..30)
-  private const string SavePath = Paths.StoryProgressSave;
-  private const string DonePath = Paths.StoryCompletedSave;
   private static int[] CountsCache; // per planet; null = not loaded
   private static int[] Done;   // per planet: bitmask of completed missions
 
@@ -30,34 +29,27 @@ public static class StoryProgress
       }
 
       Done = new int[PlanetCount];
-      var f = FileAccess.Open(DonePath, FileAccess.ModeFlags.Read);
-      if (f != null)
+      string text = GameSave.Config.GetValue(GameSave.StorySection, GameSave.StoryCompletedKey, "").AsString();
+      var parts = text.Split(',');
+      if (parts.Length == PlanetCount)
       {
-        var parts = f.GetAsText().Trim().Split(',');
-        f.Close();
-        if (parts.Length == PlanetCount)
+        for (int p = 0; p < PlanetCount; p++)
         {
-          for (int p = 0; p < PlanetCount; p++)
+          if (!int.TryParse(parts[p], out Done[p]))
           {
-            if (!int.TryParse(parts[p], out Done[p]))
-            {
-              Done[p] = 0;
-            }
+            Done[p] = 0;
           }
         }
       }
+
       return Done;
     }
   }
 
   private static void SaveDone()
   {
-    var f = FileAccess.Open(DonePath, FileAccess.ModeFlags.Write);
-    if (f != null)
-    {
-      f.StoreString(string.Join(",", DoneMasks));
-      f.Close();
-    }
+    GameSave.Config.SetValue(GameSave.StorySection, GameSave.StoryCompletedKey, string.Join(",", DoneMasks));
+    GameSave.Save();
   }
 
   // A completed contract is done for good (owner,
@@ -84,48 +76,40 @@ public static class StoryProgress
         CountsCache[p] = 1;
       }
 
-      var f = FileAccess.Open(SavePath, FileAccess.ModeFlags.Read);
-      if (f != null)
+      string text = GameSave.Config.GetValue(GameSave.StorySection, GameSave.StoryUnlockedKey, "").AsString();
+      var parts = text.Split(',');
+      if (parts.Length == PlanetCount)
       {
-        string text = f.GetAsText().Trim();
-        f.Close();
-        var parts = text.Split(',');
-        if (parts.Length == PlanetCount)
+        for (int p = 0; p < PlanetCount; p++)
         {
-          for (int p = 0; p < PlanetCount; p++)
+          if (int.TryParse(parts[p], out int v))
           {
-            if (int.TryParse(parts[p], out int v))
-            {
-              CountsCache[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
-            }
-          }
-        }
-        else if (int.TryParse(text, out int legacy))
-        {
-          // Migration from the first build's single
-          // linear-chain count: unfold it back into
-          // per-planet counts so no progress is lost.
-          int left = legacy;
-          for (int p = 0; p < PlanetCount && left > 0; p++)
-          {
-            int take = Mathf.Min(left, MissionCatalog.Planets[p].Missions.Count);
-            CountsCache[p] = Mathf.Max(1, take);
-            left -= take;
+            CountsCache[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
           }
         }
       }
+      else if (int.TryParse(text, out int legacy))
+      {
+        // Migration from the first build's single
+        // linear-chain count: unfold it back into
+        // per-planet counts so no progress is lost.
+        int left = legacy;
+        for (int p = 0; p < PlanetCount && left > 0; p++)
+        {
+          int take = Mathf.Min(left, MissionCatalog.Planets[p].Missions.Count);
+          CountsCache[p] = Mathf.Max(1, take);
+          left -= take;
+        }
+      }
+
       return CountsCache;
     }
   }
 
   private static void Save()
   {
-    var f = FileAccess.Open(SavePath, FileAccess.ModeFlags.Write);
-    if (f != null)
-    {
-      f.StoreString(string.Join(",", Counts));
-      f.Close();
-    }
+    GameSave.Config.SetValue(GameSave.StorySection, GameSave.StoryUnlockedKey, string.Join(",", Counts));
+    GameSave.Save();
   }
 
   public static int UnlockedIn(int planet)
