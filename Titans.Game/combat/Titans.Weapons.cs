@@ -429,15 +429,20 @@ public partial class Titans
       da.Dead = true;
       Dbg.Print($"WPN DEATH {da.Role}");
       // Destroying a house's rider lowers standing with
-      // that house (phase 3a/3b): only enemy riders in a
-      // mission count - teammates are the player's own
+      // that house (phase 3a/3b) - but only when the
+      // contract completes (owner, 2026-12-09): the loss
+      // is TALLIED here and settled at completion, never
+      // applied mid-mission, so attacking riders of
+      // several houses in one mission cannot lock the
+      // objective part-way through. Only enemy riders in
+      // a mission count - teammates are the player's own
       // side, and duels carry no reputation. The loss is
       // keyed to the guard's CAMP house, not its spec:
       // a rogue camp's guards carry House.None, so
       // destroying one costs no standing with any house.
       if (WorldConfig.IsMission && da.Team == 1)
       {
-        Reputation.ApplyRiderLoss(da.House, da.Spec.Class);
+        Reputation.RecordRiderLoss(da.House, da.Spec.Class);
       }
     }
     else { this.EnemyDead = true; Dbg.Print("WPN DEATH ENEMY"); }

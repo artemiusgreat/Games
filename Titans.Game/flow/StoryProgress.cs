@@ -189,7 +189,12 @@ public static class StoryProgress
   // the same planet. Replays never shrink the unlocked set,
   // and other planets are untouched. A completed contract
   // also raises standing with the employer's house (phase
-  // 3a: reputation gain = 5 per threat level).
+  // 3a: reputation gain = 5 per threat level) - and settles
+  // the rider losses tallied during the run (owner,
+  // 2026-12-09): reputation changes only at completion.
+  // The gain is once-only (first completion); the losses
+  // settle on every completion, so a replay's destruction
+  // counts too.
   public static void Complete(int planet, int mission)
   {
     if (planet < 0 || planet >= PlanetCount)
@@ -204,6 +209,7 @@ public static class StoryProgress
       var m = MissionCatalog.Planets[planet].Missions[mission];
       Reputation.ApplyContract(m.House, m.Threat);
     }
+    Reputation.SettlePendingLosses();
     int cap = MissionCatalog.Planets[planet].Missions.Count;
     int want = Mathf.Min(mission + 2, cap);
     if (want > Counts[planet])

@@ -337,6 +337,11 @@ public partial class FlowMain : Node3D
   // the contract; from the bar, the signed contract stands.
   public void EnterLab(bool fromPlanet = false)
   {
+    // A fresh mission starts with an empty reputation
+    // tally (owner, 2026-12-09): rider losses settle
+    // only at completion, so a mission that ends without
+    // one costs nothing and never leaks into the next.
+    if (WorldConfig.IsMission) { Reputation.ClearPendingLosses(); }
     // The orbital pick becomes the contract FIRST - reading
     // its biome before this assignment threw on a null
     // SelectedMission and the Command center button read as
