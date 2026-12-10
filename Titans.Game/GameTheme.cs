@@ -130,11 +130,11 @@ public static class GameTheme
   // small centre cross. Same pattern as Radar/Hud.
   public static class Reticle
   {
-    public static Color Cyan => GameTheme.Config.GetValue("reticle", "cyan", new Color(0.2f, 0.85f, 1f, 0.5f)).AsColor();
-    public static Color ArcCore => GameTheme.Config.GetValue("reticle", "arc_core", new Color(0.65f, 0.95f, 1f, 0.5f)).AsColor();
-    public static Color ArcGlow => GameTheme.Config.GetValue("reticle", "arc_glow", new Color(0.2f, 0.85f, 1f, 0.125f)).AsColor();
+    public static Color Cyan => GameTheme.Config.GetValue("reticle", "cyan", new Color(0.2f, 0.85f, 1f, 0.1f)).AsColor();
+    public static Color ArcCore => GameTheme.Config.GetValue("reticle", "arc_core", new Color(0.65f, 0.95f, 1f, 0.1f)).AsColor();
+    public static Color ArcGlow => GameTheme.Config.GetValue("reticle", "arc_glow", new Color(0.2f, 0.85f, 1f, 0.05f)).AsColor();
     public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(0.95f, 1f, 1f)).AsColor();
-    public static Color Outline => GameTheme.Config.GetValue("reticle", "outline", new Color(0.02f, 0.05f, 0.08f, 0.3f)).AsColor();
+    public static Color Outline => GameTheme.Config.GetValue("reticle", "outline", new Color(0.02f, 0.05f, 0.08f, 0.1f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
     public static float OuterRadius => GameTheme.Config.GetValue("reticle", "outer_radius", 70f).AsSingle();
     public static float ArcRadius => GameTheme.Config.GetValue("reticle", "arc_radius", 60f).AsSingle();
