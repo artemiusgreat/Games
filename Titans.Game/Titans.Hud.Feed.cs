@@ -177,6 +177,11 @@ public partial class Titans
               vp.X - TargetFrameScreenMargin),
             Mathf.Clamp(maxY + pad, TargetFrameScreenMargin, vp.Y - TargetFrameScreenMargin) - Mathf.Clamp(minY - pad, TargetFrameTopMargin,
               vp.Y - TargetFrameScreenMargin));
+    // Neutral brackets (owner, 2026-12-09): a guard that
+    // is not hostile to the player is a neutral, so its
+    // frame is white like the radar's neutrals, not red.
+    // Bracket riders and foes are always hostile.
+    this.CurrentTargetFrame.Neutral = this.AllyOf(w) is { } ga && ga.Guard && !Titans.IsGuardHostile(ga);
     this.CurrentTargetFrame.Show = true;
     this.CurrentTargetFrame.QueueRedraw();
   }

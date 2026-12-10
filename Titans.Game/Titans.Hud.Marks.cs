@@ -160,14 +160,19 @@ public partial class Titans
   // The active target's in-world frame (owner, 2026-11-11:
   // 'when I have some enemy selected, add a frame around
   // it'; his follow-up the same day: frame ONLY, no marker
-  // on top): red corner brackets around the target's
-  // projected silhouette. UpdateTargetFrame projects the
-  // eight corners of the walker's capsule box each frame.
+  // on top): corner brackets around the target's projected
+  // silhouette. Red for a hostile target, white for a
+  // neutral one (owner, 2026-12-09: a neutral guard's
+  // brackets are white, not red). UpdateTargetFrame
+  // projects the eight corners of the walker's capsule
+  // box each frame.
   private sealed partial class TargetFrame : Control
   {
     public new bool Show;
+    public bool Neutral;
     public Rect2 Box;
     private static readonly Color FrameColor = new(1f, 0.30f, 0.22f, 0.95f);
+    private static readonly Color NeutralFrameColor = new(Colors.White, 0.95f);
     private const float BracketMaxLength = 20f;    // a corner bracket's longest arm
     private const float BracketLengthFraction = 0.3f; // a bracket's arm as a fraction of the box width
     private const float FrameLineWidth = 2f;
@@ -178,7 +183,7 @@ public partial class Titans
         return;
       }
 
-      var col = FrameColor;
+      var col = this.Neutral ? NeutralFrameColor : FrameColor;
       float L = Mathf.Min(BracketMaxLength, this.Box.Size.X * BracketLengthFraction), w = FrameLineWidth;
       var a = this.Box.Position; var b = this.Box.Position + this.Box.Size;
       this.DrawLine(a + new Vector2(0, L), a, col, w);
