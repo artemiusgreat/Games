@@ -10,9 +10,9 @@ namespace Titans;
 // mission. Completing a mission unlocks the next mission ON
 // THAT PLANET - the planets progress independently, in any
 // order the player chooses. Progress persists between
-// sessions in the shared user://save.cfg (GameSave),
+// sessions in the shared user://titans_data.cfg (GameSave),
 // [story] section: one unlocked-count and one completed
-// bitmask per planet, comma-separated.
+// bitmask key per planet (clean INI, owner, 2026-12-09).
 public static class StoryProgress
 {
   private const int MissionMaskBits = 31; // completed-mission bitmask width (mission indices 0..30)
@@ -29,17 +29,10 @@ public static class StoryProgress
       }
 
       Done = new int[PlanetCount];
-      string text = GameSave.Config.GetValue(GameSave.StorySection, GameSave.StoryCompletedKey, "").AsString();
-      var parts = text.Split(',');
-      if (parts.Length == PlanetCount)
+      var cfg = GameSave.Config;
+      for (int p = 0; p < PlanetCount; p++)
       {
-        for (int p = 0; p < PlanetCount; p++)
-        {
-          if (!int.TryParse(parts[p], out Done[p]))
-          {
-            Done[p] = 0;
-          }
-        }
+        Done[p] = (int)cfg.GetValue(GameSave.StorySection, GameSave.StoryCompletedKey(p), 0).AsInt64();
       }
 
       return Done;
@@ -48,7 +41,12 @@ public static class StoryProgress
 
   private static void SaveDone()
   {
-    GameSave.Config.SetValue(GameSave.StorySection, GameSave.StoryCompletedKey, string.Join(",", DoneMasks));
+    var cfg = GameSave.Config;
+    for (int p = 0; p < PlanetCount; p++)
+    {
+      cfg.SetValue(GameSave.StorySection, GameSave.StoryCompletedKey(p), DoneMasks[p]);
+    }
+
     GameSave.Save();
   }
 
@@ -71,35 +69,11 @@ public static class StoryProgress
       }
 
       CountsCache = new int[PlanetCount];
+      var cfg = GameSave.Config;
       for (int p = 0; p < PlanetCount; p++)
       {
-        CountsCache[p] = 1;
-      }
-
-      string text = GameSave.Config.GetValue(GameSave.StorySection, GameSave.StoryUnlockedKey, "").AsString();
-      var parts = text.Split(',');
-      if (parts.Length == PlanetCount)
-      {
-        for (int p = 0; p < PlanetCount; p++)
-        {
-          if (int.TryParse(parts[p], out int v))
-          {
-            CountsCache[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
-          }
-        }
-      }
-      else if (int.TryParse(text, out int legacy))
-      {
-        // Migration from the first build's single
-        // linear-chain count: unfold it back into
-        // per-planet counts so no progress is lost.
-        int left = legacy;
-        for (int p = 0; p < PlanetCount && left > 0; p++)
-        {
-          int take = Mathf.Min(left, MissionCatalog.Planets[p].Missions.Count);
-          CountsCache[p] = Mathf.Max(1, take);
-          left -= take;
-        }
+        int v = (int)cfg.GetValue(GameSave.StorySection, GameSave.StoryUnlockedKey(p), 1).AsInt64();
+        CountsCache[p] = Mathf.Clamp(v, 1, MissionCatalog.Planets[p].Missions.Count);
       }
 
       return CountsCache;
@@ -108,7 +82,12 @@ public static class StoryProgress
 
   private static void Save()
   {
-    GameSave.Config.SetValue(GameSave.StorySection, GameSave.StoryUnlockedKey, string.Join(",", Counts));
+    var cfg = GameSave.Config;
+    for (int p = 0; p < PlanetCount; p++)
+    {
+      cfg.SetValue(GameSave.StorySection, GameSave.StoryUnlockedKey(p), Counts[p]);
+    }
+
     GameSave.Save();
   }
 

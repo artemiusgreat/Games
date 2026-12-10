@@ -1,23 +1,41 @@
 using Godot;
+using System;
 using Titans.Definitions;
 
 namespace Titans;
 
 // The single save file (owner, 2026-12-09): all player
-// data lives in one user://save.cfg in Godot ConfigFile
-// (.ini-style) format - readable, editable, one file to
-// back up. Sections: [reputation] one key per house,
-// [story] unlocked/completed per planet, [credits]
-// balance and [inventory] owned gear (phase 3c). The
-// store is shared: Reputation and StoryProgress read
-// and write their own sections through here, so a save
-// never clobbers the other's section.
+// data lives in one user://titans_data.cfg in Godot
+// ConfigFile (.ini-style) format - readable, editable,
+// one file to back up. Every value is one key, so the
+// file is clear enough to edit by hand (owner, 2026-12-09:
+// Freelancer-style INI, not JSON - a typo on one line
+// cannot break the whole file, and comments are allowed).
+// Sections: [reputation] one key per house,
+// [story] one unlocked-count and one completed-bitmask
+// key per planet (yorkshire_unlocked, newyork_completed
+// ...), [credits] balance and [inventory] owned gear
+// (phase 3c). The store is shared: Reputation and
+// StoryProgress read and write their own sections
+// through here, so a save never clobbers the other's
+// section.
 public static class GameSave
 {
   public const string ReputationSection = "reputation";
   public const string StorySection = "story";
-  public const string StoryUnlockedKey = "unlocked";
-  public const string StoryCompletedKey = "completed";
+
+  // The INI key prefix for a planet's story entries,
+  // from its catalog name (Yorkshire -> "yorkshire",
+  // New York -> "newyork"): readable in the file, and
+  // derived from the data so a rename follows the catalog.
+  public static string StoryPlanetKey(int planet)
+  {
+    string name = MissionCatalog.Planets[planet].Name;
+    return name.ToLowerInvariant().Replace(" ", "");
+  }
+
+  public static string StoryUnlockedKey(int planet) => StoryPlanetKey(planet) + "_unlocked";
+  public static string StoryCompletedKey(int planet) => StoryPlanetKey(planet) + "_completed";
 
   private const string SavePath = Paths.TitansSave;
   private static ConfigFile Loaded;
@@ -45,7 +63,7 @@ public static class GameSave
         // Unreadable (corrupt) - start fresh in memory
         // and let the next save overwrite it. The file
         // itself is left alone in case it can be recovered.
-        Dbg.Print("SAVE save.cfg is unreadable; starting fresh");
+        Dbg.Print("SAVE titans_data.cfg is unreadable; starting fresh");
         Loaded = new ConfigFile();
         return Loaded;
       }
@@ -70,20 +88,22 @@ public static class GameSave
   // start reputation at neutral, then save the new file.
   // Reputation is NOT carried over (owner, 2026-12-09):
   // the old values are the polluted pre-fix negatives,
-  // and she already approved resetting them to 0.
+  // and she already approved resetting them to 0. The
+  // story is written as one key per planet (clean INI),
+  // parsed out of the old comma-separated files.
   private static ConfigFile MigrateOrDefault()
   {
     var cfg = new ConfigFile();
-    string unlocked = ReadOldText(Paths.StoryProgressSave);
-    if (unlocked != null)
+    int[] unlocked = ParseOldStory(ReadOldText(Paths.StoryProgressSave), 1);
+    for (int p = 0; p < unlocked.Length; p++)
     {
-      cfg.SetValue(StorySection, StoryUnlockedKey, unlocked);
+      cfg.SetValue(StorySection, StoryUnlockedKey(p), unlocked[p]);
     }
 
-    string completed = ReadOldText(Paths.StoryCompletedSave);
-    if (completed != null)
+    int[] completed = ParseOldStory(ReadOldText(Paths.StoryCompletedSave), 0);
+    for (int p = 0; p < completed.Length; p++)
     {
-      cfg.SetValue(StorySection, StoryCompletedKey, completed);
+      cfg.SetValue(StorySection, StoryCompletedKey(p), completed[p]);
     }
 
     cfg.Save(SavePath);
@@ -92,6 +112,53 @@ public static class GameSave
     RenameOldToBackup(Paths.ReputationSave);
     Dbg.Print("SAVE migrated to titans_data.cfg (story carried over, reputation reset to neutral)");
     return cfg;
+  }
+
+  // Parse an old story file's text into one value per
+  // planet: the comma-separated per-planet list, or the
+  // first build's single linear-chain count unfolded
+  // back into per-planet counts. Empty when there is no
+  // file (fresh install) or it is empty.
+  private static int[] ParseOldStory(string text, int fallback)
+  {
+    if (text == null)
+    {
+      return Array.Empty<int>();
+    }
+
+    int count = MissionCatalog.Planets.Count;
+    var values = new int[count];
+    for (int p = 0; p < count; p++)
+    {
+      values[p] = fallback;
+    }
+
+    var parts = text.Split(',');
+    if (parts.Length == count)
+    {
+      for (int p = 0; p < count; p++)
+      {
+        if (int.TryParse(parts[p], out int v))
+        {
+          values[p] = v;
+        }
+      }
+
+      return values;
+    }
+
+    if (int.TryParse(text, out int legacy))
+    {
+      int left = legacy;
+      for (int p = 0; p < count && left > 0; p++)
+      {
+        int take = Mathf.Min(left, MissionCatalog.Planets[p].Missions.Count);
+        values[p] = Mathf.Max(1, take);
+        left -= take;
+      }
+    }
+
+    return values;
   }
 
   private static string ReadOldText(string path)
