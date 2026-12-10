@@ -28,7 +28,7 @@ public partial class Titans
     }
 
     this.BeamsSpawned++;
-    var beam = WeaponFx.MakeBeam(a, b, col, width);
+    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamCoreAlpha), width);
     this.AddChild(beam);
     this.Fx.Add((beam, life, 0));
     var glow = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
