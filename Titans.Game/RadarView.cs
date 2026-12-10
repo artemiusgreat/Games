@@ -71,48 +71,13 @@ public partial class RadarView : Control
   }
 
   // Scope palette and layout (owner, 2026-12-09): the
-  // values live in res://theme.ini (GameTheme.Radar) so the
-  // look can be tuned in a text file; these are just
-  // the radar's names for them, and the drawing code
-  // below is unchanged.
-  private static Color ScopeInkColor => GameTheme.Radar.ScopeInk;
-  private static Color PanelColor => GameTheme.Radar.Panel;
-  private static Color EnemyContactColor => GameTheme.Radar.EnemyContact;
-  private static Color NeutralContactColor => GameTheme.Radar.NeutralContact;
-  private static Color FriendlyColor => GameTheme.Radar.Friendly;
-  private static Color HeightDeepColor => GameTheme.Radar.HeightDeep;
-  private static Color HeightMidColor => GameTheme.Radar.HeightMid;
-  private static Color HeightCrestColor => GameTheme.Radar.HeightCrest;
-  private static Color HeightTintColor => GameTheme.Radar.HeightTint;
-  private static float ContactRadius => GameTheme.Radar.ContactRadius;
-  private static float ContactRimInset => GameTheme.Radar.ContactRimInset;
-  private static float ScopeInset => GameTheme.Radar.ScopeInset;
-  private static int HeightFanSegments => GameTheme.Radar.HeightFanSegments;
-  private static float GridDivisions => GameTheme.Radar.GridDivisions;
-  private static float GridMinorAlpha => GameTheme.Radar.GridMinorAlpha;
-  private static float GridMajorAlpha => GameTheme.Radar.GridMajorAlpha;
-  private static int RingCount => GameTheme.Radar.RingCount;
-  private static int RingSegments => GameTheme.Radar.RingSegments;
-  private static float RingAlpha => GameTheme.Radar.RingAlpha;
-  private static float RimRingAlpha => GameTheme.Radar.RimRingAlpha;
-  private static float RimAlpha => GameTheme.Radar.RimAlpha;
-  private static int TickStepDeg => GameTheme.Radar.TickStepDeg;
-  private static int MajorTickDeg => GameTheme.Radar.MajorTickDeg;
-  private static float TickLength => GameTheme.Radar.TickLength;
-  private static float MajorTickLength => GameTheme.Radar.MajorTickLength;
-  private static float TickAlpha => GameTheme.Radar.TickAlpha;
-  private static float MajorTickAlpha => GameTheme.Radar.MajorTickAlpha;
-  private static float MajorTickWidth => GameTheme.Radar.MajorTickWidth;
-  private static float MinNorthDirSq => GameTheme.Radar.MinNorthDirSq;
-  private static float CardinalLabelInset => GameTheme.Radar.CardinalLabelInset;
-  private static int CardinalLabelFontSize => GameTheme.Radar.CardinalLabelFontSize;
-  private static float CardinalLabelAlpha => GameTheme.Radar.CardinalLabelAlpha;
-  private static float CardinalLabelBoxWidth => GameTheme.Radar.CardinalLabelBoxWidth;
-  private static float OuterRingGap => GameTheme.Radar.OuterRingGap;
-  private static float OuterRingAlpha => GameTheme.Radar.OuterRingAlpha;
-  private static float CornerBracketInset => GameTheme.Radar.CornerBracketInset;
-  private static float CornerBracketLength => GameTheme.Radar.CornerBracketLength;
-  private static float CornerBracketAlpha => GameTheme.Radar.CornerBracketAlpha;
+  // values live in res://theme.ini and the drawing code
+  // reads them straight from GameTheme.Radar, so the
+  // look can be tuned in a text file with no alias
+  // layer in between (owner, 2026-12-10). A value used
+  // many times in one draw is read once into a local
+  // (ink below, the height ramp in BuildHeightTexture)
+  // so the config is not re-read per pixel or per tick.
 
   // Heightmap underlay (owner ask, 2026-11-20): a semi-
   // transparent relief of the current world's heightfield
@@ -171,9 +136,9 @@ public partial class RadarView : Control
     float cellW = Main.TerrainSize / (float)N;
     var light = new Vector3(-0.55f, 0.75f, -0.35f).Normalized();
     var img = Image.CreateEmpty(N, N, false, Image.Format.Rgb8);
-    var deep = HeightDeepColor;
-    var mid = HeightMidColor;
-    var crest = HeightCrestColor;
+    var deep = GameTheme.Radar.HeightDeep;
+    var mid = GameTheme.Radar.HeightMid;
+    var crest = GameTheme.Radar.HeightCrest;
     for (int j = 0; j < N; j++)
     {
       for (int i = 0; i < N; i++)
@@ -245,17 +210,17 @@ public partial class RadarView : Control
       d = d.Normalized() * maxOff; // clamp to the rim
     }
 
-    this.DrawCircle(c + d, ContactRadius, col ?? EnemyContactColor);
+    this.DrawCircle(c + d, GameTheme.Radar.ContactRadius, col ?? GameTheme.Radar.EnemyContact);
   }
 
   public override void _Draw()
   {
-    var ink = ScopeInkColor;
+    var ink = GameTheme.Radar.ScopeInk;
     float W = this.Size.X, H = this.Size.Y;
     var border = new Rect2(1f, 1f, W - 2f, H - 2f);
-    this.DrawRect(border, PanelColor);
+    this.DrawRect(border, GameTheme.Radar.Panel);
     var c = this.Size * 0.5f;
-    float half = Mathf.Min(W, H) * 0.5f - ScopeInset; // scope radius in px
+    float half = Mathf.Min(W, H) * 0.5f - GameTheme.Radar.ScopeInset; // scope radius in px
     float px = half / this.Range;                  // pixels per world unit
 
     // Heightmap underlay: a fan over the scope disc; the
@@ -269,9 +234,9 @@ public partial class RadarView : Control
 
     // Grid clipped to the circle: each line is drawn only
     // across its chord.
-    var minor = new Color(ink, GridMinorAlpha);
-    var major = new Color(ink, GridMajorAlpha);
-    float cell = this.Range / GridDivisions;
+    var minor = new Color(ink, GameTheme.Radar.GridMinorAlpha);
+    var major = new Color(ink, GameTheme.Radar.GridMajorAlpha);
+    float cell = this.Range / GameTheme.Radar.GridDivisions;
     int cells = Mathf.CeilToInt(half / (cell * px)) + 1;
     for (int k = -cells; k <= cells; k++)
     {
@@ -291,26 +256,16 @@ public partial class RadarView : Control
     this.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), major, 1f);
 
     // Circular range rings at Range/3 steps (the rim is Range).
-    for (int r = 1; r <= RingCount; r++)
+    for (int r = 1; r <= GameTheme.Radar.RingCount; r++)
     {
-      float o = r * (this.Range / RingCount) * px;
-      this.DrawArc(c, o, 0f, Mathf.Tau, RingSegments, new Color(ink, r == RingCount ? RimRingAlpha : RingAlpha), 1f);
+      float o = r * (this.Range / GameTheme.Radar.RingCount) * px;
+      this.DrawArc(c, o, 0f, Mathf.Tau, GameTheme.Radar.RingSegments,
+          new Color(ink, r == GameTheme.Radar.RingCount ? GameTheme.Radar.RimRingAlpha : GameTheme.Radar.RingAlpha), 1f);
     }
 
     // Bearing ticks around the rim every 10 degrees,
     // pointing inward; major at 30.
-    for (int deg = 0; deg < 360; deg += TickStepDeg)
-    {
-      float a = Mathf.DegToRad(deg);
-      var dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a)); // 0 = north (up)
-      var rim = c + dir * half;
-      bool maj = deg % MajorTickDeg == 0;
-      this.DrawLine(rim, rim - dir * (maj ? MajorTickLength : TickLength), new Color(ink, maj ? MajorTickAlpha : TickAlpha), maj ? MajorTickWidth : 1f);
-      if (maj)
-      {
-        this.DrawLine(rim, rim + dir * OuterRingGap, new Color(ink, MajorTickAlpha), MajorTickWidth);
-      }
-    }
+    this.DrawBearingTicks(c, half, ink);
     this.DrawPanelDressing(c, half, ink);
     // Cardinal markers just inside the rim (letters, not
     // numbers), riding to wherever each world side falls
@@ -320,16 +275,17 @@ public partial class RadarView : Control
     if (this.Player != null)
     {
       var nd = this.ToScope(new Vector2(0f, -1f)).Normalized(); // world north in scope space
-      if (nd.LengthSquared() > MinNorthDirSq)
+      if (nd.LengthSquared() > GameTheme.Radar.MinNorthDirSq)
       {
         var ed = new Vector2(-nd.Y, nd.X); // east: north rotated a quarter turn clockwise on screen
         var cardinals = new (Vector2 Dir, string Letter)[]
             { (nd, "N"), (ed, "E"), (-nd, "S"), (-ed, "W") };
         foreach (var (dir, letter) in cardinals)
         {
-          var lp = c + dir * (half - CardinalLabelInset);
-          this.DrawString(font, lp + new Vector2(-CardinalLabelBoxWidth * 0.5f, 3f), letter,
-                        HorizontalAlignment.Center, CardinalLabelBoxWidth, CardinalLabelFontSize, new Color(ink, CardinalLabelAlpha));
+          var lp = c + dir * (half - GameTheme.Radar.CardinalLabelInset);
+          this.DrawString(font, lp + new Vector2(-GameTheme.Radar.CardinalLabelBoxWidth * 0.5f, 3f), letter,
+                        HorizontalAlignment.Center, GameTheme.Radar.CardinalLabelBoxWidth,
+                        GameTheme.Radar.CardinalLabelFontSize, new Color(ink, GameTheme.Radar.CardinalLabelAlpha));
         }
       }
     }
@@ -337,25 +293,25 @@ public partial class RadarView : Control
     // Thin round rim on top of the dressing (owner,
     // 2026-11-23: the internal border goes thinner and
     // round - a ring on the scope disc, not the square).
-    this.DrawArc(c, half, 0f, Mathf.Tau, RingSegments, new Color(ink, RimAlpha), 1.0f, true);
+    this.DrawArc(c, half, 0f, Mathf.Tau, GameTheme.Radar.RingSegments, new Color(ink, GameTheme.Radar.RimAlpha), 1.0f, true);
     if (this.Player == null)
     {
       return;
     }
 
     // Enemy contacts, clamped to the rim when out of range.
-    this.DrawContact(this.Enemy, this.EnemyDown, c, px, half - ContactRimInset);
-    this.DrawContact(this.Enemy2, this.Enemy2Down, c, px, half - ContactRimInset);
+    this.DrawContact(this.Enemy, this.EnemyDown, c, px, half - GameTheme.Radar.ContactRimInset);
+    this.DrawContact(this.Enemy2, this.Enemy2Down, c, px, half - GameTheme.Radar.ContactRimInset);
     foreach (var (fw, fdown) in this.Foes)
     {
-      this.DrawContact(fw, fdown, c, px, half - ContactRimInset);
+      this.DrawContact(fw, fdown, c, px, half - GameTheme.Radar.ContactRimInset);
     }
     // Neutral contacts in white.
-    foreach (var (nw, ndown) in this.Neutrals) { this.DrawContact(nw, ndown, c, px, half - ContactRimInset, NeutralContactColor); }
+    foreach (var (nw, ndown) in this.Neutrals) { this.DrawContact(nw, ndown, c, px, half - GameTheme.Radar.ContactRimInset, GameTheme.Radar.NeutralContact); }
     // Friendly contacts in blue.
     foreach (var (aw, adown) in this.Allies)
     {
-      this.DrawContact(aw, adown, c, px, half - ContactRimInset, FriendlyColor);
+      this.DrawContact(aw, adown, c, px, half - GameTheme.Radar.ContactRimInset, GameTheme.Radar.Friendly);
     }
     // Player triangle: fixed, pointing up - up IS the
     // player's facing on a heading-up scope.
@@ -365,7 +321,31 @@ public partial class RadarView : Control
             c + new Vector2(5f, 6f),
             c + new Vector2(-5f, 6f)
         };
-    this.DrawPolygon(pts, new[] { FriendlyColor });
+    this.DrawPolygon(pts, new[] { GameTheme.Radar.Friendly });
+  }
+
+  // Bearing ticks around the rim every 10 degrees,
+  // pointing inward; major at 30. Split out of _Draw
+  // (owner, 2026-12-10: the theme values are read
+  // straight from GameTheme.Radar, and _Draw has a
+  // 120-line cap).
+  private void DrawBearingTicks(Vector2 c, float half, Color ink)
+  {
+    for (int deg = 0; deg < 360; deg += GameTheme.Radar.TickStepDeg)
+    {
+      float a = Mathf.DegToRad(deg);
+      var dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a)); // 0 = north (up)
+      var rim = c + dir * half;
+      bool maj = deg % GameTheme.Radar.MajorTickDeg == 0;
+      this.DrawLine(rim, rim - dir * (maj ? GameTheme.Radar.MajorTickLength : GameTheme.Radar.TickLength),
+          new Color(ink, maj ? GameTheme.Radar.MajorTickAlpha : GameTheme.Radar.TickAlpha),
+          maj ? GameTheme.Radar.MajorTickWidth : 1f);
+      if (maj)
+      {
+        this.DrawLine(rim, rim + dir * GameTheme.Radar.OuterRingGap,
+            new Color(ink, GameTheme.Radar.MajorTickAlpha), GameTheme.Radar.MajorTickWidth);
+      }
+    }
   }
 
   // Panel dressing (owner, 2026-11-30): the decorative
@@ -375,12 +355,12 @@ public partial class RadarView : Control
   private void DrawPanelDressing(Vector2 c, float half, Color ink)
   {
     float W = this.Size.X, H = this.Size.Y;
-    this.DrawArc(c, half + OuterRingGap, 0f, Mathf.Tau, RingSegments, new Color(ink, OuterRingAlpha), 1f);
+    this.DrawArc(c, half + GameTheme.Radar.OuterRingGap, 0f, Mathf.Tau, GameTheme.Radar.RingSegments, new Color(ink, GameTheme.Radar.OuterRingAlpha), 1f);
     // Corner brackets on the square panel (owner,
     // 2026-11-30): the corners carry hardware marks so
     // the panel reads as an instrument frame, not a void.
-    var bracketCol = new Color(ink, CornerBracketAlpha);
-    float bi = CornerBracketInset, bl = CornerBracketLength;
+    var bracketCol = new Color(ink, GameTheme.Radar.CornerBracketAlpha);
+    float bi = GameTheme.Radar.CornerBracketInset, bl = GameTheme.Radar.CornerBracketLength;
     this.DrawLine(new Vector2(bi, bi + bl), new Vector2(bi, bi), bracketCol, 1.5f);
     this.DrawLine(new Vector2(bi, bi), new Vector2(bi + bl, bi), bracketCol, 1.5f);
     this.DrawLine(new Vector2(W - bi - bl, bi), new Vector2(W - bi, bi), bracketCol, 1.5f);
@@ -399,8 +379,8 @@ public partial class RadarView : Control
     // Godot (only one wedge of it rendered - the layer
     // was effectively invisible in play, 2026-11-20).
     // Triangles always rasterize.
-    int seg = HeightFanSegments;
-    var tint = HeightTintColor;
+    int seg = GameTheme.Radar.HeightFanSegments;
+    var tint = GameTheme.Radar.HeightTint;
     var pw = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);
     var uvC = WorldUv(pw);
     for (int k = 0; k < seg; k++)
