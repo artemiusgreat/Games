@@ -3,30 +3,22 @@ using Godot;
 namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no textures),
-// a circular scope-style reticle in cyan (owner, 2026-12-10):
-// a thin outer ring with rim ticks, two thick glowing arcs
-// (upper-left and lower-right), thin inner arcs top and
-// bottom, and a small centre cross. The hitmarker X flashes
-// on a registered hit, as before. The reticle never wanders:
-// there is no sway offset (the head-loss "sensor sway" was
-// removed at the owner's word, 2026-11-15).
+// a minimal reticle in cyan (owner, 2026-12-10): two thick
+// glowing arcs (upper-left and lower-right) around a small
+// centre cross. The hitmarker X flashes on a registered
+// hit, as before. The reticle never wanders: there is no
+// sway offset (the head-loss "sensor sway" was removed at
+// the owner's word, 2026-11-15).
 //
 // Look-and-feel lives in res://theme.ini (GameTheme.Reticle),
-// not here - colours, radii, widths, arc spans and tick
-// sizes are all theme values with fallbacks equal to the
-// values below. Only the draw quality (arc point counts)
-// and the hitmarker fade time stay class-local.
+// not here - colours, radii, widths and arc spans are all
+// theme values with fallbacks equal to the values below.
+// Only the draw quality (arc point counts) and the
+// hitmarker fade time stay class-local.
 public partial class Crosshair : Control
 {
-  // Draw quality: points per arc/ring (smooth at these radii).
-  private const int RingPointCount = 96;
+  // Draw quality: points per arc (smooth at these radii).
   private const int ArcPointCount = 64;
-  // The dark pass under the outer ring stands this far proud
-  // of it, so the cyan reads against bright sky and terrain.
-  private const float OutlineExtra = 3f;
-  // Rim ticks at the cardinals (N, E, S, W) run this much
-  // longer than the rest.
-  private const float CardinalTickScale = 1.5f;
   // Hitmarker fade: Hitmark 1 -> 0 over this long (timing,
   // not a look value, so it stays here).
   private const float HitmarkFadeSeconds = 0.22f;
@@ -78,25 +70,6 @@ public partial class Crosshair : Control
     this.DrawArc(c, radius, start, end, points, colr, wdt, true);
   }
 
-  private void DrawOuterRing(Vector2 c)
-  {
-    float r = GameTheme.Reticle.OuterRadius;
-    float w = GameTheme.Reticle.OuterWidth;
-    this.DrawArc(c, r, 0f, Mathf.Tau, RingPointCount, GameTheme.Reticle.Outline, w + OutlineExtra, true);
-    this.DrawArc(c, r, 0f, Mathf.Tau, RingPointCount, GameTheme.Reticle.Cyan, w, true);
-    // Rim ticks straddling the ring, longer at the cardinals.
-    float tickLen = GameTheme.Reticle.TickLength;
-    float tickW = GameTheme.Reticle.TickWidth;
-    int step = GameTheme.Reticle.TickStepDeg;
-    for (int deg = 0; deg < 360; deg += step)
-    {
-      float a = Mathf.DegToRad(deg);
-      var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-      float len = deg % 90 == 0 ? tickLen * CardinalTickScale : tickLen;
-      this.DrawLine(c + dir * (r - len * 0.5f), c + dir * (r + len * 0.5f), GameTheme.Reticle.Cyan, tickW, true);
-    }
-  }
-
   private void DrawThickArcs(Vector2 c)
   {
     float r = GameTheme.Reticle.ArcRadius;
@@ -107,16 +80,6 @@ public partial class Crosshair : Control
       this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcGlow, GameTheme.Reticle.ArcGlowWidth, ArcPointCount);
       this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcCore, GameTheme.Reticle.ArcWidth, ArcPointCount);
     }
-  }
-
-  private void DrawInnerArcs(Vector2 c)
-  {
-    float r = GameTheme.Reticle.InnerRadius;
-    float span = GameTheme.Reticle.InnerArcSpanDeg;
-    float w = GameTheme.Reticle.InnerWidth;
-    // Top (up, 270) and bottom (down, 90).
-    this.DrawArcDeg(c, r, 270f, span, GameTheme.Reticle.Cyan, w, ArcPointCount);
-    this.DrawArcDeg(c, r, 90f, span, GameTheme.Reticle.Cyan, w, ArcPointCount);
   }
 
   private void DrawCentreCross(Vector2 c)
@@ -144,9 +107,7 @@ public partial class Crosshair : Control
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    this.DrawOuterRing(c);
     this.DrawThickArcs(c);
-    this.DrawInnerArcs(c);
     this.DrawCentreCross(c);
     if (this.Hitmark > 0f)
     {

@@ -123,35 +123,23 @@ public static class GameTheme
     public static Color BannerSubText => GameTheme.Config.GetValue("hud", "banner_sub_text", new Color(0.9f, 0.9f, 0.9f)).AsColor();
   }
 
-  // The centre reticle (owner, 2026-12-10): a circular
-  // scope-style reticle in cyan - outer ring with rim
-  // ticks, two thick glowing arcs (upper-left and
-  // lower-right), thin inner arcs top and bottom, and a
-  // small centre cross. Same pattern as Radar/Hud.
+  // The centre reticle (owner, 2026-12-10): two thick
+  // glowing arcs (upper-left and lower-right) around a small
+  // centre cross. Same pattern as Radar/Hud.
   public static class Reticle
   {
-    public static Color Cyan => GameTheme.Config.GetValue("reticle", "cyan", new Color(0.2f, 0.85f, 1f, 0.1f)).AsColor();
     public static Color ArcCore => GameTheme.Config.GetValue("reticle", "arc_core", new Color(0.65f, 0.95f, 1f, 0.1f)).AsColor();
     public static Color ArcGlow => GameTheme.Config.GetValue("reticle", "arc_glow", new Color(0.2f, 0.85f, 1f, 0.05f)).AsColor();
     public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(0.95f, 1f, 1f)).AsColor();
-    public static Color Outline => GameTheme.Config.GetValue("reticle", "outline", new Color(0.02f, 0.05f, 0.08f, 0.1f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
-    public static float OuterRadius => GameTheme.Config.GetValue("reticle", "outer_radius", 70f).AsSingle();
     public static float ArcRadius => GameTheme.Config.GetValue("reticle", "arc_radius", 60f).AsSingle();
-    public static float InnerRadius => GameTheme.Config.GetValue("reticle", "inner_radius", 40f).AsSingle();
     public static float CentreHalf => GameTheme.Config.GetValue("reticle", "centre_half", 8f).AsSingle();
-    public static float OuterWidth => GameTheme.Config.GetValue("reticle", "outer_width", 2f).AsSingle();
     public static float ArcWidth => GameTheme.Config.GetValue("reticle", "arc_width", 7f).AsSingle();
     public static float ArcGlowWidth => GameTheme.Config.GetValue("reticle", "arc_glow_width", 14f).AsSingle();
-    public static float InnerWidth => GameTheme.Config.GetValue("reticle", "inner_width", 2f).AsSingle();
-    public static float TickLength => GameTheme.Config.GetValue("reticle", "tick_length", 8f).AsSingle();
-    public static float TickWidth => GameTheme.Config.GetValue("reticle", "tick_width", 2f).AsSingle();
     public static float CentreWidth => GameTheme.Config.GetValue("reticle", "centre_width", 2f).AsSingle();
     public static int ArcSpanDeg => GameTheme.Config.GetValue("reticle", "arc_span_deg", 120).AsInt32();
     public static int Arc1CenterDeg => GameTheme.Config.GetValue("reticle", "arc1_center_deg", 225).AsInt32();
     public static int Arc2CenterDeg => GameTheme.Config.GetValue("reticle", "arc2_center_deg", 45).AsInt32();
-    public static int InnerArcSpanDeg => GameTheme.Config.GetValue("reticle", "inner_arc_span_deg", 110).AsInt32();
-    public static int TickStepDeg => GameTheme.Config.GetValue("reticle", "tick_step_deg", 15).AsInt32();
     public static float HitmarkOuter => GameTheme.Config.GetValue("reticle", "hitmark_outer", 22f).AsSingle();
     public static float HitmarkInner => GameTheme.Config.GetValue("reticle", "hitmark_inner", 12f).AsSingle();
     public static float HitmarkWidth => GameTheme.Config.GetValue("reticle", "hitmark_width", 3.5f).AsSingle();
