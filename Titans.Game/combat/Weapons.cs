@@ -210,6 +210,8 @@ public static class WeaponFx
   // FX recipe values (owner's rules: named, exact values).
   private const float BeamMinLength = 0.1f;         // a beam never collapses below this
   private const float OpaqueAlpha = 0.99f;          // at/above this alpha the beam skips transparency
+  private const int BeamFalloffTexSize = 64;        // beam falloff sprite is square, this many px a side
+  private const float BeamFalloffSharpness = 2f;    // radial Gaussian falloff: 2 = soft edge, ~0.14 at the rim
   private const float TracerMetallic = 0.8f;
   private const float TracerRoughness = 0.32f;
   private const float TracerEmissionEnergy = 0.35f;
@@ -237,15 +239,48 @@ public static class WeaponFx
   private static StandardMaterial3D RocketBodyMat;
   private static StandardMaterial3D RocketFinMat;
   private static StandardMaterial3D RocketTipMat;
+  private static ImageTexture BeamFalloffTex; // shared by every beam material; built once, never mutated
 
-  // Laser beam: thin box stretched from a to b. Own material instance so
-  // the owner can fade it over its short life.
-  public static MeshInstance3D MakeBeam(Vector3 a, Vector3 b, Color core, float width)
+  // Beam falloff sprite (BeamFalloffTexture): a radial
+  // Gaussian - full alpha at the face centre, fading to
+  // ~0 at the edges. A box face's UVs put the beam's
+  // length on one axis and its width on the other, and
+  // the two swap between the side and top faces, so a
+  // one-axis gradient would leave hard edges on the faces
+  // seen from above (the owner's screenshot angle); the
+  // radial falloff is soft on every face from every angle,
+  // and also softens the beam's ends. Same pattern as the
+  // flame sprite in Titans.Fx.cs.
+  private static ImageTexture BeamFalloffTexture()
+  {
+    const int N = BeamFalloffTexSize;
+    var img = Image.CreateEmpty(N, N, false, Image.Format.Rgba8);
+    for (int y = 0; y < N; y++)
+    {
+      for (int x = 0; x < N; x++)
+      {
+        float du = (x / (float)(N - 1) - 0.5f) * 2f;
+        float dv = (y / (float)(N - 1) - 0.5f) * 2f;
+        float a = Mathf.Exp(-BeamFalloffSharpness * (du * du + dv * dv));
+        img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+      }
+    }
+
+    return ImageTexture.CreateFromImage(img);
+  }
+
+  // Laser beam: thin box stretched from a to b, wearing
+  // the radial falloff so it reads as a soft glow, not a
+  // solid line. Own material instance so the owner can
+  // fade it over its short life.
+  public static MeshInstance3D MakeBeam(Vector3 a, Vector3 b, Color col, float width)
   {
     var mi = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     float len = a.DistanceTo(b);
     mi.Mesh = new BoxMesh { Size = new Vector3(width, width, Mathf.Max(len, BeamMinLength)) };
-    mi.MaterialOverride = Unshaded(core, alpha: core.A < OpaqueAlpha);
+    var mat = Unshaded(col, alpha: col.A < OpaqueAlpha);
+    mat.AlbedoTexture = BeamFalloffTex ??= BeamFalloffTexture();
+    mi.MaterialOverride = mat;
     var dir = (b - a).Normalized();
     var basis = Basis.LookingAt(dir, Vector3.Up);
     mi.GlobalTransform = new Transform3D(basis, (a + b) * 0.5f);

@@ -28,12 +28,12 @@ public partial class Titans
     }
 
     this.BeamsSpawned++;
-    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamCoreAlpha), width);
+    // Halo only (owner, 2026-12-10): the bright core ray
+    // is gone - the beam is one soft glow with a radial
+    // falloff, no solid centre line.
+    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
     this.AddChild(beam);
     this.Fx.Add((beam, life, 0));
-    var glow = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
-    this.AddChild(glow);
-    this.Fx.Add((glow, life, 0));
   }
 
   // Legacy type volleys (FireLaser / FireAutocannon /

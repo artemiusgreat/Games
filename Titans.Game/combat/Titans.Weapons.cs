@@ -56,9 +56,10 @@ public partial class Titans
 
   private Vector3 EnemyMuzzle() => MuzzleFor(this.Enemy, this.EnemyBallisticSlot ?? PartId.ArmR);
 
-  // Beam glow pass: the soft halo beam is this many times
-  // wider than the core beam (owner, 2026-11-25: named
-  // constants for the bare values).
+  // Beam glow pass: the beam is one soft halo this many
+  // times wider than the old core ray (owner, 2026-11-25:
+  // named constants for the bare values; core removed
+  // 2026-12-10, halo only).
   private const float BeamGlowWidthScale = 5f;
   // Rocket-splash impact light intensity.
   private const float SplashLightIntensity = 3f;
@@ -82,14 +83,12 @@ public partial class Titans
   private const float PodFallbackUp = 3.5f;
   private const float PodFallbackForward = 0.5f;
 
-  // Beam and muzzle-flash recipe. The core is
-  // semi-transparent and the halo wider and fainter than
-  // the old solid ray (owner, 2026-12-10: soft glow halo,
-  // see-through core).
+  // Beam and muzzle-flash recipe. The beam is halo only -
+  // one soft glow, no bright core ray (owner, 2026-12-10:
+  // lasers are supposed to be blurry, not solid lines).
   private const float BeamWidth = 0.15f;
-  private const float BeamCoreAlpha = 0.5f;
   private const float BeamLife = 0.1f;
-  private const float BeamGlowAlpha = 0.2f;
+  private const float BeamGlowAlpha = 0.3f;
   private const float MuzzleFlashSize = 0.3f;
   private const float CannonMuzzleFlashSize = 0.4f;
   private const float MuzzleFlashLife = 0.1f;
