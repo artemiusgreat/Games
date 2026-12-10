@@ -225,6 +225,10 @@ public static class WeaponFx
   private const float RocketBodyLength = 0.72f;
   private const float RocketTipLength = 0.3f;
   private const float RocketTipOffsetZ = -0.5f;
+  private const float RocketFinSpan = 0.1f;      // a fin sticks this far out from the body surface
+  private const float RocketFinChord = 0.25f;    // fin length along the body
+  private const float RocketFinThickness = 0.02f; // thin flat fin
+  private const float RocketFinOffsetZ = 0.25f;  // fin centre, near the tail
   private const float TrailPuffSize = 0.14f;
 
   private static StandardMaterial3D TracerCoreMat;
@@ -295,6 +299,9 @@ public static class WeaponFx
   }
 
   // Rocket: gray cylinder body + orange tip cone, nose toward -Z.
+  // Thin tail fins (owner, 2026-12-10): four flat fins in a cross
+  // around the tail, so the rocket reads as a missile instead
+  // of a plain tube. Same gray as the body.
   public static Node3D MakeRocket()
   {
     RocketBodyMat ??= new StandardMaterial3D { AlbedoColor = RocketBodyColor, Roughness = RocketBodyRoughness };
@@ -311,6 +318,23 @@ public static class WeaponFx
     tip.Position = new Vector3(0f, 0f, RocketTipOffsetZ);
     root.AddChild(body);
     root.AddChild(tip);
+    float finOut = RocketRadius + RocketFinSpan * 0.5f;
+    var finX = new Vector3(RocketFinSpan, RocketFinThickness, RocketFinChord);
+    var finY = new Vector3(RocketFinThickness, RocketFinSpan, RocketFinChord);
+    foreach (var (pos, size) in new[]
+        {
+            (new Vector3(finOut, 0f, RocketFinOffsetZ), finX),
+            (new Vector3(-finOut, 0f, RocketFinOffsetZ), finX),
+            (new Vector3(0f, finOut, RocketFinOffsetZ), finY),
+            (new Vector3(0f, -finOut, RocketFinOffsetZ), finY)
+        })
+    {
+      var fin = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+      fin.Mesh = new BoxMesh { Size = size };
+      fin.MaterialOverride = RocketBodyMat;
+      fin.Position = pos;
+      root.AddChild(fin);
+    }
     return root;
   }
 
