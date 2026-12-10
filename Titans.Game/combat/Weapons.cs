@@ -202,7 +202,8 @@ public static class WeaponFx
   private static readonly Color TracerCoreColor = new(0.23f, 0.16f, 0.07f); // dark brass slug
   private static readonly Color TracerEmissionColor = new(1f, 0.38f, 0.06f);
   private static readonly Color TracerGlowColor = new(1f, 0.5f, 0.1f, 0.3f);
-  private static readonly Color RocketBodyColor = new(0.62f, 0.62f, 0.66f);
+  private static readonly Color RocketBodyColor = new(0.15f, 0.15f, 0.2f); // dark gunmetal
+  private static readonly Color RocketFinColor = new(0.62f, 0.62f, 0.66f);  // fins stay bright gray
   private static readonly Color RocketTipColor = new(1f, 0.45f, 0.1f);
   private static readonly Color TrailPuffColor = new(0.9f, 0.9f, 0.92f, 0.45f);
 
@@ -234,6 +235,7 @@ public static class WeaponFx
   private static StandardMaterial3D TracerCoreMat;
   private static StandardMaterial3D TracerGlowMat;
   private static StandardMaterial3D RocketBodyMat;
+  private static StandardMaterial3D RocketFinMat;
   private static StandardMaterial3D RocketTipMat;
 
   // Laser beam: thin box stretched from a to b. Own material instance so
@@ -298,13 +300,14 @@ public static class WeaponFx
     return root;
   }
 
-  // Rocket: gray cylinder body + orange tip cone, nose toward -Z.
+  // Rocket: dark gunmetal cylinder body + orange tip cone, nose toward -Z.
   // Thin tail fins (owner, 2026-12-10): four flat fins in a cross
   // around the tail, so the rocket reads as a missile instead
-  // of a plain tube. Same gray as the body.
+  // of a plain tube. Fins stay bright gray while the body is dark.
   public static Node3D MakeRocket()
   {
     RocketBodyMat ??= new StandardMaterial3D { AlbedoColor = RocketBodyColor, Roughness = RocketBodyRoughness };
+    RocketFinMat ??= new StandardMaterial3D { AlbedoColor = RocketFinColor, Roughness = RocketBodyRoughness };
     RocketTipMat ??= Unshaded(RocketTipColor);
     var root = new Node3D();
     var body = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -331,7 +334,7 @@ public static class WeaponFx
     {
       var fin = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
       fin.Mesh = new BoxMesh { Size = size };
-      fin.MaterialOverride = RocketBodyMat;
+      fin.MaterialOverride = RocketFinMat;
       fin.Position = pos;
       root.AddChild(fin);
     }
