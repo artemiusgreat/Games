@@ -41,13 +41,16 @@ public static class CombatMath
   // type deals half damage to the shield's house, never zero.
   public const float ResistedFactor = 0.5f;
   // Regeneration (spec section 2, RULED starting values): 1%
-  // of capacity per second, starting 5 s after the last hit.
-  // A shield at 0 is dead and does not regenerate - only an
-  // outpost restores it (the game side enforces the dead half).
+  // of capacity per second, starting at once after a hit
+  // (owner, 2026-12-10: the 5 s delay is removed - regen
+  // starts immediately). A shield at 0 is dead and does
+  // not regenerate - only an outpost restores it (the
+  // game side enforces the dead half).
   public const float RegenRatePerSecond = 0.01f;
   // The no-delay experiment (2026-12-07) was reverted by
-  // the owner the next day: the 5 s delay stands.
-  public const float RegenDelaySeconds = 5f;
+  // the owner the next day, then removed for good on
+  // 2026-12-10: the delay is 0, kept as a tunable.
+  public const float RegenDelaySeconds = 0f;
 
   public static int ClassOf(float tonnage) =>
     Math.Max(1, (int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1);

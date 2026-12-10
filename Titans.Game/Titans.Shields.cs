@@ -3,12 +3,11 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Shield upkeep (spec rev. 6, 2026-12-07; the no-delay
-// experiment of that evening was reverted by the owner
-// on 2026-12-08): every combatant's shield regenerates at
-// CombatMath.RegenRatePerSecond of its capacity, starting
-// CombatMath.RegenDelaySeconds after the last hit. A
-// shield at 0 is dead - it never
+// Shield upkeep (spec rev. 6, 2026-12-07; the 5 s regen
+// delay was removed by the owner on 2026-12-10 - regen
+// starts at once after a hit): every combatant's shield
+// regenerates at CombatMath.RegenRatePerSecond of its
+// capacity. A shield at 0 is dead - it never
 // regenerates; only an outpost restores it (a later phase).
 // Damage itself lands in ApplyDamage (Titans.Weapons.cs);
 // this file is only the per-frame tick, one rule for the
@@ -29,7 +28,8 @@ public partial class Titans
   // defender's house, the shield absorbs what it can, and
   // the through damage is returned for the parts and the
   // pool. Hits with no weapon type (harness-crafted) stay
-  // neutral. Taking a hit restarts the regen delay.
+  // neutral. Taking a hit records the time (the regen
+  // delay is 0, so regen resumes at once).
   private float BurnShield(bool isPlayer, bool isFoe, Ally ally, RiderSpec spec, float dmg,
       WeaponSlotType? wtype, out float shieldLeft)
   {

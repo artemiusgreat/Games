@@ -7,14 +7,14 @@ namespace Titans;
 // the shield rules end to end through the real ApplyDamage
 // path - the matrix halves the weapon type the enemy's
 // house resists, the shield absorbs a hit before the hull
-// AND the parts, a dead shield stays dead past the regen
-// delay, and a live shield regenerates once the delay
-// lapses. Runs after AIM, before the proof Captures. The
+// AND the parts, a dead shield stays dead, and a live
+// shield regenerates at once (owner, 2026-12-10: no regen
+// delay). Runs after AIM, before the proof Captures. The
 // resisted/open types are read off the enemy's own house
 // data, so the phase follows the roster, not a fixture.
 public partial class Titans
 {
-  private enum ShieldStep { Matrix, BrokenWait, RegenDelay, RegenRun }
+  private enum ShieldStep { Matrix, BrokenWait, RegenImmediate, RegenRun }
   private ShieldStep ShieldStepNow;
   private float ShieldStepT;
   private float ShieldHullAfterBurn;
@@ -22,9 +22,9 @@ public partial class Titans
   private const float ShieldProbeDamage = 100f;
   private const float ShieldBurnThrough = 50f; // hull damage the burn hit leaves behind
   private const float ShieldRegenSeed = 100f;
-  private const float ShieldBrokenWaitSeconds = 7f; // past the 5 s regen delay, with margin
-  private const float ShieldDelayCheckSeconds = 3f; // inside the delay: no regen yet
-  private const float ShieldRegenCheckSeconds = 5f; // 3 s of regen past the delay
+  private const float ShieldBrokenWaitSeconds = 7f; // soak: a dead shield must stay dead
+  private const float ShieldDelayCheckSeconds = 3f; // regen must already be running: no delay
+  private const float ShieldRegenCheckSeconds = 5f; // 5 s more regen (8 s total)
   private const float ShieldValueTolerance = 0.6f;
   private const float ShieldRegenTolerance = 4f;
 
@@ -53,17 +53,17 @@ public partial class Titans
 
           this.ShieldEnemy = ShieldRegenSeed;
           this.LastHitEnemyT = this.CombatClock;
-          this.ShieldStepNow = ShieldStep.RegenDelay;
+          this.ShieldStepNow = ShieldStep.RegenImmediate;
           this.ShieldStepT = 0f;
         }
 
         break;
-      case ShieldStep.RegenDelay:
+      case ShieldStep.RegenImmediate:
         if (this.ShieldStepT > ShieldDelayCheckSeconds)
         {
-          if (Mathf.Abs(this.ShieldEnemy - ShieldRegenSeed) > ShieldValueTolerance)
+          if (this.ShieldEnemy < ShieldRegenSeed + ShieldRegenTolerance)
           {
-            this.ShieldFail($"shield regenerated inside the delay (shield={this.ShieldEnemy:F1})");
+            this.ShieldFail($"shield did not regenerate at once (shield={this.ShieldEnemy:F1})");
             return;
           }
 
@@ -85,7 +85,7 @@ public partial class Titans
           }
 
           Dbg.Print("DUEL SHIELD PASS matrix halves the resisted type, shield absorbs before hull and parts,"
-            + $" dead shield stays dead, live shield regens after the delay (regen to {this.ShieldEnemy:F1})");
+            + $" dead shield stays dead, live shield regens at once with no delay (regen to {this.ShieldEnemy:F1})");
           this.SetPhase(DuelPhase.Captures);
         }
 
