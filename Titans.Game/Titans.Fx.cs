@@ -30,8 +30,6 @@ public partial class Titans
     };
   private static readonly float[] FireRampOffsets = { 0f, 0.30f, 0.62f, 1f }; // the ramp stops' positions, matching FireRampColors
   private static readonly Color FireballModulate = new(1.5f, 1.5f, 1.5f, 1f);
-  private static readonly Color ExplosionFlashColor = new(1f, 0.55f, 0.18f);
-  private static readonly Color ExplosionCoreColor = new(1f, 0.9f, 0.65f);
   private static readonly Color ExplosionSparkColor = new(1f, 0.62f, 0.25f);
   private static readonly Color DeathFlashColor = new(1f, 0.72f, 0.3f);
   private static readonly Color DeathCoreColor = new(1f, 0.95f, 0.72f);
@@ -39,7 +37,13 @@ public partial class Titans
   private const float DenyFlashSeconds = 0.5f;         // denied-shot cooldown-bar flash
   private const float HitSfxThrottleSeconds = 0.06f;   // ordinary hit-sound floor
   private const float RocketHitSfxThrottleSeconds = 1.1f; // one boom per salvo (see OnDamaged)
-  private const float JoltLaser = 0.12f, JoltRocket = 0.85f, JoltCannon = 1.0f, JoltMg = 0.3f, JoltDefault = 0.4f;
+  // Hit jolt (owner, 2026-12-10): laser and missile hits
+  // rock the struck rider exactly as hard as a cannon hit -
+  // the laser's 0.12 was imperceptible and the rocket's 0.85
+  // read as no shake next to its own explosion, so all three
+  // share the cannon's strength. The MG keeps its lighter
+  // 0.3 (rapid fire would shake the rider constantly).
+  private const float JoltLaser = 1.0f, JoltRocket = 1.0f, JoltCannon = 1.0f, JoltMg = 0.3f, JoltDefault = 0.4f;
   private const float PlayerHitShake = 0.22f, PlayerHitShakeMax = 0.5f;
   private const float DeathShake = 1.0f, DeathShakeRange = 45f;
   private const float SparkEmissionEnergy = 2.2f;
@@ -80,8 +84,6 @@ public partial class Titans
   private const int ExplosionFireballExtraCount = 2;
   private const float ExplosionFireballOffset = 0.8f;
   private const float ExplosionFireballExtraSizeMin = 0.6f, ExplosionFireballExtraSizeMax = 0.75f;
-  private const float ExplosionFlashSize = 1.15f, ExplosionFlashLife = 0.22f;
-  private const float ExplosionCoreSize = 0.5f, ExplosionCoreLife = 0.12f;
   private const int ExplosionSparkCount = 5;
   private const float ExplosionSparkSpeed = 3.8f;
   // Hit sound level and the jolt direction guard.
