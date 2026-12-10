@@ -27,7 +27,7 @@ public partial class Titans
     l.AddThemeColorOverride("font_color", col);
     // Dashboard text carries a hard shadow (owner: HUD text
     // washed out against bright ground without one).
-    l.AddThemeColorOverride("font_shadow_color", LabelShadowColor);
+    l.AddThemeColorOverride("font_shadow_color", GameTheme.Hud.LabelShadow);
     l.AddThemeConstantOverride("shadow_offset_x", LabelShadowOffset);
     l.AddThemeConstantOverride("shadow_offset_y", LabelShadowOffset);
     return l;
@@ -56,7 +56,7 @@ public partial class Titans
       p.SetAnchorsPreset(preset);
       var sb = new StyleBoxFlat
       {
-        BgColor = PanelFillTransparent,
+        BgColor = GameTheme.Hud.PanelFillTransparent,
         ContentMarginLeft = PanelContentMarginX,
         ContentMarginRight = PanelContentMarginX,
         ContentMarginTop = PanelContentMarginY,
@@ -66,14 +66,14 @@ public partial class Titans
       layer.AddChild(p);
       return p;
     }
-    this.PanelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, HudCyan);
-    this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, HudCyan);
-    this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, HudRed);
+    this.PanelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, GameTheme.Hud.HudCyan);
+    this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, GameTheme.Hud.HudCyan);
+    this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, GameTheme.Hud.HudRed);
 
     // Team-command feed, top-left: rides under the weapons
     // block (owner, 2026-11-21 - restored for team orders
     // only; the 2026-11-20 event feed stays removed).
-    this.FeedLabel = MakeLabel(FeedFontSize, FeedTextColor);
+    this.FeedLabel = MakeLabel(FeedFontSize, GameTheme.Hud.FeedText);
     this.FeedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
     this.FeedLabel.OffsetLeft = FeedLabelLeft; this.FeedLabel.OffsetTop = FeedLabelTop;
     this.FeedLabel.OffsetRight = FeedLabelRight; this.FeedLabel.OffsetBottom = FeedLabelBottom;
@@ -83,7 +83,7 @@ public partial class Titans
     // weapons panel - a free label under it, stacked
     // between the panel and the order feed; FitCornerPanels
     // positions it every frame.
-    this.LblWeaponStatus = MakeLabel(WeaponStatusFontSize, WeaponStatusColor);
+    this.LblWeaponStatus = MakeLabel(WeaponStatusFontSize, GameTheme.Hud.WeaponStatus);
     this.LblWeaponStatus.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
     this.LblWeaponStatus.AutowrapMode = TextServer.AutowrapMode.Word;
     this.LblWeaponStatus.OffsetLeft = FeedLabelLeft; this.LblWeaponStatus.OffsetTop = FeedLabelTop;
@@ -104,39 +104,11 @@ public partial class Titans
 
   // HUD accent colours for the panel chrome (owner's example,
   // 2026-11-22): cyan for own-side panels, red for the target.
-  private static readonly Color HudCyan = new(0.30f, 0.80f, 0.95f);
-  private static readonly Color HudRed = new(1.0f, 0.35f, 0.22f);
 
   // Shared dashboard colours (Stage B, 2026-11-26: the
   // repeated look-and-feel recipes get one home each; every
   // value is EXACTLY the inline value it replaces).
-  private static readonly Color LabelShadowColor = new(0f, 0f, 0f, 0.9f);
-  private static readonly Color PanelFillTransparent = new(0, 0, 0, 0);
-  private static readonly Color FeedTextColor = new(0.98f, 0.88f, 0.62f);
-  private static readonly Color HeaderTextColor = new(0.90f, 0.96f, 1.0f);
-  private static readonly Color HealthTextColor = new(0.85f, 0.95f, 0.85f);
-  private static readonly Color HealthFillColor = new(0.3f, 0.85f, 0.32f);
-  private static readonly Color ShieldFillColor = new(0.45f, 0.7f, 1f); // steel blue: the shield line under the green hull
-  private static readonly Color PartTextColor = new(0.75f, 0.8f, 0.85f);
-  private static readonly Color PartFillColor = new(0.45f, 0.75f, 0.5f);
-  private static readonly Color GroupTextColor = new(0.62f, 0.85f, 0.95f);
-  private static readonly Color EnemyTextColor = new(0.98f, 0.85f, 0.8f);
-  private static readonly Color ReadoutTextColor = new(0.85f, 0.88f, 0.9f);
-  private static readonly Color MarkerTextColor = new(1f, 0.95f, 0.6f);
-  private static readonly Color SelectedTextColor = new(1f, 0.85f, 0.3f);
-  private static readonly Color ThrusterReadyColor = new(0.35f, 0.9f, 0.75f);
-  private static readonly Color PartWarningFillColor = new(0.9f, 0.45f, 0.2f);
   // Popup family (leave / team / controls overlays).
-  private static readonly Color OverlayDimColor = new(0f, 0f, 0f, 0.93f);
-  private static readonly Color PopupPanelColor = new(0.015f, 0.03f, 0.07f, 0.85f);
-  private static readonly Color PopupPanelColorDense = new(0.015f, 0.03f, 0.07f, 0.88f);
-  private static readonly Color PopupBorderColor = new(1f, 1f, 1f, 0.18f);
-  private static readonly Color PopupGoldColor = new(0.98f, 0.80f, 0.35f);
-  private static readonly Color PopupInkColor = new(0.92f, 0.94f, 0.96f);
-  private static readonly Color PopupSteelColor = new(0.5f, 0.56f, 0.62f, 0.65f);
-  private static readonly Color PopupMutedTextColor = new(0.55f, 0.58f, 0.62f);
-  private static readonly Color PopupFaceColor = new(0.08f, 0.11f, 0.17f, 0.95f);
-  private static readonly Color CornerBracketColor = new(1f, 1f, 1f, 0.9f);
 
   // Dashboard layout + behaviour constants (exact values).
   private const float DashboardWidth = 300f;       // the shared panel width (owner)
@@ -151,10 +123,9 @@ public partial class Titans
                                                    // under the weapons panel (both are positioned from it).
   private const int FeedLabelLeft = 18, FeedLabelTop = 14;
   private const int FeedLabelRight = 560, FeedLabelBottom = 130;
-  private static readonly Color WeaponStatusColor = new(1f, 0.42f, 0.32f); // loss-message red
-                                                                           // Target frame: padding around the projected box and
-                                                                           // the screen-edge clamps (the top margin clears the
-                                                                           // top panels).
+  // Target frame: padding around the projected box and
+  // the screen-edge clamps (the top margin clears the
+  // top panels).
   private const float TargetFramePad = 6f;
   private const float TargetFrameScreenMargin = 2f;
   private const float TargetFrameTopMargin = 16f;
@@ -204,14 +175,11 @@ public partial class Titans
   private const float WeaponNameWidth = 112f;
   private const int ReadoutFontSize = 13;
   private const float FoeBarHeight = 12f;
-  private static readonly Color EnemyBarFillColor = new(0.88f, 0.3f, 0.24f);
-  private static readonly Color FoeBarFillColor = new(0.88f, 0.45f, 0.24f);
   private const int BannerFontSize = 46;
   private const float BannerHalfWidth = 450f;
   private const float BannerTop = -150f;
   private const float BannerBottom = -90f;
   private const int BannerSubFontSize = 19;
-  private static readonly Color BannerSubTextColor = new(0.9f, 0.9f, 0.9f);
   private const float BannerSubTop = -84f;
   private const float BannerSubBottom = -56f;
   // Radar ranges (the RadarView's Range): missions read
@@ -239,11 +207,11 @@ public partial class Titans
 
   private void BuildRadar(CanvasLayer layer)
   {
-    this.PanelRadar = new ChromePanel { Accent = HudCyan };
+    this.PanelRadar = new ChromePanel { Accent = GameTheme.Hud.HudCyan };
     this.PanelRadar.SetAnchorsPreset(Control.LayoutPreset.TopRight);
     var rsb = new StyleBoxFlat
     {
-      BgColor = PanelFillTransparent,
+      BgColor = GameTheme.Hud.PanelFillTransparent,
       ContentMarginLeft = PanelContentMarginX,
       ContentMarginRight = PanelContentMarginX,
       ContentMarginTop = PanelContentMarginY,
@@ -254,7 +222,7 @@ public partial class Titans
     var radarBox = new VBoxContainer();
     radarBox.AddThemeConstantOverride("separation", RadarBoxSeparation);
     this.PanelRadar.AddChild(radarBox);
-    radarBox.AddChild(PanelHeader("", IconKind.Radar, HudCyan)); // owner, 2026-11-27: no RADAR label - the icon alone heads the panel
+    radarBox.AddChild(PanelHeader("", IconKind.Radar, GameTheme.Hud.HudCyan)); // owner, 2026-11-27: no RADAR label - the icon alone heads the panel
     this.Radar = new RadarView
     {
       Player = this.Player,
@@ -283,13 +251,13 @@ public partial class Titans
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
     this.PanelHealth.AddChild(leftBox);
-    leftBox.AddChild(PanelHeader("STATUS", IconKind.Status, HudCyan));
-    leftBox.AddChild(PanelDivider(HudCyan));
-    this.LblPlayerHp = MakeLabel(MainHealthFontSize, HealthTextColor);
+    leftBox.AddChild(PanelHeader("STATUS", IconKind.Status, GameTheme.Hud.HudCyan));
+    leftBox.AddChild(PanelDivider(GameTheme.Hud.HudCyan));
+    this.LblPlayerHp = MakeLabel(MainHealthFontSize, GameTheme.Hud.HealthText);
     leftBox.AddChild(this.LblPlayerHp);
-    this.BarPlayer = MakeBar(HealthFillColor, new Vector2(DashboardWidth, MainBarHeight));
+    this.BarPlayer = MakeBar(GameTheme.Hud.HealthFill, new Vector2(DashboardWidth, MainBarHeight));
     leftBox.AddChild(this.BarPlayer);
-    this.BarPlayerShield = MakeBar(ShieldFillColor, new Vector2(DashboardWidth, MainBarHeight / 2f));
+    this.BarPlayerShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(DashboardWidth, MainBarHeight / 2f));
     leftBox.AddChild(this.BarPlayerShield);
     var grid = new GridContainer { Columns = PartGridColumns };
     grid.AddThemeConstantOverride("h_separation", PartGridHSeparation);
@@ -308,10 +276,10 @@ public partial class Titans
     {
       var cell = new VBoxContainer();
       cell.AddThemeConstantOverride("separation", CompactRowSeparation);
-      var lab = MakeLabel(PartLabelFontSize, PartTextColor);
+      var lab = MakeLabel(PartLabelFontSize, GameTheme.Hud.PartText);
       lab.Text = name;
       cell.AddChild(lab);
-      var bar = MakeBar(PartFillColor, new Vector2(PartBarWidth, PartBarHeight)); // 4 cells + gaps = the 300 dashboard width
+      var bar = MakeBar(GameTheme.Hud.PartFill, new Vector2(PartBarWidth, PartBarHeight)); // 4 cells + gaps = the 300 dashboard width
       cell.AddChild(bar);
       grid.AddChild(cell);
       this.PartCells[id] = (lab, bar);
@@ -323,9 +291,9 @@ public partial class Titans
     {
       var tbox = new VBoxContainer();
       tbox.AddThemeConstantOverride("separation", CompactRowSeparation);
-      var tlab = MakeLabel(TeamHpFontSize, HealthTextColor);
+      var tlab = MakeLabel(TeamHpFontSize, GameTheme.Hud.HealthText);
       tbox.AddChild(tlab);
-      var tbar = MakeBar(HealthFillColor, new Vector2(DashboardWidth, TeamBarHeight));
+      var tbar = MakeBar(GameTheme.Hud.HealthFill, new Vector2(DashboardWidth, TeamBarHeight));
       tbox.AddChild(tbar);
       tbox.Visible = false;
       leftBox.AddChild(tbox);
@@ -343,8 +311,8 @@ public partial class Titans
     var midBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     midBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
     this.PanelWeapons.AddChild(midBox);
-    midBox.AddChild(PanelHeader("WEAPONS", IconKind.Weapons, HudCyan));
-    midBox.AddChild(PanelDivider(HudCyan));
+    midBox.AddChild(PanelHeader("WEAPONS", IconKind.Weapons, GameTheme.Hud.HudCyan));
+    midBox.AddChild(PanelDivider(GameTheme.Hud.HudCyan));
     (Label, ProgressBar, TriMark) CdRow(string name)
     {
       var row = new HBoxContainer();
@@ -385,7 +353,7 @@ public partial class Titans
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", WeaponRowSeparation);
-      var gcell = MakeLabel(WeaponRowFontSize, GroupTextColor);
+      var gcell = MakeLabel(WeaponRowFontSize, GameTheme.Hud.GroupText);
       gcell.CustomMinimumSize = new Vector2(GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
@@ -417,26 +385,26 @@ public partial class Titans
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(DashboardWidth, 0) };
     rightBox.AddThemeConstantOverride("separation", PanelColumnSeparation);
     this.PanelTarget.AddChild(rightBox);
-    rightBox.AddChild(PanelHeader("TARGET", IconKind.Target, HudRed));
-    rightBox.AddChild(PanelDivider(HudRed));
-    this.LblEnemyHp = MakeLabel(MainHealthFontSize, EnemyTextColor);
+    rightBox.AddChild(PanelHeader("TARGET", IconKind.Target, GameTheme.Hud.HudRed));
+    rightBox.AddChild(PanelDivider(GameTheme.Hud.HudRed));
+    this.LblEnemyHp = MakeLabel(MainHealthFontSize, GameTheme.Hud.EnemyText);
     rightBox.AddChild(this.LblEnemyHp);
-    this.BarEnemy = MakeBar(EnemyBarFillColor, new Vector2(DashboardWidth, MainBarHeight));
+    this.BarEnemy = MakeBar(GameTheme.Hud.EnemyBarFill, new Vector2(DashboardWidth, MainBarHeight));
     rightBox.AddChild(this.BarEnemy);
-    this.BarEnemyShield = MakeBar(ShieldFillColor, new Vector2(DashboardWidth, MainBarHeight / 2f));
+    this.BarEnemyShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(DashboardWidth, MainBarHeight / 2f));
     rightBox.AddChild(this.BarEnemyShield);
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).
-    this.LblFoeHp = MakeLabel(ReadoutFontSize, EnemyTextColor);
+    this.LblFoeHp = MakeLabel(ReadoutFontSize, GameTheme.Hud.EnemyText);
     rightBox.AddChild(this.LblFoeHp);
-    this.BarFoe = MakeBar(FoeBarFillColor, new Vector2(DashboardWidth, FoeBarHeight));
+    this.BarFoe = MakeBar(GameTheme.Hud.FoeBarFill, new Vector2(DashboardWidth, FoeBarHeight));
     rightBox.AddChild(this.BarFoe);
-    this.LblRange = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    this.LblRange = MakeLabel(ReadoutFontSize, GameTheme.Hud.ReadoutText);
     rightBox.AddChild(this.LblRange);
-    this.LblReticle = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    this.LblReticle = MakeLabel(ReadoutFontSize, GameTheme.Hud.ReadoutText);
     rightBox.AddChild(this.LblReticle);
-    this.LblSpeed = MakeLabel(ReadoutFontSize, ReadoutTextColor);
+    this.LblSpeed = MakeLabel(ReadoutFontSize, GameTheme.Hud.ReadoutText);
     rightBox.AddChild(this.LblSpeed);
     // No LEGS line in this panel (owner, 2026-11-22: the
     // "Legs: OK" readout is removed).
@@ -486,7 +454,7 @@ public partial class Titans
     this.Banner.HorizontalAlignment = HorizontalAlignment.Center;
     this.Banner.Visible = false;
     layer.AddChild(this.Banner);
-    this.BannerSub = MakeLabel(BannerSubFontSize, BannerSubTextColor);
+    this.BannerSub = MakeLabel(BannerSubFontSize, GameTheme.Hud.BannerSubText);
     this.BannerSub.Text = "press R to reset";
     this.BannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
     this.BannerSub.OffsetLeft = -BannerHalfWidth; this.BannerSub.OffsetTop = BannerSubTop;

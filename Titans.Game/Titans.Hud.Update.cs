@@ -216,12 +216,12 @@ public partial class Titans
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH";
       tlab.AddThemeColorOverride("font_color",
-          a.Dead ? CdLabelDead : HealthTextColor);
+          a.Dead ? CdLabelDead : GameTheme.Hud.HealthText);
       tbar.Value = a.Spec.MaxHp > 0f ? (a.Hp + a.Shield) / (a.Spec.MaxHp + a.Spec.ShieldCapacity) : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {
-        tfill.BgColor = a.Dead ? CdDead : HealthFillColor;
+        tfill.BgColor = a.Dead ? CdDead : GameTheme.Hud.HealthFill;
       }
     }
     for (; ti < this.TeamHpRows.Length; ti++)
@@ -253,13 +253,13 @@ public partial class Titans
         this.WpnRows[wi].Visible = true;
         this.WpnGroupCells[wi].Text = grp.Num.ToString(CultureInfo.InvariantCulture);
         this.WpnGroupCells[wi].AddThemeColorOverride("font_color",
-                    sel ? SelectedTextColor : GroupTextColor);
+                    sel ? GameTheme.Hud.SelectedText : GameTheme.Hud.GroupText);
         this.WpnLabels[wi].Text = gun.Def.Name;
         float wfrac = gun.Def.Cooldown > 0f ? 1f - gun.Component.CooldownRemaining / gun.Def.Cooldown : 1f;
         this.UpdateCdRow(this.WpnBars[wi], this.WpnLabels[wi], wfrac, dead, grp.DenyT);
         if (sel && !dead)
         {
-          this.WpnLabels[wi].AddThemeColorOverride("font_color", MarkerTextColor);
+          this.WpnLabels[wi].AddThemeColorOverride("font_color", GameTheme.Hud.MarkerText);
         }
 
         bool mark = sel && !markPlaced;
@@ -297,7 +297,7 @@ public partial class Titans
         var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this.Player.JumpCharge >= ThrusterFullChargeFraction ? ThrusterReadyColor : CdNormal;
+          tfg.BgColor = this.Player.JumpCharge >= ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : CdNormal;
         }
 
         this.LblThr.AddThemeColorOverride("font_color", CdLabelNormal);

@@ -26,7 +26,7 @@ public partial class Titans
                 new Vector2(c.X + 4f, c.Y - 5f),
                 new Vector2(c.X + 4f, c.Y + 5f),
                 new Vector2(c.X - 5f, c.Y)
-            }, MarkerTextColor);
+            }, GameTheme.Hud.MarkerText);
     }
   }
 
@@ -37,7 +37,7 @@ public partial class Titans
   // the whole frame under the content.
   private sealed partial class ChromePanel : PanelContainer
   {
-    public Color Accent = HudCyan;
+    public Color Accent = GameTheme.Hud.HudCyan;
 
     private const float BracketOutset = 6f;
     private const float BracketArm = 17f;
@@ -63,12 +63,12 @@ public partial class Titans
       // colour and weight, arms 17 long, standing 6px
       // proud of the panel's corners (the popup's frame
       // sits 7 out with its lines 1 in).
-      this.DrawRect(new Rect2(Vector2.Zero, this.Size), PopupPanelColor);
+      this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PopupPanel);
       // Barely-there hairline border (owner, 2026-11-24):
       // the header separator's own recipe - the panel's
       // accent at 0.35 alpha, 1px (see PanelDivider).
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, PanelAccentBorderAlpha), false, PanelBorderWidth);
-      var col = CornerBracketColor;
+      var col = GameTheme.Hud.CornerBracket;
       float o = BracketOutset, L = BracketArm, w = BracketWidth;
       var s = this.Size;
       this.DrawLine(new Vector2(-o, -o + L), new Vector2(-o, -o), col, w);
@@ -107,7 +107,7 @@ public partial class Titans
     private const float TargetGlyphRingRadius = 2.8f, TargetGlyphDotRadius = 1.1f, TargetGlyphTickReach = 6.2f;
 
     public IconKind Kind;
-    public Color Accent = HudCyan;
+    public Color Accent = GameTheme.Hud.HudCyan;
 
     public override void _Draw()
     {
@@ -211,7 +211,7 @@ public partial class Titans
 
     public override void _Draw()
     {
-      var col = CornerBracketColor;
+      var col = GameTheme.Hud.CornerBracket;
       float L = BracketLength, w = BracketLineWidth;
       var s = this.Size;
       this.DrawLine(new Vector2(BracketInset, L), new Vector2(BracketInset, BracketInset), col, w);
@@ -250,7 +250,7 @@ public partial class Titans
     });
     if (t.Length > 0) // an empty title means icon only (the radar panel, owner, 2026-11-27)
     {
-      var l = MakeLabel(HeaderFontSize, HeaderTextColor);
+      var l = MakeLabel(HeaderFontSize, GameTheme.Hud.HeaderText);
       l.Text = t;
       l.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       h.AddChild(l);

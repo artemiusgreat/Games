@@ -87,7 +87,7 @@ public partial class Titans
       this.SetAnchorsPreset(LayoutPreset.FullRect);
       this.MouseFilter = MouseFilterEnum.Stop;
 
-      var dim = new ColorRect { Color = OverlayDimColor };
+      var dim = new ColorRect { Color = GameTheme.Hud.OverlayDim };
       dim.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(dim);
 
@@ -102,8 +102,8 @@ public partial class Titans
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
       panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
       {
-        BgColor = PopupPanelColorDense,
-        BorderColor = PopupBorderColor,
+        BgColor = GameTheme.Hud.PopupPanelColorDense,
+        BorderColor = GameTheme.Hud.PopupBorder,
         BorderWidthLeft = PopupBorderWidth,
         BorderWidthRight = PopupBorderWidth,
         BorderWidthTop = PopupBorderWidth,
@@ -120,11 +120,11 @@ public partial class Titans
       var title = new Label { Text = "CONTROLS", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
       title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
-      title.AddThemeColorOverride("font_color", PopupInkColor);
+      title.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
       v.AddChild(title);
 
-      var gold = PopupGoldColor;
-      var ink = PopupInkColor;
+      var gold = GameTheme.Hud.PopupGold;
+      var ink = GameTheme.Hud.PopupInk;
 
       this.BuildControlsList(v, gold, ink);
     }
@@ -244,7 +244,7 @@ public partial class Titans
       v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
       var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
       done.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-      var sb = new StyleBoxFlat { BgColor = PopupFaceColor, BorderColor = PopupSteelColor };
+      var sb = new StyleBoxFlat { BgColor = GameTheme.Hud.PopupFace, BorderColor = GameTheme.Hud.PopupSteel };
       sb.SetBorderWidthAll(PopupBorderWidth);
       done.AddThemeStyleboxOverride("normal", sb);
       done.AddThemeStyleboxOverride("hover", sb);

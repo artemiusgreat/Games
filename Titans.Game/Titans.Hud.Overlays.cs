@@ -41,7 +41,7 @@ public partial class Titans
       this.SetAnchorsPreset(LayoutPreset.FullRect);
       this.MouseFilter = MouseFilterEnum.Stop;
 
-      var dim = new ColorRect { Color = OverlayDimColor };
+      var dim = new ColorRect { Color = GameTheme.Hud.OverlayDim };
       dim.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(dim);
 
@@ -58,8 +58,8 @@ public partial class Titans
       // through the panel; buttons stay solid.
       panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
       {
-        BgColor = PopupPanelColor,
-        BorderColor = PopupBorderColor,
+        BgColor = GameTheme.Hud.PopupPanel,
+        BorderColor = GameTheme.Hud.PopupBorder,
         BorderWidthLeft = PopupBorderWidth,
         BorderWidthRight = PopupBorderWidth,
         BorderWidthTop = PopupBorderWidth,
@@ -180,7 +180,7 @@ public partial class Titans
       this.SetAnchorsPreset(LayoutPreset.FullRect);
       this.MouseFilter = MouseFilterEnum.Stop;
 
-      var dim = new ColorRect { Color = OverlayDimColor };
+      var dim = new ColorRect { Color = GameTheme.Hud.OverlayDim };
       dim.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(dim);
 
@@ -195,8 +195,8 @@ public partial class Titans
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
       panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
       {
-        BgColor = PopupPanelColor,
-        BorderColor = PopupBorderColor,
+        BgColor = GameTheme.Hud.PopupPanel,
+        BorderColor = GameTheme.Hud.PopupBorder,
         BorderWidthLeft = PopupBorderWidth,
         BorderWidthRight = PopupBorderWidth,
         BorderWidthTop = PopupBorderWidth,
@@ -292,7 +292,7 @@ public partial class Titans
       this.SetAnchorsPreset(LayoutPreset.FullRect);
       this.MouseFilter = MouseFilterEnum.Stop;
 
-      var dim = new ColorRect { Color = OverlayDimColor };
+      var dim = new ColorRect { Color = GameTheme.Hud.OverlayDim };
       dim.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(dim);
 
@@ -307,8 +307,8 @@ public partial class Titans
       panel.SetAnchorsPreset(LayoutPreset.FullRect);
       panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
       {
-        BgColor = PopupPanelColorDense,
-        BorderColor = PopupBorderColor,
+        BgColor = GameTheme.Hud.PopupPanelColorDense,
+        BorderColor = GameTheme.Hud.PopupBorder,
         BorderWidthLeft = PopupBorderWidth,
         BorderWidthRight = PopupBorderWidth,
         BorderWidthTop = PopupBorderWidth,
@@ -370,10 +370,10 @@ public partial class Titans
         string pct = $"{Mathf.RoundToInt(Mathf.Clamp(m.HpFrac, 0f, 1f) * 100f)}%";
         // A lab-style row: bordered box, framed
         // initials tile, name over a state line.
-        var gold = PopupGoldColor;
-        var steel = PopupSteelColor;
-        var ink = PopupInkColor;
-        var dim = PopupMutedTextColor;
+        var gold = GameTheme.Hud.PopupGold;
+        var steel = GameTheme.Hud.PopupSteel;
+        var ink = GameTheme.Hud.PopupInk;
+        var dim = GameTheme.Hud.PopupMutedText;
         Color border = m.Leader ? gold : steel;
         Color nameCol = ink;
         if (m.Dead) { nameCol = dim; }
@@ -388,7 +388,7 @@ public partial class Titans
           sb.SetBorderWidthAll(PopupBorderWidth);
           return sb;
         }
-        var bg = PopupFaceColor;
+        var bg = GameTheme.Hud.PopupFace;
         if (m.Leader) { bg = LeaderRowFace; }
         else if (m.Dead) { bg = DeadRowFace; }
         if (m.Dead || m.Leader)
