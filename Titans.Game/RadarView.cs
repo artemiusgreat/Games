@@ -70,44 +70,49 @@ public partial class RadarView : Control
     this.Reach = float.MaxValue;
   }
 
-  // Scope palette (named once; the grid alphas derive
-  // from the ink colour per element in _Draw).
-  private static readonly Color ScopeInkColor = new(0.45f, 0.9f, 0.95f);
-  private static readonly Color PanelColor = new(0.03f, 0.06f, 0.09f, 0.5f);
-  private static readonly Color EnemyContactColor = new(Colors.OrangeRed, 0.95f);
-  private static readonly Color NeutralContactColor = new(Colors.White, 0.95f);
-  private static readonly Color FriendlyColor = new(Colors.Blue, 0.95f);
-  private static readonly Color HeightDeepColor = new(0.05f, 0.10f, 0.13f);
-  private static readonly Color HeightMidColor = new(0.13f, 0.23f, 0.22f);
-  private static readonly Color HeightCrestColor = new(0.42f, 0.48f, 0.42f);
-  private static readonly Color HeightTintColor = new(1f, 1f, 1f, 0.75f); // owner, 2026-11-27: the relief reads through stronger (was 0.5)
-  private const float ContactRadius = 4.5f;
-  private const float ContactRimInset = 6f;  // contacts clamp this far inside the rim
-  private const float ScopeInset = 10f;      // scope disc inset from the panel edge
-                                             // Scope dressing: grid, rings, ticks and labels.
-  private const int HeightFanSegments = 48;  // heightmap underlay fan resolution
-  private const float GridDivisions = 12f;   // grid cell = Range / this
-  private const float GridMinorAlpha = 0.10f, GridMajorAlpha = 0.20f;
-  private const int RingCount = 3;           // range rings at Range/3 steps
-  private const int RingSegments = 96;
-  private const float RingAlpha = 0.28f, RimRingAlpha = 0.4f, RimAlpha = 0.55f;
-  private const int TickStepDeg = 10, MajorTickDeg = 30;
-  private const float TickLength = 5f, MajorTickLength = 9f;
-  private const float TickAlpha = 0.5f, MajorTickAlpha = 0.85f;
-  private const float MajorTickWidth = 1.5f;
-  private const float MinNorthDirSq = 0.001f; // squared-length guard for the north marker's direction
-  private const float CardinalLabelInset = 11f;
-  private const int CardinalLabelFontSize = 10;
-  private const float CardinalLabelAlpha = 0.95f;
-  private const float CardinalLabelBoxWidth = 12f; // letters centre on their rim point over this draw width
-  // Outer dressing (owner, 2026-11-30): a second ring
-  // outside the rim and brackets in the panel corners, so
-  // the square panel does not read empty around the scope.
-  private const float OuterRingGap = 6f;       // the decorative ring sits this far outside the rim
-  private const float OuterRingAlpha = 0.30f;
-  private const float CornerBracketInset = 5f;
-  private const float CornerBracketLength = 12f;
-  private const float CornerBracketAlpha = 0.45f;
+  // Scope palette and layout (owner, 2026-12-09): the
+  // values live in res://theme.cfg (GameTheme.Radar) so the
+  // look can be tuned in a text file; these are just
+  // the radar's names for them, and the drawing code
+  // below is unchanged.
+  private static Color ScopeInkColor => GameTheme.Radar.ScopeInk;
+  private static Color PanelColor => GameTheme.Radar.Panel;
+  private static Color EnemyContactColor => GameTheme.Radar.EnemyContact;
+  private static Color NeutralContactColor => GameTheme.Radar.NeutralContact;
+  private static Color FriendlyColor => GameTheme.Radar.Friendly;
+  private static Color HeightDeepColor => GameTheme.Radar.HeightDeep;
+  private static Color HeightMidColor => GameTheme.Radar.HeightMid;
+  private static Color HeightCrestColor => GameTheme.Radar.HeightCrest;
+  private static Color HeightTintColor => GameTheme.Radar.HeightTint;
+  private static float ContactRadius => GameTheme.Radar.ContactRadius;
+  private static float ContactRimInset => GameTheme.Radar.ContactRimInset;
+  private static float ScopeInset => GameTheme.Radar.ScopeInset;
+  private static int HeightFanSegments => GameTheme.Radar.HeightFanSegments;
+  private static float GridDivisions => GameTheme.Radar.GridDivisions;
+  private static float GridMinorAlpha => GameTheme.Radar.GridMinorAlpha;
+  private static float GridMajorAlpha => GameTheme.Radar.GridMajorAlpha;
+  private static int RingCount => GameTheme.Radar.RingCount;
+  private static int RingSegments => GameTheme.Radar.RingSegments;
+  private static float RingAlpha => GameTheme.Radar.RingAlpha;
+  private static float RimRingAlpha => GameTheme.Radar.RimRingAlpha;
+  private static float RimAlpha => GameTheme.Radar.RimAlpha;
+  private static int TickStepDeg => GameTheme.Radar.TickStepDeg;
+  private static int MajorTickDeg => GameTheme.Radar.MajorTickDeg;
+  private static float TickLength => GameTheme.Radar.TickLength;
+  private static float MajorTickLength => GameTheme.Radar.MajorTickLength;
+  private static float TickAlpha => GameTheme.Radar.TickAlpha;
+  private static float MajorTickAlpha => GameTheme.Radar.MajorTickAlpha;
+  private static float MajorTickWidth => GameTheme.Radar.MajorTickWidth;
+  private static float MinNorthDirSq => GameTheme.Radar.MinNorthDirSq;
+  private static float CardinalLabelInset => GameTheme.Radar.CardinalLabelInset;
+  private static int CardinalLabelFontSize => GameTheme.Radar.CardinalLabelFontSize;
+  private static float CardinalLabelAlpha => GameTheme.Radar.CardinalLabelAlpha;
+  private static float CardinalLabelBoxWidth => GameTheme.Radar.CardinalLabelBoxWidth;
+  private static float OuterRingGap => GameTheme.Radar.OuterRingGap;
+  private static float OuterRingAlpha => GameTheme.Radar.OuterRingAlpha;
+  private static float CornerBracketInset => GameTheme.Radar.CornerBracketInset;
+  private static float CornerBracketLength => GameTheme.Radar.CornerBracketLength;
+  private static float CornerBracketAlpha => GameTheme.Radar.CornerBracketAlpha;
 
   // Heightmap underlay (owner ask, 2026-11-20): a semi-
   // transparent relief of the current world's heightfield
@@ -394,14 +399,14 @@ public partial class RadarView : Control
     // Godot (only one wedge of it rendered - the layer
     // was effectively invisible in play, 2026-11-20).
     // Triangles always rasterize.
-    const int SEG = HeightFanSegments;
+    int seg = HeightFanSegments;
     var tint = HeightTintColor;
     var pw = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);
     var uvC = WorldUv(pw);
-    for (int k = 0; k < SEG; k++)
+    for (int k = 0; k < seg; k++)
     {
-      float a0 = (float)k / SEG * Mathf.Tau;
-      float a1 = (float)(k + 1) / SEG * Mathf.Tau;
+      float a0 = (float)k / seg * Mathf.Tau;
+      float a1 = (float)(k + 1) / seg * Mathf.Tau;
       var d0 = new Vector2(Mathf.Sin(a0), -Mathf.Cos(a0)); // 0 = ahead (up)
       var d1 = new Vector2(Mathf.Sin(a1), -Mathf.Cos(a1));
       this.DrawPolygon(

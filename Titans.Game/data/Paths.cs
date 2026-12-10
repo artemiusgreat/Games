@@ -9,6 +9,9 @@ public static class Paths
 {
   // Scenes
   public const string FlowScene = "res://flow/Flow.tscn";
+  // The look-and-feel theme (owner, 2026-12-09): the UI's
+  // colours, sizes and spacings in one res://theme.cfg.
+  public const string Theme = "res://theme.cfg";
   // The single save file (owner, 2026-12-09): all player
   // data lives in one user://titans_data.cfg in Godot
   // ConfigFile format. The three old comma-separated
