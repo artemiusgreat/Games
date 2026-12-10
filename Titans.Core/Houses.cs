@@ -31,7 +31,7 @@ public static class CombatMath
   // round value, and the 30 s floor becomes ~12 s). A
   // weapon group's volley deals 25 x class in total - the
   // weapons in the group share the budget.
-  public const float VolleyDamagePerClassStep = 25f;
+  public const float VolleyDamagePerClassStep = 30f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when
