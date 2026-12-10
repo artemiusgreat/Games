@@ -72,6 +72,14 @@ public partial class Titans
   private const float FlipbookTailSeconds = 0.1f;
   // Rocket-impact explosion bundle (SpawnExplosionFx).
   private const float ExplosionFireballSize = 3.4f, ExplosionFireballSeconds = 0.9f;
+  // Extra fireballs for the impact bundle (owner, 2026-12-10):
+  // two more, offset up to 0.8u from the impact point and
+  // 60-75% of the main size, so three overlapping fireballs
+  // read as one irregular mass. Uniform scale only - no
+  // stretching, no ellipsoids.
+  private const int ExplosionFireballExtraCount = 2;
+  private const float ExplosionFireballOffset = 0.8f;
+  private const float ExplosionFireballExtraSizeMin = 0.6f, ExplosionFireballExtraSizeMax = 0.75f;
   private const float ExplosionFlashSize = 1.15f, ExplosionFlashLife = 0.22f;
   private const float ExplosionCoreSize = 0.5f, ExplosionCoreLife = 0.12f;
   private const int ExplosionSparkCount = 5;

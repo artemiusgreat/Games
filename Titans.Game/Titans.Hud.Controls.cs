@@ -68,6 +68,7 @@ public partial class Titans
                 ("Attack closest enemy", "SHIFT + 3"),
                 ("Stop", "SHIFT + 4"),
                 ("Protect my companion", "SHIFT + 5"),
+                ("Repair at outpost", "E"),
             }),
             ("System", new (string, string)[]
             {
@@ -76,7 +77,6 @@ public partial class Titans
                 ("Controls", "F1"),
                 ("Team", "F2"),
                 ("Reputation", "F3"),
-                ("Repair at outpost", "E"),
             }),
         };
 

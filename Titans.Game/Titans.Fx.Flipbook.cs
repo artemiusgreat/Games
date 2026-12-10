@@ -97,14 +97,29 @@ public partial class Titans
     this.TimedFx.Add((s, seconds + FlipbookTailSeconds, false));
   }
 
-  // Rocket impact bundle: fireball, core flash and sparks -
-  // the mini-explosion. NO smoke puffs (owner's standing
-  // rule, repeated 2026-11-20): the puffs read as bubbles;
-  // an explosion is fire, flash and sparks only.
+  // Rocket impact bundle: fireballs, core flash and sparks -
+  // the mini-explosion. Three overlapping fireballs (the main
+  // one plus two smaller, offset) so the shape reads as one
+  // irregular mass, not a single perfect disc (owner,
+  // 2026-12-10). No distortion - every fireball keeps the
+  // sheet's own shape and is scaled uniformly; the variation
+  // comes from the offsets and sizes only, never from
+  // stretching (no ellipsoids). NO smoke puffs (owner's
+  // standing rule, repeated 2026-11-20): the puffs read as
+  // bubbles; an explosion is fire, flash and sparks only.
   private void SpawnExplosionFx(Vector3 point)
   {
     this.FxBooms++;
     this.SpawnFlipbookFireball(point, ExplosionFireballSize, ExplosionFireballSeconds);
+    for (int i = 0; i < ExplosionFireballExtraCount; i++)
+    {
+      var offset = new Vector3(
+          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
+          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
+          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset));
+      float size = ExplosionFireballSize * this.FxRng.RandfRange(ExplosionFireballExtraSizeMin, ExplosionFireballExtraSizeMax);
+      this.SpawnFlipbookFireball(point + offset, size, ExplosionFireballSeconds);
+    }
     this.SpawnFlash(point, ExplosionFlashColor, ExplosionFlashSize, ExplosionFlashLife);
     this.SpawnFlash(point, ExplosionCoreColor, ExplosionCoreSize, ExplosionCoreLife);
     this.SpawnSparks(point, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
