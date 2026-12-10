@@ -2,38 +2,34 @@ using Godot;
 
 namespace Titans;
 
-// Center-screen crosshair for the duel scene (drawn, no textures),
-// with a hitmarker X that the weapon code flashes on a registered hit.
-// The reticle never wanders: there is no sway offset (the head-loss
-// "sensor sway" was removed at the owner's word, 2026-11-15).
+// Center-screen reticle for the duel scene (drawn, no textures),
+// a circular scope-style reticle in cyan (owner, 2026-12-10):
+// a thin outer ring with rim ticks, two thick glowing arcs
+// (upper-left and lower-right), thin inner arcs top and
+// bottom, and a small centre cross. The hitmarker X flashes
+// on a registered hit, as before. The reticle never wanders:
+// there is no sway offset (the head-loss "sensor sway" was
+// removed at the owner's word, 2026-11-15).
 //
-// Look-and-feel lives in the constants and static colours below
-// (owner, 2026-11-25): every value that shapes the reticle is
-// named once, here, instead of being hardcoded inside the draw
-// calls. All values are this file's alone (checked: the amber
-// and the fade time appear nowhere else), so they stay
-// class-local rather than global.
+// Look-and-feel lives in res://theme.ini (GameTheme.Reticle),
+// not here - colours, radii, widths, arc spans and tick
+// sizes are all theme values with fallbacks equal to the
+// values below. Only the draw quality (arc point counts)
+// and the hitmarker fade time stay class-local.
 public partial class Crosshair : Control
 {
-  // Reticle geometry, px from the centre.
-  private const float ArmOuter = 26f;        // arms end this far out (the bottom arm ends at ArmOuterBottom)
-  private const float ArmOuterBottom = 25f;
-  private const float ArmInner = 8f;         // arms start this far out - the gap around the dot
-  private const float ArmWidth = 3f;
-  private const float OutlineWidth = 6.5f;   // the dark pass under the arms
-  private const float DotRadius = 2.8f;
-  private const float DotOutlineRadius = 4.6f;
-
-  // Hitmarker X geometry and timing.
-  private const float HitmarkOuter = 22f;    // corner strokes run from this offset
-  private const float HitmarkInner = 12f;    // to this one
-  private const float HitmarkWidth = 3.5f;
-  private const float HitmarkFadeSeconds = 0.22f; // Hitmark 1 -> 0 over this long
-
-  // Colours.
-  private static readonly Color ReticleAmber = new(1f, 0.88f, 0.25f, 1f);
-  private static readonly Color Outline = new(0.02f, 0.02f, 0.02f, 0.85f);
-  private static readonly Color HitmarkWhite = new(1f, 1f, 1f); // alpha comes from Hitmark
+  // Draw quality: points per arc/ring (smooth at these radii).
+  private const int RingPointCount = 96;
+  private const int ArcPointCount = 64;
+  // The dark pass under the outer ring stands this far proud
+  // of it, so the cyan reads against bright sky and terrain.
+  private const float OutlineExtra = 3f;
+  // Rim ticks at the cardinals (N, E, S, W) run this much
+  // longer than the rest.
+  private const float CardinalTickScale = 1.5f;
+  // Hitmarker fade: Hitmark 1 -> 0 over this long (timing,
+  // not a look value, so it stays here).
+  private const float HitmarkFadeSeconds = 0.22f;
 
   // ReticlePos sentinel: a coordinate this far off-screen
   // means "unset" (fall back to screen center).
@@ -72,32 +68,89 @@ public partial class Crosshair : Control
     this.QueueRedraw();
   }
 
-  private void DrawArms(Vector2 c, Color colr, float wdt)
+  // One arc from a centre angle and a span, both in degrees.
+  // Godot arc angles are radians from +X, clockwise (Y down):
+  // 0 is right, 90 is down, 180 is left, 270 is up.
+  private void DrawArcDeg(Vector2 c, float radius, float centerDeg, float spanDeg, Color colr, float wdt, int points)
   {
-    this.DrawLine(c + new Vector2(-ArmOuter, 0f), c + new Vector2(-ArmInner, 0f), colr, wdt);
-    this.DrawLine(c + new Vector2(ArmInner, 0f), c + new Vector2(ArmOuter, 0f), colr, wdt);
-    this.DrawLine(c + new Vector2(0f, -ArmOuter), c + new Vector2(0f, -ArmInner), colr, wdt);
-    this.DrawLine(c + new Vector2(0f, ArmInner), c + new Vector2(0f, ArmOuterBottom), colr, wdt);
+    float start = Mathf.DegToRad(centerDeg - spanDeg * 0.5f);
+    float end = Mathf.DegToRad(centerDeg + spanDeg * 0.5f);
+    this.DrawArc(c, radius, start, end, points, colr, wdt, true);
+  }
+
+  private void DrawOuterRing(Vector2 c)
+  {
+    float r = GameTheme.Reticle.OuterRadius;
+    float w = GameTheme.Reticle.OuterWidth;
+    this.DrawArc(c, r, 0f, Mathf.Tau, RingPointCount, GameTheme.Reticle.Outline, w + OutlineExtra, true);
+    this.DrawArc(c, r, 0f, Mathf.Tau, RingPointCount, GameTheme.Reticle.Cyan, w, true);
+    // Rim ticks straddling the ring, longer at the cardinals.
+    float tickLen = GameTheme.Reticle.TickLength;
+    float tickW = GameTheme.Reticle.TickWidth;
+    int step = GameTheme.Reticle.TickStepDeg;
+    for (int deg = 0; deg < 360; deg += step)
+    {
+      float a = Mathf.DegToRad(deg);
+      var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+      float len = deg % 90 == 0 ? tickLen * CardinalTickScale : tickLen;
+      this.DrawLine(c + dir * (r - len * 0.5f), c + dir * (r + len * 0.5f), GameTheme.Reticle.Cyan, tickW, true);
+    }
+  }
+
+  private void DrawThickArcs(Vector2 c)
+  {
+    float r = GameTheme.Reticle.ArcRadius;
+    float span = GameTheme.Reticle.ArcSpanDeg;
+    foreach (float center in new[] { (float)GameTheme.Reticle.Arc1CenterDeg, (float)GameTheme.Reticle.Arc2CenterDeg })
+    {
+      // Glow first (wide, faint), then the bright core.
+      this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcGlow, GameTheme.Reticle.ArcGlowWidth, ArcPointCount);
+      this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcCore, GameTheme.Reticle.ArcWidth, ArcPointCount);
+    }
+  }
+
+  private void DrawInnerArcs(Vector2 c)
+  {
+    float r = GameTheme.Reticle.InnerRadius;
+    float span = GameTheme.Reticle.InnerArcSpanDeg;
+    float w = GameTheme.Reticle.InnerWidth;
+    // Top (up, 270) and bottom (down, 90).
+    this.DrawArcDeg(c, r, 270f, span, GameTheme.Reticle.Cyan, w, ArcPointCount);
+    this.DrawArcDeg(c, r, 90f, span, GameTheme.Reticle.Cyan, w, ArcPointCount);
+  }
+
+  private void DrawCentreCross(Vector2 c)
+  {
+    float half = GameTheme.Reticle.CentreHalf;
+    float w = GameTheme.Reticle.CentreWidth;
+    var colr = GameTheme.Reticle.Centre;
+    this.DrawLine(c + new Vector2(-half, 0f), c + new Vector2(half, 0f), colr, w, true);
+    this.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), colr, w, true);
+  }
+
+  private void DrawHitmark(Vector2 c)
+  {
+    var hm = new Color(GameTheme.Reticle.Hitmark, this.Hitmark);
+    float outer = GameTheme.Reticle.HitmarkOuter;
+    float inner = GameTheme.Reticle.HitmarkInner;
+    float w = GameTheme.Reticle.HitmarkWidth;
+    this.DrawLine(c + new Vector2(-outer, -outer), c + new Vector2(-inner, -inner), hm, w);
+    this.DrawLine(c + new Vector2(outer, -outer), c + new Vector2(inner, -inner), hm, w);
+    this.DrawLine(c + new Vector2(-outer, outer), c + new Vector2(-inner, inner), hm, w);
+    this.DrawLine(c + new Vector2(outer, outer), c + new Vector2(inner, inner), hm, w);
   }
 
   public override void _Draw()
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    // Owner's ask: the reticle must be unmissable - longer, thicker
-    // arms in bright amber over a dark outline pass, so it reads
-    // against sky, terrain and the rider's own hull alike.
-    this.DrawArms(c, Outline, OutlineWidth);
-    this.DrawArms(c, ReticleAmber, ArmWidth);
-    this.DrawCircle(c, DotOutlineRadius, Outline);
-    this.DrawCircle(c, DotRadius, ReticleAmber);
+    this.DrawOuterRing(c);
+    this.DrawThickArcs(c);
+    this.DrawInnerArcs(c);
+    this.DrawCentreCross(c);
     if (this.Hitmark > 0f)
     {
-      var hm = new Color(HitmarkWhite, this.Hitmark);
-      this.DrawLine(c + new Vector2(-HitmarkOuter, -HitmarkOuter), c + new Vector2(-HitmarkInner, -HitmarkInner), hm, HitmarkWidth);
-      this.DrawLine(c + new Vector2(HitmarkOuter, -HitmarkOuter), c + new Vector2(HitmarkInner, -HitmarkInner), hm, HitmarkWidth);
-      this.DrawLine(c + new Vector2(-HitmarkOuter, HitmarkOuter), c + new Vector2(-HitmarkInner, HitmarkInner), hm, HitmarkWidth);
-      this.DrawLine(c + new Vector2(HitmarkOuter, HitmarkOuter), c + new Vector2(HitmarkInner, HitmarkInner), hm, HitmarkWidth);
+      this.DrawHitmark(c);
     }
   }
 }
