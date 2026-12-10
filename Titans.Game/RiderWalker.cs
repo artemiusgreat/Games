@@ -122,6 +122,8 @@ public partial class RiderWalker : Node3D
   private const float TiltGradientProbe = 1.5f;      // u: fore/aft probe distance for the pitch gradient
   private const float MinJoltEnvelope = 0.002f;      // jolt envelope below which the rock is dropped
   private const float JoltDecayRate = 2.4f;          // jolt envelope decay per second
+  private const float RecoilPitchAngle = 0.05f;      // torso pullback: the full recoil lean, rad (~3 deg)
+  private const float RecoilDecayRate = 3f;          // recoil envelope decay per second (~0.33 s to settle)
   private const float IkMinReachFraction = 0.05f, IkMaxReachFraction = 0.999f; // IK target distance clamp, as reach fractions
   private const float MinPoleLengthSq = 1e-6f;       // IK pole-vector degeneracy guard
   private const float MinBindWeight = 0.01f;         // skin weights below this don't count toward a mesh's dominant bone

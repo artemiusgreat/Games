@@ -109,6 +109,7 @@ public partial class RiderWalker : Node3D
                 * Basis.Identity.Rotated(Vector3.Forward, this.JoltRoll * this.JoltEnv);
       this.JoltEnv = Mathf.Max(this.JoltEnv - h * JoltDecayRate, 0f);
     }
+    this.RecoilEnv = Mathf.Max(this.RecoilEnv - h * RecoilDecayRate, 0f);
 
     this.RefreshPose();
   }
@@ -148,10 +149,12 @@ public partial class RiderWalker : Node3D
     // visibly dipped the rider (owner's report). Feed (Droop -
     // pitch): rendered pitch = pitch - Droop, so +pitch points
     // the torso UP (-18/+27 deg working range) and the death
-    // droop still slumps it nose-down, up to ~49 deg.
+    // droop still slumps it nose-down, up to ~49 deg. Recoil
+    // (owner, 2026-12-10): a decaying pullback on every shot.
+    float recoil = RecoilPitchAngle * this.RecoilEnv;
     var f = this.RootBasis.Orthonormalized()
             * Basis.Identity.Rotated(Vector3.Up, this.TorsoTwist)
-            * Basis.Identity.Rotated(Vector3.Right, Mathf.Clamp(this.Droop - this.TorsoPitch, TorsoRenderPitchMin, TorsoRenderPitchMax))
+            * Basis.Identity.Rotated(Vector3.Right, Mathf.Clamp(this.Droop - this.TorsoPitch - recoil, TorsoRenderPitchMin, TorsoRenderPitchMax))
             * Basis.Identity.Rotated(Vector3.Up, Mathf.Pi);
     var basisSk = this.SkelGlobal.Basis.Orthonormalized().Transposed() * (f * this.TorsoM0);
     // CS0618: Godot deprecated SetBoneGlobalPoseOverride with no drop-in
@@ -331,6 +334,10 @@ public partial class RiderWalker : Node3D
     }
   }
 
+
+  // Torso pullback (owner, 2026-12-10): the torso rocks back a touch on every shot and eases back; rendered only.
+  public float RecoilEnv { get; private set; }
+  public void Recoil() => this.RecoilEnv = 1f;
 
   // Impact jolt: the body rocks under a hit and eases back over
   // ~0.4s. Pitch/roll are the push direction decomposed against the

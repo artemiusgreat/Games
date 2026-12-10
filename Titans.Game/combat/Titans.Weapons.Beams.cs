@@ -176,6 +176,7 @@ public partial class Titans
     {
       Dbg.Print("WPN LASER hit=none");
     }
+    this.Player.Recoil(); // torso pullback on the volley (owner, 2026-12-10)
   }
 
   // Player projectiles converge at most this far (round 7). Aiming
@@ -247,6 +248,7 @@ public partial class Titans
       this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);
       Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
     }
+    this.Player.Recoil(); // torso pullback on the volley (owner, 2026-12-10)
   }
 
   // LRM salvo: rockets staggered SalvoStagger apart, alternating ear pods.

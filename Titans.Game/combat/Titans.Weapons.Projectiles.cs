@@ -84,6 +84,7 @@ public partial class Titans
       ? CoreVec.ToGodot(arc.VelocityAlong(CoreVec.ToCore(this.ApplyInaccuracy(toSolve.Normalized(), def.RocketSpread))))
       : CoreVec.ToGodot(arc.Velocity);
     var proj = this.SpawnProjectile(muzzle, vel, grav, damage, def.Splash, Roles.Player, rocket: true, def.Type, weaponWeight: def.PerRocketWeight);
+    this.Player.Recoil(); // torso pullback on the launch (owner, 2026-12-10)
     if (guided)
     {
       proj.GuideActive = true;

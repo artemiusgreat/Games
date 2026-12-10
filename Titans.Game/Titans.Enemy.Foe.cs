@@ -247,6 +247,7 @@ public partial class Titans
     float dmg = def == null ? FallbackShellDamage : CombatMath.ShotDamage(weaponClass, def.Cooldown, 1);
     var shell = this.SpawnProjectile(muzzle, dir * speed, 0f, dmg, 0f, tag, rocket: false,
       def?.Type ?? WeaponSlotType.Ballistic, weaponWeight: def?.Weight ?? FallbackShellWeight); // shells fly straight (owner)
+    w.Recoil(); // torso pullback on the shot (owner, 2026-12-10) - the firing rider, player or NPC alike
     if (def != null && speed > 0f)
     {
       shell.Life = def.Range / speed; // and burn out at the weapon's range
