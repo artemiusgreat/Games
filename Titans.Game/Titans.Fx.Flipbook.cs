@@ -124,8 +124,12 @@ public partial class Titans
     // their opaque unshaded SphereMesh drew the sharp solid
     // circle in the missile explosion. The blurred circle is
     // the flipbook fireballs below - they stay, with the
-    // sparks. Flash spheres remain for cannon impacts and
-    // the death sequence, which the owner did not flag.
+    // sparks. A third flash sphere at the same point, in the
+    // rocket-impact branch of OnProjectileHit, was missed
+    // by that fix and drew the disc again - it is gone too
+    // (owner, 2026-12-10). Flash spheres remain for cannon
+    // impacts and the death sequence, which the owner did
+    // not flag.
     this.SpawnSparks(point, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
     this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
   }

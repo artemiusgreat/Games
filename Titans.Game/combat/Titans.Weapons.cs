@@ -136,7 +136,6 @@ public partial class Titans
   private const float LaserImpactBurstLife = 0.6f, LaserImpactBurstVelMin = 6f, LaserImpactBurstVelMax = 11f;
   private const float LaserImpactBurstGravityY = -12f, LaserImpactBurstMeshRadius = 0.1f;
   private const float LaserImpactBurstScaleMin = 0.5f, LaserImpactBurstScaleMax = 1f;
-  private const float RocketImpactFlashSize = 1.5f, RocketImpactFlashLife = 0.3f;
   private const float RocketImpactLightRange = 14f, RocketImpactLightLife = 0.5f;
   private const int RocketImpactBurstCount = 54;
   private const float RocketImpactBurstLife = 1f, RocketImpactBurstVelMin = 5f, RocketImpactBurstVelMax = 10f;
@@ -185,7 +184,6 @@ public partial class Titans
   private static readonly Color PpcLightColor = new(0.55f, 0.9f, 1f);
   private static readonly Color CannonMuzzleColor = new(1f, 0.6f, 0.2f);
   private static readonly Color RocketColor = new(1f, 0.55f, 0.2f);
-  private static readonly Color SplashFlashColor = new(1f, 0.62f, 0.25f);
   private static readonly Color CannonImpactColor = new(1f, 0.72f, 0.35f);
   private static readonly Color CannonSparkColor = new(1f, 0.8f, 0.5f);
   private static readonly Color CannonLightColor = new(1f, 0.75f, 0.4f);

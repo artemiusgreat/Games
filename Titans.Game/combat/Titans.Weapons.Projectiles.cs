@@ -231,7 +231,13 @@ public partial class Titans
     if (p.SplashRadius > 0f)
     {
       this.SpawnExplosionFx(hit.Point); // rockets: mini-explosion
-      this.SpawnFlash(hit.Point, SplashFlashColor, RocketImpactFlashSize, RocketImpactFlashLife);
+      // No SpawnFlash here (owner, 2026-12-10): the rocket
+      // impact flash sphere was the third solid disc in the
+      // missile explosion - 46c4d69 removed the two inside
+      // SpawnExplosionFx but missed this one at the same
+      // point (SplashFlashColor, radius 1.5). The fireballs
+      // carry the explosion on their own now, with the
+      // sparks, burst and light below.
       this.SpawnImpactLight(hit.Point, RocketColor, SplashLightIntensity, RocketImpactLightRange, RocketImpactLightLife);
       this.SpawnBurst(hit.Point, FireParticleMat, RocketImpactBurstCount, RocketImpactBurstLife, RocketImpactBurstVelMin, RocketImpactBurstVelMax,
         new Vector3(0f, RocketImpactBurstGravityY, 0f), RocketImpactBurstMeshRadius, RocketImpactBurstScaleMin, RocketImpactBurstScaleMax);
