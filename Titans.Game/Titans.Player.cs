@@ -57,6 +57,19 @@ public partial class Titans
 
     if (@event is InputEventKey rk && rk.Pressed && !rk.Echo && rk.Keycode == Key.R)
     {
+      // While the reputation panel is open, R resets the
+      // standings (owner, 2026-12-09) instead of the duel:
+      // the panel owns the key while it is up. The overlay's
+      // own R handler never fired - this duel reset runs
+      // first (the root's _Input precedes the overlay's),
+      // so the key is answered here.
+      if (this.ReputationDialog != null && this.ReputationDialog.Visible)
+      {
+        this.ReputationDialog.ResetStandings();
+        this.GetViewport().SetInputAsHandled();
+        return;
+      }
+
       this.ResetDuel();
       return;
     }

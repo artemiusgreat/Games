@@ -130,6 +130,17 @@ public partial class Titans
       this.Visible = true;
     }
 
+    // Reset all standings to neutral and rebuild the panel
+    // (owner, 2026-12-09). Called from the player's input
+    // handler while the panel is open - it owns the R key
+    // there, since the duel reset in the root's _Input runs
+    // before the overlay's own _Input ever sees the key.
+    public void ResetStandings()
+    {
+      Reputation.Reset();
+      this.Rebuild();
+    }
+
     public override void _Input(InputEvent e)
     {
       if (!this.Visible)
@@ -142,21 +153,10 @@ public partial class Titans
         return; // the opening key
       }
 
-      if (e is InputEventKey k && k.Pressed && !k.Echo)
+      if (e is InputEventKey k && k.Pressed && !k.Echo && (k.Keycode == Key.Escape || k.Keycode == Key.F3))
       {
-        if (k.Keycode == Key.Escape || k.Keycode == Key.F3)
-        {
-          this.Visible = false;
-          this.GetViewport().SetInputAsHandled();
-        }
-        else if (k.Keycode == Key.R)
-        {
-          // Reset (owner, 2026-12-09): all houses back
-          // to neutral, on the player's word.
-          Reputation.Reset();
-          this.Rebuild();
-          this.GetViewport().SetInputAsHandled();
-        }
+        this.Visible = false;
+        this.GetViewport().SetInputAsHandled();
       }
     }
 
