@@ -310,11 +310,34 @@ public partial class Titans
   // fire works with the model hidden). Called from the
   // HUD update, which runs in every mode, next to the
   // scope overlay's own toggle.
+  //
+  // Sniper switch (owner, 2026-12-10): the hide is
+  // re-derived for the WHOLE team every frame, not just
+  // the driven rider - the old code only ever wrote the
+  // current Player's model, so a leader switched away
+  // from while scoped kept his hidden model after the
+  // scope came down (only a later switch back to him
+  // re-showed him). The driven rider hides while scoped;
+  // every teammate always shows. Guards ride in Allies
+  // too and are never driven, so they always show - the
+  // loop covers them for the same reason.
   private void UpdateSniperModelVisibility()
   {
-    if (this.Player != null && this.Player.ModelRoot != null)
+    bool hide = this.Sniper && !this.LabOpen;
+    SetModelVisible(this.Player, !hide);
+    foreach (var a in this.Allies)
     {
-      this.Player.ModelRoot.Visible = !(this.Sniper && !this.LabOpen);
+      SetModelVisible(a.Walker, true);
+    }
+  }
+
+  // One rider's model subtree on or off; a missing model
+  // root (rider not built yet) is a no-op, never a crash.
+  private static void SetModelVisible(RiderWalker walker, bool visible)
+  {
+    if (walker != null && walker.ModelRoot != null)
+    {
+      walker.ModelRoot.Visible = visible;
     }
   }
 

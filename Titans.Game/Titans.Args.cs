@@ -204,6 +204,7 @@ public partial class Titans : Node3D
     }
 
     if (arg == "--team-test") { this.TeamTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
+    if (arg == "--sniper-switch-probe") { this.SniperSwitchProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--bracket-test") { this.BracketTest = true; WorldConfig.Mode = WorldConfig.MapMode.Tournament; }
     if (arg == "--deploy-test") { this.DeployTest = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--lrm-probe")
@@ -288,7 +289,7 @@ public partial class Titans : Node3D
     // lines print only in a test/shot mode or with
     // AOT_VERBOSE set - normal play stays quiet.
     Dbg.On = this.Test || this.WeaponsTest || this.BreakTest || this.MissionTest || this.TerrainTest || this.LagCheck
-        || this.LabShot || this.Photo || this.PhotoTest || this.FfaTest || this.TeamTest || this.BracketTest
+        || this.LabShot || this.Photo || this.PhotoTest || this.FfaTest || this.TeamTest || this.SniperSwitchProbe || this.BracketTest
         || this.DeployTest || this.PointTest || this.LongshotTest || this.RangeTest || this.StandTest || this.PpcProbe
         || this.DebrisProbe || this.GuardProbe || this.FfProbe || this.SfxProbe || this.TargetProbe || this.FeedProbe
         || this.AmbientProbe || this.BeamShot || this.ControlsShot || this.BindingsProbe || this.StoneShot || this.BoneProbe

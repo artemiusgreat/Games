@@ -39,6 +39,188 @@ public partial class Titans
 
 
 
+  // ---------- Sniper-switch probe (owner, 2026-12-10) ----------
+  // The scoped leader switch: scope on, F2 to a teammate,
+  // F2 back, scope off - every team rider's model must be
+  // visible at the end, and only the driven rider hidden
+  // while scoped. Drives the real SetLeader path and reads
+  // the real per-frame visibility re-derive, one phase per
+  // wait so the HUD update runs between the switch and the
+  // read. Launch: --sniper-switch-probe --team-seed=3
+  // --team-slot=0 (a 3-rider story team, leader slot 0).
+  private bool SniperSwitchProbe;
+  private float SniperSwitchT;
+  private enum SniperSwitchPhase { Stage, ScopeOn, SwitchAway, SwitchBack, ScopeOff }
+  private SniperSwitchPhase CurrentSniperSwitchPhase;
+  private const float SniperSwitchStepSeconds = 1f; // a wait per phase - the HUD re-derives visibility every frame
+  private int SniperSwitchHomeSlot, SniperSwitchAwaySlot;
+  private RiderWalker SniperSwitchHomeWalker;
+
+  private void SniperSwitchFail(string why)
+  {
+    Dbg.Err($"SNIPERSWITCHPROBE FAIL: {why}");
+    this.GetTree().Quit(1);
+  }
+
+  // One rider's model visibility must equal want; a missing
+  // model root fails the probe instead of passing silently.
+  private bool CheckSniperSwitchModel(RiderWalker walker, bool want, string what)
+  {
+    if (walker == null || walker.ModelRoot == null)
+    {
+      this.SniperSwitchFail($"{what}: no model root to read");
+      return false;
+    }
+
+    if (walker.ModelRoot.Visible != want)
+    {
+      this.SniperSwitchFail($"{what}: model Visible={walker.ModelRoot.Visible}, want {want}");
+      return false;
+    }
+
+    return true;
+  }
+
+  // Every NPC teammate on the player's team shows his model.
+  private bool CheckSniperSwitchAlliesVisible()
+  {
+    foreach (var a in this.Allies)
+    {
+      if (a.Team == 0 && !this.CheckSniperSwitchModel(a.Walker, true, $"ally {a.Spec.Id}"))
+      {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // After the per-phase wait, the driven rider's model matches
+  // the scope state (hidden while scoped, shown after) and
+  // every teammate shows. False while still waiting or on a
+  // failed check (which already quits with the reason).
+  private bool SniperSwitchSettled(bool scoped, string leaderWhat)
+  {
+    if (this.SniperSwitchT < SniperSwitchStepSeconds)
+    {
+      return false;
+    }
+
+    if (!this.CheckSniperSwitchModel(this.Player, !scoped, leaderWhat))
+    {
+      return false;
+    }
+
+    return this.CheckSniperSwitchAlliesVisible();
+  }
+
+  // The team is built before the first frame (the team test
+  // stages on the same fact): a 3-rider story team fields the
+  // leader plus two team-0 allies. Guards are team 1 and do
+  // not count.
+  private void SniperSwitchStage()
+  {
+    int team0 = 0;
+    Ally first = null;
+    foreach (var a in this.Allies)
+    {
+      if (a.Team == 0)
+      {
+        team0++;
+        if (first == null)
+        {
+          first = a;
+        }
+      }
+    }
+
+    if (team0 != 2 || first == null)
+    {
+      this.SniperSwitchFail($"expected a 3-rider story team, got {team0} team-0 allies");
+      return;
+    }
+
+    this.SniperSwitchHomeSlot = this.LeaderSlot;
+    this.SniperSwitchHomeWalker = this.Player;
+    this.SniperSwitchAwaySlot = first.Slot;
+    Dbg.Print($"SNIPERSWITCHPROBE staged: leader slot {this.LeaderSlot} {this.PlayerSpec.Id}, switch target slot {first.Slot} {first.Spec.Id}");
+    this.Sniper = true;
+    this.SniperSwitchT = 0f;
+    this.CurrentSniperSwitchPhase = SniperSwitchPhase.ScopeOn;
+  }
+
+  private void UpdateSniperSwitchProbe(float dt)
+  {
+    this.SniperSwitchT += dt;
+    switch (this.CurrentSniperSwitchPhase)
+    {
+      case SniperSwitchPhase.Stage:
+        this.SniperSwitchStage();
+        break;
+      case SniperSwitchPhase.ScopeOn:
+        if (!this.SniperSwitchSettled(true, "scoped leader"))
+        {
+          return;
+        }
+
+        Dbg.Print("SNIPERSWITCHPROBE scoped: leader hidden, allies visible");
+        if (!this.SetLeader(this.SniperSwitchAwaySlot))
+        {
+          this.SniperSwitchFail("SetLeader to the teammate refused");
+          return;
+        }
+
+        this.SniperSwitchT = 0f;
+        this.CurrentSniperSwitchPhase = SniperSwitchPhase.SwitchAway;
+        break;
+      case SniperSwitchPhase.SwitchAway:
+        if (!this.SniperSwitchSettled(true, "scoped new leader"))
+        {
+          return;
+        }
+
+        Dbg.Print($"SNIPERSWITCHPROBE switched away: new leader {this.PlayerSpec.Id} hidden, old leader visible");
+        if (!this.SetLeader(this.SniperSwitchHomeSlot))
+        {
+          this.SniperSwitchFail("SetLeader back to the home leader refused");
+          return;
+        }
+
+        this.SniperSwitchT = 0f;
+        this.CurrentSniperSwitchPhase = SniperSwitchPhase.SwitchBack;
+        break;
+      case SniperSwitchPhase.SwitchBack:
+        if (this.Player != this.SniperSwitchHomeWalker)
+        {
+          this.SniperSwitchFail("the switch back did not restore the home leader");
+          return;
+        }
+
+        if (!this.SniperSwitchSettled(true, "scoped home leader again"))
+        {
+          return;
+        }
+
+        Dbg.Print("SNIPERSWITCHPROBE switched back: home leader hidden, allies visible");
+        this.Sniper = false;
+        this.SniperSwitchT = 0f;
+        this.CurrentSniperSwitchPhase = SniperSwitchPhase.ScopeOff;
+        break;
+      case SniperSwitchPhase.ScopeOff:
+        if (!this.SniperSwitchSettled(false, "unscoped leader"))
+        {
+          return;
+        }
+
+        Dbg.Print("SNIPERSWITCHPROBE PASS scope on, switch away, switch back, scope off - every team rider visible");
+        this.GetTree().Quit(0);
+        break;
+    }
+  }
+
+
+
+
   private const float PartDamageTolerance = 0.01f;
 
 

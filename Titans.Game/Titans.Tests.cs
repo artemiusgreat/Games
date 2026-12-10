@@ -216,6 +216,12 @@ public partial class Titans : Node3D
       return true;
     }
 
+    else if (this.SniperSwitchProbe)
+    {
+      this.UpdateSniperSwitchProbe(dt);
+      return true;
+    }
+
     else if (this.BracketTest)
     {
       this.UpdateBracketTest(dt);

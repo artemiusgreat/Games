@@ -311,7 +311,7 @@ public partial class Titans : Node3D
       && !this.SfxProbe && !this.TargetProbe && !this.FeedProbe && !this.AmbientProbe && !this.BeamShot && !this.ControlsShot
       && !this.BindingsProbe && !this.StoneShot && !this.ViewShot && !this.BrakeTest && !this.PointTest && !this.GrassShot
       && !this.BoomShot && !this.LagCheck && !this.FlipbookTest && !this.MissionTest && !this.LeaveShot && !this.LongshotTest
-      && !this.RangeTest && !this.TeamTest && !this.BracketTest && !this.DeployTest;
+      && !this.RangeTest && !this.TeamTest && !this.SniperSwitchProbe && !this.BracketTest && !this.DeployTest;
     if (noTestMode)
     {
       // Pre-game RiderLab (owner): the duel waits behind the lab
