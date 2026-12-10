@@ -120,8 +120,12 @@ public partial class Titans
       float size = ExplosionFireballSize * this.FxRng.RandfRange(ExplosionFireballExtraSizeMin, ExplosionFireballExtraSizeMax);
       this.SpawnFlipbookFireball(point + offset, size, ExplosionFireballSeconds);
     }
-    this.SpawnFlash(point, ExplosionFlashColor, ExplosionFlashSize, ExplosionFlashLife);
-    this.SpawnFlash(point, ExplosionCoreColor, ExplosionCoreSize, ExplosionCoreLife);
+    // The two flash spheres are gone (owner, 2026-12-10):
+    // their opaque unshaded SphereMesh drew the sharp solid
+    // circle in the missile explosion. The blurred circle is
+    // the flipbook fireballs below - they stay, with the
+    // sparks. Flash spheres remain for cannon impacts and
+    // the death sequence, which the owner did not flag.
     this.SpawnSparks(point, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
     this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
   }
