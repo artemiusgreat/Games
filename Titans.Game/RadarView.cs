@@ -71,7 +71,7 @@ public partial class RadarView : Control
   }
 
   // Scope palette and layout (owner, 2026-12-09): the
-  // values live in res://theme.cfg (GameTheme.Radar) so the
+  // values live in res://theme.ini (GameTheme.Radar) so the
   // look can be tuned in a text file; these are just
   // the radar's names for them, and the drawing code
   // below is unchanged.

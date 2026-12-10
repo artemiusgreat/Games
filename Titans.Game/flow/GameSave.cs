@@ -5,7 +5,7 @@ using Titans.Definitions;
 namespace Titans;
 
 // The single save file (owner, 2026-12-09): all player
-// data lives in one user://titans_data.cfg in Godot
+// data lives in one user://titans_data.ini in Godot
 // ConfigFile (.ini-style) format - readable, editable,
 // one file to back up. Every value is one key, so the
 // file is clear enough to edit by hand (owner, 2026-12-09:
@@ -63,8 +63,20 @@ public static class GameSave
         // Unreadable (corrupt) - start fresh in memory
         // and let the next save overwrite it. The file
         // itself is left alone in case it can be recovered.
-        Dbg.Print("SAVE titans_data.cfg is unreadable; starting fresh");
+        Dbg.Print("SAVE titans_data.ini is unreadable; starting fresh");
         Loaded = new ConfigFile();
+        return Loaded;
+      }
+
+      // Carry-over from the .cfg name (owner, 2026-12-10:
+      // all configs use .ini now): a save written before
+      // the rename is read once and written as .ini, so
+      // no progress is lost; the old file is kept as .bak.
+      if (FileAccess.FileExists(Paths.LegacyTitansSave) && Loaded.Load(Paths.LegacyTitansSave) == Error.Ok)
+      {
+        Loaded.Save(SavePath);
+        RenameOldToBackup(Paths.LegacyTitansSave);
+        Dbg.Print("SAVE carried titans_data.cfg over to titans_data.ini");
         return Loaded;
       }
 
@@ -110,7 +122,7 @@ public static class GameSave
     RenameOldToBackup(Paths.StoryProgressSave);
     RenameOldToBackup(Paths.StoryCompletedSave);
     RenameOldToBackup(Paths.ReputationSave);
-    Dbg.Print("SAVE migrated to titans_data.cfg (story carried over, reputation reset to neutral)");
+    Dbg.Print("SAVE migrated to titans_data.ini (story carried over, reputation reset to neutral)");
     return cfg;
   }
 

@@ -10,14 +10,18 @@ public static class Paths
   // Scenes
   public const string FlowScene = "res://flow/Flow.tscn";
   // The look-and-feel theme (owner, 2026-12-09): the UI's
-  // colours, sizes and spacings in one res://theme.cfg.
-  public const string Theme = "res://theme.cfg";
+  // colours, sizes and spacings in one res://theme.ini.
+  public const string Theme = "res://theme.ini";
   // The single save file (owner, 2026-12-09): all player
-  // data lives in one user://titans_data.cfg in Godot
+  // data lives in one user://titans_data.ini in Godot
   // ConfigFile format. The three old comma-separated
   // files below are legacy - migrated once on first load,
-  // kept as .bak.
-  public const string TitansSave = "user://titans_data.cfg";
+  // kept as .bak. LegacyTitansSave is the previous
+  // .cfg name of the same file (owner, 2026-12-10: all
+  // configs use .ini now) - carried over once on first
+  // load after the rename, then kept as .bak.
+  public const string TitansSave = "user://titans_data.ini";
+  public const string LegacyTitansSave = "user://titans_data.cfg";
   public const string StoryProgressSave = "user://story_progress.cfg";
   public const string StoryCompletedSave = "user://story_completed.cfg";
   public const string ReputationSave = "user://reputation.cfg";

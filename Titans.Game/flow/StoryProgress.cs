@@ -10,7 +10,7 @@ namespace Titans;
 // mission. Completing a mission unlocks the next mission ON
 // THAT PLANET - the planets progress independently, in any
 // order the player chooses. Progress persists between
-// sessions in the shared user://titans_data.cfg (GameSave),
+// sessions in the shared user://titans_data.ini (GameSave),
 // [story] section: one unlocked-count and one completed
 // bitmask key per planet (clean INI, owner, 2026-12-09).
 public static class StoryProgress

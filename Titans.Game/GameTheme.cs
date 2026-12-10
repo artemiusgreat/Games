@@ -5,7 +5,7 @@ namespace Titans;
 
 // The look-and-feel theme (owner, 2026-12-09): every
 // colour, size and spacing the UI draws lives in one
-// res://theme.cfg (Godot ConfigFile, INI) instead of
+// res://theme.ini (Godot ConfigFile, INI) instead of
 // scattered constants, so the look can be tuned in a
 // text file - edit a value, relaunch, see it, no code,
 // no rebuild. Each value falls back to the constant
@@ -34,7 +34,7 @@ public static class GameTheme
       Loaded = new ConfigFile();
       if (Loaded.Load(Paths.Theme) != Error.Ok)
       {
-        Dbg.Print("THEME theme.cfg not found or unreadable; using built-in defaults");
+        Dbg.Print("THEME theme.ini not found or unreadable; using built-in defaults");
         Loaded = new ConfigFile();
       }
 
