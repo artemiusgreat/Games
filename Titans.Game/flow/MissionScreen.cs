@@ -27,41 +27,15 @@ public partial class MissionScreen : Control
   // table guest, the counter end, and the bartender last.
   private static readonly int[] FigureOrder = { 1, 2, 3, 4, 0 };
 
-  private const float BriefScrollMinHeight = 120f;
-  private const float BriefScrollStretchRatio = 0.8f;
-  private const float OffersStretchRatio = 1.2f;
-  private const float BarPanelStretchRatio = 1.25f;
-  private const float AcceptButtonWidth = 124f;
-  private const int OfferTitleFontSize = 14;
-  private const int OfferRowSeparation = 12;
-  private const int DioramaWidth = 1152;
-  private const int DioramaHeight = 648;
-  private const float DioramaCameraFov = 62f;
   // Diorama lighting: backdrop, ambient and the key light.
-  private static readonly Color DioramaBgColor = new(0.015f, 0.02f, 0.03f);
-  private static readonly Color DioramaAmbientColor = new(0.42f, 0.45f, 0.55f);
-  private const float DioramaAmbientEnergy = 0.85f;
-  private const float DioramaSunEnergy = 0.55f;
-  private static readonly Color DioramaSunColor = new(1f, 0.9f, 0.78f);
-  private const float DioramaDefaultRoughness = 0.9f; // the diorama Mat() helper's default
-                                                      // Bar-scene factory values (the furniture placement is
-                                                      // scene data; these are the shared piece recipes).
-  private const float StoolSeatRadius = 0.30f, StoolSeatHeight = 0.09f;
-  private const int StoolSeatSegments = 12;
-  private const int StoolCount = 4;
-  private const float StoolStartX = -1.6f, StoolSpacing = 1.5f; // the stool row in front of the counter
-  private const float StoolZ = -1.55f, StoolSeatY = 0.60f;
+  // Bar-scene factory values (the furniture placement is
+  // scene data; these are the shared piece recipes).
   private static readonly Vector3 StoolPostSize = new(0.12f, 0.56f, 0.12f);
-  private const float TableTopRadius = 0.62f, TableTopHeight = 0.06f;
-  private const int TableTopSegments = 14;
-  private const float TableZ = -0.6f, TableTopY = 0.78f;
   private static readonly float[] TableXs = { -3.9f, 4.3f }; // the two side tables' centres
   private static readonly Vector3 TableLegSize = new(0.1f, 0.78f, 0.1f);
-  private const float ChairOffsetX = -0.95f, ChairY = 0.45f;
   private static readonly Vector3 ChairSize = new(0.5f, 0.9f, 0.5f);
-  private static readonly Vector3 CandleOffset = new(0.2f, 0.90f, 0.1f); // from the table centre (z against TableZ)
+  private static readonly Vector3 CandleOffset = new(0.2f, 0.90f, 0.1f); // from the table centre (z against GameTheme.MissionScreen.TableZ)
   private static readonly Vector3 CandleSize = new(0.08f, 0.18f, 0.08f);
-  private const int ShelfRowCount = 2;
   private static readonly Vector3 HoloPosition = new(3.6f, 1.75f, -2.6f);
   private static readonly Vector3[] PendantPositions =
   {
@@ -69,29 +43,6 @@ public partial class MissionScreen : Control
     };
   private static readonly Vector3 PendantShadeOffset = new(0f, 0.35f, 0f);
   private static readonly Vector3 PendantShadeSize = new(0.3f, 0.12f, 0.3f);
-  private const float HoloRadius = 0.42f;
-  private const int HoloSegments = 24, HoloRings = 12;
-  private const int HoloTextureSize = 256;
-  private const float HoloTextureSeed = 3.3f;
-  private static readonly Color HoloEmissionColor = new(0.6f, 0.75f, 1.0f);
-  private const float HoloEmissionEnergy = 0.7f;
-  private const float HoloSpinRate = 0.35f; // rad/s, the holo planet's rotation
-  private static readonly Color PendantLightColor = new(1f, 0.72f, 0.42f);
-  private const float PendantLightEnergy = 2.4f, PendantLightRange = 7f;
-  private const float PatronLabelPixelSize = 0.0042f;
-  private const int PatronLabelFontSize = 52, PatronLabelOutlineSize = 10;
-  private static readonly Color PatronLabelOutlineColor = new(0, 0, 0, 0.85f);
-  private const float PatronRingInnerRadius = 0.44f, PatronRingOuterRadius = 0.56f;
-  private const int PatronRingSegments = 24, PatronRingSegmentSides = 6;
-  private const float PatronRingEmissionEnergy = 1.4f;
-  private const float PatronClickRadius = 1.0f;
-  private const float PatronBodyRadius = 0.30f, PatronBodyHeight = 1.45f;
-  private const int PatronBodySegments = 10;
-  private const float PatronSuitRoughness = 0.9f;
-  private const float PatronHeadRadius = 0.20f;
-  private const int PatronHeadSegments = 12, PatronHeadRings = 8;
-  private static readonly Color PatronSkinColor = new(0.78f, 0.62f, 0.50f);
-  private const float PatronSkinRoughness = 0.7f;
   // Diorama camera and sun (owner, 2026-11-27).
   private static readonly Vector3 DioramaCameraPosition = new(0f, 2.3f, 6.2f);
   private static readonly Vector3 DioramaCameraTarget = new(0.3f, 1.0f, -2.6f);
@@ -99,20 +50,6 @@ public partial class MissionScreen : Control
   // Diorama material palette (the Mat() recipes' colours
   // and roughnesses; furniture placement stays scene data
   // in the Box() calls).
-  private static readonly Color FloorColor = new(0.16f, 0.11f, 0.07f);
-  private const float FloorRoughness = 0.95f;
-  private static readonly Color WallColor = new(0.10f, 0.11f, 0.14f);
-  private const float WallRoughness = 0.95f;
-  private static readonly Color WoodColor = new(0.30f, 0.19f, 0.10f);
-  private const float WoodRoughness = 0.7f;
-  private static readonly Color BrassColor = new(0.55f, 0.42f, 0.18f);
-  private const float BrassRoughness = 0.45f;
-  private static readonly Color StripLightColor = new(0.25f, 0.85f, 0.95f); // the counter's glowing front strip
-  private const float StripLightRoughness = 0.4f, StripLightEmission = 1.6f;
-  private static readonly Color SeatColor = new(0.45f, 0.16f, 0.12f);
-  private const float SeatRoughness = 0.8f;
-  private static readonly Color ChairColor = new(0.13f, 0.15f, 0.19f);
-  private static readonly Color CandleColor = new(0.95f, 0.7f, 0.25f);
   // The bar patrons' shirt colors, in creation order
   // (0 bartender, 1-2 seated, 3-4 standing).
   private static readonly Color[] PatronShirts =
@@ -120,34 +57,18 @@ public partial class MissionScreen : Control
         new(0.55f, 0.48f, 0.40f), new(0.20f, 0.30f, 0.55f), new(0.45f, 0.20f, 0.16f),
         new(0.25f, 0.38f, 0.28f), new(0.38f, 0.33f, 0.45f)
     };
-  private const float CandleRoughness = 0.25f, CandleEmission = 0.8f;
   // Back-bar bottle row: count, spacing and the bottle
   // piece recipe (the shelves share the row step).
-  private const float ShelfRowStep = 0.75f;
   private static readonly Color[] BottleColors =
   {
         new(0.2f, 0.75f, 0.35f), new(0.85f, 0.55f, 0.15f),
         new(0.3f, 0.5f, 0.95f), new(0.8f, 0.25f, 0.3f)
     };
-  private const int BottleCount = 26;
-  private const float BottleStartX = -2.2f, BottleSpacing = 0.235f;
-  private const float BottleBaseY = 2.06f, BottleYOffset = 0.14f;
-  private const float ShelfZ = -3.95f; // the back-bar shelf plane (shelves and bottles share it)
   private static readonly Vector3 BottleSize = new(0.09f, 0.28f, 0.09f);
-  private const float BottleRoughness = 0.3f, BottleEmission = 0.55f;
   // Screen-side values (owner, 2026-11-27): the contracts
   // column stretch, the selector font size, the offer rows'
   // panel alpha and inner text separation.
-  private const float ContractsStretchRatio = 1.0f;
-  private const int MissionSelectorFontSize = 15;
-  private const float OfferRowPanelAlpha = 0.9f;
-  private const int OfferTextSeparation = 2;
   // Patron UI placement heights.
-  private const float PatronLabelHeight = 2.12f;
-  private const float PatronRingHeight = 0.04f;
-  private const float PatronClickHeight = 1.15f;
-  private const float PatronBodyHeightOffset = 0.78f; // body centre over the holder origin
-  private const float PatronHeadHeightOffset = 1.68f;
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];
@@ -190,19 +111,19 @@ public partial class MissionScreen : Control
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
-    var side = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = ContractsStretchRatio };
+    var side = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = GameTheme.MissionScreen.ContractsStretchRatio };
     side.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     mid.AddChild(side);
     var sv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
     sv.AddChild(FlowUi.NavHeading("Mission", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this.SelName, MissionSelectorFontSize, this.StepMission));
+    sv.AddChild(FlowUi.SelectorRow(out this.SelName, GameTheme.MissionScreen.MissionSelectorFontSize, this.StepMission));
     var briefScroll = new ScrollContainer
     {
-      CustomMinimumSize = new Vector2(0f, BriefScrollMinHeight),
+      CustomMinimumSize = new Vector2(0f, GameTheme.MissionScreen.BriefScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
-      SizeFlagsStretchRatio = BriefScrollStretchRatio,
+      SizeFlagsStretchRatio = GameTheme.MissionScreen.BriefScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     this.BriefScroll = briefScroll;
@@ -218,7 +139,7 @@ public partial class MissionScreen : Control
     var offersScroll = new ScrollContainer
     {
       SizeFlagsVertical = SizeFlags.ExpandFill,
-      SizeFlagsStretchRatio = OffersStretchRatio,
+      SizeFlagsStretchRatio = GameTheme.MissionScreen.OffersStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     sv.AddChild(offersScroll);
@@ -226,7 +147,7 @@ public partial class MissionScreen : Control
     this.Offers.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
     offersScroll.AddChild(this.Offers);
 
-    var barPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = BarPanelStretchRatio };
+    var barPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = GameTheme.MissionScreen.BarPanelStretchRatio };
     barPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.VisualPanelAlpha));
     mid.AddChild(barPanel);
     this.BuildDiorama(barPanel);
@@ -333,23 +254,23 @@ public partial class MissionScreen : Control
       int idx = mi;
       var row = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
       row.AddThemeStyleboxOverride("panel", FlowUi.Panel(
-          mi == FlowMain.MissionIndex ? GameTheme.FlowUi.Navy : GameTheme.FlowUi.NavySoft, OfferRowPanelAlpha));
+          mi == FlowMain.MissionIndex ? GameTheme.FlowUi.Navy : GameTheme.FlowUi.NavySoft, GameTheme.MissionScreen.OfferRowPanelAlpha));
       row.GuiInput += ev =>
       {
         if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         { UiSfx.Play(); this.Select(idx); }
       };
       var h = new HBoxContainer();
-      h.AddThemeConstantOverride("separation", OfferRowSeparation);
+      h.AddThemeConstantOverride("separation", GameTheme.MissionScreen.OfferRowSeparation);
       row.AddChild(h);
       var tx = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.Expand, MouseFilter = MouseFilterEnum.Ignore };
-      tx.AddThemeConstantOverride("separation", OfferTextSeparation);
+      tx.AddThemeConstantOverride("separation", GameTheme.MissionScreen.OfferTextSeparation);
       h.AddChild(tx);
       bool doneRow = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
       var patronColor = GameTheme.FlowUi.Ink;
       if (doneRow) { patronColor = GameTheme.FlowUi.Dim; }
       else if (mi == FlowMain.MissionIndex) { patronColor = GameTheme.FlowUi.Gold; }
-      var patron = FlowUi.NavHeading(mm.Patron, OfferTitleFontSize, patronColor);
+      var patron = FlowUi.NavHeading(mm.Patron, GameTheme.MissionScreen.OfferTitleFontSize, patronColor);
       patron.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(patron);
       var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", GameTheme.FlowUi.SmallTextFontSize, doneRow ? GameTheme.FlowUi.Dim : GameTheme.FlowUi.Ink,
@@ -367,7 +288,7 @@ public partial class MissionScreen : Control
       if (isDone && !canSign) { acceptLabel = "Completed"; }
       else if (isSigned) { acceptLabel = "Signed"; }
       var b = FlowUi.MakeButton(acceptLabel, GameTheme.FlowUi.BodyTextFontSize);
-      b.CustomMinimumSize = new Vector2(AcceptButtonWidth, 0f);
+      b.CustomMinimumSize = new Vector2(GameTheme.MissionScreen.AcceptButtonWidth, 0f);
       b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
       b.Disabled = isSigned || !canSign;
       b.Pressed += () => this.Accept(idx);
@@ -389,15 +310,15 @@ public partial class MissionScreen : Control
       var label = new Label3D
       {
         Text = "",
-        PixelSize = PatronLabelPixelSize,
-        FontSize = PatronLabelFontSize,
+        PixelSize = GameTheme.MissionScreen.PatronLabelPixelSize,
+        FontSize = GameTheme.MissionScreen.PatronLabelFontSize,
         Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
         Shaded = false,
         Modulate = GameTheme.FlowUi.Ink,
-        OutlineSize = PatronLabelOutlineSize,
-        OutlineModulate = PatronLabelOutlineColor,
+        OutlineSize = GameTheme.MissionScreen.PatronLabelOutlineSize,
+        OutlineModulate = GameTheme.MissionScreen.PatronLabelOutlineColor,
         HorizontalAlignment = HorizontalAlignment.Center,
-        Position = hp + Vector3.Up * PatronLabelHeight,
+        Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronLabelHeight,
         Visible = false
       };
       root.AddChild(label);
@@ -405,12 +326,12 @@ public partial class MissionScreen : Control
       {
         Mesh = new TorusMesh
         {
-          InnerRadius = PatronRingInnerRadius,
-          OuterRadius = PatronRingOuterRadius,
-          Rings = PatronRingSegments,
-          RingSegments = PatronRingSegmentSides
+          InnerRadius = GameTheme.MissionScreen.PatronRingInnerRadius,
+          OuterRadius = GameTheme.MissionScreen.PatronRingOuterRadius,
+          Rings = GameTheme.MissionScreen.PatronRingSegments,
+          RingSegments = GameTheme.MissionScreen.PatronRingSegmentSides
         },
-        Position = new Vector3(hp.X, PatronRingHeight, hp.Z),
+        Position = new Vector3(hp.X, GameTheme.MissionScreen.PatronRingHeight, hp.Z),
         Visible = false
       };
       ring.MaterialOverride = new StandardMaterial3D
@@ -418,14 +339,14 @@ public partial class MissionScreen : Control
         AlbedoColor = GameTheme.FlowUi.Gold,
         EmissionEnabled = true,
         Emission = GameTheme.FlowUi.Gold,
-        EmissionEnergyMultiplier = PatronRingEmissionEnergy,
+        EmissionEnergyMultiplier = GameTheme.MissionScreen.PatronRingEmissionEnergy,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
       };
       root.AddChild(ring);
-      var area = new Area3D { Position = hp + Vector3.Up * PatronClickHeight };
+      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight };
       var shape = new CollisionShape3D
       {
-        Shape = new SphereShape3D { Radius = PatronClickRadius }
+        Shape = new SphereShape3D { Radius = GameTheme.MissionScreen.PatronClickRadius }
       };
       area.AddChild(shape);
       int slot = this.PatronUi.Count;
@@ -451,7 +372,7 @@ public partial class MissionScreen : Control
   {
     if (this.Holo != null)
     {
-      this.Holo.RotateY((float)delta * HoloSpinRate);
+      this.Holo.RotateY((float)delta * GameTheme.MissionScreen.HoloSpinRate);
     }
   }
 
@@ -462,16 +383,34 @@ public partial class MissionScreen : Control
     this.Figures.Add(holder);
     var body = new MeshInstance3D
     {
-      Mesh = new CapsuleMesh { Radius = PatronBodyRadius, Height = PatronBodyHeight, RadialSegments = PatronBodySegments },
-      MaterialOverride = new StandardMaterial3D { AlbedoColor = suit, Roughness = PatronSuitRoughness },
-      Position = Vector3.Up * PatronBodyHeightOffset
+      Mesh = new CapsuleMesh
+      {
+        Radius = GameTheme.MissionScreen.PatronBodyRadius,
+        Height = GameTheme.MissionScreen.PatronBodyHeight,
+        RadialSegments =
+        GameTheme.MissionScreen.PatronBodySegments
+      },
+      MaterialOverride = new StandardMaterial3D { AlbedoColor = suit, Roughness = GameTheme.MissionScreen.PatronSuitRoughness },
+      Position = Vector3.Up * GameTheme.MissionScreen.PatronBodyHeightOffset
     };
     holder.AddChild(body);
     var head = new MeshInstance3D
     {
-      Mesh = new SphereMesh { Radius = PatronHeadRadius, Height = PatronHeadRadius * 2f, RadialSegments = PatronHeadSegments, Rings = PatronHeadRings },
-      MaterialOverride = new StandardMaterial3D { AlbedoColor = PatronSkinColor, Roughness = PatronSkinRoughness },
-      Position = Vector3.Up * PatronHeadHeightOffset
+      Mesh = new SphereMesh
+      {
+        Radius = GameTheme.MissionScreen.PatronHeadRadius,
+        Height = GameTheme.MissionScreen.PatronHeadRadius * 2f,
+        RadialSegments =
+        GameTheme.MissionScreen.PatronHeadSegments,
+        Rings = GameTheme.MissionScreen.PatronHeadRings
+      },
+      MaterialOverride = new StandardMaterial3D
+      {
+        AlbedoColor = GameTheme.MissionScreen.PatronSkinColor,
+        Roughness =
+        GameTheme.MissionScreen.PatronSkinRoughness
+      },
+      Position = Vector3.Up * GameTheme.MissionScreen.PatronHeadHeightOffset
     };
     holder.AddChild(head);
   }
