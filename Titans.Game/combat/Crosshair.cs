@@ -2,18 +2,30 @@ using Godot;
 
 namespace Titans;
 
-// Center-screen reticle for the duel scene (drawn, no textures),
-// a minimal yellow reticle (owner, 2026-12-10): a small centre
-// cross only - the arcs around it were removed at the owner's
-// word. The hitmarker X flashes on a registered hit, as before.
-// The reticle never wanders: there is no sway offset (the
-// head-loss "sensor sway" was removed at the owner's word,
+// Center-screen reticle for the duel scene (drawn, no
+// textures), rebuilt to the owner's reference image
+// (2026-12-11): a small solid-white centre cross with a
+// tiny box at the middle, four inner arcs centred on
+// the diagonals, a ring of radial tick marks, and two
+// outer bracket arcs left and right carrying scale
+// ticks and a horizontal line pointing inward with a
+// white tip. Every line is very thin and drawn over a
+// slightly wider dark border pass, so the reticle reads
+// on light snow and dark ground alike; the cross is
+// solid white and everything around it is the same
+// style but semi-transparent cyan. The whole reticle
+// is 100 px wide, less than a rider. The hitmarker X
+// flashes on a registered hit, as before. The reticle
+// never wanders: there is no sway offset (the head-loss
+// "sensor sway" was removed at the owner's word,
 // 2026-11-15).
 //
-// Look-and-feel lives in res://theme.ini (GameTheme.Reticle),
-// not here - colours, radii and widths are all theme values
-// with fallbacks equal to the values below. Only the
-// hitmarker fade time stays class-local.
+// Look-and-feel lives in res://theme.ini
+// (GameTheme.Reticle), not here - colours, radii,
+// widths and tick steps are all theme values with
+// fallbacks equal to the values in the file. Only the
+// hitmarker fade time and arc smoothness stay
+// class-local.
 public partial class Crosshair : Control
 {
   // Hitmarker fade: Hitmark 1 -> 0 over this long (timing,
@@ -24,6 +36,20 @@ public partial class Crosshair : Control
   // means "unset" (fall back to screen center).
   private const float UnsetCoord = -999f;
   private const float UnsetCutoff = -100f;
+
+  // Arc smoothness: polyline points per arc (rendering
+  // detail, not a look value).
+  private const int InnerArcPoints = 24;
+  private const int BracketArcPoints = 32;
+
+  // The inner arcs centre on the diagonals, one per
+  // quadrant; the brackets centre on the horizontal.
+  private const float FullCircleDeg = 360f;
+  private const float DiagonalDeg = 45f;
+  private const float QuadrantDeg = 90f;
+  private const int QuadrantCount = 4;
+  private const float BracketRightDeg = 0f;
+  private const float BracketLeftDeg = 180f;
 
   public float Hitmark { get; set; }
   // Screen position of the reticle. Since round 27 (center-
@@ -57,13 +83,92 @@ public partial class Crosshair : Control
     this.QueueRedraw();
   }
 
-  private void DrawCentreCross(Vector2 c)
+  private static Vector2 Dir(float deg)
+  {
+    float rad = Mathf.DegToRad(deg);
+    return new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+  }
+
+  private void DrawCentreCross(Vector2 c, Color colour, float width)
   {
     float half = GameTheme.Reticle.CentreHalf;
-    float w = GameTheme.Reticle.CentreWidth;
-    var colr = GameTheme.Reticle.Centre;
-    this.DrawLine(c + new Vector2(-half, 0f), c + new Vector2(half, 0f), colr, w, true);
-    this.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), colr, w, true);
+    float box = GameTheme.Reticle.CentreBoxHalf;
+    this.DrawLine(c + new Vector2(-half, 0f), c + new Vector2(half, 0f), colour, width, false);
+    this.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), colour, width, false);
+    // Tiny box at the exact centre, drawn as four sides
+    // so its border pass behaves like every other line.
+    // No antialiasing on the cross: its arms are
+    // axis-aligned, and a 1 px antialiased line never
+    // reaches solid white at the centre pixel.
+    this.DrawLine(c + new Vector2(-box, -box), c + new Vector2(box, -box), colour, width, false);
+    this.DrawLine(c + new Vector2(box, -box), c + new Vector2(box, box), colour, width, false);
+    this.DrawLine(c + new Vector2(box, box), c + new Vector2(-box, box), colour, width, false);
+    this.DrawLine(c + new Vector2(-box, box), c + new Vector2(-box, -box), colour, width, false);
+  }
+
+  private void DrawInnerArcs(Vector2 c, Color colour, float width)
+  {
+    float radius = GameTheme.Reticle.InnerArcRadius;
+    float halfSpan = GameTheme.Reticle.InnerArcSpanDeg * 0.5f;
+    for (int i = 0; i < QuadrantCount; i++)
+    {
+      float mid = DiagonalDeg + i * QuadrantDeg;
+      this.DrawArc(c, radius, Mathf.DegToRad(mid - halfSpan), Mathf.DegToRad(mid + halfSpan),
+        InnerArcPoints, colour, width, true);
+    }
+  }
+
+  private void DrawTickRing(Vector2 c, Color colour, float width)
+  {
+    float inner = GameTheme.Reticle.TickInnerRadius;
+    float outer = GameTheme.Reticle.TickOuterRadius;
+    float step = GameTheme.Reticle.TickStepDeg;
+    int count = Mathf.Max(1, Mathf.RoundToInt(FullCircleDeg / step));
+    for (int i = 0; i < count; i++)
+    {
+      var dir = Dir(i * step);
+      this.DrawLine(c + dir * inner, c + dir * outer, colour, width, true);
+    }
+  }
+
+  private void DrawBracket(Vector2 c, float midDeg, Color colour, Color tipColour, float width)
+  {
+    float radius = GameTheme.Reticle.BracketRadius;
+    float halfSpan = GameTheme.Reticle.BracketHalfSpanDeg;
+    this.DrawArc(c, radius, Mathf.DegToRad(midDeg - halfSpan), Mathf.DegToRad(midDeg + halfSpan),
+      BracketArcPoints, colour, width, true);
+    // Scale ticks along the bracket, pointing outward.
+    float tickLen = GameTheme.Reticle.BracketTickLength;
+    float step = GameTheme.Reticle.BracketTickStepDeg;
+    int count = Mathf.Max(1, Mathf.RoundToInt(2f * halfSpan / step));
+    for (int i = 0; i <= count; i++)
+    {
+      var dir = Dir(midDeg - halfSpan + i * step);
+      this.DrawLine(c + dir * radius, c + dir * (radius + tickLen), colour, width, true);
+    }
+    // Short dash inside the bracket at centre height,
+    // then the line pointing inward with its white tip.
+    var side = Dir(midDeg);
+    float dashInner = GameTheme.Reticle.DashInnerRadius;
+    float dashOuter = GameTheme.Reticle.DashOuterRadius;
+    this.DrawLine(c + side * dashInner, c + side * dashOuter, colour, width, true);
+    float lineInner = GameTheme.Reticle.LineInnerRadius;
+    float tipOuter = GameTheme.Reticle.TipOuterRadius;
+    this.DrawLine(c + side * tipOuter, c + side * radius, colour, width, true);
+    this.DrawLine(c + side * lineInner, c + side * tipOuter, tipColour, width, true);
+  }
+
+  // One full reticle in one set of colours at one line
+  // width: the border pass and the colour pass are the
+  // same drawing, so the dark outline can never drift
+  // from the lines it outlines.
+  private void DrawElements(Vector2 c, Color centreColour, Color surroundColour, Color tipColour, float width)
+  {
+    this.DrawInnerArcs(c, surroundColour, width);
+    this.DrawTickRing(c, surroundColour, width);
+    this.DrawBracket(c, BracketRightDeg, surroundColour, tipColour, width);
+    this.DrawBracket(c, BracketLeftDeg, surroundColour, tipColour, width);
+    this.DrawCentreCross(c, centreColour, width);
   }
 
   private void DrawHitmark(Vector2 c)
@@ -82,7 +187,12 @@ public partial class Crosshair : Control
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    this.DrawCentreCross(c);
+    float lineWidth = GameTheme.Reticle.LineWidth;
+    var border = GameTheme.Reticle.Border;
+    float borderWidth = lineWidth + 2f * GameTheme.Reticle.BorderWidth;
+    this.DrawElements(c, border, border, border, borderWidth);
+    this.DrawElements(c, GameTheme.Reticle.Centre, GameTheme.Reticle.Surround,
+      GameTheme.Reticle.Tip, lineWidth);
     if (this.Hitmark > 0f)
     {
       this.DrawHitmark(c);
