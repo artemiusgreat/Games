@@ -10,41 +10,25 @@ namespace Titans;
 // stays one partial class - see Titans.cs for the field block.
 public partial class Titans
 {
+  // AddStoryMember's roster cap (gameplay, stays in code).
+  private const int StoryRosterMaxMembers = 4;
+
   // Viewport position of a slot's part on the player's rider -
   // the lab's paperdoll dots are drawn there, so the mapping
   // survives any window size or aspect (owner). Null when the
   // chassis lacks the part or it is off-screen: the lab falls
   // back to its fractional anchors then.
-  private const float LabAnchorSlack = 40f; // px past the viewport edge an anchor may sit and still anchor a panel
-  private const float PelvisHeightFraction = 0.45f; // the paperdoll anchors at this fraction of the rider's height (the pelvis)
-                                                    // Lab stand factory: floor plate and sky dome.
-  private const float LabFloorSize = 160f;
-  private const float LabPlateRoughness = 0.75f, LabPlateMetallic = 0.15f;
-  private const float LabPlateUvScale = 4f, LabPlateLift = 0.02f;
-  private const float LabDomeRadius = 120f, LabDomeLift = 2f;
-  private const int LabDomeSegments = 32, LabDomeRings = 16;
-  private const int LabLoadLayer = 5; // the lab loading cover's canvas layer (the flow's loading layer, same value)
-  private const int StoryRosterMaxMembers = 4; // AddStoryMember's roster cap
-                                               // Deck plate painting recipe (PlateTexture).
-  private static readonly Color PlateBaseColor = new(0.25f, 0.27f, 0.31f);
-  private static readonly Color PlateSeamColor = new(0.10f, 0.11f, 0.13f);
-  private static readonly Color PlateBevelColor = new(0.36f, 0.39f, 0.44f);
-  private static readonly Color PlateRivetColor = new(0.42f, 0.46f, 0.52f);
-  private const float PlateNoiseAmplitude = 0.05f;   // per-pixel brushed-noise swing
-  private const float PlateBrushFrequency = 0.9f;    // the horizontal brush sine's frequency
-  private const float PlateBrushAmplitude = 0.008f;  // the brush sine's swing
-  private const int RivetRadiusSquared = 4;          // a rivet's disc, in squared pixel distance
-  private const int RivetEdgeSquared = 3;            // squared distance where a rivet's rim turns to seam colour
-                                                     // Lab dome gradient (SkyGradientTexture): the horizon band
-                                                     // is shared by both stops either side of the peak (symmetric
-                                                     // by design, so the sphere's V direction cannot flip it).
-  private static readonly Color LabSkyHorizonBand = new(0.075f, 0.092f, 0.120f);
+  // Lab stand factory: floor plate and sky dome.
+  // Deck plate painting recipe (PlateTexture).
+  // Lab dome gradient (SkyGradientTexture): the horizon band
+  // is shared by both stops either side of the peak (symmetric
+  // by design, so the sphere's V direction cannot flip it).
   private static readonly (float At, Color C)[] LabSkyGradientStops =
   {
         (0.00f, new Color(0.030f, 0.038f, 0.052f)),
-        (0.38f, LabSkyHorizonBand),
+        (0.38f, GameTheme.TeamLab.LabSkyHorizonBand),
         (0.50f, new Color(0.135f, 0.160f, 0.200f)),
-        (0.62f, LabSkyHorizonBand),
+        (0.62f, GameTheme.TeamLab.LabSkyHorizonBand),
         (1.00f, new Color(0.035f, 0.045f, 0.062f))
     };
 
@@ -63,7 +47,8 @@ public partial class Titans
 
     var sp = this.Cam.UnprojectPosition(w);
     var vp = this.GetViewport().GetVisibleRect().Size;
-    if (sp.X < -LabAnchorSlack || sp.Y < -LabAnchorSlack || sp.X > vp.X + LabAnchorSlack || sp.Y > vp.Y + LabAnchorSlack)
+    if (sp.X < -GameTheme.TeamLab.LabAnchorSlack || sp.Y < -GameTheme.TeamLab.LabAnchorSlack || sp.X > vp.X + GameTheme.TeamLab.LabAnchorSlack
+      || sp.Y > vp.Y + GameTheme.TeamLab.LabAnchorSlack)
     {
       return null;
     }
@@ -83,7 +68,7 @@ public partial class Titans
       return null;
     }
 
-    var w = this.Player.RootPos + Vector3.Up * (this.PlayerSpec.Height * PelvisHeightFraction);
+    var w = this.Player.RootPos + Vector3.Up * (this.PlayerSpec.Height * GameTheme.TeamLab.PelvisHeightFraction);
     if (this.Cam.IsPositionBehind(w))
     {
       return null;
@@ -91,7 +76,8 @@ public partial class Titans
 
     var sp = this.Cam.UnprojectPosition(w);
     var vp = this.GetViewport().GetVisibleRect().Size;
-    if (sp.X < -LabAnchorSlack || sp.Y < -LabAnchorSlack || sp.X > vp.X + LabAnchorSlack || sp.Y > vp.Y + LabAnchorSlack)
+    if (sp.X < -GameTheme.TeamLab.LabAnchorSlack || sp.Y < -GameTheme.TeamLab.LabAnchorSlack || sp.X > vp.X + GameTheme.TeamLab.LabAnchorSlack
+      || sp.Y > vp.Y + GameTheme.TeamLab.LabAnchorSlack)
     {
       return null;
     }
@@ -107,7 +93,7 @@ public partial class Titans
   // sweep completes (WarmPose reaches 4).
   private void BuildLabLoadOverlay()
   {
-    this.LabLoad = new CanvasLayer { Layer = LabLoadLayer, Visible = this.Photo };
+    this.LabLoad = new CanvasLayer { Layer = GameTheme.TeamLab.LabLoadLayer, Visible = this.Photo };
     this.AddChild(this.LabLoad);
     var rect = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
     rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -246,27 +232,34 @@ public partial class Titans
     // colour.
     var disc = new MeshInstance3D
     {
-      Mesh = new PlaneMesh { Size = new Vector2(LabFloorSize, LabFloorSize) },
+      Mesh = new PlaneMesh { Size = new Vector2(GameTheme.TeamLab.LabFloorSize, GameTheme.TeamLab.LabFloorSize) },
       MaterialOverride = new StandardMaterial3D
       {
         AlbedoTexture = PlateTexture(),
-        Roughness = LabPlateRoughness,
-        Metallic = LabPlateMetallic,
+        Roughness = GameTheme.TeamLab.LabPlateRoughness,
+        Metallic = GameTheme.TeamLab.LabPlateMetallic,
         DisableFog = true,
         // Tiled 4x (owner, 2026-11-25): one stretch of
         // the plate sheet over 160u read overstretched
         // and cheap - tiled, the plates are 2.5u and
         // the texel density is 4x (Uv1Scale alone
         // tiles here, as on the PhotoEnv materials).
-        Uv1Scale = new Vector3(LabPlateUvScale, LabPlateUvScale, 1f)
+        Uv1Scale = new Vector3(GameTheme.TeamLab.LabPlateUvScale, GameTheme.TeamLab.LabPlateUvScale, 1f)
       },
-      Position = new Vector3(c.X, c.Y + LabPlateLift, c.Z)
+      Position = new Vector3(c.X, c.Y + GameTheme.TeamLab.LabPlateLift, c.Z)
     };
     this.LabDeck = disc;
     this.LabStand.AddChild(disc);
     var dome = new MeshInstance3D
     {
-      Mesh = new SphereMesh { Radius = LabDomeRadius, Height = LabDomeRadius * 2f, RadialSegments = LabDomeSegments, Rings = LabDomeRings },
+      Mesh = new SphereMesh
+      {
+        Radius = GameTheme.TeamLab.LabDomeRadius,
+        Height = GameTheme.TeamLab.LabDomeRadius * 2f,
+        RadialSegments =
+        GameTheme.TeamLab.LabDomeSegments,
+        Rings = GameTheme.TeamLab.LabDomeRings
+      },
       MaterialOverride = new StandardMaterial3D
       {
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -274,7 +267,7 @@ public partial class Titans
         DisableFog = true,
         CullMode = BaseMaterial3D.CullModeEnum.Back
       },
-      Position = new Vector3(c.X, c.Y + LabDomeLift, c.Z),
+      Position = new Vector3(c.X, c.Y + GameTheme.TeamLab.LabDomeLift, c.Z),
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };
     this.LabStand.AddChild(dome);
@@ -306,19 +299,19 @@ public partial class Titans
     const int P = 128, N = 16;
     var panel = Image.CreateEmpty(P, P, false, Image.Format.Rgb8);
     var rng = new Random(0x57EE1);
-    var baseC = PlateBaseColor;
+    var baseC = GameTheme.TeamLab.PlateBaseColor;
     for (int y = 0; y < P; y++)
     {
       for (int x = 0; x < P; x++)
       {
-        float nse = (float)(rng.NextDouble() - 0.5) * PlateNoiseAmplitude;
-        float brush = Mathf.Sin(y * PlateBrushFrequency) * PlateBrushAmplitude;
+        float nse = (float)(rng.NextDouble() - 0.5) * GameTheme.TeamLab.PlateNoiseAmplitude;
+        float brush = Mathf.Sin(y * GameTheme.TeamLab.PlateBrushFrequency) * GameTheme.TeamLab.PlateBrushAmplitude;
         panel.SetPixel(x, y, new Color(baseC.R + nse + brush, baseC.G + nse + brush, baseC.B + nse + brush));
       }
     }
 
-    var seam = PlateSeamColor;
-    var bevel = PlateBevelColor;
+    var seam = GameTheme.TeamLab.PlateSeamColor;
+    var bevel = GameTheme.TeamLab.PlateBevelColor;
     for (int i = 0; i < P; i++)
     {
       panel.SetPixel(i, 0, seam); panel.SetPixel(i, 1, seam);
@@ -328,16 +321,17 @@ public partial class Titans
       panel.SetPixel(i, 3, bevel); panel.SetPixel(i, P - 4, bevel);
       panel.SetPixel(3, i, bevel); panel.SetPixel(P - 4, i, bevel);
     }
-    var rivet = PlateRivetColor;
-    foreach (var (rx, ry) in new[] { (9, 9), (P - 10, 9), (9, P - 10), (P - 10, P - 10) })
+    var rivet = GameTheme.TeamLab.PlateRivetColor;
+    foreach (var (rx, ry) in new[] { (9, 9), (P - 10, 9), (9, P - 10), (P - 10,
+      P - 10) })
     {
       for (int y = -2; y <= 2; y++)
       {
         for (int x = -2; x <= 2; x++)
         {
-          if (x * x + y * y <= RivetRadiusSquared)
+          if (x * x + y * y <= GameTheme.TeamLab.RivetRadiusSquared)
           {
-            panel.SetPixel(rx + x, ry + y, x * x + y * y >= RivetEdgeSquared ? seam : rivet);
+            panel.SetPixel(rx + x, ry + y, x * x + y * y >= GameTheme.TeamLab.RivetEdgeSquared ? seam : rivet);
           }
         }
       }
