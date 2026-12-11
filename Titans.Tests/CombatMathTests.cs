@@ -33,27 +33,29 @@ public class CombatMathTests
   }
 
   [Fact]
-  public void GroupVolleyDamageIsFivePerClass()
+  public void GroupVolleyDamageIsSixPerClass()
   {
-    Assert.Equal(5f, CombatMath.GroupVolleyDamage(1));
-    Assert.Equal(25f, CombatMath.GroupVolleyDamage(5));
-    Assert.Equal(50f, CombatMath.GroupVolleyDamage(10));
+    Assert.Equal(6f, CombatMath.GroupVolleyDamage(1));
+    Assert.Equal(30f, CombatMath.GroupVolleyDamage(5));
+    Assert.Equal(60f, CombatMath.GroupVolleyDamage(10));
   }
 
   // The spec's governing check (section 1/2), re-based
   // 2026-12-10 when the owner lowered the volley to 5 x
-  // class so a same-class shield holds 5 direct hits:
-  // sustained volleys every 2 s, two classes up kills in
-  // 30 volleys = 60 s at every class - the floor binds
-  // there by construction.
+  // class so a same-class shield holds 5 direct hits,
+  // then raised it to 6 x class the same day ("slightly
+  // increase damage") - the highest whole step keeping
+  // the 5-salvo rule: sustained volleys every 2 s, two
+  // classes up kills in 25 volleys = 50 s at every class
+  // - the floor binds there by construction.
   [Fact]
-  public void TwoClassesUpIsExactlyTheSixtySecondFloor()
+  public void TwoClassesUpIsExactlyTheFiftySecondFloor()
   {
     for (int c = 1; c <= 8; c++)
     {
       float pool = CombatMath.HullCapacity(c) + CombatMath.ShieldCapacity(c);
       float volley = CombatMath.GroupVolleyDamage(c + 2);
-      Assert.Equal(30f, pool / volley);
+      Assert.Equal(25f, pool / volley);
     }
   }
 
@@ -62,6 +64,8 @@ public class CombatMathTests
   // The LRM is the binding case - its 3.5 s cooldown makes
   // each salvo carry 1.75x the group budget, so a full
   // two-pod salvo is the hardest single hit in the game.
+  // At step 6 the worst case is class 10 at 600 / 105 =
+  // 5.714 salvos (ceiling step 6.857, so 7 would fail).
   [Fact]
   public void SameClassShieldHoldsFiveLrmSalvos()
   {
@@ -70,24 +74,27 @@ public class CombatMathTests
       float salvo = CombatMath.GroupVolleyDamage(c) * WeaponCatalog.Lrm.Cooldown / CombatMath.VolleyCycleSeconds;
       Assert.True(CombatMath.ShieldCapacity(c) >= 5f * salvo);
     }
+
+    float worstSalvo = CombatMath.GroupVolleyDamage(10) * WeaponCatalog.Lrm.Cooldown / CombatMath.VolleyCycleSeconds;
+    Assert.Equal(5.714f, CombatMath.ShieldCapacity(10) / worstSalvo, 3);
   }
 
   // The budget is a rate: a family's sustained damage is
-  // 2.5 x class per second whatever its cooldown mix, so a
+  // 3 x class per second whatever its cooldown mix, so a
   // homogeneous volley of n identical weapons totals the
   // budget share its cycle spans.
   [Fact]
   public void ShotDamageSharesTheBudgetAcrossTheFamily()
   {
-    // Solo Large Laser, class 10: 50 x 0.45 / 2 = 11.25 a shot.
-    Assert.Equal(11.25f, CombatMath.ShotDamage(10, 0.45f, 1));
+    // Solo Large Laser, class 10: 60 x 0.45 / 2 = 13.5 a shot.
+    Assert.Equal(13.5f, CombatMath.ShotDamage(10, 0.45f, 1));
     // Four of them fitted: each beam carries a quarter.
-    Assert.Equal(2.8125f, CombatMath.ShotDamage(10, 0.45f, 4));
-    // A class-5 machine gun alone: 25 x 0.12 / 2 = 1.5 a shot -
-    // the stream still sums to the same 12.5 damage a second.
-    Assert.Equal(1.5f, CombatMath.ShotDamage(5, 0.12f, 1));
+    Assert.Equal(3.375f, CombatMath.ShotDamage(10, 0.45f, 4));
+    // A class-5 machine gun alone: 30 x 0.12 / 2 = 1.8 a shot -
+    // the stream still sums to the same 15 damage a second.
+    Assert.Equal(1.8f, CombatMath.ShotDamage(5, 0.12f, 1));
     // Family size never divides by zero.
-    Assert.Equal(11.25f, CombatMath.ShotDamage(10, 0.45f, 0));
+    Assert.Equal(13.5f, CombatMath.ShotDamage(10, 0.45f, 0));
   }
 
   [Fact]

@@ -28,14 +28,19 @@ public static class CombatMath
   // Group volley damage (spec section 1, RULED, lowered
   // 2026-12-10 by the owner: at 30 x class one missile
   // salvo took ~50% of a same-class shield and up to 100%
-  // of a lower-class one, so the volley is now 5 x class -
-  // a round value. A same-class shield now holds at least
-  // 5 direct hits of a same-class weapon at every class,
-  // including the LRM, whose 3.5 s cooldown makes each
-  // salvo carry 1.75x the group budget (the binding case).
-  // A weapon group's volley deals 5 x class in total - the
+  // of a lower-class one, so the volley is now 6 x class -
+  // a round value, raised from 5 x class the same day at
+  // the owner's "slightly increase damage" - the highest
+  // whole step that still keeps a same-class shield at
+  // 5+ LRM salvos: the ceiling is 6.857 at class 10, so
+  // step 7 would drop it to 4.9 salvos and break the rule.
+  // A same-class shield now holds at least 5 direct hits
+  // of a same-class weapon at every class, including the
+  // LRM, whose 3.5 s cooldown makes each salvo carry
+  // 1.75x the group budget (the binding case).
+  // A weapon group's volley deals 6 x class in total - the
   // weapons in the group share the budget.
-  public const float VolleyDamagePerClassStep = 5f;
+  public const float VolleyDamagePerClassStep = 6f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when
@@ -70,11 +75,11 @@ public static class CombatMath
 
   // One shot's damage (owner's ruling, 2026-12-07: every
   // fitted weapon carries its own class, at most its
-  // rider's). The group's budget is a RATE - 5 x class per
+  // rider's). The group's budget is a RATE - 6 x class per
   // VolleyCycleSeconds - so a shot carries the share its
   // own cooldown spans, divided across the fitted weapons
   // of its firing family: a family's sustained damage is
-  // 2.5 x class per second whatever its mix of cooldowns,
+  // 3 x class per second whatever its mix of cooldowns,
   // and a homogeneous volley totals exactly the budget.
   public static float ShotDamage(int weaponClass, float cooldown, int familySize) =>
     GroupVolleyDamage(weaponClass) * cooldown / VolleyCycleSeconds / Math.Max(1, familySize);
