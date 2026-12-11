@@ -24,55 +24,13 @@ public static partial class PhotoEnv
   // The ground apron plane sits this far below the origin,
   // under every heightfield, so its edge never z-fights the
   // terrain it extends.
-  private const float ApronDrop = 3f;
 
   // Biome tint palette (C# side only - the terrain
   // shader's own literals are NOT touched by this pass:
   // a silent shader compile failure once hid for weeks).
-  private static readonly Color DesertGrassTint = new(1.30f, 1.10f, 0.62f);
-  private static readonly Color DesertDirtTint = new(1.22f, 1.02f, 0.66f);
-  private static readonly Color DesertRockTint = new(1.05f, 0.98f, 0.90f);
-  private static readonly Color DesertAsphTint = new(1.05f, 0.98f, 0.85f);
-  private static readonly Color CityGrassTint = new(0.55f, 0.58f, 0.55f);
-  private static readonly Color CityDirtTint = new(0.80f, 0.78f, 0.75f);
-  private static readonly Color CityRockTint = new(1.0f, 1.0f, 1.0f);
-  private static readonly Color CityAsphTint = new(0.78f, 0.78f, 0.82f);
-  private static readonly Color SnowGroundTint = new(1.35f, 1.45f, 1.75f); // grass/dirt lift under snow
-  private static readonly Color SnowRockTint = new(0.88f, 0.89f, 0.94f);
-  private static readonly Color SnowAsphTint = new(1.05f, 1.12f, 1.30f);
-  private static readonly Color DesertFogColor = new(0.80f, 0.70f, 0.53f);
-  private static readonly Color CityFogColor = new(0.42f, 0.52f, 0.60f);
-  private static readonly Color ForestFogColor = new(0.55f, 0.65f, 0.78f);
   // Renderer tuning for Tune() - exact current values.
-  private const float SdfgiCellSize = 0.35f;
-  private const float GlowIntensityValue = 0.15f, GlowStrengthValue = 0.7f;
-  private const float TonemapExposureValue = 0.94f, AmbientEnergyValue = 0.50f, SdfgiEnergyValue = 0.85f;
-  private const float AdjustmentContrastValue = 1.08f, AdjustmentSaturationValue = 1.05f;
-  private const float SunShadowOpacity = 0.55f;
-  private const float MissionShadowDistance = 900f, ArenaShadowDistance = 520f;
-  private const float PineStandInHeight = 7.6f, IslandTreeHeight = 5.9f;
-  private const int BackdropTreeCount = 44;
-  private const int HeroClumpCap = 320;
   // Grass scatter: spot acceptance rules and placement.
-  private const int GrassSpotTarget = 6000;
-  private const int GrassScatterMaxAttempts = 120000;
-  private const float GrassScatterBound = 84f;   // spots sample within +/- this
-  private const float GrassRoadClearance = 2.9f;
-  private const float GrassMaxHeight = 10f, GrassMinHeight = 0.3f;
-  private const float GrassSlopeSampleStep = 0.4f, GrassMaxSlope = 0.45f;
-  private const float GrassPropClearanceMargin = 0.5f; // added to a prop's own radius
-  private const float GrassSpotSink = 0.04f;       // spots sit this far into the ground
-  private const float GrassSpotScaleMin = 0.75f, GrassSpotScaleMax = 1.5f;
-  private const int HeroSpotStride = 37;         // hero clumps pick spots at this stride through the list
-  private const float HeroClumpScaleMin = 1.1f, HeroClumpScaleMax = 1.9f;
   // Backdrop: apron and ring placement.
-  private const float BackdropArenaReference = 260f; // backdrop scale is relative to the arena's size
-  private const float BackdropPlaneSize = 1700f;
-  private const float RingMissionInnerMargin = 18f, RingMissionOuterMargin = 95f; // past the terrain half-size
-  private const float RingArenaDistMin = 124f, RingArenaDistMax = 175f;
-  private const float RingClampInset = 4f, RingArenaClamp = 84f; // height-sample clamp bounds
-  private const float RingTreeSink = 0.3f;
-  private const float BackdropTreeScaleMin = 1.15f, BackdropTreeScaleMax = 1.6f;
 
   private static Texture2D Tex(string set, string kind)
   {
@@ -430,8 +388,10 @@ void fragment() {
     // lighter concrete in the city; Forest stays neutral.
     var (gt, dt, rt, at) = WorldConfig.Biome switch
     {
-      WorldConfig.BiomeKind.Desert => (DesertGrassTint, DesertDirtTint, DesertRockTint, DesertAsphTint),
-      WorldConfig.BiomeKind.City => (CityGrassTint, CityDirtTint, CityRockTint, CityAsphTint),
+      WorldConfig.BiomeKind.Desert => (GameTheme.PhotoEnv.DesertGrassTint, GameTheme.PhotoEnv.DesertDirtTint, GameTheme.PhotoEnv.DesertRockTint,
+        GameTheme.PhotoEnv.DesertAsphTint),
+      WorldConfig.BiomeKind.City => (GameTheme.PhotoEnv.CityGrassTint, GameTheme.PhotoEnv.CityDirtTint, GameTheme.PhotoEnv.CityRockTint,
+        GameTheme.PhotoEnv.CityAsphTint),
       _ => (Colors.White, Colors.White, Colors.White, Colors.White)
     };
     string grassSet = "leafy_grass", dirtSet = "forest_floor";
@@ -443,9 +403,9 @@ void fragment() {
       // stone: the rock channel keeps a neutral stone
       // tint. (The first pass lifted every channel to
       // snow white and the whole range washed out.)
-      gt = SnowGroundTint; dt = gt;
-      rt = SnowRockTint;
-      at = SnowAsphTint;
+      gt = GameTheme.PhotoEnv.SnowGroundTint; dt = gt;
+      rt = GameTheme.PhotoEnv.SnowRockTint;
+      at = GameTheme.PhotoEnv.SnowAsphTint;
       // No green under snow (owner, 2026-11-22): the
       // grass and dirt channels sample the rock set
       // itself, so no green can show through; under the

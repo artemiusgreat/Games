@@ -23,7 +23,7 @@ public static partial class PhotoEnv
     // stands in for the pine variety in this probe.
     string id = rng.RandiRange(0, 1) == 0 ? "island_tree_01" : "island_tree_02";
     if (variety == 1) { id = "island_tree_03"; }
-    float targetH = variety == 1 ? PineStandInHeight : IslandTreeHeight;
+    float targetH = variety == 1 ? GameTheme.PhotoEnv.PineStandInHeight : GameTheme.PhotoEnv.IslandTreeHeight;
     var inst = Scene(id).Instantiate<Node3D>();
     var box = LocalAabb(inst);
     float s = targetH / Mathf.Max(box.Size.Y, 0.01f);
@@ -67,30 +67,31 @@ public static partial class PhotoEnv
     var spots = new List<(Vector3 Pos, float Yaw, float S)>();
     var rng = new RandomNumberGenerator { Seed = 424242 };
     int attempts = 0;
-    while (spots.Count < GrassSpotTarget && attempts++ < GrassScatterMaxAttempts)
+    while (spots.Count < GameTheme.PhotoEnv.GrassSpotTarget && attempts++ < GameTheme.PhotoEnv.GrassScatterMaxAttempts)
     {
-      float x = rng.RandfRange(-GrassScatterBound, GrassScatterBound), z = rng.RandfRange(-GrassScatterBound, GrassScatterBound);
-      if (Maps.Active.RoadDistance(x, z) < GrassRoadClearance)
+      float x = rng.RandfRange(-GameTheme.PhotoEnv.GrassScatterBound, GameTheme.PhotoEnv.GrassScatterBound), z =
+        rng.RandfRange(-GameTheme.PhotoEnv.GrassScatterBound, GameTheme.PhotoEnv.GrassScatterBound);
+      if (Maps.Active.RoadDistance(x, z) < GameTheme.PhotoEnv.GrassRoadClearance)
       {
         continue;
       }
 
       float h = Main.HeightAt(x, z);
-      if (h > GrassMaxHeight)
+      if (h > GameTheme.PhotoEnv.GrassMaxHeight)
       {
         continue;
       }
 
-      if (h < GrassMinHeight)
+      if (h < GameTheme.PhotoEnv.GrassMinHeight)
       {
         continue; // dry land only: scatter stood in the sea/lake shallows (owner)
       }
 
-      float e = GrassSlopeSampleStep;
+      float e = GameTheme.PhotoEnv.GrassSlopeSampleStep;
       float slope = Mathf.Max(
           Mathf.Abs(Main.HeightAt(x + e, z) - h),
           Mathf.Abs(Main.HeightAt(x, z + e) - h)) / e;
-      if (slope > GrassMaxSlope)
+      if (slope > GameTheme.PhotoEnv.GrassMaxSlope)
       {
         continue;
       }
@@ -98,7 +99,7 @@ public static partial class PhotoEnv
       bool bad = false;
       foreach (var (cp, cr) in props)
       {
-        if (new Vector2(x, z).DistanceTo(cp) < cr + GrassPropClearanceMargin) { bad = true; break; }
+        if (new Vector2(x, z).DistanceTo(cp) < cr + GameTheme.PhotoEnv.GrassPropClearanceMargin) { bad = true; break; }
       }
 
       if (bad)
@@ -106,8 +107,8 @@ public static partial class PhotoEnv
         continue;
       }
 
-      spots.Add((new Vector3(x, h - GrassSpotSink, z),
-                rng.RandfRange(0f, Mathf.Tau), rng.RandfRange(GrassSpotScaleMin, GrassSpotScaleMax)));
+      spots.Add((new Vector3(x, h - GameTheme.PhotoEnv.GrassSpotSink, z),
+                rng.RandfRange(0f, Mathf.Tau), rng.RandfRange(GameTheme.PhotoEnv.GrassSpotScaleMin, GameTheme.PhotoEnv.GrassSpotScaleMax)));
     }
 
     // Hero clumps from the scanned patch.
@@ -127,7 +128,7 @@ public static partial class PhotoEnv
     probe.QueueFree();
     if (heroMesh != null)
     {
-      int heroes = Mathf.Min(HeroClumpCap, spots.Count);
+      int heroes = Mathf.Min(GameTheme.PhotoEnv.HeroClumpCap, spots.Count);
       var hmm = new MultiMesh
       {
         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
@@ -136,8 +137,8 @@ public static partial class PhotoEnv
       };
       for (int i = 0; i < heroes; i++)
       {
-        var (pos, yaw, _) = spots[i * HeroSpotStride % spots.Count];
-        float sc = rng.RandfRange(HeroClumpScaleMin, HeroClumpScaleMax);
+        var (pos, yaw, _) = spots[i * GameTheme.PhotoEnv.HeroSpotStride % spots.Count];
+        float sc = rng.RandfRange(GameTheme.PhotoEnv.HeroClumpScaleMin, GameTheme.PhotoEnv.HeroClumpScaleMax);
         hmm.SetInstanceTransform(i, new Transform3D(
             new Basis(Vector3.Up, yaw).Scaled(new Vector3(sc, sc, sc)), pos));
       }

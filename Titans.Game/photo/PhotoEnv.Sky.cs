@@ -19,25 +19,25 @@ public static partial class PhotoEnv
   public static void AddBackdrop(Node3D parent)
   {
     bool mission = WorldConfig.IsMission;
-    float bs = Main.TerrainSize / BackdropArenaReference; // backdrop scale vs the arena
-                                                          // Apron closing the horizon under the rim. It wears
-                                                          // the terrain's own material (owner, 2026-12-06: 'can
-                                                          // the area outside the terrain have the same color /
-                                                          // texture as the terrain?'): the old tinted grass
-                                                          // sheet read as a flat grey sea against Babylon's
-                                                          // snow, its horizon line drawn across the vista. The
-                                                          // terrain shader samples everything by world
-                                                          // position, so the apron continues the ground's own
-                                                          // character past the rim - the splat clamps to the
-                                                          // rim's weights, the detail tiles seamlessly by
-                                                          // world coordinates, and under snow the flat apron
-                                                          // is a snowfield, like the valley floor it extends.
+    float bs = Main.TerrainSize / GameTheme.PhotoEnv.BackdropArenaReference; // backdrop scale vs the arena
+                                                                             // Apron closing the horizon under the rim. It wears
+                                                                             // the terrain's own material (owner, 2026-12-06: 'can
+                                                                             // the area outside the terrain have the same color /
+                                                                             // texture as the terrain?'): the old tinted grass
+                                                                             // sheet read as a flat grey sea against Babylon's
+                                                                             // snow, its horizon line drawn across the vista. The
+                                                                             // terrain shader samples everything by world
+                                                                             // position, so the apron continues the ground's own
+                                                                             // character past the rim - the splat clamps to the
+                                                                             // rim's weights, the detail tiles seamlessly by
+                                                                             // world coordinates, and under snow the flat apron
+                                                                             // is a snowfield, like the valley floor it extends.
     var apronMat = PhotoEnv.TerrainMaterial();
     var apron = new MeshInstance3D
     {
-      Mesh = new PlaneMesh { Size = new Vector2(BackdropPlaneSize * bs, BackdropPlaneSize * bs) },
+      Mesh = new PlaneMesh { Size = new Vector2(GameTheme.PhotoEnv.BackdropPlaneSize * bs, GameTheme.PhotoEnv.BackdropPlaneSize * bs) },
       MaterialOverride = apronMat,
-      Position = new Vector3(0f, -ApronDrop, 0f),
+      Position = new Vector3(0f, -GameTheme.PhotoEnv.ApronDrop, 0f),
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };
     parent.AddChild(apron);
@@ -67,20 +67,21 @@ public static partial class PhotoEnv
       Dbg.Print("PHOTO backdrop: apron only (desert - rock ring removed)");
       return;
     }
-    for (int i = 0; i < BackdropTreeCount; i++)
+    for (int i = 0; i < GameTheme.PhotoEnv.BackdropTreeCount; i++)
     {
       float a = rng.RandfRange(0f, Mathf.Tau);
       float half = Main.TerrainSize / 2f;
-      float dist = mission ? rng.RandfRange(half + RingMissionInnerMargin, half + RingMissionOuterMargin) : rng.RandfRange(RingArenaDistMin, RingArenaDistMax);
+      float dist = mission ? rng.RandfRange(half + GameTheme.PhotoEnv.RingMissionInnerMargin, half
+        + GameTheme.PhotoEnv.RingMissionOuterMargin) : rng.RandfRange(GameTheme.PhotoEnv.RingArenaDistMin, GameTheme.PhotoEnv.RingArenaDistMax);
       var pos = new Vector3(Mathf.Cos(a) * dist, 0f, Mathf.Sin(a) * dist);
-      float cl = mission ? half - RingClampInset : RingArenaClamp;
-      pos.Y = Main.HeightAt(Mathf.Clamp(pos.X, -cl, cl), Mathf.Clamp(pos.Z, -cl, cl)) - RingTreeSink;
+      float cl = mission ? half - GameTheme.PhotoEnv.RingClampInset : GameTheme.PhotoEnv.RingArenaClamp;
+      pos.Y = Main.HeightAt(Mathf.Clamp(pos.X, -cl, cl), Mathf.Clamp(pos.Z, -cl, cl)) - GameTheme.PhotoEnv.RingTreeSink;
       var holder = new Node3D { Position = pos };
       AddTreeModel(holder, rng.RandiRange(0, 2), rng);
-      holder.Scale = Vector3.One * rng.RandfRange(BackdropTreeScaleMin, BackdropTreeScaleMax);
+      holder.Scale = Vector3.One * rng.RandfRange(GameTheme.PhotoEnv.BackdropTreeScaleMin, GameTheme.PhotoEnv.BackdropTreeScaleMax);
       parent.AddChild(holder);
     }
-    Dbg.Print($"PHOTO backdrop: apron + {BackdropTreeCount} ring trees");
+    Dbg.Print($"PHOTO backdrop: apron + {GameTheme.PhotoEnv.BackdropTreeCount} ring trees");
   }
 
   // ---- Renderer / atmosphere tuning for the probe ----
@@ -94,7 +95,7 @@ public static partial class PhotoEnv
     // in practice - 4 cascades cover 170u comfortably.
     env.SdfgiCascades = WorldConfig.IsMission ? 6 : 4;
     env.SdfgiUseOcclusion = true;
-    env.SdfgiMinCellSize = SdfgiCellSize;
+    env.SdfgiMinCellSize = GameTheme.PhotoEnv.SdfgiCellSize;
     env.SsaoEnabled = true;
     env.VolumetricFogEnabled = true;
     // Fog by biome: warm haze in the desert, a duskier
@@ -102,15 +103,17 @@ public static partial class PhotoEnv
     // the standing blue-grey in the forest.
     var (fogC, fogD, volD, sunE) = WorldConfig.Biome switch
     {
-      WorldConfig.BiomeKind.Desert => (DesertFogColor, WorldConfig.IsMission ? 0.00050f : 0.0019f, WorldConfig.IsMission ? 0.0009f : 0.0026f, 1.55f),
-      WorldConfig.BiomeKind.City => (CityFogColor, WorldConfig.IsMission ? 0.00055f : 0.0021f, WorldConfig.IsMission ? 0.0010f : 0.0028f, 1.15f),
-      _ => (ForestFogColor, WorldConfig.IsMission ? 0.00042f : 0.0016f, WorldConfig.IsMission ? 0.00075f : 0.0022f, 1.45f)
+      WorldConfig.BiomeKind.Desert => (GameTheme.PhotoEnv.DesertFogColor, WorldConfig.IsMission ? 0.00050f : 0.0019f, WorldConfig.IsMission
+        ? 0.0009f : 0.0026f, 1.55f),
+      WorldConfig.BiomeKind.City => (GameTheme.PhotoEnv.CityFogColor, WorldConfig.IsMission ? 0.00055f : 0.0021f, WorldConfig.IsMission
+        ? 0.0010f : 0.0028f, 1.15f),
+      _ => (GameTheme.PhotoEnv.ForestFogColor, WorldConfig.IsMission ? 0.00042f : 0.0016f, WorldConfig.IsMission ? 0.00075f : 0.0022f, 1.45f)
     };
     env.VolumetricFogDensity = volD;
     env.FogDensity = fogD; // distance haze; the Mission front hazes out near ~1200u
     env.GlowEnabled = true;
-    env.GlowIntensity = GlowIntensityValue;
-    env.GlowStrength = GlowStrengthValue;
+    env.GlowIntensity = GameTheme.PhotoEnv.GlowIntensityValue;
+    env.GlowStrength = GameTheme.PhotoEnv.GlowStrengthValue;
     // Look pass (owner: fog + bright light overilluminated the
     // scene). The wash came from stacked ambient terms - sky
     // ambient 0.42 + full-strength SDFGI bounce + bright fog -
@@ -118,18 +121,18 @@ public static partial class PhotoEnv
     // everything else: lower exposure, weaker ambient and
     // bounce, darker fog, and a gentle filmic contrast/
     // saturation adjustment on top. The haze itself stays.
-    env.TonemapExposure = TonemapExposureValue;
-    env.AmbientLightEnergy = AmbientEnergyValue; // raised 0.30 -> 0.50 (owner, 2026-11-11: shadows must stay readable)
-    env.SdfgiEnergy = SdfgiEnergyValue;
+    env.TonemapExposure = GameTheme.PhotoEnv.TonemapExposureValue;
+    env.AmbientLightEnergy = GameTheme.PhotoEnv.AmbientEnergyValue; // raised 0.30 -> 0.50 (owner, 2026-11-11: shadows must stay readable)
+    env.SdfgiEnergy = GameTheme.PhotoEnv.SdfgiEnergyValue;
     env.FogLightColor = fogC;
     env.VolumetricFogAlbedo = fogC;
     env.AdjustmentEnabled = true;
     env.AdjustmentBrightness = 1.0f;
-    env.AdjustmentContrast = AdjustmentContrastValue;
-    env.AdjustmentSaturation = AdjustmentSaturationValue;
+    env.AdjustmentContrast = GameTheme.PhotoEnv.AdjustmentContrastValue;
+    env.AdjustmentSaturation = GameTheme.PhotoEnv.AdjustmentSaturationValue;
     sun.LightEnergy = sunE;
-    sun.ShadowOpacity = SunShadowOpacity; // real shade depth (owner round 6: rider's shadow was too bright)
-    sun.DirectionalShadowMaxDistance = WorldConfig.IsMission ? MissionShadowDistance : ArenaShadowDistance;
+    sun.ShadowOpacity = GameTheme.PhotoEnv.SunShadowOpacity; // real shade depth (owner round 6: rider's shadow was too bright)
+    sun.DirectionalShadowMaxDistance = WorldConfig.IsMission ? GameTheme.PhotoEnv.MissionShadowDistance : GameTheme.PhotoEnv.ArenaShadowDistance;
     Dbg.Print("PHOTO env tuned: SDFGI(4 cascades) + SSAO + volumetric fog + glow; darker contrast look");
   }
 
