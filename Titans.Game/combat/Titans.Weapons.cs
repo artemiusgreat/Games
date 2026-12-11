@@ -86,7 +86,11 @@ public partial class Titans
   // Beam and muzzle-flash recipe. The beam is halo only -
   // one soft glow, no bright core ray (owner, 2026-12-10:
   // lasers are supposed to be blurry, not solid lines).
-  private const float BeamWidth = 0.15f;
+  // Thinned 2026-12-10 (owner: 'flat tape') - 0.15u read
+  // as a wide ribbon from the shooter's own view, so the
+  // halo is a third as wide; the 0.3 alpha is untouched,
+  // so the centre stays readable against sky and ground.
+  private const float BeamWidth = 0.05f;
   private const float BeamLife = 0.1f;
   private const float BeamGlowAlpha = 0.3f;
   private const float MuzzleFlashSize = 0.3f;
