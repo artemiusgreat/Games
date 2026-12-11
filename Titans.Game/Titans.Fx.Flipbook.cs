@@ -26,7 +26,7 @@ public partial class Titans
       AlbedoColor = col,
       EmissionEnabled = true,
       Emission = col,
-      EmissionEnergyMultiplier = SparkEmissionEnergy,
+      EmissionEnergyMultiplier = GameTheme.Fx.SparkEmissionEnergy,
       ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
     };
     for (int i = 0; i < count; i++)
@@ -34,9 +34,9 @@ public partial class Titans
       var mi = new MeshInstance3D { Mesh = SparkMesh, MaterialOverride = mat };
       this.AddChild(mi);
       mi.GlobalPosition = point;
-      var dir = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(SparkDirYMin, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized();
-      this.Sparks.Add((mi, dir * speed * this.FxRng.RandfRange(SparkSpeedJitterMin, SparkSpeedJitterMax),
-        this.FxRng.RandfRange(SparkLifeMin, SparkLifeMax)));
+      var dir = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(GameTheme.Fx.SparkDirYMin, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized();
+      this.Sparks.Add((mi, dir * speed * this.FxRng.RandfRange(GameTheme.Fx.SparkSpeedJitterMin, GameTheme.Fx.SparkSpeedJitterMax),
+        this.FxRng.RandfRange(GameTheme.Fx.SparkLifeMin, GameTheme.Fx.SparkLifeMax)));
     }
   }
 
@@ -59,12 +59,17 @@ public partial class Titans
     if (sheet == null) { Dbg.Print($"FLIPBOOK sheet missing: {Paths.ExplosionSheet}"); return null; }
     var sf = new SpriteFrames();
     sf.AddAnimation("boom");
-    sf.SetAnimationSpeed("boom", FlipbookFrameCount); // 64 frames = 1.0s at speed 1
+    sf.SetAnimationSpeed("boom", GameTheme.Fx.FlipbookFrameCount); // 64 frames = 1.0s at speed 1
     sf.SetAnimationLoopMode("boom", SpriteFrames.LoopMode.None);
-    for (int f = 0; f < FlipbookFrameCount; f++)
+    for (int f = 0; f < GameTheme.Fx.FlipbookFrameCount; f++)
     {
-      int row = f / FlipbookColumns, col = f % FlipbookColumns;
-      sf.AddFrame("boom", new AtlasTexture { Atlas = sheet, Region = new Rect2(col * FlipbookCell, row * FlipbookCell, FlipbookCell, FlipbookCell) });
+      int row = f / GameTheme.Fx.FlipbookColumns, col = f % GameTheme.Fx.FlipbookColumns;
+      sf.AddFrame("boom", new AtlasTexture
+      {
+        Atlas = sheet,
+        Region = new Rect2(col * GameTheme.Fx.FlipbookCell, row * GameTheme.Fx.FlipbookCell,
+        GameTheme.Fx.FlipbookCell, GameTheme.Fx.FlipbookCell)
+      });
     }
     FlipbookFrames = sf;
     return sf;
@@ -82,19 +87,19 @@ public partial class Titans
     {
       SpriteFrames = frames,
       Animation = "boom",
-      PixelSize = size / FlipbookCell,
+      PixelSize = size / GameTheme.Fx.FlipbookCell,
       Shaded = false,
       Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-      Modulate = FireballModulate,
+      Modulate = GameTheme.Fx.FireballModulate,
       SpeedScale = 1.0f / seconds,
-      FlipH = this.FxRng.Randf() < FlipChance,
-      FlipV = this.FxRng.Randf() < FlipChance,
+      FlipH = this.FxRng.Randf() < GameTheme.Fx.FlipChance,
+      FlipV = this.FxRng.Randf() < GameTheme.Fx.FlipChance,
     };
     this.AddChild(s);
     s.GlobalPosition = point;
     s.Play();
-    s.SetFrameAndProgress(this.FxRng.RandiRange(0, FlipbookStartFrameMax), 0f);
-    this.TimedFx.Add((s, seconds + FlipbookTailSeconds, false));
+    s.SetFrameAndProgress(this.FxRng.RandiRange(0, GameTheme.Fx.FlipbookStartFrameMax), 0f);
+    this.TimedFx.Add((s, seconds + GameTheme.Fx.FlipbookTailSeconds, false));
   }
 
   // Explosion bundle: fireballs and sparks - the
@@ -112,26 +117,28 @@ public partial class Titans
   // size, cannon and laser impacts half size (owner,
   // 2026-12-10 - the flash sphere at those impacts drew a
   // sharp solid disc, so they use this bundle instead).
-  private void SpawnExplosionFx(Vector3 point, float scale = ExplosionFullScale)
+  private void SpawnExplosionFx(Vector3 point, float scale = 0f)
   {
+    scale = scale > 0f ? scale : GameTheme.Fx.ExplosionFullScale;
     this.FxBooms++;
     // Sit the bundle toward the viewer: the hit point is on
     // the struck surface, and a billboard centred there is
-    // buried behind it (see ExplosionViewOffset).
+    // buried behind it (see GameTheme.Fx.ExplosionViewOffset).
     var at = point;
     if (this.Cam != null)
     {
-      at += (this.Cam.GlobalPosition - point).Normalized() * ExplosionViewOffset;
+      at += (this.Cam.GlobalPosition - point).Normalized() * GameTheme.Fx.ExplosionViewOffset;
     }
-    this.SpawnFlipbookFireball(at, ExplosionFireballSize * scale, ExplosionFireballSeconds);
-    for (int i = 0; i < ExplosionFireballExtraCount; i++)
+    this.SpawnFlipbookFireball(at, GameTheme.Fx.ExplosionFireballSize * scale, GameTheme.Fx.ExplosionFireballSeconds);
+    for (int i = 0; i < GameTheme.Fx.ExplosionFireballExtraCount; i++)
     {
       var offset = new Vector3(
-          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
-          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
-          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset)) * scale;
-      float size = ExplosionFireballSize * scale * this.FxRng.RandfRange(ExplosionFireballExtraSizeMin, ExplosionFireballExtraSizeMax);
-      this.SpawnFlipbookFireball(at + offset, size, ExplosionFireballSeconds);
+          this.FxRng.RandfRange(-GameTheme.Fx.ExplosionFireballOffset, GameTheme.Fx.ExplosionFireballOffset),
+          this.FxRng.RandfRange(-GameTheme.Fx.ExplosionFireballOffset, GameTheme.Fx.ExplosionFireballOffset),
+          this.FxRng.RandfRange(-GameTheme.Fx.ExplosionFireballOffset, GameTheme.Fx.ExplosionFireballOffset)) * scale;
+      float size = GameTheme.Fx.ExplosionFireballSize * scale * this.FxRng.RandfRange(GameTheme.Fx.ExplosionFireballExtraSizeMin,
+        GameTheme.Fx.ExplosionFireballExtraSizeMax);
+      this.SpawnFlipbookFireball(at + offset, size, GameTheme.Fx.ExplosionFireballSeconds);
     }
     // The two flash spheres are gone (owner, 2026-12-10):
     // their opaque unshaded SphereMesh drew the sharp solid
@@ -145,7 +152,7 @@ public partial class Titans
     // 2026-12-10): both impacts use this bundle at half
     // size instead. Flash spheres remain only for the death
     // sequence, which the owner did not flag.
-    this.SpawnSparks(at, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
+    this.SpawnSparks(at, GameTheme.Fx.ExplosionSparkColor, GameTheme.Fx.ExplosionSparkCount, GameTheme.Fx.ExplosionSparkSpeed);
     this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
   }
 
@@ -157,15 +164,15 @@ public partial class Titans
     Dbg.Print($"WPN DENIED {kind} (mounting part destroyed)");
     if (kind == DenyKind.Laser)
     {
-      this.DenyLaserT = DenyFlashSeconds;
+      this.DenyLaserT = GameTheme.Fx.DenyFlashSeconds;
     }
     else if (kind == DenyKind.Autocannon)
     {
-      this.DenyAcT = DenyFlashSeconds;
+      this.DenyAcT = GameTheme.Fx.DenyFlashSeconds;
     }
     else if (kind == DenyKind.Lrm)
     {
-      this.DenyLrmT = DenyFlashSeconds;
+      this.DenyLrmT = GameTheme.Fx.DenyFlashSeconds;
     }
   }
 
@@ -181,11 +188,11 @@ public partial class Titans
     // at the hit point, no blinking or shining of the rider.)
     float jolt = kind switch
     {
-      HitKinds.Laser => JoltLaser,
-      HitKinds.Rocket => JoltRocket,
-      HitKinds.Cannon => JoltCannon,
-      HitKinds.Mg => JoltMg,
-      _ => JoltDefault,
+      HitKinds.Laser => GameTheme.Fx.JoltLaser,
+      HitKinds.Rocket => GameTheme.Fx.JoltRocket,
+      HitKinds.Cannon => GameTheme.Fx.JoltCannon,
+      HitKinds.Mg => GameTheme.Fx.JoltMg,
+      _ => GameTheme.Fx.JoltDefault,
     };
     // Hit-sound throttle: 60ms for ordinary fire, but a
     // whole second-plus for rockets (owner, 2026-11-24).
@@ -200,16 +207,16 @@ public partial class Titans
     // salvos never merge.
     if (kind == "rocket")
     {
-      if (this.SimT - this.LastRocketHitSfxT > RocketHitSfxThrottleSeconds)
+      if (this.SimT - this.LastRocketHitSfxT > GameTheme.Fx.RocketHitSfxThrottleSeconds)
       {
         this.LastRocketHitSfxT = this.SimT; this.PlaySfx(this.SfxHit, point,
-        HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
+        GameTheme.Fx.HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
       }
     }
-    else if (this.SimT - this.LastHitSfxT > HitSfxThrottleSeconds)
+    else if (this.SimT - this.LastHitSfxT > GameTheme.Fx.HitSfxThrottleSeconds)
     {
       this.LastHitSfxT = this.SimT; this.PlaySfx(this.SfxHit, point,
-      HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
+      GameTheme.Fx.HitSfxVolumeDb); Dbg.Print($"HITSFX t={this.SimT:F3} kind={kind}");
     }
     if (jolt > 0f)
     {
@@ -220,7 +227,7 @@ public partial class Titans
       {
         var push = target.RootPos - shooter.RootPos;
         push.Y = 0f;
-        if (push.LengthSquared() > MinJoltPushSq)
+        if (push.LengthSquared() > GameTheme.Fx.MinJoltPushSq)
         {
           target.Jolt(push.Normalized(), jolt);
         }
@@ -240,7 +247,7 @@ public partial class Titans
     // stays proximity-gated as it was.
     if (target == this.Player)
     {
-      this.Shake = Mathf.Min(this.Shake + PlayerHitShake, PlayerHitShakeMax);
+      this.Shake = Mathf.Min(this.Shake + GameTheme.Fx.PlayerHitShake, GameTheme.Fx.PlayerHitShakeMax);
     }
   }
 
@@ -251,23 +258,24 @@ public partial class Titans
     // apart - every part, torso core included, becomes debris that
     // rains down and settles on the terrain.
     var parts = this.PartsOf(w);
-    var center = w.RootPos + Vector3.Up * DeathFxHeight;
-    this.SpawnFlash(center, DeathFlashColor, DeathFlashSize, DeathFlashLife);
-    this.SpawnFlash(center, DeathCoreColor, DeathCoreSize, DeathCoreLife);
-    this.SpawnFlash(center + Vector3.Up * DeathLowHeight, DeathLowColor, DeathLowSize, DeathLowLife);
-    this.SpawnExplosionFx(center + Vector3.Up * DeathExplosionHeight);
-    this.SpawnFlipbookFireball(center + Vector3.Up * DeathExplosionHeight, DeathFireballSize, DeathFireballSeconds);
+    var center = w.RootPos + Vector3.Up * GameTheme.Fx.DeathFxHeight;
+    this.SpawnFlash(center, GameTheme.Fx.DeathFlashColor, GameTheme.Fx.DeathFlashSize, GameTheme.Fx.DeathFlashLife);
+    this.SpawnFlash(center, GameTheme.Fx.DeathCoreColor, GameTheme.Fx.DeathCoreSize, GameTheme.Fx.DeathCoreLife);
+    this.SpawnFlash(center + Vector3.Up * GameTheme.Fx.DeathLowHeight, GameTheme.Fx.DeathLowColor, GameTheme.Fx.DeathLowSize, GameTheme.Fx.DeathLowLife);
+    this.SpawnExplosionFx(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight);
+    this.SpawnFlipbookFireball(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight, GameTheme.Fx.DeathFireballSize, GameTheme.Fx.DeathFireballSeconds);
     this.FxBooms--; // the death bundle is not a rocket hit; keep counters honest
-    this.SpawnBurst(center, FireParticleMat, DeathBurstAmount, DeathBurstLife, DeathBurstVelMin, DeathBurstVelMax, new Vector3(0f, DeathBurstGravityY, 0f),
-      DeathBurstMeshRadius, DeathBurstScaleMin, DeathBurstScaleMax);
-    this.SpawnBurnEmitter(w.RootPos + Vector3.Up * DeathBurnHeight, DeathBurnSeconds);
+    this.SpawnBurst(center, FireParticleMat, GameTheme.Fx.DeathBurstAmount, GameTheme.Fx.DeathBurstLife, GameTheme.Fx.DeathBurstVelMin,
+      GameTheme.Fx.DeathBurstVelMax, new Vector3(0f, GameTheme.Fx.DeathBurstGravityY, 0f),
+      GameTheme.Fx.DeathBurstMeshRadius, GameTheme.Fx.DeathBurstScaleMin, GameTheme.Fx.DeathBurstScaleMax);
+    this.SpawnBurnEmitter(w.RootPos + Vector3.Up * GameTheme.Fx.DeathBurnHeight, GameTheme.Fx.DeathBurnSeconds);
     this.Exploding = true;
     parts.ExplodeAll();
     this.Exploding = false;
     float distToPlayer = w.RootPos.DistanceTo(this.Player.RootPos);
-    if (w == this.Player || distToPlayer < DeathShakeRange)
+    if (w == this.Player || distToPlayer < GameTheme.Fx.DeathShakeRange)
     {
-      this.Shake = DeathShake;
+      this.Shake = GameTheme.Fx.DeathShake;
     }
 
     Dbg.Print($"DEATHBLOW {this.TagOf(w)} exploded into debris");

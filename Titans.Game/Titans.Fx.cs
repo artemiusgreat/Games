@@ -21,105 +21,48 @@ public partial class Titans
   // FX palette and tuning (owner's refactor rules: look
   // values named once, feel values named at their exact
   // current settings - never retuned by a refactor).
-  private static readonly Color FireColor = new(1f, 1f, 1f, 0.95f);
-  private static readonly Color SparkColor = new(0.75f, 0.96f, 1f);
   private static readonly Color[] FireRampColors =
   {
         new Color(1f, 0.80f, 0.35f, 0.95f), new Color(1f, 0.50f, 0.10f, 0.9f),
         new Color(0.85f, 0.20f, 0.03f, 0.5f), new Color(0.30f, 0.05f, 0.01f, 0f),
     };
   private static readonly float[] FireRampOffsets = { 0f, 0.30f, 0.62f, 1f }; // the ramp stops' positions, matching FireRampColors
-  private static readonly Color FireballModulate = new(1.5f, 1.5f, 1.5f, 1f);
-  private static readonly Color ExplosionSparkColor = new(1f, 0.62f, 0.25f);
-  private static readonly Color DeathFlashColor = new(1f, 0.72f, 0.3f);
-  private static readonly Color DeathCoreColor = new(1f, 0.95f, 0.72f);
-  private static readonly Color DeathLowColor = new(1f, 0.5f, 0.18f);
-  private const float DenyFlashSeconds = 0.5f;         // denied-shot cooldown-bar flash
-  private const float HitSfxThrottleSeconds = 0.06f;   // ordinary hit-sound floor
-  private const float RocketHitSfxThrottleSeconds = 1.1f; // one boom per salvo (see OnDamaged)
-  // Hit jolt (owner, 2026-12-10): laser and missile hits
-  // rock the struck rider exactly as hard as a cannon hit -
-  // the laser's 0.12 was imperceptible and the rocket's 0.85
-  // read as no shake next to its own explosion, so all three
-  // share the cannon's strength. The MG keeps its lighter
-  // 0.3 (rapid fire would shake the rider constantly).
-  private const float JoltLaser = 1.0f, JoltRocket = 1.0f, JoltCannon = 1.0f, JoltMg = 0.3f, JoltDefault = 0.4f;
-  private const float PlayerHitShake = 0.22f, PlayerHitShakeMax = 0.5f;
-  private const float DeathShake = 1.0f, DeathShakeRange = 45f;
-  private const float SparkEmissionEnergy = 2.2f;
-  private const float BurnStopFadeSeconds = 1.8f;      // emitter tail after a burn stops
-  private const float ParticleAabbHalf = 45f;          // particle visibility box half-extent
-  private const int FlipbookCell = 128, FlipbookFrameCount = 64, FlipbookColumns = 8;
-  private const float SparkGravity = 3.4f;             // spark sprays fall at this rate
-  private const float PuffFadePeakAlpha = 0.45f;       // a trail puff's alpha at spawn (its colour's alpha), fading with life
-                                                       // Particle factory (MakeParticles): emission/damping and
-                                                       // the draw-mesh proportions shared by every burst.
-  private const float ParticleEmissionRadius = 0.45f;
-  private const float ParticleDampingMin = 0.4f, ParticleDampingMax = 1.2f;
-  private const float BurstExplosiveness = 0.88f;      // one-shot bursts only
-  private const float BurstTailSeconds = 0.5f;         // a burst node is freed this long after its lifetime
-  private const float DefaultBurstSpreadDeg = 180f;    // a burst's default emission spread
-  private const float FlameQuadWidthScale = 1.05f, FlameQuadHeightScale = 1.9f; // flames stand taller than wide
-  private const float PuffQuadScale = 1.7f;            // puffs stay square
-  private const int SparkMeshSegments = 6, SparkMeshRings = 4;
-  // Spark spray (SpawnSparks): direction/speed/life jitter.
-  private const float SparkDirYMin = 0.1f;             // sparks spray upward-biased
-  private const float SparkSpeedJitterMin = 0.5f, SparkSpeedJitterMax = 1.15f;
-  private const float SparkLifeMin = 0.3f, SparkLifeMax = 0.55f;
-  // Burn emitter recipe (a wreck keeps burning).
-  private const int BurnAmount = 26;
-  private const float BurnLifetime = 0.9f, BurnVelMin = 2.4f, BurnVelMax = 4.4f;
-  private const float BurnRiseY = 2.5f, BurnMeshRadius = 0.3f;
-  private const float BurnScaleMin = 0.8f, BurnScaleMax = 1.5f, BurnSpread = 35f;
-  // Flipbook fireball: random start frame range and free tail.
-  private const int FlipbookStartFrameMax = 6;
-  private const float FlipbookTailSeconds = 0.1f;
-  // Rocket-impact explosion bundle (SpawnExplosionFx).
-  private const float ExplosionFireballSize = 3.4f, ExplosionFireballSeconds = 0.9f;
-  private const float ExplosionFullScale = 1f; // the missile/rocket explosion's own size; cannon/laser impacts pass GameTheme.Weapons.ImpactExplosionScale
-  // The bundle sits this far toward the viewer from the hit
-  // point (owner, 2026-12-10): the point is on the struck
-  // surface and the rider capsule is inside the visual
-  // torso, so a billboard centred on it is buried behind
-  // the chest plate - a capture proved the fireballs never
-  // showed, while a test ball 1u toward the camera did.
-  // Raised to 2u (owner, 2026-12-10): 1u cleared the
-  // FRONT but not the BACK - the rear torso / backpack
-  // protrudes further past the capsule than the chest
-  // plate does, so on back hits the billboard's top edge
-  // stayed buried behind it (staged front/back captures:
-  // the front ball showed whole, the back ball only its
-  // lower part; the buried top edge measured ~0.5u, so
-  // 2u clears it with margin). The offset runs along the
-  // view ray, so the bundle keeps its screen position on
-  // the hit point - the extra distance only un-buries it.
-  private const float ExplosionViewOffset = 2f;
-  // Extra fireballs for the impact bundle (owner, 2026-12-10):
-  // two more, offset up to 0.8u from the impact point and
-  // 60-75% of the main size, so three overlapping fireballs
-  // read as one irregular mass. Uniform scale only - no
-  // stretching, no ellipsoids.
-  private const int ExplosionFireballExtraCount = 2;
-  private const float ExplosionFireballOffset = 0.8f;
-  private const float ExplosionFireballExtraSizeMin = 0.6f, ExplosionFireballExtraSizeMax = 0.75f;
-  private const int ExplosionSparkCount = 5;
-  private const float ExplosionSparkSpeed = 3.8f;
-  // Hit sound level and the jolt direction guard.
-  private const float HitSfxVolumeDb = -2f;
-  private const float MinJoltPushSq = 0.01f;           // squared push length below which no jolt direction exists
-                                                       // Death bundle (OnDeath): flash sequence heights/sizes,
-                                                       // the big fireball, the fire burst and the burn time.
-  private const float DeathFxHeight = 6.5f;
-  private const float DeathFlashSize = 2.8f, DeathFlashLife = 0.4f;
-  private const float DeathCoreSize = 1.5f, DeathCoreLife = 0.25f;
-  private const float DeathLowHeight = 2.2f, DeathLowSize = 1.9f, DeathLowLife = 0.55f;
-  private const float DeathExplosionHeight = 1.5f;
-  private const float DeathFireballSize = 10f, DeathFireballSeconds = 1.2f;
-  private const float DeathBurnHeight = 1.2f, DeathBurnSeconds = 8f;
-  private const int DeathBurstAmount = 70;
-  private const float DeathBurstLife = 1.6f, DeathBurstVelMin = 5f, DeathBurstVelMax = 12f;
-  private const float DeathBurstGravityY = -6f, DeathBurstMeshRadius = 0.2f;
-  private const float DeathBurstScaleMin = 1f, DeathBurstScaleMax = 2.1f;
+                                                                              // Hit jolt (owner, 2026-12-10): laser and missile hits
+                                                                              // rock the struck rider exactly as hard as a cannon hit -
+                                                                              // the laser's 0.12 was imperceptible and the rocket's 0.85
+                                                                              // read as no shake next to its own explosion, so all three
+                                                                              // share the cannon's strength. The MG keeps its lighter
+                                                                              // 0.3 (rapid fire would shake the rider constantly).
+                                                                              // Particle factory (MakeParticles): emission/damping and
+                                                                              // the draw-mesh proportions shared by every burst.
+                                                                              // Spark spray (SpawnSparks): direction/speed/life jitter.
+                                                                              // Burn emitter recipe (a wreck keeps burning).
+                                                                              // Flipbook fireball: random start frame range and free tail.
+                                                                              // Rocket-impact explosion bundle (SpawnExplosionFx).
+                                                                              // The bundle sits this far toward the viewer from the hit
+                                                                              // point (owner, 2026-12-10): the point is on the struck
+                                                                              // surface and the rider capsule is inside the visual
+                                                                              // torso, so a billboard centred on it is buried behind
+                                                                              // the chest plate - a capture proved the fireballs never
+                                                                              // showed, while a test ball 1u toward the camera did.
+                                                                              // Raised to 2u (owner, 2026-12-10): 1u cleared the
+                                                                              // FRONT but not the BACK - the rear torso / backpack
+                                                                              // protrudes further past the capsule than the chest
+                                                                              // plate does, so on back hits the billboard's top edge
+                                                                              // stayed buried behind it (staged front/back captures:
+                                                                              // the front ball showed whole, the back ball only its
+                                                                              // lower part; the buried top edge measured ~0.5u, so
+                                                                              // 2u clears it with margin). The offset runs along the
+                                                                              // view ray, so the bundle keeps its screen position on
+                                                                              // the hit point - the extra distance only un-buries it.
+                                                                              // Extra fireballs for the impact bundle (owner, 2026-12-10):
+                                                                              // two more, offset up to 0.8u from the impact point and
+                                                                              // 60-75% of the main size, so three overlapping fireballs
+                                                                              // read as one irregular mass. Uniform scale only - no
+                                                                              // stretching, no ellipsoids.
+                                                                              // Hit sound level and the jolt direction guard.
+                                                                              // Death bundle (OnDeath): flash sequence heights/sizes,
+                                                                              // the big fireball, the fire burst and the burn time.
 
   private readonly List<(Node3D Node, float Ttl, bool StopFirst)> TimedFx = new();
   // Round 20 (owner: the fire looked like "a couple of yellow
@@ -137,12 +80,6 @@ public partial class Titans
         (0.53f, 0.49f, 0.155f, 0.82f), (0.49f, 0.34f, 0.11f, 0.72f),
         (0.51f, 0.21f, 0.07f, 0.60f),
     };
-  private const float FlameBlobFalloff = 2.6f;
-  private const float FlameNoiseFreqU1 = 39.7f, FlameNoiseFreqV1 = 17.3f;
-  private const float FlameNoiseFreqU2 = 11.9f, FlameNoiseFreqV2 = 29.1f;
-  private const float FlameErosionBase = 0.82f, FlameErosionGain = 0.28f;
-  private const float FlameDensityBase = 1.25f, FlameDensityFalloff = 0.45f;
-  private const float FlipChance = 0.5f; // a fireball flips horizontally/vertically on a coin toss
 
   private static ImageTexture FlameTexture()
   {
@@ -161,11 +98,12 @@ public partial class Titans
         foreach (var (bx, by, br, bw) in blobs)
         {
           float d2 = ((u - bx) * (u - bx) + (v - by) * (v - by)) / (br * br);
-          a += bw * Mathf.Exp(-d2 * FlameBlobFalloff);
+          a += bw * Mathf.Exp(-d2 * GameTheme.Fx.FlameBlobFalloff);
         }
-        float n = Mathf.Sin(u * FlameNoiseFreqU1 + v * FlameNoiseFreqV1) * Mathf.Sin(u * FlameNoiseFreqU2 - v * FlameNoiseFreqV2);
-        a *= FlameErosionBase + FlameErosionGain * n; // erode the edge so it is not a clean ellipse
-        a *= Mathf.Clamp(FlameDensityBase - v * FlameDensityFalloff, 0f, 1f); // base burns denser than the tip
+        float n = Mathf.Sin(u * GameTheme.Fx.FlameNoiseFreqU1
+          + v * GameTheme.Fx.FlameNoiseFreqV1) * Mathf.Sin(u * GameTheme.Fx.FlameNoiseFreqU2 - v * GameTheme.Fx.FlameNoiseFreqV2);
+        a *= GameTheme.Fx.FlameErosionBase + GameTheme.Fx.FlameErosionGain * n; // erode the edge so it is not a clean ellipse
+        a *= Mathf.Clamp(GameTheme.Fx.FlameDensityBase - v * GameTheme.Fx.FlameDensityFalloff, 0f, 1f); // base burns denser than the tip
         a = Mathf.Clamp(a, 0f, 1f);
         img.SetPixel(x, y, new Color(1f, 1f, 1f, a * a * (3f - 2f * a)));
       }
@@ -176,7 +114,7 @@ public partial class Titans
 
   private static readonly StandardMaterial3D FireParticleMat = new StandardMaterial3D
   {
-    AlbedoColor = FireColor,
+    AlbedoColor = GameTheme.Fx.FireColor,
     AlbedoTexture = FlameTexture(),
     Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
     BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
@@ -185,7 +123,7 @@ public partial class Titans
 
   private static readonly StandardMaterial3D SparkParticleMat = new StandardMaterial3D
   {
-    AlbedoColor = SparkColor,
+    AlbedoColor = GameTheme.Fx.SparkColor,
     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
   };
   private GpuParticles3D MakeParticles(Vector3 point, StandardMaterial3D mat, int amount,
@@ -195,7 +133,7 @@ public partial class Titans
     var pm = new ParticleProcessMaterial
     {
       EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
-      EmissionSphereRadius = ParticleEmissionRadius,
+      EmissionSphereRadius = GameTheme.Fx.ParticleEmissionRadius,
       Direction = Vector3.Up,
       Spread = spread,
       InitialVelocityMin = velMin,
@@ -203,8 +141,8 @@ public partial class Titans
       Gravity = gravity,
       ScaleMin = scaleMin,
       ScaleMax = scaleMax,
-      DampingMin = ParticleDampingMin,
-      DampingMax = ParticleDampingMax,
+      DampingMin = GameTheme.Fx.ParticleDampingMin,
+      DampingMax = GameTheme.Fx.ParticleDampingMax,
     };
     if (mat == FireParticleMat)
     {
@@ -228,13 +166,20 @@ public partial class Titans
       mesh = new QuadMesh
       {
         Size = mat == FireParticleMat
-                ? new Vector2(meshRadius * FlameQuadWidthScale, meshRadius * FlameQuadHeightScale)
-                : new Vector2(meshRadius * PuffQuadScale, meshRadius * PuffQuadScale)
+                ? new Vector2(meshRadius * GameTheme.Fx.FlameQuadWidthScale, meshRadius * GameTheme.Fx.FlameQuadHeightScale)
+                : new Vector2(meshRadius * GameTheme.Fx.PuffQuadScale, meshRadius * GameTheme.Fx.PuffQuadScale)
       };
     }
     else
     {
-      mesh = new SphereMesh { Radius = meshRadius, Height = meshRadius * 2f, RadialSegments = SparkMeshSegments, Rings = SparkMeshRings };
+      mesh = new SphereMesh
+      {
+        Radius = meshRadius,
+        Height = meshRadius * 2f,
+        RadialSegments = GameTheme.Fx.SparkMeshSegments,
+        Rings =
+        GameTheme.Fx.SparkMeshRings
+      };
     }
 
     mesh.Material = mat;
@@ -243,10 +188,11 @@ public partial class Titans
       Amount = amount,
       Lifetime = lifetime,
       OneShot = oneShot,
-      Explosiveness = oneShot ? BurstExplosiveness : 0f,
+      Explosiveness = oneShot ? GameTheme.Fx.BurstExplosiveness : 0f,
       ProcessMaterial = pm,
       DrawPass1 = mesh,
-      VisibilityAabb = new Aabb(-ParticleAabbHalf, -ParticleAabbHalf, -ParticleAabbHalf, ParticleAabbHalf * 2f, ParticleAabbHalf * 2f, ParticleAabbHalf * 2f),
+      VisibilityAabb = new Aabb(-GameTheme.Fx.ParticleAabbHalf, -GameTheme.Fx.ParticleAabbHalf, -GameTheme.Fx.ParticleAabbHalf,
+        GameTheme.Fx.ParticleAabbHalf * 2f, GameTheme.Fx.ParticleAabbHalf * 2f, GameTheme.Fx.ParticleAabbHalf * 2f),
     };
     this.AddChild(p);
     p.GlobalPosition = point;
@@ -257,10 +203,11 @@ public partial class Titans
 
   // One-shot fire/smoke/spark burst at a point; freed after it ends.
   private void SpawnBurst(Vector3 point, StandardMaterial3D mat, int amount, float lifetime,
-      float velMin, float velMax, Vector3 gravity, float meshRadius, float scaleMin, float scaleMax, float spread = DefaultBurstSpreadDeg)
+      float velMin, float velMax, Vector3 gravity, float meshRadius, float scaleMin, float scaleMax, float spread = -1f)
   {
+    spread = spread >= 0f ? spread : GameTheme.Fx.DefaultBurstSpreadDeg;
     var p = this.MakeParticles(point, mat, amount, lifetime, true, velMin, velMax, gravity, meshRadius, scaleMin, scaleMax, spread);
-    this.TimedFx.Add((p, lifetime + BurstTailSeconds, false));
+    this.TimedFx.Add((p, lifetime + GameTheme.Fx.BurstTailSeconds, false));
   }
 
   // A wreck keeps burning: fire licking up for the given
@@ -271,8 +218,10 @@ public partial class Titans
   // reason; explosions keep fire, flash, sparks and debris.)
   private void SpawnBurnEmitter(Vector3 point, float seconds)
   {
-    var fire = this.MakeParticles(point, FireParticleMat, BurnAmount, BurnLifetime, false, BurnVelMin, BurnVelMax,
-        new Vector3(0f, BurnRiseY, 0f), BurnMeshRadius, BurnScaleMin, BurnScaleMax, BurnSpread);
+    var fire = this.MakeParticles(point, FireParticleMat, GameTheme.Fx.BurnAmount, GameTheme.Fx.BurnLifetime, false, GameTheme.Fx.BurnVelMin,
+      GameTheme.Fx.BurnVelMax,
+        new Vector3(0f, GameTheme.Fx.BurnRiseY, 0f), GameTheme.Fx.BurnMeshRadius, GameTheme.Fx.BurnScaleMin, GameTheme.Fx.BurnScaleMax,
+          GameTheme.Fx.BurnSpread);
     this.TimedFx.Add((fire, seconds, true));
   }
 
@@ -286,7 +235,7 @@ public partial class Titans
       if (stop && n is GpuParticles3D gp)
       {
         gp.Emitting = false;
-        this.TimedFx[i] = (n, BurnStopFadeSeconds, false);
+        this.TimedFx[i] = (n, GameTheme.Fx.BurnStopFadeSeconds, false);
         continue;
       }
       n.QueueFree();

@@ -62,7 +62,7 @@ public partial class Titans
     }
     if (!anyAlive)
     {
-      grp.DenyT = DenyFlashSeconds;
+      grp.DenyT = GameTheme.Fx.DenyFlashSeconds;
       Dbg.Print($"WPN DENIED group {grp.Num} (mounting parts destroyed)");
       return;
     }
