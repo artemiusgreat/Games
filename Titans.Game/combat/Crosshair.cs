@@ -3,8 +3,8 @@ using Godot;
 namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no textures),
-// a minimal reticle in cyan (owner, 2026-12-10): two thin
-// glowing arcs (top and bottom, symmetric about the vertical
+// a minimal reticle in blue (owner, 2026-12-10): two thin
+// glowing arcs (left and right, symmetric about the horizontal
 // axis) around a small centre cross. The hitmarker X flashes
 // on a registered hit, as before. The reticle never wanders: there is no
 // sway offset (the head-loss "sensor sway" was removed at
