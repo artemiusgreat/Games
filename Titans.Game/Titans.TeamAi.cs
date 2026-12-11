@@ -306,7 +306,6 @@ public partial class Titans
     // When the way to the station is blocked, sidestep
     // around the rider at the boundary instead of halting
     // nose-first: the station may lie straight past him.
-    const float SidestepAngle = 1.35f; // yaw offset tried on each side when the way ahead is blocked
     // The sidestep used to SNAP the legs yaw to the offset
     // in one tick; on the command path (step 3, phase 4d)
     // the offset names the desired yaw and the shared

@@ -35,6 +35,7 @@ public partial class Titans
                                           // teammates all steer and shoot by these - one value, one
                                           // meaning, named once for the whole partial class).
   private const float NpcTurnRate = 0.7f; // rad/s, every NPC steering clamp
+  private const float SidestepAngle = 1.35f; // yaw offset tried on each side when the way ahead is blocked (MoveToward, the range game)
   private const float NpcFallbackCooldown = 2.4f; // cannon cooldown when a record has no def (defensive default)
   private const float NpcGunneryRange = 75f; // the shared cannon gunnery's range cap
   private const float AdvanceRange = 38f; // the range game: advance beyond this

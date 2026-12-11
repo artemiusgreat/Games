@@ -53,7 +53,7 @@ public partial class Titans
   // once it is gone). A downed foe has a leg gone, so it limps -
   // the walker's SpeedFactor throttles its drive - and keeps
   // playing.
-  private static void UpdateFoeMovement(RiderWalker w, RiderParts parts, RiderSpec spec, float pace,
+  private void UpdateFoeMovement(RiderWalker w, RiderParts parts, RiderSpec spec, float pace,
       ref float yaw, ref float orbitDir, ref float orbitTimer,
       RiderWalker target, float delta, bool runAdvance = false)
   {
@@ -90,6 +90,25 @@ public partial class Titans
     // false - the rule is the leader's orders only.
     bool run = runAdvance && dist > AdvanceRange;
     if (run) { spd = spec.MaxSpeed; }
+    // Hold the universal separation (owner, 2026-11-15):
+    // the range game steered straight at its target with
+    // no RiderAhead check at all - patrol and formation
+    // both brake for it, this brain did not - so an ally
+    // engaging a foe past the leader drove into the
+    // leader, and the collision pass shoved it back out
+    // every frame: pinned on the leader's flank for the
+    // whole fight, "stuck to the player". Same
+    // sidestep-or-halt as MoveToward: try around the
+    // rider at the boundary, else stand (the torso still
+    // tracks the target - only the legs hold).
+    float turnedYaw = yaw + DriveMath.TurnStep(
+        DriveMath.TurnAxisToward(desiredYaw, yaw, NpcTurnRate, delta), NpcTurnRate, 1f, delta);
+    if (this.RiderAhead(w, turnedYaw))
+    {
+      if (!this.RiderAhead(w, turnedYaw + SidestepAngle)) { desiredYaw += SidestepAngle; }
+      else if (!this.RiderAhead(w, turnedYaw - SidestepAngle)) { desiredYaw -= SidestepAngle; }
+      else { spd = 0f; run = false; }
+    }
     var cmd = Titans.AiDriveCommand(desiredYaw, yaw, spd, spec.MaxSpeed, yawTo, delta, run);
     yaw = Titans.ApplyDriveCommand(w, parts, spec, cmd, delta,
         NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
