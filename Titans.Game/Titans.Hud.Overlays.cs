@@ -14,21 +14,6 @@ public partial class Titans
   private sealed partial class LeaveOverlay : Control
   {
     // Leave popup geometry and button faces (exact values).
-    private const float RootWidth = 452f;
-    private const float RootHeight = 204f;
-    private const float ContentTop = 28f;
-    private const float ContentBottom = 26f;
-    private const float SpacerHeight = 16f;
-    private const int ButtonRowSeparation = 18;
-    private const float ButtonWidth = 148f;
-    private const float ButtonHeight = 38f;
-    private const int ButtonFontSize = 15;
-    private static readonly Color ButtonDarkFace = new(0.16f, 0.19f, 0.25f);
-    private static readonly Color ButtonLightFace = new(0.93f, 0.93f, 0.94f);
-    private static readonly Color ButtonDarkText = new(0.05f, 0.05f, 0.06f);
-    private static readonly Color ButtonDarkHover = new(0.24f, 0.28f, 0.36f);
-    private static readonly Color ButtonDarkPressed = new(0.33f, 0.38f, 0.47f);
-    private static readonly Color ButtonLightPressed = new(0.78f, 0.78f, 0.8f);
 
     public event Action LeaveRequested;
     private Button NoBtn;
@@ -49,7 +34,7 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      var root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootHeight) };
+      var root = new Control { CustomMinimumSize = new Vector2(GameTheme.Hud.LeaveRootWidth, GameTheme.Hud.LeaveRootHeight) };
       center.AddChild(root);
 
       var panel = new PanelContainer();
@@ -60,34 +45,35 @@ public partial class Titans
       {
         BgColor = GameTheme.Hud.PopupPanel,
         BorderColor = GameTheme.Hud.PopupBorder,
-        BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth,
-        BorderWidthTop = PopupBorderWidth,
-        BorderWidthBottom = PopupBorderWidth
+        BorderWidthLeft = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthRight = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthTop = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthBottom = GameTheme.Hud.PopupBorderWidth
       });
       root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
-      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
-      v.AddThemeConstantOverride("separation", PopupContentSeparation);
+      v.OffsetLeft = GameTheme.Hud.PopupContentSideMargin; v.OffsetTop = GameTheme.Hud.LeaveContentTop; v.OffsetRight =
+        -GameTheme.Hud.PopupContentSideMargin; v.OffsetBottom = -GameTheme.Hud.LeaveContentBottom;
+      v.AddThemeConstantOverride("separation", GameTheme.Hud.PopupContentSeparation);
       root.AddChild(v);
 
       var title = new Label { Text = "Exit the game?", HorizontalAlignment = HorizontalAlignment.Center };
       // Cinzel for the popup's title (owner, 2026-11-13);
       // the rest of the game UI is Open Sans.
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(title);
       var sub = new Label { Text = "Any unsaved progress will be lost.", HorizontalAlignment = HorizontalAlignment.Center };
-      sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
+      sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupBodyFontSize);
       sub.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(sub);
-      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, SpacerHeight) });
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.LeaveSpacerHeight) });
 
       var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-      row.AddThemeConstantOverride("separation", ButtonRowSeparation);
+      row.AddThemeConstantOverride("separation", GameTheme.Hud.LeaveButtonRowSeparation);
       v.AddChild(row);
       var yes = MakeBtn("YES", dark: true);
       yes.Pressed += () => LeaveRequested?.Invoke();
@@ -98,24 +84,25 @@ public partial class Titans
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
-      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      frame.OffsetLeft = -GameTheme.Hud.PopupFrameOutset; frame.OffsetTop = -GameTheme.Hud.PopupFrameOutset; frame.OffsetRight =
+        GameTheme.Hud.PopupFrameOutset; frame.OffsetBottom = GameTheme.Hud.PopupFrameOutset;
       root.AddChild(frame);
     }
 
     internal static Button MakeBtn(string text, bool dark)
     {
-      var b = new Button { Text = text, CustomMinimumSize = new Vector2(ButtonWidth, ButtonHeight) };
-      b.AddThemeFontSizeOverride("font_size", ButtonFontSize);
+      var b = new Button { Text = text, CustomMinimumSize = new Vector2(GameTheme.Hud.LeaveButtonWidth, GameTheme.Hud.LeaveButtonHeight) };
+      b.AddThemeFontSizeOverride("font_size", GameTheme.Hud.LeaveButtonFontSize);
       // The dark face was near-black (0.03) on the near-
       // black panel - once the popup backdrop deepened
       // to 0.93 it all but vanished (owner, 2026-11-24).
       // Lifted to a slate that reads against both.
-      var bg = dark ? ButtonDarkFace : ButtonLightFace;
-      var fg = dark ? Colors.White : ButtonDarkText;
+      var bg = dark ? GameTheme.Hud.LeaveButtonDarkFace : GameTheme.Hud.LeaveButtonLightFace;
+      var fg = dark ? Colors.White : GameTheme.Hud.LeaveButtonDarkText;
       static StyleBoxFlat S(Color c) => new() { BgColor = c };
       b.AddThemeStyleboxOverride("normal", S(bg));
-      b.AddThemeStyleboxOverride("hover", S(dark ? ButtonDarkHover : Colors.White));
-      b.AddThemeStyleboxOverride("pressed", S(dark ? ButtonDarkPressed : ButtonLightPressed));
+      b.AddThemeStyleboxOverride("hover", S(dark ? GameTheme.Hud.LeaveButtonDarkHover : Colors.White));
+      b.AddThemeStyleboxOverride("pressed", S(dark ? GameTheme.Hud.LeaveButtonDarkPressed : GameTheme.Hud.LeaveButtonLightPressed));
       b.AddThemeStyleboxOverride("focus", S(bg));
       b.AddThemeColorOverride("font_color", fg);
       b.AddThemeColorOverride("font_hover_color", fg);
@@ -163,11 +150,6 @@ public partial class Titans
   // YES already performs. Esc does not dismiss it.
   private sealed partial class MissionEndOverlay : Control
   {
-    private const float RootWidth = 452f;
-    private const float RootHeight = 204f;
-    private const float ContentTop = 28f;
-    private const float ContentBottom = 26f;
-    private const float SpacerHeight = 16f;
 
     public event Action LeaveRequested;
     private readonly Label Title;
@@ -188,7 +170,7 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      var root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootHeight) };
+      var root = new Control { CustomMinimumSize = new Vector2(GameTheme.Hud.MissionEndRootWidth, GameTheme.Hud.MissionEndRootHeight) };
       center.AddChild(root);
 
       var panel = new PanelContainer();
@@ -197,29 +179,30 @@ public partial class Titans
       {
         BgColor = GameTheme.Hud.PopupPanel,
         BorderColor = GameTheme.Hud.PopupBorder,
-        BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth,
-        BorderWidthTop = PopupBorderWidth,
-        BorderWidthBottom = PopupBorderWidth
+        BorderWidthLeft = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthRight = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthTop = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthBottom = GameTheme.Hud.PopupBorderWidth
       });
       root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
-      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
-      v.AddThemeConstantOverride("separation", PopupContentSeparation);
+      v.OffsetLeft = GameTheme.Hud.PopupContentSideMargin; v.OffsetTop = GameTheme.Hud.MissionEndContentTop; v.OffsetRight =
+        -GameTheme.Hud.PopupContentSideMargin; v.OffsetBottom = -GameTheme.Hud.MissionEndContentBottom;
+      v.AddThemeConstantOverride("separation", GameTheme.Hud.PopupContentSeparation);
       root.AddChild(v);
 
       this.Title = new Label { HorizontalAlignment = HorizontalAlignment.Center };
       this.Title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      this.Title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      this.Title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       this.Title.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(this.Title);
       this.Sub = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-      this.Sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
+      this.Sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupBodyFontSize);
       this.Sub.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(this.Sub);
-      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, SpacerHeight) });
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.MissionEndSpacerHeight) });
 
       var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
       v.AddChild(row);
@@ -229,7 +212,8 @@ public partial class Titans
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
-      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      frame.OffsetLeft = -GameTheme.Hud.PopupFrameOutset; frame.OffsetTop = -GameTheme.Hud.PopupFrameOutset; frame.OffsetRight =
+        GameTheme.Hud.PopupFrameOutset; frame.OffsetBottom = GameTheme.Hud.PopupFrameOutset;
       root.AddChild(frame);
     }
 
@@ -258,31 +242,7 @@ public partial class Titans
     public event Action<int> LeaderChosen;
     private readonly VBoxContainer Rows;
     private readonly Control Root;
-    private const float BaseHeight = 210f; // the team panel's height before its rows
-    private const float RowPitch = 60f;    // one member row: 52 face + 8 separation
-                                           // Team popup geometry, row faces and text sizes (exact values).
-    private const float RootWidth = 520f;
-    private const float RootInitialHeight = 300f;
-    private const float ContentTop = 26f;
-    private const float ContentBottom = 24f;
-    private const int RowsSeparation = 8;
-    private const float BottomSpacerHeight = 6f;
-    private const int ButtonRowSeparation = 10;
-    private const float RowHeight = 52f;
-    private const int RowMarginX = 10;
-    private const int RowMarginY = 6;
-    private const int RowContentSeparation = 12;
-    private const float TileSize = 40f;
-    private const int GlyphFontSize = 14;
-    private const int NameFontSize = 15;
-    private const int StateFontSize = 12;
-    private const int TextSeparation = 1;
-    private static readonly Color SubTextColor = new(0.85f, 0.88f, 0.92f);
-    private static readonly Color LeaderRowFace = new(0.16f, 0.13f, 0.04f, 0.95f);
-    private static readonly Color DeadRowFace = new(0.05f, 0.05f, 0.06f, 0.9f);
-    private static readonly Color RowHoverFace = new(0.14f, 0.18f, 0.26f, 0.98f);
-    private static readonly Color RowPressedFace = new(0.20f, 0.17f, 0.08f, 0.98f);
-    private static readonly Color RowTileFace = new(0.10f, 0.13f, 0.19f, 0.98f);
+    // Team popup geometry, row faces and text sizes (exact values).
     private ulong OpenedAt;
 
     public TeamOverlay()
@@ -300,7 +260,7 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      this.Root = new Control { CustomMinimumSize = new Vector2(RootWidth, RootInitialHeight) };
+      this.Root = new Control { CustomMinimumSize = new Vector2(GameTheme.Hud.TeamRootWidth, GameTheme.Hud.TeamRootInitialHeight) };
       center.AddChild(this.Root);
 
       var panel = new PanelContainer();
@@ -309,22 +269,23 @@ public partial class Titans
       {
         BgColor = GameTheme.Hud.PopupPanelColorDense,
         BorderColor = GameTheme.Hud.PopupBorder,
-        BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth,
-        BorderWidthTop = PopupBorderWidth,
-        BorderWidthBottom = PopupBorderWidth
+        BorderWidthLeft = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthRight = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthTop = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthBottom = GameTheme.Hud.PopupBorderWidth
       });
       this.Root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
-      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
-      v.AddThemeConstantOverride("separation", PopupContentSeparation);
+      v.OffsetLeft = GameTheme.Hud.PopupContentSideMargin; v.OffsetTop = GameTheme.Hud.TeamContentTop; v.OffsetRight =
+        -GameTheme.Hud.PopupContentSideMargin; v.OffsetBottom = -GameTheme.Hud.TeamContentBottom;
+      v.AddThemeConstantOverride("separation", GameTheme.Hud.PopupContentSeparation);
       this.Root.AddChild(v);
 
       var title = new Label { Text = "TEAM", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(title);
       var sub = new Label
@@ -332,17 +293,17 @@ public partial class Titans
         Text = "Select a rider to take command of it.",
         HorizontalAlignment = HorizontalAlignment.Center
       };
-      sub.AddThemeFontSizeOverride("font_size", PopupBodyFontSize);
-      sub.AddThemeColorOverride("font_color", SubTextColor);
+      sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupBodyFontSize);
+      sub.AddThemeColorOverride("font_color", GameTheme.Hud.TeamSubTextColor);
       v.AddChild(sub);
 
       this.Rows = new VBoxContainer();
-      this.Rows.AddThemeConstantOverride("separation", RowsSeparation);
+      this.Rows.AddThemeConstantOverride("separation", GameTheme.Hud.TeamRowsSeparation);
       v.AddChild(this.Rows);
 
-      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.TeamBottomSpacerHeight) });
       var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", ButtonRowSeparation);
+      row.AddThemeConstantOverride("separation", GameTheme.Hud.TeamButtonRowSeparation);
       v.AddChild(row);
       // The one button on the right (owner, 2026-12-09:
       // the Leave button is gone - leaving is Esc's job).
@@ -353,7 +314,8 @@ public partial class Titans
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
-      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      frame.OffsetLeft = -GameTheme.Hud.PopupFrameOutset; frame.OffsetTop = -GameTheme.Hud.PopupFrameOutset; frame.OffsetRight =
+        GameTheme.Hud.PopupFrameOutset; frame.OffsetBottom = GameTheme.Hud.PopupFrameOutset;
       this.Root.AddChild(frame);
     }
 
@@ -381,16 +343,16 @@ public partial class Titans
         string state = $"Take command · HP {pct}";
         if (m.Dead) { state = "Destroyed"; }
         else if (m.Leader) { state = $"Leader · HP {pct}"; }
-        var b = new Button { CustomMinimumSize = new Vector2(0, RowHeight) };
+        var b = new Button { CustomMinimumSize = new Vector2(0, GameTheme.Hud.TeamRowHeight) };
         static StyleBoxFlat S(Color bgc, Color bdc)
         {
           var sb = new StyleBoxFlat { BgColor = bgc, BorderColor = bdc };
-          sb.SetBorderWidthAll(PopupBorderWidth);
+          sb.SetBorderWidthAll(GameTheme.Hud.PopupBorderWidth);
           return sb;
         }
         var bg = GameTheme.Hud.PopupFace;
-        if (m.Leader) { bg = LeaderRowFace; }
-        else if (m.Dead) { bg = DeadRowFace; }
+        if (m.Leader) { bg = GameTheme.Hud.TeamLeaderRowFace; }
+        else if (m.Dead) { bg = GameTheme.Hud.TeamDeadRowFace; }
         if (m.Dead || m.Leader)
         {
           b.Disabled = true;
@@ -399,24 +361,24 @@ public partial class Titans
         else
         {
           b.AddThemeStyleboxOverride("normal", S(bg, border));
-          b.AddThemeStyleboxOverride("hover", S(RowHoverFace, gold));
-          b.AddThemeStyleboxOverride("pressed", S(RowPressedFace, gold));
+          b.AddThemeStyleboxOverride("hover", S(GameTheme.Hud.TeamRowHoverFace, gold));
+          b.AddThemeStyleboxOverride("pressed", S(GameTheme.Hud.TeamRowPressedFace, gold));
           b.AddThemeStyleboxOverride("focus", S(bg, border));
           b.Pressed += () => { this.Visible = false; LeaderChosen?.Invoke(slot); };
         }
         var margin = new MarginContainer();
         margin.SetAnchorsPreset(LayoutPreset.FullRect);
-        margin.AddThemeConstantOverride("margin_left", RowMarginX);
-        margin.AddThemeConstantOverride("margin_right", RowMarginX);
-        margin.AddThemeConstantOverride("margin_top", RowMarginY);
-        margin.AddThemeConstantOverride("margin_bottom", RowMarginY);
+        margin.AddThemeConstantOverride("margin_left", GameTheme.Hud.TeamRowMarginX);
+        margin.AddThemeConstantOverride("margin_right", GameTheme.Hud.TeamRowMarginX);
+        margin.AddThemeConstantOverride("margin_top", GameTheme.Hud.TeamRowMarginY);
+        margin.AddThemeConstantOverride("margin_bottom", GameTheme.Hud.TeamRowMarginY);
         b.AddChild(margin);
         var h = new HBoxContainer();
-        h.AddThemeConstantOverride("separation", RowContentSeparation);
+        h.AddThemeConstantOverride("separation", GameTheme.Hud.TeamRowContentSeparation);
         margin.AddChild(h);
-        var tile = new PanelContainer { CustomMinimumSize = new Vector2(TileSize, TileSize) };
-        var tsb = new StyleBoxFlat { BgColor = RowTileFace, BorderColor = border };
-        tsb.SetBorderWidthAll(PopupBorderWidth);
+        var tile = new PanelContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.TeamTileSize, GameTheme.Hud.TeamTileSize) };
+        var tsb = new StyleBoxFlat { BgColor = GameTheme.Hud.TeamRowTileFace, BorderColor = border };
+        tsb.SetBorderWidthAll(GameTheme.Hud.PopupBorderWidth);
         tile.AddThemeStyleboxOverride("panel", tsb);
         var glyph = new Label
         {
@@ -424,26 +386,26 @@ public partial class Titans
           HorizontalAlignment = HorizontalAlignment.Center,
           VerticalAlignment = VerticalAlignment.Center
         };
-        glyph.AddThemeFontSizeOverride("font_size", GlyphFontSize);
+        glyph.AddThemeFontSizeOverride("font_size", GameTheme.Hud.TeamGlyphFontSize);
         glyph.AddThemeColorOverride("font_color", nameCol);
         tile.AddChild(glyph);
         h.AddChild(tile);
         var texts = new VBoxContainer();
-        texts.AddThemeConstantOverride("separation", TextSeparation);
+        texts.AddThemeConstantOverride("separation", GameTheme.Hud.TeamTextSeparation);
         texts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         h.AddChild(texts);
         var nameL = new Label { Text = FlowUi.NameCase(m.Name) }; // no row numbers (owner, 2026-11-15)
-        nameL.AddThemeFontSizeOverride("font_size", NameFontSize);
+        nameL.AddThemeFontSizeOverride("font_size", GameTheme.Hud.TeamNameFontSize);
         nameL.AddThemeColorOverride("font_color", nameCol);
         texts.AddChild(nameL);
         var stateL = new Label { Text = state };
-        stateL.AddThemeFontSizeOverride("font_size", StateFontSize);
+        stateL.AddThemeFontSizeOverride("font_size", GameTheme.Hud.TeamStateFontSize);
         stateL.AddThemeColorOverride("font_color", m.Leader ? gold : dim);
         texts.AddChild(stateL);
         IgnoreMouse(b);
         this.Rows.AddChild(b);
       }
-      this.Root.CustomMinimumSize = new Vector2(RootWidth, BaseHeight + members.Count * RowPitch);
+      this.Root.CustomMinimumSize = new Vector2(GameTheme.Hud.TeamRootWidth, GameTheme.Hud.TeamBaseHeight + members.Count * GameTheme.Hud.TeamRowPitch);
       this.OpenedAt = Time.GetTicksMsec();
       this.Visible = true;
     }

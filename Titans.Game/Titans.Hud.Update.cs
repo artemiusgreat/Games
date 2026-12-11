@@ -125,21 +125,21 @@ public partial class Titans
     // per panel.
     float w = this.PanelTarget.GetCombinedMinimumSize().X;
     var ws = this.PanelWeapons.GetCombinedMinimumSize();
-    this.PanelWeapons.OffsetLeft = PanelScreenMarginX; this.PanelWeapons.OffsetTop = PanelScreenMarginY;
-    this.PanelWeapons.OffsetRight = PanelScreenMarginX + w; this.PanelWeapons.OffsetBottom = PanelScreenMarginY + ws.Y;
+    this.PanelWeapons.OffsetLeft = GameTheme.Hud.PanelScreenMarginX; this.PanelWeapons.OffsetTop = GameTheme.Hud.PanelScreenMarginY;
+    this.PanelWeapons.OffsetRight = GameTheme.Hud.PanelScreenMarginX + w; this.PanelWeapons.OffsetBottom = GameTheme.Hud.PanelScreenMarginY + ws.Y;
     // Loss lines under the panel (owner, 2026-11-25), the
     // order feed under them; with no losses the feed sits
     // exactly where it always did.
-    float feedTop = PanelScreenMarginY + ws.Y + FeedTopGap;
+    float feedTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.FeedTopGap;
     if (this.LblWeaponStatus != null)
     {
-      this.LblWeaponStatus.OffsetLeft = StatusLabelLeft;
-      this.LblWeaponStatus.OffsetRight = PanelScreenMarginX + w;
-      this.LblWeaponStatus.OffsetTop = PanelScreenMarginY + ws.Y + StatusTopGap;
+      this.LblWeaponStatus.OffsetLeft = GameTheme.Hud.StatusLabelLeft;
+      this.LblWeaponStatus.OffsetRight = GameTheme.Hud.PanelScreenMarginX + w;
+      this.LblWeaponStatus.OffsetTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.StatusTopGap;
       float lh = this.LblWeaponStatus.GetCombinedMinimumSize().Y;
       if (lh > 0f)
       {
-        feedTop = PanelScreenMarginY + ws.Y + StatusTopGap + lh + FeedAfterStatusGap;
+        feedTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.StatusTopGap + lh + GameTheme.Hud.FeedAfterStatusGap;
       }
     }
     if (this.FeedLabel != null)
@@ -148,38 +148,38 @@ public partial class Titans
     }
 
     var hs = this.PanelHealth.GetCombinedMinimumSize();
-    this.PanelHealth.OffsetLeft = PanelScreenMarginX; this.PanelHealth.OffsetBottom = -PanelScreenMarginY;
-    this.PanelHealth.OffsetRight = PanelScreenMarginX + w; this.PanelHealth.OffsetTop = -PanelScreenMarginY - hs.Y;
+    this.PanelHealth.OffsetLeft = GameTheme.Hud.PanelScreenMarginX; this.PanelHealth.OffsetBottom = -GameTheme.Hud.PanelScreenMarginY;
+    this.PanelHealth.OffsetRight = GameTheme.Hud.PanelScreenMarginX + w; this.PanelHealth.OffsetTop = -GameTheme.Hud.PanelScreenMarginY - hs.Y;
     var ts = this.PanelTarget.GetCombinedMinimumSize();
-    this.PanelTarget.OffsetRight = -PanelScreenMarginX; this.PanelTarget.OffsetBottom = -PanelScreenMarginY;
-    this.PanelTarget.OffsetLeft = -PanelScreenMarginX - w; this.PanelTarget.OffsetTop = -PanelScreenMarginY - ts.Y;
+    this.PanelTarget.OffsetRight = -GameTheme.Hud.PanelScreenMarginX; this.PanelTarget.OffsetBottom = -GameTheme.Hud.PanelScreenMarginY;
+    this.PanelTarget.OffsetLeft = -GameTheme.Hud.PanelScreenMarginX - w; this.PanelTarget.OffsetTop = -GameTheme.Hud.PanelScreenMarginY - ts.Y;
     if (this.PanelRadar != null)
     {
       var rs = this.PanelRadar.GetCombinedMinimumSize();
-      this.PanelRadar.OffsetRight = -PanelScreenMarginX; this.PanelRadar.OffsetTop = PanelScreenMarginY;
-      this.PanelRadar.OffsetLeft = -PanelScreenMarginX - rs.X; this.PanelRadar.OffsetBottom = PanelScreenMarginY + rs.Y;
+      this.PanelRadar.OffsetRight = -GameTheme.Hud.PanelScreenMarginX; this.PanelRadar.OffsetTop = GameTheme.Hud.PanelScreenMarginY;
+      this.PanelRadar.OffsetLeft = -GameTheme.Hud.PanelScreenMarginX - rs.X; this.PanelRadar.OffsetBottom = GameTheme.Hud.PanelScreenMarginY + rs.Y;
     }
   }
 
-  private static float DroopCurve(float t) => t * t * (3f - 2f * t) * DroopScale;
+  private static float DroopCurve(float t) => t * t * (3f - 2f * t) * GameTheme.Hud.DroopScale;
 
   private void UpdateDroop(float dt)
   {
     if (this.Foe0 != null && this.Foe0.Dead && this.Foe0.DroopT < 1f)
     {
-      this.Foe0.DroopT = Mathf.Min(this.Foe0.DroopT + dt / DroopDurationSeconds, 1f);
+      this.Foe0.DroopT = Mathf.Min(this.Foe0.DroopT + dt / GameTheme.Hud.DroopDurationSeconds, 1f);
       float t1 = this.Foe0.DroopT;
       this.Foe0.Walker.Droop = DroopCurve(t1);
     }
     if (this.EnemyDead && this.EnemyDroopT < 1f)
     {
-      this.EnemyDroopT = Mathf.Min(this.EnemyDroopT + dt / DroopDurationSeconds, 1f);
+      this.EnemyDroopT = Mathf.Min(this.EnemyDroopT + dt / GameTheme.Hud.DroopDurationSeconds, 1f);
       float t = this.EnemyDroopT;
       this.Enemy.Droop = DroopCurve(t);
     }
     if (this.PlayerDead && this.PlayerDroopT < 1f)
     {
-      this.PlayerDroopT = Mathf.Min(this.PlayerDroopT + dt / DroopDurationSeconds, 1f);
+      this.PlayerDroopT = Mathf.Min(this.PlayerDroopT + dt / GameTheme.Hud.DroopDurationSeconds, 1f);
       float t = this.PlayerDroopT;
       this.Player.Droop = DroopCurve(t);
     }
@@ -190,7 +190,7 @@ public partial class Titans
         continue;
       }
 
-      a.DroopT = Mathf.Min(a.DroopT + dt / DroopDurationSeconds, 1f);
+      a.DroopT = Mathf.Min(a.DroopT + dt / GameTheme.Hud.DroopDurationSeconds, 1f);
       float t = a.DroopT;
       a.Walker.Droop = DroopCurve(t);
     }
@@ -216,12 +216,12 @@ public partial class Titans
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH";
       tlab.AddThemeColorOverride("font_color",
-          a.Dead ? CdLabelDead : GameTheme.Hud.HealthText);
+          a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
       tbar.Value = a.Spec.MaxHp > 0f ? (a.Hp + a.Shield) / (a.Spec.MaxHp + a.Spec.ShieldCapacity) : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {
-        tfill.BgColor = a.Dead ? CdDead : GameTheme.Hud.HealthFill;
+        tfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.HealthFill;
       }
     }
     for (; ti < this.TeamHpRows.Length; ti++)
@@ -297,10 +297,10 @@ public partial class Titans
         var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this.Player.JumpCharge >= ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : CdNormal;
+          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.CdNormal;
         }
 
-        this.LblThr.AddThemeColorOverride("font_color", CdLabelNormal);
+        this.LblThr.AddThemeColorOverride("font_color", GameTheme.Hud.CdLabelNormal);
         this.LblThr.Text = "Thrusters";
       }
     }
@@ -345,7 +345,8 @@ public partial class Titans
       this.LblReticle.Text = "RANGE: -";
     }
 
-    this.LblSpeed.Text = $"SPEED: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > RunIndicatorMinSpeed ? " - RUN" : "");
+    this.LblSpeed.Text = $"SPEED: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > GameTheme.Hud.RunIndicatorMinSpeed
+      ? " - RUN" : "");
 
   }
 
@@ -431,7 +432,7 @@ public partial class Titans
     float alpha = 1f;
     if (this.HudFlickerT > 0f)
     {
-      alpha = this.Rng.NextDouble() < HudFlickerChance ? HudFlickerAlpha : 1f;
+      alpha = this.Rng.NextDouble() < HudFlickerChance ? GameTheme.Hud.HudFlickerAlpha : 1f;
     }
     // Sniper scope overlay (owner, 2026-11-23): shown
     // while the sniper view is on, replacing the plain

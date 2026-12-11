@@ -66,11 +66,6 @@ public partial class Titans
     return rows;
   }
 
-  private static readonly Color CdNormal = new Color(0.95f, 0.8f, 0.3f);
-  private static readonly Color CdDead = new Color(0.45f, 0.12f, 0.1f);
-  private static readonly Color CdDeny = new Color(1f, 0.16f, 0.1f);
-  private static readonly Color CdLabelNormal = new Color(0.9f, 0.9f, 0.9f, 0.9f);
-  private static readonly Color CdLabelDead = new Color(1f, 0.4f, 0.32f);
 
   // One cooldown row's state: value, destroyed color, denied flash.
   private void UpdateCdRow(ProgressBar bar, Label lab, float value,
@@ -82,18 +77,18 @@ public partial class Titans
     {
       if (denyT > 0f)
       {
-        fg.BgColor = Mathf.Sin((float)this.SimT * DenyFlashFrequency) > 0f ? CdDeny : CdDead;
+        fg.BgColor = Mathf.Sin((float)this.SimT * GameTheme.Hud.DenyFlashFrequency) > 0f ? GameTheme.Hud.CdDeny : GameTheme.Hud.CdDead;
       }
       else if (destroyed)
       {
-        fg.BgColor = CdDead;
+        fg.BgColor = GameTheme.Hud.CdDead;
       }
       else
       {
-        fg.BgColor = CdNormal;
+        fg.BgColor = GameTheme.Hud.CdNormal;
       }
     }
-    lab.AddThemeColorOverride("font_color", destroyed ? CdLabelDead : CdLabelNormal);
+    lab.AddThemeColorOverride("font_color", destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.CdLabelNormal);
   }
 
   // Live play only (called from the live tail of the frame
@@ -166,17 +161,20 @@ public partial class Titans
       minX = Mathf.Min(minX, sp.X); maxX = Mathf.Max(maxX, sp.X);
       minY = Mathf.Min(minY, sp.Y); maxY = Mathf.Max(maxY, sp.Y);
     }
-    const float OffscreenMargin = 40f;
-    if (maxX < -OffscreenMargin || minX > vp.X + OffscreenMargin || maxY < -OffscreenMargin || minY > vp.Y + OffscreenMargin)
+    if (maxX < -GameTheme.Hud.OffscreenMargin || minX > vp.X + GameTheme.Hud.OffscreenMargin || maxY < -GameTheme.Hud.OffscreenMargin || minY > vp.Y
+      + GameTheme.Hud.OffscreenMargin)
     { this.CurrentTargetFrame.Show = false; this.CurrentTargetFrame.QueueRedraw(); return; }
-    float pad = TargetFramePad;
+    float pad = GameTheme.Hud.TargetFramePad;
     this.CurrentTargetFrame.Box = new Rect2(
-            Mathf.Clamp(minX - pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin), Mathf.Clamp(minY - pad, TargetFrameTopMargin,
-              vp.Y - TargetFrameScreenMargin),
-            Mathf.Clamp(maxX + pad, TargetFrameScreenMargin, vp.X - TargetFrameScreenMargin) - Mathf.Clamp(minX - pad, TargetFrameScreenMargin,
-              vp.X - TargetFrameScreenMargin),
-            Mathf.Clamp(maxY + pad, TargetFrameScreenMargin, vp.Y - TargetFrameScreenMargin) - Mathf.Clamp(minY - pad, TargetFrameTopMargin,
-              vp.Y - TargetFrameScreenMargin));
+            Mathf.Clamp(minX - pad, GameTheme.Hud.TargetFrameScreenMargin, vp.X - GameTheme.Hud.TargetFrameScreenMargin), Mathf.Clamp(minY - pad,
+              GameTheme.Hud.TargetFrameTopMargin,
+              vp.Y - GameTheme.Hud.TargetFrameScreenMargin),
+            Mathf.Clamp(maxX + pad, GameTheme.Hud.TargetFrameScreenMargin, vp.X - GameTheme.Hud.TargetFrameScreenMargin) - Mathf.Clamp(minX - pad,
+              GameTheme.Hud.TargetFrameScreenMargin,
+              vp.X - GameTheme.Hud.TargetFrameScreenMargin),
+            Mathf.Clamp(maxY + pad, GameTheme.Hud.TargetFrameScreenMargin, vp.Y - GameTheme.Hud.TargetFrameScreenMargin) - Mathf.Clamp(minY - pad,
+              GameTheme.Hud.TargetFrameTopMargin,
+              vp.Y - GameTheme.Hud.TargetFrameScreenMargin));
     // Neutral brackets (owner, 2026-12-09): a guard that
     // is not hostile to the player is a neutral, so its
     // frame is white like the radar's neutrals, not red.
@@ -193,8 +191,8 @@ public partial class Titans
   // feed was removed on 2026-11-20 and stays removed.
   private void AddFeed(string text)
   {
-    this.Feed.Add((text, FeedLifetimeSeconds));
-    while (this.Feed.Count > FeedMaxLines)
+    this.Feed.Add((text, GameTheme.Hud.FeedLifetimeSeconds));
+    while (this.Feed.Count > GameTheme.Hud.FeedMaxLines)
     {
       this.Feed.RemoveAt(0);
     }

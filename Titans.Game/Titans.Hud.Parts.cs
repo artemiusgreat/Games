@@ -36,13 +36,13 @@ public partial class Titans
         if (tfg != null)
         {
           var torsoColor = GameTheme.Hud.PartFill;
-          if (this.HpPlayer <= 0f) { torsoColor = CdDead; }
-          else if (poolFrac < PartLowHealthFraction) { torsoColor = GameTheme.Hud.PartWarningFill; }
+          if (this.HpPlayer <= 0f) { torsoColor = GameTheme.Hud.CdDead; }
+          else if (poolFrac < GameTheme.Hud.PartLowHealthFraction) { torsoColor = GameTheme.Hud.PartWarningFill; }
           tfg.BgColor = torsoColor;
         }
 
         cell.Lab.AddThemeColorOverride("font_color",
-                  this.HpPlayer <= 0f ? CdLabelDead : GameTheme.Hud.PartText);
+                  this.HpPlayer <= 0f ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.PartText);
         continue;
       }
 
@@ -59,13 +59,13 @@ public partial class Titans
       if (fg != null)
       {
         var fillColor = GameTheme.Hud.PartFill;
-        if (part.Destroyed) { fillColor = CdDead; }
-        else if (frac < PartLowHealthFraction) { fillColor = GameTheme.Hud.PartWarningFill; }
+        if (part.Destroyed) { fillColor = GameTheme.Hud.CdDead; }
+        else if (frac < GameTheme.Hud.PartLowHealthFraction) { fillColor = GameTheme.Hud.PartWarningFill; }
         fg.BgColor = fillColor;
       }
 
       cell.Lab.AddThemeColorOverride("font_color",
-                part.Destroyed ? CdLabelDead : GameTheme.Hud.PartText);
+                part.Destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.PartText);
     }
   }
 

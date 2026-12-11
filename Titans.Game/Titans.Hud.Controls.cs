@@ -11,32 +11,7 @@ public partial class Titans
 
   private sealed partial class ControlsOverlay : Control
   {
-    private const float PanelMaxWidth = 600f;   // the controls panel's design caps
-    private const float PanelMaxHeight = 760f;
-    private const float ViewportMarginX = 32f;  // closest the panel gets to the screen edges
-    private const float ViewportMarginY = 48f;
     // Controls popup layout and colours (exact values).
-    private const float RootInitialHeight = 700f;
-    private const float ContentTop = 26f;
-    private const float ContentBottom = 30f;
-    private const int ContentSeparation = 7;
-    private const int ListSeparation = 5;
-    private const float SectionSpacerHeight = 10f;
-    private const float BandSpacerHeight = 8f;
-    private const float BottomSpacerHeight = 12f;
-    private const int BandMarginRight = 14;
-    private const int BandMarginX = 10;
-    private const int BandMarginY = 4;
-    private const int ControlsFontSize = 14; // the screen's one body text size
-    private const float BulletWidth = 12f;
-    private const float KeyColumnWidth = 205f;
-    private const int RowSeparation = 10;
-    private const float ResumeWidth = 120f;
-    private const float ResumeHeight = 36f;
-    private static readonly Color BandBackground = new(0.55f, 0.65f, 0.85f, 0.13f);
-    private static readonly Color BandBorder = new(0.75f, 0.82f, 0.95f, 0.40f);
-    private static readonly Color RowSeparatorColor = new(0.80f, 0.86f, 0.96f, 0.16f);
-    private const float RowSeparatorHeight = 1f; // the hairline between binding rows
     private ulong OpenedAt;
     private Control Root;
 
@@ -95,7 +70,7 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      this.Root = new Control { CustomMinimumSize = new Vector2(PanelMaxWidth, RootInitialHeight) };
+      this.Root = new Control { CustomMinimumSize = new Vector2(GameTheme.Hud.ControlsPanelMaxWidth, GameTheme.Hud.ControlsRootInitialHeight) };
       center.AddChild(this.Root);
 
       var panel = new PanelContainer();
@@ -104,22 +79,23 @@ public partial class Titans
       {
         BgColor = GameTheme.Hud.PopupPanelColorDense,
         BorderColor = GameTheme.Hud.PopupBorder,
-        BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth,
-        BorderWidthTop = PopupBorderWidth,
-        BorderWidthBottom = PopupBorderWidth
+        BorderWidthLeft = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthRight = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthTop = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthBottom = GameTheme.Hud.PopupBorderWidth
       });
       this.Root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
-      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
-      v.AddThemeConstantOverride("separation", ContentSeparation);
+      v.OffsetLeft = GameTheme.Hud.PopupContentSideMargin; v.OffsetTop = GameTheme.Hud.ControlsContentTop; v.OffsetRight =
+        -GameTheme.Hud.PopupContentSideMargin; v.OffsetBottom = -GameTheme.Hud.ControlsContentBottom;
+      v.AddThemeConstantOverride("separation", GameTheme.Hud.ControlsContentSeparation);
       this.Root.AddChild(v);
 
       var title = new Label { Text = "CONTROLS", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
       v.AddChild(title);
 
@@ -137,8 +113,8 @@ public partial class Titans
       // edges; the list scrolls when the cap bites.
       var vs = this.GetViewportRect().Size;
       this.Root.CustomMinimumSize = new Vector2(
-                Mathf.Min(PanelMaxWidth, vs.X - ViewportMarginX),
-                Mathf.Min(PanelMaxHeight, vs.Y - ViewportMarginY));
+                Mathf.Min(GameTheme.Hud.ControlsPanelMaxWidth, vs.X - GameTheme.Hud.ControlsViewportMarginX),
+                Mathf.Min(GameTheme.Hud.ControlsPanelMaxHeight, vs.Y - GameTheme.Hud.ControlsViewportMarginY));
       this.Visible = true;
     }
 
@@ -168,7 +144,7 @@ public partial class Titans
       v.AddChild(scroll);
       var list = new VBoxContainer();
       list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-      list.AddThemeConstantOverride("separation", ListSeparation);
+      list.AddThemeConstantOverride("separation", GameTheme.Hud.ControlsListSeparation);
       scroll.AddChild(list);
 
       bool firstSection = true;
@@ -179,7 +155,7 @@ public partial class Titans
           // Air between sections (owner, 2026-11-23:
           // the hairline that stood here is removed -
           // separators now live between the ROWS).
-          list.AddChild(new Control { CustomMinimumSize = new Vector2(0, SectionSpacerHeight) });
+          list.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.ControlsSectionSpacerHeight) });
         }
         firstSection = false;
         // The subtitle wears a band (owner): body-size
@@ -190,24 +166,24 @@ public partial class Titans
         var headBand = new PanelContainer();
         var hsb = new StyleBoxFlat
         {
-          BgColor = BandBackground,
-          BorderColor = BandBorder,
-          ContentMarginLeft = BandMarginX,
-          ContentMarginTop = BandMarginY,
-          ContentMarginRight = BandMarginX,
-          ContentMarginBottom = BandMarginY
+          BgColor = GameTheme.Hud.ControlsBandBackground,
+          BorderColor = GameTheme.Hud.ControlsBandBorder,
+          ContentMarginLeft = GameTheme.Hud.ControlsBandMarginX,
+          ContentMarginTop = GameTheme.Hud.ControlsBandMarginY,
+          ContentMarginRight = GameTheme.Hud.ControlsBandMarginX,
+          ContentMarginBottom = GameTheme.Hud.ControlsBandMarginY
         };
-        hsb.SetBorderWidthAll(PopupBorderWidth);
+        hsb.SetBorderWidthAll(GameTheme.Hud.PopupBorderWidth);
         headBand.AddThemeStyleboxOverride("panel", hsb);
         var head = new Label { Text = secTitle };
-        head.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+        head.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ControlsFontSize);
         head.AddThemeColorOverride("font_color", gold);
         headBand.AddChild(head);
         var bandWrap = new MarginContainer();
-        bandWrap.AddThemeConstantOverride("margin_right", BandMarginRight);
+        bandWrap.AddThemeConstantOverride("margin_right", GameTheme.Hud.ControlsBandMarginRight);
         bandWrap.AddChild(headBand);
         list.AddChild(bandWrap);
-        list.AddChild(new Control { CustomMinimumSize = new Vector2(0, BandSpacerHeight) });
+        list.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.ControlsBandSpacerHeight) });
         bool firstRow = true;
         foreach (var (what, key) in items)
         {
@@ -215,24 +191,29 @@ public partial class Titans
           {
             // A hairline between rows inside the
             // section (owner, 2026-11-23).
-            var rsep = new ColorRect { Color = RowSeparatorColor, CustomMinimumSize = new Vector2(0, RowSeparatorHeight) };
+            var rsep = new ColorRect
+            {
+              Color = GameTheme.Hud.ControlsRowSeparatorColor,
+              CustomMinimumSize = new Vector2(0,
+              GameTheme.Hud.ControlsRowSeparatorHeight)
+            };
             rsep.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             list.AddChild(rsep);
           }
           firstRow = false;
           var h = new HBoxContainer();
-          h.AddThemeConstantOverride("separation", RowSeparation);
-          var bullet = new Label { Text = "\u2022", CustomMinimumSize = new Vector2(BulletWidth, 0) };
-          bullet.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          h.AddThemeConstantOverride("separation", GameTheme.Hud.ControlsRowSeparation);
+          var bullet = new Label { Text = "\u2022", CustomMinimumSize = new Vector2(GameTheme.Hud.ControlsBulletWidth, 0) };
+          bullet.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ControlsFontSize);
           bullet.AddThemeColorOverride("font_color", gold);
           h.AddChild(bullet);
           var w = new Label { Text = what, HorizontalAlignment = HorizontalAlignment.Left };
           w.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-          w.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          w.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ControlsFontSize);
           w.AddThemeColorOverride("font_color", ink);
           h.AddChild(w);
-          var k = new Label { Text = key, CustomMinimumSize = new Vector2(KeyColumnWidth, 0) };
-          k.AddThemeFontSizeOverride("font_size", ControlsFontSize);
+          var k = new Label { Text = key, CustomMinimumSize = new Vector2(GameTheme.Hud.ControlsKeyColumnWidth, 0) };
+          k.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ControlsFontSize);
           k.AddThemeColorOverride("font_color", gold);
           h.AddChild(k);
           list.AddChild(h);
@@ -241,11 +222,11 @@ public partial class Titans
 
       // Extra air above the button and the deeper bottom
       // inset (owner): Resume gets room at the bottom.
-      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
-      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.ControlsBottomSpacerHeight) });
+      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(GameTheme.Hud.ControlsResumeWidth, GameTheme.Hud.ControlsResumeHeight) };
       done.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
       var sb = new StyleBoxFlat { BgColor = GameTheme.Hud.PopupFace, BorderColor = GameTheme.Hud.PopupSteel };
-      sb.SetBorderWidthAll(PopupBorderWidth);
+      sb.SetBorderWidthAll(GameTheme.Hud.PopupBorderWidth);
       done.AddThemeStyleboxOverride("normal", sb);
       done.AddThemeStyleboxOverride("hover", sb);
       done.AddThemeStyleboxOverride("pressed", sb);
@@ -258,7 +239,8 @@ public partial class Titans
       // team popups (owner).
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
-      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      frame.OffsetLeft = -GameTheme.Hud.PopupFrameOutset; frame.OffsetTop = -GameTheme.Hud.PopupFrameOutset; frame.OffsetRight =
+        GameTheme.Hud.PopupFrameOutset; frame.OffsetBottom = GameTheme.Hud.PopupFrameOutset;
       this.Root.AddChild(frame);
     }
 

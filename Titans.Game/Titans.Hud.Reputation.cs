@@ -14,25 +14,6 @@ public partial class Titans
 
   private sealed partial class ReputationOverlay : Control
   {
-    private const float PanelMaxWidth = 520f;
-    private const float PanelMaxHeight = 560f;
-    private const float ViewportMarginX = 32f;
-    private const float ViewportMarginY = 48f;
-    private const float RootInitialHeight = 420f;
-    private const float ContentTop = 26f;
-    private const float ContentBottom = 30f;
-    private const int ContentSeparation = 7;
-    private const int ListSeparation = 5;
-    private const int RowSeparation = 10;
-    private const int HouseFontSize = 15;
-    private const int StandingFontSize = 15;
-    private const float BottomSpacerHeight = 12f;
-    private const float ResumeWidth = 120f;
-    private const float ResumeHeight = 36f;
-    private const float RowSeparatorHeight = 1f;
-    private static readonly Color RowSeparatorColor = new(0.80f, 0.86f, 0.96f, 0.16f);
-    private static readonly Color PositiveColor = new(0.55f, 0.85f, 0.55f);
-    private static readonly Color NegativeColor = new(0.90f, 0.45f, 0.40f);
     private ulong OpenedAt;
     private Control Root;
     private VBoxContainer List;
@@ -57,7 +38,7 @@ public partial class Titans
       center.SetAnchorsPreset(LayoutPreset.FullRect);
       this.AddChild(center);
 
-      this.Root = new Control { CustomMinimumSize = new Vector2(PanelMaxWidth, RootInitialHeight) };
+      this.Root = new Control { CustomMinimumSize = new Vector2(GameTheme.Hud.ReputationPanelMaxWidth, GameTheme.Hud.ReputationRootInitialHeight) };
       center.AddChild(this.Root);
 
       var panel = new PanelContainer();
@@ -66,22 +47,23 @@ public partial class Titans
       {
         BgColor = GameTheme.Hud.PopupPanelColorDense,
         BorderColor = GameTheme.Hud.PopupBorder,
-        BorderWidthLeft = PopupBorderWidth,
-        BorderWidthRight = PopupBorderWidth,
-        BorderWidthTop = PopupBorderWidth,
-        BorderWidthBottom = PopupBorderWidth
+        BorderWidthLeft = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthRight = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthTop = GameTheme.Hud.PopupBorderWidth,
+        BorderWidthBottom = GameTheme.Hud.PopupBorderWidth
       });
       this.Root.AddChild(panel);
 
       var v = new VBoxContainer();
       v.SetAnchorsPreset(LayoutPreset.FullRect);
-      v.OffsetLeft = PopupContentSideMargin; v.OffsetTop = ContentTop; v.OffsetRight = -PopupContentSideMargin; v.OffsetBottom = -ContentBottom;
-      v.AddThemeConstantOverride("separation", ContentSeparation);
+      v.OffsetLeft = GameTheme.Hud.PopupContentSideMargin; v.OffsetTop = GameTheme.Hud.ReputationContentTop; v.OffsetRight =
+        -GameTheme.Hud.PopupContentSideMargin; v.OffsetBottom = -GameTheme.Hud.ReputationContentBottom;
+      v.AddThemeConstantOverride("separation", GameTheme.Hud.ReputationContentSeparation);
       this.Root.AddChild(v);
 
       var title = new Label { Text = "REPUTATION", HorizontalAlignment = HorizontalAlignment.Center };
       title.AddThemeFontOverride("font", FlowUi.HeadFont(true));
-      title.AddThemeFontSizeOverride("font_size", PopupTitleFontSize);
+      title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
       v.AddChild(title);
 
@@ -91,20 +73,20 @@ public partial class Titans
         HorizontalAlignment = HorizontalAlignment.Center,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
       };
-      sub.AddThemeFontSizeOverride("font_size", HouseFontSize);
+      sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ReputationHouseFontSize);
       sub.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
       v.AddChild(sub);
 
       this.List = new VBoxContainer();
       this.List.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-      this.List.AddThemeConstantOverride("separation", ListSeparation);
+      this.List.AddThemeConstantOverride("separation", GameTheme.Hud.ReputationListSeparation);
       v.AddChild(this.List);
 
-      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, BottomSpacerHeight) });
-      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(ResumeWidth, ResumeHeight) };
+      v.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.Hud.ReputationBottomSpacerHeight) });
+      var done = new Button { Text = "Done", CustomMinimumSize = new Vector2(GameTheme.Hud.ReputationResumeWidth, GameTheme.Hud.ReputationResumeHeight) };
       done.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
       var sb = new StyleBoxFlat { BgColor = GameTheme.Hud.PopupFace, BorderColor = GameTheme.Hud.PopupSteel };
-      sb.SetBorderWidthAll(PopupBorderWidth);
+      sb.SetBorderWidthAll(GameTheme.Hud.PopupBorderWidth);
       done.AddThemeStyleboxOverride("normal", sb);
       done.AddThemeStyleboxOverride("hover", sb);
       done.AddThemeStyleboxOverride("pressed", sb);
@@ -115,7 +97,8 @@ public partial class Titans
 
       var frame = new CornerFrame { MouseFilter = MouseFilterEnum.Ignore };
       frame.SetAnchorsPreset(LayoutPreset.FullRect);
-      frame.OffsetLeft = -PopupFrameOutset; frame.OffsetTop = -PopupFrameOutset; frame.OffsetRight = PopupFrameOutset; frame.OffsetBottom = PopupFrameOutset;
+      frame.OffsetLeft = -GameTheme.Hud.PopupFrameOutset; frame.OffsetTop = -GameTheme.Hud.PopupFrameOutset; frame.OffsetRight =
+        GameTheme.Hud.PopupFrameOutset; frame.OffsetBottom = GameTheme.Hud.PopupFrameOutset;
       this.Root.AddChild(frame);
     }
 
@@ -124,8 +107,8 @@ public partial class Titans
       this.OpenedAt = Time.GetTicksMsec();
       var vs = this.GetViewportRect().Size;
       this.Root.CustomMinimumSize = new Vector2(
-                Mathf.Min(PanelMaxWidth, vs.X - ViewportMarginX),
-                Mathf.Min(PanelMaxHeight, vs.Y - ViewportMarginY));
+                Mathf.Min(GameTheme.Hud.ReputationPanelMaxWidth, vs.X - GameTheme.Hud.ReputationViewportMarginX),
+                Mathf.Min(GameTheme.Hud.ReputationPanelMaxHeight, vs.Y - GameTheme.Hud.ReputationViewportMarginY));
       this.Rebuild();
       this.Visible = true;
     }
@@ -175,7 +158,12 @@ public partial class Titans
       {
         if (!firstRow)
         {
-          var sep = new ColorRect { Color = RowSeparatorColor, CustomMinimumSize = new Vector2(0, RowSeparatorHeight) };
+          var sep = new ColorRect
+          {
+            Color = GameTheme.Hud.ReputationRowSeparatorColor,
+            CustomMinimumSize = new Vector2(0,
+            GameTheme.Hud.ReputationRowSeparatorHeight)
+          };
           sep.SizeFlagsHorizontal = SizeFlags.ExpandFill;
           this.List.AddChild(sep);
         }
@@ -183,17 +171,17 @@ public partial class Titans
         long standing = Reputation.Standing(house);
         bool welcome = Reputation.IsWelcome(house);
         var h = new HBoxContainer();
-        h.AddThemeConstantOverride("separation", RowSeparation);
+        h.AddThemeConstantOverride("separation", GameTheme.Hud.ReputationRowSeparation);
         var name = new Label { Text = house.ToString().ToUpperInvariant() };
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        name.AddThemeFontSizeOverride("font_size", HouseFontSize);
+        name.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ReputationHouseFontSize);
         name.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
         h.AddChild(name);
         string sign = standing > 0 ? "+" : "";
         string state = welcome ? "WELCOME" : "REFUSED";
         var value = new Label { Text = $"{sign}{standing}  {state}" };
-        value.AddThemeFontSizeOverride("font_size", StandingFontSize);
-        value.AddThemeColorOverride("font_color", welcome ? PositiveColor : NegativeColor);
+        value.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ReputationStandingFontSize);
+        value.AddThemeColorOverride("font_color", welcome ? GameTheme.Hud.ReputationPositiveColor : GameTheme.Hud.ReputationNegativeColor);
         h.AddChild(value);
         this.List.AddChild(h);
       }
