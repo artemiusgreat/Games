@@ -154,7 +154,7 @@ public partial class UniverseMap : Control
       {
         bool hot = i == this.Selected || j == this.Selected;
         this.DrawLine(this.NodePos(i), this.NodePos(j),
-                hot ? new Color(FlowUi.Gold, RouteHotAlpha) : RouteColor,
+                hot ? new Color(GameTheme.FlowUi.Gold, RouteHotAlpha) : RouteColor,
                 hot ? RouteHotWidth : RouteWidth, true);
       }
     }
@@ -173,12 +173,12 @@ public partial class UniverseMap : Control
       bool hov = i == this.Hover;
       if (sel)
       {
-        this.DrawCircle(ctr, SelectedHaloRadius, new Color(FlowUi.Gold, SelectedHaloAlpha));
-        this.DrawArc(ctr, SelectedRingRadius, 0f, Mathf.Tau, RingSegments, FlowUi.Gold, SelectedRingWidth, true);
+        this.DrawCircle(ctr, SelectedHaloRadius, new Color(GameTheme.FlowUi.Gold, SelectedHaloAlpha));
+        this.DrawArc(ctr, SelectedRingRadius, 0f, Mathf.Tau, RingSegments, GameTheme.FlowUi.Gold, SelectedRingWidth, true);
       }
       else if (hov)
       {
-        this.DrawArc(ctr, HoverRingRadius, 0f, Mathf.Tau, RingSegments, new Color(FlowUi.Ink, HoverRingAlpha), HoverRingWidth, true);
+        this.DrawArc(ctr, HoverRingRadius, 0f, Mathf.Tau, RingSegments, new Color(GameTheme.FlowUi.Ink, HoverRingAlpha), HoverRingWidth, true);
       }
 
       var body = p.BaseColor.Lerp(p.LandColor, NodeBodyLerp);
@@ -189,7 +189,8 @@ public partial class UniverseMap : Control
       // alpha) washed out against the photograph - the
       // ring is now thicker and brighter on every planet:
       // near-white Ink at full alpha, Gold when selected.
-      this.DrawArc(ctr, NodeBorderRadius, 0f, Mathf.Tau, RingSegments, sel ? FlowUi.Gold : FlowUi.Ink, sel ? NodeSelectedBorderWidth : NodeBorderWidth, true);
+      this.DrawArc(ctr, NodeBorderRadius, 0f, Mathf.Tau, RingSegments, sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, sel
+        ? NodeSelectedBorderWidth : NodeBorderWidth, true);
       // Text shadow under the name lines (owner,
       // 2026-11-25): over the photograph's bright
       // nebulae the bare labels washed out - a soft
@@ -202,10 +203,10 @@ public partial class UniverseMap : Control
                 HorizontalAlignment.Center, LabelWidth, SystemFontSize, shadowC);
       this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, NameLabelOffsetY), FlowUi.NameCase(p.Name),
                 HorizontalAlignment.Center, LabelWidth, NameFontSize,
-                sel ? FlowUi.Gold : FlowUi.Ink);
+                sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink);
       this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, SystemLabelOffsetY), FlowUi.NameCase(p.System),
                 HorizontalAlignment.Center, LabelWidth, SystemFontSize,
-                sel ? FlowUi.Gold : FlowUi.Steel);
+                sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Steel);
     }
   }
 }

@@ -259,7 +259,7 @@ public partial class FlowMain : Node3D
   {
     this.LoadLayer = new CanvasLayer { Layer = LoadingLayer, Visible = false };
     this.AddChild(this.LoadLayer);
-    var rect = new ColorRect { Color = FlowUi.LoadingBg };
+    var rect = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
     rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     this.LoadLayer.AddChild(rect);
     // The loading art (owner): the targeting-reticle

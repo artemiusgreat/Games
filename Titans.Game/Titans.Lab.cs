@@ -109,7 +109,7 @@ public partial class Titans
   {
     this.LabLoad = new CanvasLayer { Layer = LabLoadLayer, Visible = this.Photo };
     this.AddChild(this.LabLoad);
-    var rect = new ColorRect { Color = FlowUi.LoadingBg };
+    var rect = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
     rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     this.LabLoad.AddChild(rect);
     // The loading art replaces the old text screen (owner),

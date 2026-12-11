@@ -28,37 +28,37 @@ public partial class StoryTeamScreen : Control
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", FlowUi.ScreenMarginVertical);
-    margin.AddThemeConstantOverride("margin_bottom", FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.FlowUi.ScreenMarginVertical);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // ---- menu bar: Back on the left, Continue on the
     // right - the owner's standing button rule ----
     var menu = new HBoxContainer();
-    menu.AddThemeConstantOverride("separation", FlowUi.MenuSeparation);
+    menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
-    var back = FlowUi.MakeButton("Back", FlowUi.MenuButtonFontSize);
+    var back = FlowUi.MakeButton("Back", GameTheme.FlowUi.MenuButtonFontSize);
     back.Pressed += () => this.Flow.GoMissions();
     menu.AddChild(back);
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-    var next = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
+    var next = FlowUi.MakeButton("Continue", GameTheme.FlowUi.MenuButtonFontSize);
     next.Pressed += () => this.Flow.EnterLab();
     menu.AddChild(next);
 
     // ---- the mission team panel ----
     var panel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-    panel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.Navy));
+    panel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     root.AddChild(panel);
     var pv = new VBoxContainer();
-    pv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
+    pv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     panel.AddChild(pv);
-    pv.AddChild(FlowUi.NavHeading("Mission team", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-    this.RiderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+    pv.AddChild(FlowUi.NavHeading("Mission team", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
+    this.RiderCount = FlowUi.MakeLabel("", GameTheme.FlowUi.SmallTextFontSize, GameTheme.FlowUi.Dim);
     pv.AddChild(this.RiderCount);
     var scroll = new ScrollContainer
     {
@@ -67,7 +67,7 @@ public partial class StoryTeamScreen : Control
     };
     pv.AddChild(scroll);
     this.RiderRows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    this.RiderRows.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+    this.RiderRows.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
     scroll.AddChild(this.RiderRows);
 
     this.Refresh();
@@ -143,18 +143,18 @@ public partial class StoryTeamScreen : Control
       var member = team[r];
       bool activeSeat = idx == 0;
       var card = new PanelContainer();
-      var cardSb = FlowUi.Panel(FlowUi.NavySoft, FlowUi.RiderCardAlpha);
+      var cardSb = FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.RiderCardAlpha);
       // Vertical padding matches the horizontal 10
       // (owner, 2026-11-15).
-      cardSb.ContentMarginLeft = FlowUi.RiderCardPadding; cardSb.ContentMarginRight = FlowUi.RiderCardPadding;
-      cardSb.ContentMarginTop = FlowUi.RiderCardPadding; cardSb.ContentMarginBottom = FlowUi.RiderCardPadding;
+      cardSb.ContentMarginLeft = GameTheme.FlowUi.RiderCardPadding; cardSb.ContentMarginRight = GameTheme.FlowUi.RiderCardPadding;
+      cardSb.ContentMarginTop = GameTheme.FlowUi.RiderCardPadding; cardSb.ContentMarginBottom = GameTheme.FlowUi.RiderCardPadding;
       card.AddThemeStyleboxOverride("panel", cardSb);
       var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+      row.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
       card.AddChild(row);
       // One line per rider: name, tonnage and class all
       // live inside the selector - '< Name - 75T - Heavy >'.
-      var slider = FlowUi.SelectorRow(out var rname, FlowUi.RiderSelectorFontSize, step =>
+      var slider = FlowUi.SelectorRow(out var rname, GameTheme.FlowUi.RiderSelectorFontSize, step =>
       {
         int cur = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == member.Spec.Id);
         int n = RiderSpecs.AvailableRiders.Length;
@@ -178,15 +178,15 @@ public partial class StoryTeamScreen : Control
         var rm = new Button
         {
           Text = "−",
-          CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize),
+          CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize),
           SizeFlagsVertical = SizeFlags.ShrinkCenter
         };
-        rm.AddThemeFontSizeOverride("font_size", FlowUi.RemoveButtonFontSize);
-        rm.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(FlowUi.PanelButtonNormal));
-        rm.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(FlowUi.PanelButtonHover));
-        rm.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(FlowUi.PanelButtonPressed));
-        rm.AddThemeColorOverride("font_color", FlowUi.Ink);
-        rm.AddThemeColorOverride("font_hover_color", FlowUi.Gold);
+        rm.AddThemeFontSizeOverride("font_size", GameTheme.FlowUi.RemoveButtonFontSize);
+        rm.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonNormal));
+        rm.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonHover));
+        rm.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonPressed));
+        rm.AddThemeColorOverride("font_color", GameTheme.FlowUi.Ink);
+        rm.AddThemeColorOverride("font_hover_color", GameTheme.FlowUi.Gold);
         rm.Pressed += () => this.RemoveRider(idx);
         row.AddChild(rm);
       }
@@ -194,7 +194,7 @@ public partial class StoryTeamScreen : Control
       {
         // Reserve the remove button's slot so the
         // slider split is identical on every row.
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize) });
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize) });
       }
       this.RiderRows.AddChild(card);
     }

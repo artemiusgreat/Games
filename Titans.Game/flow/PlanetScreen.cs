@@ -46,20 +46,20 @@ public partial class PlanetScreen : Control
     this.AddChild(bg);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", FlowUi.ScreenMarginVertical);
-    margin.AddThemeConstantOverride("margin_bottom", FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.FlowUi.ScreenMarginVertical);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // ---- menu bar ----
     var menu = new HBoxContainer();
-    menu.AddThemeConstantOverride("separation", FlowUi.MenuSeparation);
+    menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
-    var back = FlowUi.MakeButton("Back", FlowUi.MenuButtonFontSize);
+    var back = FlowUi.MakeButton("Back", GameTheme.FlowUi.MenuButtonFontSize);
     back.Pressed += () => this.Flow.GoMapType();
     menu.AddChild(back);
     // Back on the left, Continue on the right (owner's
@@ -67,7 +67,7 @@ public partial class PlanetScreen : Control
     // removed at the owner's word - he sees no purpose
     // for it; StoryProgress.Reset stays as data API.
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-    var next = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
+    var next = FlowUi.MakeButton("Continue", GameTheme.FlowUi.MenuButtonFontSize);
     next.Pressed += () =>
     {
       if (IsMission)
@@ -83,40 +83,41 @@ public partial class PlanetScreen : Control
 
     // ---- middle: selector | universe map ----
     var mid = new HBoxContainer();
-    mid.AddThemeConstantOverride("separation", FlowUi.MidSeparation);
+    mid.AddThemeConstantOverride("separation", GameTheme.FlowUi.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
     var side = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.0f };
-    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.Navy));
+    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     mid.AddChild(side);
     var sv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    sv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
+    sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
-    sv.AddChild(FlowUi.NavHeading("Planet", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
+    sv.AddChild(FlowUi.NavHeading("Planet", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
     sv.AddChild(FlowUi.SelectorRow(out this.NameLabel, PlanetSelectorFontSize, this.StepPlanet));
-    this.SubLabel = FlowUi.MakeLabel("", FlowUi.SubTextFontSize, FlowUi.Dim);
+    this.SubLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.SubTextFontSize, GameTheme.FlowUi.Dim);
     sv.AddChild(this.SubLabel);
     var descScroll = new ScrollContainer
     {
-      CustomMinimumSize = new Vector2(0f, FlowUi.DescriptionScrollMinHeight),
+      CustomMinimumSize = new Vector2(0f, GameTheme.FlowUi.DescriptionScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this.DescLabel = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.DescLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
     this.DescLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     descScroll.AddChild(this.DescLabel);
     descScroll.Resized += () => FlowUi.FitTextWidth(descScroll, this.DescLabel);
     var descMonitor = FlowUi.Monitor(descScroll);
     descMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
     sv.AddChild(descMonitor);
-    sv.AddChild(FlowUi.MakeLabel("Select a planet with the selector, or click its node on the star chart.", FlowUi.SubTextFontSize, FlowUi.Dim,
+    sv.AddChild(FlowUi.MakeLabel("Select a planet with the selector, or click its node on the star chart.", GameTheme.FlowUi.SubTextFontSize,
+      GameTheme.FlowUi.Dim,
       HorizontalAlignment.Left, wrap: true));
 
     var mapPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = MapPanelStretchRatio };
     // Frame only, no fill: the screen's photograph is the
     // chart's background too (owner, 2026-11-25).
-    mapPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.NavySoft, 0f));
+    mapPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, 0f));
     mid.AddChild(mapPanel);
     this.Map = new UniverseMap
     {

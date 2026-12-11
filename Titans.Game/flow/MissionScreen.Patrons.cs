@@ -27,7 +27,7 @@ public partial class MissionScreen : Control
         var mm = Planet.Missions[un[s]];
         bool sel = un[s] == FlowMain.MissionIndex;
         label.Text = mm.Patron;
-        label.Modulate = sel ? FlowUi.Gold : FlowUi.Ink;
+        label.Modulate = sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink;
         label.Visible = true;
         ring.Visible = sel;
         this.PatronUi[s] = (label, ring, un[s]);

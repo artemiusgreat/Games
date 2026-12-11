@@ -52,7 +52,7 @@ public partial class RippleBar : Control
     ph = ph * ph * (3f - 2f * ph);
     float segW = w * SegmentFraction;
     float x = ph * (w - segW);
-    var gold = FlowUi.Gold;
+    var gold = GameTheme.FlowUi.Gold;
     this.DrawLine(new Vector2(x, midY), new Vector2(x + segW, midY), new Color(gold, GlowAlpha), GlowWidth, true);
     this.DrawLine(new Vector2(x, midY), new Vector2(x + segW, midY), gold, CoreWidth, true);
   }

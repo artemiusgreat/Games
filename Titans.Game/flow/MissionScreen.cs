@@ -157,46 +157,46 @@ public partial class MissionScreen : Control
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", FlowUi.ScreenMarginVertical);
-    margin.AddThemeConstantOverride("margin_bottom", FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.FlowUi.ScreenMarginVertical);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // ---- menu bar: Back on the left; Rider Lab (once a
     // mission is signed on this planet) on the right -
     // the owner's standing button rule ----
     var menu = new HBoxContainer();
-    menu.AddThemeConstantOverride("separation", FlowUi.MenuSeparation);
+    menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
-    var back = FlowUi.MakeButton("Back", FlowUi.MenuButtonFontSize);
+    var back = FlowUi.MakeButton("Back", GameTheme.FlowUi.MenuButtonFontSize);
     back.Pressed += () => this.Flow.GoPlanet();
     menu.AddChild(back);
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
     var signed = WorldConfig.SelectedMission;
     if (signed != null && signed.Planet == Planet)
     {
-      var toLab = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
+      var toLab = FlowUi.MakeButton("Continue", GameTheme.FlowUi.MenuButtonFontSize);
       toLab.Pressed += () => this.Flow.GoStoryTeam();
       menu.AddChild(toLab);
     }
 
     // ---- middle: contracts | bar ----
     var mid = new HBoxContainer();
-    mid.AddThemeConstantOverride("separation", FlowUi.MidSeparation);
+    mid.AddThemeConstantOverride("separation", GameTheme.FlowUi.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
     var side = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = ContractsStretchRatio };
-    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.Navy));
+    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     mid.AddChild(side);
     var sv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    sv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
+    sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
-    sv.AddChild(FlowUi.NavHeading("Mission", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
+    sv.AddChild(FlowUi.NavHeading("Mission", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
     sv.AddChild(FlowUi.SelectorRow(out this.SelName, MissionSelectorFontSize, this.StepMission));
     var briefScroll = new ScrollContainer
     {
@@ -206,14 +206,14 @@ public partial class MissionScreen : Control
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     this.BriefScroll = briefScroll;
-    this.BriefBody = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.BriefBody = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
     this.BriefBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     briefScroll.AddChild(this.BriefBody);
     briefScroll.Resized += () => FlowUi.FitTextWidth(briefScroll, this.BriefBody);
     var briefMonitor = FlowUi.Monitor(briefScroll);
     briefMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
     sv.AddChild(briefMonitor);
-    this.Status = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim, HorizontalAlignment.Left, wrap: true);
+    this.Status = FlowUi.MakeLabel("", GameTheme.FlowUi.SmallTextFontSize, GameTheme.FlowUi.Dim, HorizontalAlignment.Left, wrap: true);
     sv.AddChild(this.Status);
     var offersScroll = new ScrollContainer
     {
@@ -223,11 +223,11 @@ public partial class MissionScreen : Control
     };
     sv.AddChild(offersScroll);
     this.Offers = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    this.Offers.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+    this.Offers.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
     offersScroll.AddChild(this.Offers);
 
     var barPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = BarPanelStretchRatio };
-    barPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.NavySoft, FlowUi.VisualPanelAlpha));
+    barPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.VisualPanelAlpha));
     mid.AddChild(barPanel);
     this.BuildDiorama(barPanel);
 
@@ -333,7 +333,7 @@ public partial class MissionScreen : Control
       int idx = mi;
       var row = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
       row.AddThemeStyleboxOverride("panel", FlowUi.Panel(
-          mi == FlowMain.MissionIndex ? FlowUi.Navy : FlowUi.NavySoft, OfferRowPanelAlpha));
+          mi == FlowMain.MissionIndex ? GameTheme.FlowUi.Navy : GameTheme.FlowUi.NavySoft, OfferRowPanelAlpha));
       row.GuiInput += ev =>
       {
         if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
@@ -346,17 +346,18 @@ public partial class MissionScreen : Control
       tx.AddThemeConstantOverride("separation", OfferTextSeparation);
       h.AddChild(tx);
       bool doneRow = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
-      var patronColor = FlowUi.Ink;
-      if (doneRow) { patronColor = FlowUi.Dim; }
-      else if (mi == FlowMain.MissionIndex) { patronColor = FlowUi.Gold; }
+      var patronColor = GameTheme.FlowUi.Ink;
+      if (doneRow) { patronColor = GameTheme.FlowUi.Dim; }
+      else if (mi == FlowMain.MissionIndex) { patronColor = GameTheme.FlowUi.Gold; }
       var patron = FlowUi.NavHeading(mm.Patron, OfferTitleFontSize, patronColor);
       patron.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(patron);
-      var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", FlowUi.SmallTextFontSize, doneRow ? FlowUi.Dim : FlowUi.Ink, HorizontalAlignment.Left, wrap: true);
+      var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", GameTheme.FlowUi.SmallTextFontSize, doneRow ? GameTheme.FlowUi.Dim : GameTheme.FlowUi.Ink,
+        HorizontalAlignment.Left, wrap: true);
       pitch.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(pitch);
-      var meta = FlowUi.MakeLabel($"{mm.Name} · {mm.Type} · {mm.Payment:N0} credits · Threat {FlowUi.ThreatPips(mm.Threat)}", FlowUi.SubTextFontSize,
-        FlowUi.Dim);
+      var meta = FlowUi.MakeLabel($"{mm.Name} · {mm.Type} · {mm.Payment:N0} credits · Threat {FlowUi.ThreatPips(mm.Threat)}", GameTheme.FlowUi.SubTextFontSize,
+        GameTheme.FlowUi.Dim);
       meta.MouseFilter = MouseFilterEnum.Ignore;
       tx.AddChild(meta);
       bool isSigned = signed == mm;
@@ -365,7 +366,7 @@ public partial class MissionScreen : Control
       var acceptLabel = "Accept";
       if (isDone && !canSign) { acceptLabel = "Completed"; }
       else if (isSigned) { acceptLabel = "Signed"; }
-      var b = FlowUi.MakeButton(acceptLabel, FlowUi.BodyTextFontSize);
+      var b = FlowUi.MakeButton(acceptLabel, GameTheme.FlowUi.BodyTextFontSize);
       b.CustomMinimumSize = new Vector2(AcceptButtonWidth, 0f);
       b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
       b.Disabled = isSigned || !canSign;
@@ -392,7 +393,7 @@ public partial class MissionScreen : Control
         FontSize = PatronLabelFontSize,
         Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
         Shaded = false,
-        Modulate = FlowUi.Ink,
+        Modulate = GameTheme.FlowUi.Ink,
         OutlineSize = PatronLabelOutlineSize,
         OutlineModulate = PatronLabelOutlineColor,
         HorizontalAlignment = HorizontalAlignment.Center,
@@ -414,9 +415,9 @@ public partial class MissionScreen : Control
       };
       ring.MaterialOverride = new StandardMaterial3D
       {
-        AlbedoColor = FlowUi.Gold,
+        AlbedoColor = GameTheme.FlowUi.Gold,
         EmissionEnabled = true,
-        Emission = FlowUi.Gold,
+        Emission = GameTheme.FlowUi.Gold,
         EmissionEnergyMultiplier = PatronRingEmissionEnergy,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
       };

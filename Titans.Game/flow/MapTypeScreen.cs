@@ -99,7 +99,7 @@ public partial class MapTypeScreen : Control
     margin.AddThemeConstantOverride("margin_bottom", PageMarginBottom);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // Top bar: the owner's title art only (the concept's
@@ -231,11 +231,11 @@ public partial class MapTypeScreen : Control
     {
       Cut = CardCornerRadius,
       BorderWidth = CardBorderWidth,
-      FillNormal = FlowUi.Navy,
-      FillHover = FlowUi.NavySoft,
-      FillPressed = FlowUi.ButtonPressed,
-      BorderNormal = featured ? FlowUi.Gold : FlowUi.Steel,
-      BorderHover = FlowUi.Gold
+      FillNormal = GameTheme.FlowUi.Navy,
+      FillHover = GameTheme.FlowUi.NavySoft,
+      FillPressed = GameTheme.FlowUi.ButtonPressed,
+      BorderNormal = featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Steel,
+      BorderHover = GameTheme.FlowUi.Gold
     };
     shell.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     card.AddChild(shell);
@@ -266,19 +266,19 @@ public partial class MapTypeScreen : Control
     head.AddChild(new CardIcon
     {
       IconKind = icon,
-      Tint = featured ? FlowUi.Gold : FlowUi.Dim,
+      Tint = featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Dim,
       CustomMinimumSize = new Vector2(CardIconSize, CardIconSize)
     });
     var titles = new VBoxContainer();
     titles.AddThemeConstantOverride("separation", CardTitleSeparation);
     titles.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     head.AddChild(titles);
-    titles.AddChild(Serif(title, CardTitleFontSize, featured ? FlowUi.Gold : FlowUi.Ink, CinzelBold));
-    var subL = Serif(Spread(sub), CardSubtitleFontSize, featured ? FlowUi.GoldDim : FlowUi.Dim, SansSemi);
+    titles.AddChild(Serif(title, CardTitleFontSize, featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, CinzelBold));
+    var subL = Serif(Spread(sub), CardSubtitleFontSize, featured ? GameTheme.FlowUi.GoldDim : GameTheme.FlowUi.Dim, SansSemi);
     titles.AddChild(subL);
     var rule = new ColorRect
     {
-      Color = new Color(FlowUi.GoldDim, CardRuleAlpha),
+      Color = new Color(GameTheme.FlowUi.GoldDim, CardRuleAlpha),
       CustomMinimumSize = new Vector2(0f, RuleHeight)
     };
     v.AddChild(rule);
@@ -320,7 +320,7 @@ public partial class MapTypeScreen : Control
 
     v.AddChild(art);
 
-    var d = Serif(desc, CardDescFontSize, FlowUi.Ink, Sans);
+    var d = Serif(desc, CardDescFontSize, GameTheme.FlowUi.Ink, Sans);
     if (featured)
     {
       this.DescT = d;
@@ -353,8 +353,8 @@ public partial class MapTypeScreen : Control
       FillNormal = featured ? BarFeaturedNormal : BarPlainNormal,
       FillHover = featured ? BarFeaturedHover : BarPlainHover,
       FillPressed = BarPressed,
-      BorderNormal = featured ? BarFeaturedBorder : FlowUi.Steel,
-      BorderHover = FlowUi.Gold
+      BorderNormal = featured ? BarFeaturedBorder : GameTheme.FlowUi.Steel,
+      BorderHover = GameTheme.FlowUi.Gold
     };
     bar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     barWrap.AddChild(bar);
@@ -364,7 +364,7 @@ public partial class MapTypeScreen : Control
     card.MouseExited += () => { bar.Hover = false; bar.QueueRedraw(); };
     card.ButtonDown += () => { bar.Pressed = true; bar.QueueRedraw(); };
     card.ButtonUp += () => { bar.Pressed = false; bar.QueueRedraw(); };
-    var act = Serif(action, CardActionFontSize, featured ? BarFeaturedText : FlowUi.Ink,
+    var act = Serif(action, CardActionFontSize, featured ? BarFeaturedText : GameTheme.FlowUi.Ink,
         CinzelBold, HorizontalAlignment.Center);
     act.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     act.VerticalAlignment = VerticalAlignment.Center;

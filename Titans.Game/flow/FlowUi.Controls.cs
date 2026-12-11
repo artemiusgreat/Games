@@ -12,15 +12,15 @@ public static partial class FlowUi
 
   public static float RiderSliderMin()
   {
-    var probe = NavHeading("", RiderSelectorFontSize, Gold, HorizontalAlignment.Center);
+    var probe = NavHeading("", GameTheme.FlowUi.RiderSelectorFontSize, GameTheme.FlowUi.Gold, HorizontalAlignment.Center);
     var font = probe.GetThemeFont("font");
     float w = 0f;
     foreach (var s in RiderSpecs.AvailableRiders)
     {
       var t = $"{NameCase(s.Name)} - {s.Tonnage:F0}T - {NameCase(s.ClassLabel)} - Active";
-      w = Mathf.Max(w, font.GetStringSize(t, HorizontalAlignment.Left, -1f, RiderSelectorFontSize).X);
+      w = Mathf.Max(w, font.GetStringSize(t, HorizontalAlignment.Left, -1f, GameTheme.FlowUi.RiderSelectorFontSize).X);
     }
-    return w + RiderSliderExtraWidth;
+    return w + GameTheme.FlowUi.RiderSliderExtraWidth;
   }
 
   // A description on a desk monitor: bezel, dark screen,
@@ -50,8 +50,6 @@ public static partial class FlowUi
   // Keep a monitor label exactly as wide as its scroll
   // viewport (minus the scrollbar), so the text reflows to
   // the full screen width whenever the window changes size.
-  public const float ScrollbarAllowance = 14f;
-  public const float MinFitTextWidth = 40f;
 
   public static void FitTextWidth(ScrollContainer scroll, Label label)
   {
@@ -60,8 +58,8 @@ public static partial class FlowUi
       return;
     }
 
-    float w = scroll.Size.X - ScrollbarAllowance;
-    if (w > MinFitTextWidth)
+    float w = scroll.Size.X - GameTheme.FlowUi.ScrollbarAllowance;
+    if (w > GameTheme.FlowUi.MinFitTextWidth)
     {
       label.CustomMinimumSize = new Vector2(w, label.CustomMinimumSize.Y);
     }
@@ -70,7 +68,7 @@ public static partial class FlowUi
   public static string ThreatPips(int threat)
   {
     var sb = new StringBuilder();
-    for (int i = 0; i < ThreatPipCount; i++)
+    for (int i = 0; i < GameTheme.FlowUi.ThreatPipCount; i++)
     {
       sb.Append(i < threat ? "●" : "○");
     }
@@ -81,52 +79,19 @@ public static partial class FlowUi
   // ---------- procedural textures ----------
 
   // The backdrop's noise is the shared sin-hash value noise
-  public static readonly Color CloudColor = new(0.95f, 0.97f, 1.0f);
 
   // A shaded planet disc: fbm continents over a deep base, polar
   // caps, and a baked terminator (light from the upper left), so
   // the flat texture reads as a globe on the orbital screen.
-  public const int PlanetTextureSize = 512;
 
   // Planet recipe (owner, 2026-11-27): the continent/detail
   // noise scales and seed decorrelators, the land/polar/cloud
   // blend thresholds and gains, and the sphere shading.
   private static readonly Vector2 PlanetLightVector = new(-0.55f, -0.62f); // normalized at use
-  private const float PlanetContinentScale = 3.1f;
-  private const float PlanetContinentSeedX = 13.7f;
-  private const float PlanetContinentSeedZ = 7.3f;
-  private const int PlanetContinentOctaves = 5;
-  private const float PlanetDetailScale = 9f;
-  private const float PlanetDetailSeedX = 3f;
-  private const float PlanetDetailSeedZ = 5f;
-  private const int PlanetDetailOctaves = 4;
-  private const float PlanetLandThreshold = 0.52f;
-  private const float PlanetPolarBlendBase = 0.55f;
-  private const float PlanetPolarBlendGain = 1.6f;
-  private const float PlanetPolarBlendMax = 0.45f;
-  private const float PlanetBaseBlendBase = 0.30f;
-  private const float PlanetBaseBlendGain = 1.4f;
-  private const float PlanetBaseBlendMax = 0.55f;
-  private const float PlanetCapStart = 0.72f;
-  private const float PlanetCapFull = 0.92f;
-  private const float PlanetCapDetailWobble = 0.14f;
-  private const float PlanetCapStrength = 0.85f;
-  private const float PlanetCloudScaleU = 2.2f;
-  private const float PlanetCloudScaleV = 6.5f;
-  private const float PlanetCloudOffset = 40f;
-  private const int PlanetCloudOctaves = 3;
-  private const float PlanetCloudThreshold = 0.60f;
-  private const float PlanetCloudGain = 1.5f;
-  private const float PlanetCloudMax = 0.4f;
-  private const float PlanetDiffuseFlat = 0.5f;
-  private const float PlanetDiffuseHeight = 0.85f;
-  private const float PlanetDiffuseMin = 0.06f;
-  private const float PlanetDiffuseMax = 1.12f;
-  private const float PlanetLimbBase = 0.72f;
-  private const float PlanetLimbGain = 0.28f;
 
-  public static ImageTexture PlanetTexture(PlanetDef p, int size = PlanetTextureSize, float seed = 0f)
+  public static ImageTexture PlanetTexture(PlanetDef p, int size = 0, float seed = 0f)
   {
+    size = size > 0 ? size : GameTheme.FlowUi.PlanetTextureSize;
     var img = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
     var light = PlanetLightVector.Normalized();
     for (int j = 0; j < size; j++)
@@ -136,24 +101,32 @@ public static partial class FlowUi
         float u = (i / (float)(size - 1)) * 2f - 1f;
         float v = (j / (float)(size - 1)) * 2f - 1f;
         float r2 = u * u + v * v;
-        if (r2 > 1f) { img.SetPixel(i, j, Transparent); continue; }
+        if (r2 > 1f) { img.SetPixel(i, j, GameTheme.FlowUi.Transparent); continue; }
         float nz = Mathf.Sqrt(1f - r2);
-        float n = TerrainMath.FbmSin(u * PlanetContinentScale + seed * PlanetContinentSeedX, v * PlanetContinentScale - seed * PlanetContinentSeedZ,
-          PlanetContinentOctaves);
-        float detail = TerrainMath.FbmSin(u * PlanetDetailScale - seed * PlanetDetailSeedX, v * PlanetDetailScale + seed * PlanetDetailSeedZ,
-          PlanetDetailOctaves);
-        Color col = n > PlanetLandThreshold
-            ? p.LandColor.Lerp(p.PolarColor, Mathf.Clamp((detail - PlanetPolarBlendBase) * PlanetPolarBlendGain, 0f, PlanetPolarBlendMax))
-            : p.BaseColor.Lerp(p.LandColor, Mathf.Clamp((n - PlanetBaseBlendBase) * PlanetBaseBlendGain, 0f, PlanetBaseBlendMax));
+        float n = TerrainMath.FbmSin(u * GameTheme.FlowUi.PlanetContinentScale + seed * GameTheme.FlowUi.PlanetContinentSeedX,
+          v * GameTheme.FlowUi.PlanetContinentScale - seed * GameTheme.FlowUi.PlanetContinentSeedZ,
+          GameTheme.FlowUi.PlanetContinentOctaves);
+        float detail = TerrainMath.FbmSin(u * GameTheme.FlowUi.PlanetDetailScale - seed * GameTheme.FlowUi.PlanetDetailSeedX,
+          v * GameTheme.FlowUi.PlanetDetailScale + seed * GameTheme.FlowUi.PlanetDetailSeedZ,
+          GameTheme.FlowUi.PlanetDetailOctaves);
+        Color col = n > GameTheme.FlowUi.PlanetLandThreshold
+            ? p.LandColor.Lerp(p.PolarColor, Mathf.Clamp((detail - GameTheme.FlowUi.PlanetPolarBlendBase) * GameTheme.FlowUi.PlanetPolarBlendGain, 0f,
+              GameTheme.FlowUi.PlanetPolarBlendMax))
+            : p.BaseColor.Lerp(p.LandColor, Mathf.Clamp((n - GameTheme.FlowUi.PlanetBaseBlendBase) * GameTheme.FlowUi.PlanetBaseBlendGain, 0f,
+              GameTheme.FlowUi.PlanetBaseBlendMax));
         // Polar caps.
-        float cap = Mathf.SmoothStep(PlanetCapStart, PlanetCapFull, Mathf.Abs(v) + (detail - 0.5f) * PlanetCapDetailWobble);
-        col = col.Lerp(p.PolarColor, cap * PlanetCapStrength);
+        float cap = Mathf.SmoothStep(GameTheme.FlowUi.PlanetCapStart, GameTheme.FlowUi.PlanetCapFull, Mathf.Abs(v)
+          + (detail - 0.5f) * GameTheme.FlowUi.PlanetCapDetailWobble);
+        col = col.Lerp(p.PolarColor, cap * GameTheme.FlowUi.PlanetCapStrength);
         // Wispy cloud bands.
-        float cloud = TerrainMath.FbmSin(u * PlanetCloudScaleU + PlanetCloudOffset + seed, v * PlanetCloudScaleV, PlanetCloudOctaves);
-        col = col.Lerp(CloudColor, Mathf.Clamp((cloud - PlanetCloudThreshold) * PlanetCloudGain, 0f, PlanetCloudMax));
+        float cloud = TerrainMath.FbmSin(u * GameTheme.FlowUi.PlanetCloudScaleU + GameTheme.FlowUi.PlanetCloudOffset + seed,
+          v * GameTheme.FlowUi.PlanetCloudScaleV, GameTheme.FlowUi.PlanetCloudOctaves);
+        col = col.Lerp(GameTheme.FlowUi.CloudColor, Mathf.Clamp((cloud - GameTheme.FlowUi.PlanetCloudThreshold) * GameTheme.FlowUi.PlanetCloudGain, 0f,
+          GameTheme.FlowUi.PlanetCloudMax));
         // Sphere shading: diffuse from the light dir + limb darkening.
-        float diff = Mathf.Clamp(new Vector2(u, v).Dot(light) * PlanetDiffuseFlat + nz * PlanetDiffuseHeight, PlanetDiffuseMin, PlanetDiffuseMax);
-        float limb = PlanetLimbBase + PlanetLimbGain * nz;
+        float diff = Mathf.Clamp(new Vector2(u, v).Dot(light) * GameTheme.FlowUi.PlanetDiffuseFlat + nz * GameTheme.FlowUi.PlanetDiffuseHeight,
+          GameTheme.FlowUi.PlanetDiffuseMin, GameTheme.FlowUi.PlanetDiffuseMax);
+        float limb = GameTheme.FlowUi.PlanetLimbBase + GameTheme.FlowUi.PlanetLimbGain * nz;
         col = new Color(col.R * diff * limb, col.G * diff * limb, col.B * diff * limb, 1f);
         img.SetPixel(i, j, col);
       }
@@ -165,59 +138,26 @@ public static partial class FlowUi
   // Stylized top-down of the tournament arena for the map card:
   // dry-grass mottling, the flat mesa disc at the center, and the
   // three spawn pads on their triangle.
-  public const int ArenaTextureSize = 512;
-  public const float ArenaWorldHalfExtent = 130f;
-  public static readonly Color PadSurfaceColor = new(0.72f, 0.74f, 0.78f);
-  public static readonly Color PadRingColor = new(0.20f, 0.21f, 0.24f);
 
   // Arena-card palettes per biome (0 desert, 1 forest,
   // 2 city - the same indices the card caller passes).
-  private static readonly Color DesertGrass = new(0.72f, 0.58f, 0.34f);
-  private static readonly Color ForestGrass = new(0.42f, 0.40f, 0.22f);
-  private static readonly Color CityGrass = new(0.33f, 0.34f, 0.36f);
-  private static readonly Color DesertDry = new(0.79f, 0.65f, 0.40f);
-  private static readonly Color ForestDry = new(0.55f, 0.47f, 0.28f);
-  private static readonly Color CityDry = new(0.40f, 0.40f, 0.42f);
-  private static readonly Color ArenaRock = new(0.48f, 0.40f, 0.33f);
-  private static readonly Color CityRock = new(0.44f, 0.44f, 0.46f);
-  private static readonly Color DesertMesaTop = new(0.82f, 0.68f, 0.45f);
-  private static readonly Color ForestMesaTop = new(0.62f, 0.54f, 0.42f);
-  private static readonly Color CityMesaTop = new(0.50f, 0.50f, 0.52f);
   // Arena-card recipe: mottle noise, the city street grid,
   // the rim hills, the mesa, the pads and the vignette.
-  private const float ArenaNoiseScale = 0.045f;
-  private const float ArenaNoiseOffset = 7f;
-  private const int ArenaNoiseOctaves = 4;
-  private const float ArenaDryBlendBase = 0.3f;
-  private const float ArenaDryBlendGain = 1.8f;
-  private const float StreetGridPeriod = 26f;
-  private const float StreetGridHalf = 13f;
-  private const float StreetBlockMin = 11.4f;
-  private const float StreetDarken = 0.35f;
-  private const float RimStartRadius = 96f;
-  private const float RimFullRadius = 128f;
-  private const float RimNoiseWobble = 22f;
-  private const float MesaWallOuter = 15.5f;
-  private const float MesaTopRadius = 13.5f;
-  private const float PadSurfaceRadius = 5.5f;
-  private const float PadRingRadius = 7.5f;
-  private const float VignetteStrength = 0.25f;
-  private const float VignetteStart = 90f;
-  private const float VignetteFull = 130f;
 
-  public static ImageTexture ArenaTexture(int size = ArenaTextureSize, int biome = 1)
+  public static ImageTexture ArenaTexture(int size = 0, int biome = 1)
   {
+    size = size > 0 ? size : GameTheme.FlowUi.ArenaTextureSize;
     var img = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-    var grass = ForestGrass;
-    if (biome == 0) { grass = DesertGrass; }
-    else if (biome == 2) { grass = CityGrass; }
-    var dry = ForestDry;
-    if (biome == 0) { dry = DesertDry; }
-    else if (biome == 2) { dry = CityDry; }
-    var rock = biome == 2 ? CityRock : ArenaRock;
-    var mesaTop = ForestMesaTop;
-    if (biome == 0) { mesaTop = DesertMesaTop; }
-    else if (biome == 2) { mesaTop = CityMesaTop; }
+    var grass = GameTheme.FlowUi.ForestGrass;
+    if (biome == 0) { grass = GameTheme.FlowUi.DesertGrass; }
+    else if (biome == 2) { grass = GameTheme.FlowUi.CityGrass; }
+    var dry = GameTheme.FlowUi.ForestDry;
+    if (biome == 0) { dry = GameTheme.FlowUi.DesertDry; }
+    else if (biome == 2) { dry = GameTheme.FlowUi.CityDry; }
+    var rock = biome == 2 ? GameTheme.FlowUi.CityRock : GameTheme.FlowUi.ArenaRock;
+    var mesaTop = GameTheme.FlowUi.ForestMesaTop;
+    if (biome == 0) { mesaTop = GameTheme.FlowUi.DesertMesaTop; }
+    else if (biome == 2) { mesaTop = GameTheme.FlowUi.CityMesaTop; }
     float half = size / 2f;
     var pads = new[]
     {
@@ -227,32 +167,36 @@ public static partial class FlowUi
     {
       for (int i = 0; i < size; i++)
       {
-        float wx = (i - half) / half * ArenaWorldHalfExtent;
-        float wz = (j - half) / half * ArenaWorldHalfExtent;
+        float wx = (i - half) / half * GameTheme.FlowUi.ArenaWorldHalfExtent;
+        float wz = (j - half) / half * GameTheme.FlowUi.ArenaWorldHalfExtent;
         float r = Mathf.Sqrt(wx * wx + wz * wz);
-        float n = TerrainMath.FbmSin(wx * ArenaNoiseScale + ArenaNoiseOffset, wz * ArenaNoiseScale, ArenaNoiseOctaves);
-        Color col = grass.Lerp(dry, Mathf.Clamp((n - ArenaDryBlendBase) * ArenaDryBlendGain, 0f, 1f));
+        float n = TerrainMath.FbmSin(wx * GameTheme.FlowUi.ArenaNoiseScale + GameTheme.FlowUi.ArenaNoiseOffset, wz * GameTheme.FlowUi.ArenaNoiseScale,
+          GameTheme.FlowUi.ArenaNoiseOctaves);
+        Color col = grass.Lerp(dry, Mathf.Clamp((n - GameTheme.FlowUi.ArenaDryBlendBase) * GameTheme.FlowUi.ArenaDryBlendGain, 0f, 1f));
         if (biome == 2)
         {
           // City: a street grid over the blocks.
-          float gx = Mathf.Abs(((wx + StreetGridHalf) % StreetGridPeriod + StreetGridPeriod) % StreetGridPeriod - StreetGridHalf);
-          float gz = Mathf.Abs(((wz + StreetGridHalf) % StreetGridPeriod + StreetGridPeriod) % StreetGridPeriod - StreetGridHalf);
-          if (Mathf.Min(gx, gz) > StreetBlockMin)
+          float gx = Mathf.Abs(((wx + GameTheme.FlowUi.StreetGridHalf) % GameTheme.FlowUi.StreetGridPeriod
+            + GameTheme.FlowUi.StreetGridPeriod) % GameTheme.FlowUi.StreetGridPeriod - GameTheme.FlowUi.StreetGridHalf);
+          float gz = Mathf.Abs(((wz + GameTheme.FlowUi.StreetGridHalf) % GameTheme.FlowUi.StreetGridPeriod
+            + GameTheme.FlowUi.StreetGridPeriod) % GameTheme.FlowUi.StreetGridPeriod - GameTheme.FlowUi.StreetGridHalf);
+          if (Mathf.Min(gx, gz) > GameTheme.FlowUi.StreetBlockMin)
           {
-            col = col.Darkened(StreetDarken);
+            col = col.Darkened(GameTheme.FlowUi.StreetDarken);
           }
         }
-        if (r > RimStartRadius)
+        if (r > GameTheme.FlowUi.RimStartRadius)
         {
-          col = col.Lerp(rock, Mathf.SmoothStep(RimStartRadius, RimFullRadius, r + (n - 0.5f) * RimNoiseWobble)); // rim hills
+          col = col.Lerp(rock, Mathf.SmoothStep(GameTheme.FlowUi.RimStartRadius, GameTheme.FlowUi.RimFullRadius, r
+            + (n - 0.5f) * GameTheme.FlowUi.RimNoiseWobble)); // rim hills
         }
 
-        if (r < MesaWallOuter)
+        if (r < GameTheme.FlowUi.MesaWallOuter)
         {
-          col = col.Lerp(rock, Mathf.SmoothStep(MesaWallOuter, MesaTopRadius, r));                 // mesa wall
+          col = col.Lerp(rock, Mathf.SmoothStep(GameTheme.FlowUi.MesaWallOuter, GameTheme.FlowUi.MesaTopRadius, r));                 // mesa wall
         }
 
-        if (r < MesaTopRadius)
+        if (r < GameTheme.FlowUi.MesaTopRadius)
         {
           col = mesaTop;                                                          // mesa top
         }
@@ -260,16 +204,16 @@ public static partial class FlowUi
         foreach (var p in pads)
         {
           float d = new Vector2(wx - p.X, wz - p.Y).Length();
-          if (d < PadSurfaceRadius)
+          if (d < GameTheme.FlowUi.PadSurfaceRadius)
           {
-            col = PadSurfaceColor;
+            col = GameTheme.FlowUi.PadSurfaceColor;
           }
-          else if (d < PadRingRadius)
+          else if (d < GameTheme.FlowUi.PadRingRadius)
           {
-            col = PadRingColor;
+            col = GameTheme.FlowUi.PadRingColor;
           }
         }
-        float vig = 1f - VignetteStrength * Mathf.SmoothStep(VignetteStart, VignetteFull, r);
+        float vig = 1f - GameTheme.FlowUi.VignetteStrength * Mathf.SmoothStep(GameTheme.FlowUi.VignetteStart, GameTheme.FlowUi.VignetteFull, r);
         img.SetPixel(i, j, new Color(col.R * vig, col.G * vig, col.B * vig, 1f));
       }
     }
@@ -279,34 +223,14 @@ public static partial class FlowUi
 
   // Deep-space panorama for the flow backdrop: near-black gradient,
   // star field, two faint nebula washes.
-  public const int StarTextureWidth = 1024;
-  public const int StarTextureHeight = 512;
-  public const int StarCount = 1500;
-  public static readonly Color SpaceTopColor = new(0.012f, 0.018f, 0.035f);
-  public static readonly Color SpaceBottomColor = new(0.03f, 0.045f, 0.08f);
-  public static readonly Color NebulaBlueColor = new(0.10f, 0.13f, 0.22f);
-  public static readonly Color NebulaBrownColor = new(0.16f, 0.09f, 0.05f);
-  public static readonly Color StarWarmColor = new(1f, 0.85f, 0.65f);
-  public static readonly Color StarCoolColor = new(0.85f, 0.92f, 1f);
 
   // Starfield recipe: the two nebula washes (scale,
   // threshold, gain) and the star brightness rules.
-  private const float NebulaBlueScale = 0.006f;
-  private const float NebulaBlueThreshold = 0.58f;
-  private const float NebulaBlueGain = 1.2f;
-  private const float NebulaBrownScale = 0.004f;
-  private const float NebulaBrownOffset = 31f;
-  private const float NebulaBrownThreshold = 0.62f;
-  private const float NebulaBrownGain = 0.9f;
-  private const int NebulaOctaves = 3;
-  private const float StarBrightnessMin = 0.35f;
-  private const float StarBrightnessMax = 1f;
-  private const float StarWarmChance = 0.12f;
-  private const float StarBrightThreshold = 0.9f;
-  private const float StarNeighborDim = 0.5f;
 
-  public static ImageTexture StarTexture(int w = StarTextureWidth, int h = StarTextureHeight, ulong seed = 4242)
+  public static ImageTexture StarTexture(int w = 0, int h = 0, ulong seed = 4242)
   {
+    w = w > 0 ? w : GameTheme.FlowUi.StarTextureWidth;
+    h = h > 0 ? h : GameTheme.FlowUi.StarTextureHeight;
     var img = Image.CreateEmpty(w, h, false, Image.Format.Rgb8);
     var rng = new RandomNumberGenerator { Seed = seed };
     for (int j = 0; j < h; j++)
@@ -314,32 +238,33 @@ public static partial class FlowUi
       for (int i = 0; i < w; i++)
       {
         float t = j / (float)h;
-        var col = SpaceTopColor.Lerp(SpaceBottomColor, 1f - t);
-        float neb = TerrainMath.FbmSin(i * NebulaBlueScale, j * NebulaBlueScale, NebulaOctaves);
-        if (neb > NebulaBlueThreshold)
+        var col = GameTheme.FlowUi.SpaceTopColor.Lerp(GameTheme.FlowUi.SpaceBottomColor, 1f - t);
+        float neb = TerrainMath.FbmSin(i * GameTheme.FlowUi.NebulaBlueScale, j * GameTheme.FlowUi.NebulaBlueScale, GameTheme.FlowUi.NebulaOctaves);
+        if (neb > GameTheme.FlowUi.NebulaBlueThreshold)
         {
-          col = col.Lerp(NebulaBlueColor, (neb - NebulaBlueThreshold) * NebulaBlueGain);
+          col = col.Lerp(GameTheme.FlowUi.NebulaBlueColor, (neb - GameTheme.FlowUi.NebulaBlueThreshold) * GameTheme.FlowUi.NebulaBlueGain);
         }
 
-        float neb2 = TerrainMath.FbmSin(i * NebulaBrownScale + NebulaBrownOffset, j * NebulaBrownScale, NebulaOctaves);
-        if (neb2 > NebulaBrownThreshold)
+        float neb2 = TerrainMath.FbmSin(i * GameTheme.FlowUi.NebulaBrownScale + GameTheme.FlowUi.NebulaBrownOffset, j * GameTheme.FlowUi.NebulaBrownScale,
+          GameTheme.FlowUi.NebulaOctaves);
+        if (neb2 > GameTheme.FlowUi.NebulaBrownThreshold)
         {
-          col = col.Lerp(NebulaBrownColor, (neb2 - NebulaBrownThreshold) * NebulaBrownGain);
+          col = col.Lerp(GameTheme.FlowUi.NebulaBrownColor, (neb2 - GameTheme.FlowUi.NebulaBrownThreshold) * GameTheme.FlowUi.NebulaBrownGain);
         }
 
         img.SetPixel(i, j, col);
       }
     }
 
-    for (int s = 0; s < StarCount; s++)
+    for (int s = 0; s < GameTheme.FlowUi.StarCount; s++)
     {
       int x = rng.RandiRange(0, w - 1), y = rng.RandiRange(0, h - 1);
-      float b = rng.RandfRange(StarBrightnessMin, StarBrightnessMax);
-      var tint = rng.Randf() < StarWarmChance ? StarWarmColor : StarCoolColor;
+      float b = rng.RandfRange(GameTheme.FlowUi.StarBrightnessMin, GameTheme.FlowUi.StarBrightnessMax);
+      var tint = rng.Randf() < GameTheme.FlowUi.StarWarmChance ? GameTheme.FlowUi.StarWarmColor : GameTheme.FlowUi.StarCoolColor;
       img.SetPixel(x, y, tint * b);
-      if (b > StarBrightThreshold && x + 1 < w)
+      if (b > GameTheme.FlowUi.StarBrightThreshold && x + 1 < w)
       {
-        img.SetPixel(x + 1, y, tint * b * StarNeighborDim);
+        img.SetPixel(x + 1, y, tint * b * GameTheme.FlowUi.StarNeighborDim);
       }
     }
     return ImageTexture.CreateFromImage(img);
@@ -353,20 +278,15 @@ public static partial class FlowUi
   // pixels, used OPAQUELY by every loading cover, so the
   // art's ground and the screen's ground are the same
   // colour by construction - no seam, at any window size.
-  public static readonly Color LoadingBg = new(4f / 255f, 5f / 255f, 9f / 255f, 1f);
 
   // The loading screen (owner, round 5): his targeting-
   // reticle rider art, plain - no white corner brackets,
-  // no blinking - over a LoadingBg rect. Under the art, an
+  // no blinking - over a GameTheme.FlowUi.LoadingBg rect. Under the art, an
   // animated ripple bar instead of a 'Loading...' line
   // (owner, 2026-11-13). Every loading cover in the game
   // builds this.
   // Loading-art placement: the reticle art's anchor box
   // and the ripple bar's anchor line and half-extents.
-  private const float LoadingArtAnchorLeft = 0.06f, LoadingArtAnchorTop = 0.04f;
-  private const float LoadingArtAnchorRight = 0.94f, LoadingArtAnchorBottom = 0.87f;
-  private const float LoadingBarAnchorY = 0.90f;
-  private const float LoadingBarHalfWidth = 230f, LoadingBarHalfHeight = 11f;
 
   public static Control MakeLoadingArt()
   {
@@ -374,8 +294,8 @@ public static partial class FlowUi
     var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
     root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     var arc = new AspectRatioContainer { Ratio = 1f, StretchMode = AspectRatioContainer.StretchModeEnum.Fit };
-    arc.AnchorLeft = LoadingArtAnchorLeft; arc.AnchorTop = LoadingArtAnchorTop;
-    arc.AnchorRight = LoadingArtAnchorRight; arc.AnchorBottom = LoadingArtAnchorBottom;
+    arc.AnchorLeft = GameTheme.FlowUi.LoadingArtAnchorLeft; arc.AnchorTop = GameTheme.FlowUi.LoadingArtAnchorTop;
+    arc.AnchorRight = GameTheme.FlowUi.LoadingArtAnchorRight; arc.AnchorBottom = GameTheme.FlowUi.LoadingArtAnchorBottom;
     arc.OffsetLeft = 0f; arc.OffsetTop = 0f; arc.OffsetRight = 0f; arc.OffsetBottom = 0f;
     arc.MouseFilter = Control.MouseFilterEnum.Ignore;
     root.AddChild(arc);
@@ -388,9 +308,9 @@ public static partial class FlowUi
     });
     var bar = new RippleBar();
     bar.AnchorLeft = 0.5f; bar.AnchorRight = 0.5f;
-    bar.AnchorTop = LoadingBarAnchorY; bar.AnchorBottom = LoadingBarAnchorY;
-    bar.OffsetLeft = -LoadingBarHalfWidth; bar.OffsetRight = LoadingBarHalfWidth;
-    bar.OffsetTop = -LoadingBarHalfHeight; bar.OffsetBottom = LoadingBarHalfHeight;
+    bar.AnchorTop = GameTheme.FlowUi.LoadingBarAnchorY; bar.AnchorBottom = GameTheme.FlowUi.LoadingBarAnchorY;
+    bar.OffsetLeft = -GameTheme.FlowUi.LoadingBarHalfWidth; bar.OffsetRight = GameTheme.FlowUi.LoadingBarHalfWidth;
+    bar.OffsetTop = -GameTheme.FlowUi.LoadingBarHalfHeight; bar.OffsetBottom = GameTheme.FlowUi.LoadingBarHalfHeight;
     root.AddChild(bar);
     return root;
   }

@@ -47,35 +47,35 @@ public partial class TeamSelectScreen : Control
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", FlowUi.ScreenMarginVertical);
-    margin.AddThemeConstantOverride("margin_bottom", FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.FlowUi.ScreenMarginVertical);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // ---- menu bar: Back left; Randomize, then Continue,
     // on the right (owner: Randomize deals both sections,
     // so it belongs to neither panel) ----
     var menu = new HBoxContainer();
-    menu.AddThemeConstantOverride("separation", FlowUi.MenuSeparation);
+    menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
-    var back = FlowUi.MakeButton("Back", FlowUi.MenuButtonFontSize);
+    var back = FlowUi.MakeButton("Back", GameTheme.FlowUi.MenuButtonFontSize);
     back.Pressed += () => this.Flow.GoArena();
     menu.AddChild(back);
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-    var rand = FlowUi.MakeButton("Randomize", FlowUi.MenuButtonFontSize);
+    var rand = FlowUi.MakeButton("Randomize", GameTheme.FlowUi.MenuButtonFontSize);
     rand.Pressed += this.RandomizeBracket;
     menu.AddChild(rand);
-    var next = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
+    var next = FlowUi.MakeButton("Continue", GameTheme.FlowUi.MenuButtonFontSize);
     next.Pressed += () => this.Flow.EnterLab();
     menu.AddChild(next);
 
     // ---- middle: teams | riders ----
     var mid = new HBoxContainer();
-    mid.AddThemeConstantOverride("separation", FlowUi.MidSeparation);
+    mid.AddThemeConstantOverride("separation", GameTheme.FlowUi.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
     mid.AddChild(this.ListPanel(teams: true));
@@ -94,22 +94,22 @@ public partial class TeamSelectScreen : Control
       SizeFlagsHorizontal = SizeFlags.ExpandFill,
       SizeFlagsStretchRatio = teams ? TeamsPanelStretchRatio : RidersPanelStretchRatio
     };
-    panel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.Navy));
+    panel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     var pv = new VBoxContainer();
-    pv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
+    pv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     panel.AddChild(pv);
 
     if (teams)
     {
-      pv.AddChild(FlowUi.NavHeading("Teams", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-      this.TeamCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+      pv.AddChild(FlowUi.NavHeading("Teams", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
+      this.TeamCount = FlowUi.MakeLabel("", GameTheme.FlowUi.SmallTextFontSize, GameTheme.FlowUi.Dim);
       pv.AddChild(this.TeamCount);
     }
     else
     {
-      this.RiderHead = FlowUi.NavHeading("", FlowUi.SectionHeadingFontSize, FlowUi.Gold);
+      this.RiderHead = FlowUi.NavHeading("", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold);
       pv.AddChild(this.RiderHead);
-      this.RiderCount = FlowUi.MakeLabel("", FlowUi.SmallTextFontSize, FlowUi.Dim);
+      this.RiderCount = FlowUi.MakeLabel("", GameTheme.FlowUi.SmallTextFontSize, GameTheme.FlowUi.Dim);
       pv.AddChild(this.RiderCount);
     }
 
@@ -120,7 +120,7 @@ public partial class TeamSelectScreen : Control
     };
     pv.AddChild(scroll);
     var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    rows.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+    rows.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
     scroll.AddChild(rows);
     if (teams)
     {
@@ -274,7 +274,7 @@ public partial class TeamSelectScreen : Control
       bool selected = t == sel;
       var rowPanel = new PanelContainer { CustomMinimumSize = new Vector2(0, TeamRowHeight) };
       var rowSb = FlowUi.Panel(
-          selected ? SelectedTeamFill : FlowUi.NavySoft, TeamRowBorderWidth);
+          selected ? SelectedTeamFill : GameTheme.FlowUi.NavySoft, TeamRowBorderWidth);
       // Left padding matches the row's effective
       // vertical padding (owner, 2026-11-15): the
       // 46px row centres its ~19px line, leaving
@@ -284,12 +284,12 @@ public partial class TeamSelectScreen : Control
       rowSb.ContentMarginTop = TeamRowMarginVertical; rowSb.ContentMarginBottom = TeamRowMarginVertical;
       rowPanel.AddThemeStyleboxOverride("panel", rowSb);
       var rowBox = new HBoxContainer();
-      rowBox.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+      rowBox.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
       rowPanel.AddChild(rowBox);
       string teamText = $"TEAM {t + 1} - {team.Count} RIDER{(team.Count == 1 ? "" : "S")}" + (t == 0 ? " · ACTIVE" : "");
       if (selected)
       {
-        var lbl = FlowUi.MakeLabel(teamText, TeamRowFontSize, FlowUi.Gold);
+        var lbl = FlowUi.MakeLabel(teamText, TeamRowFontSize, GameTheme.FlowUi.Gold);
         lbl.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         lbl.VerticalAlignment = VerticalAlignment.Center;
         lbl.MouseFilter = MouseFilterEnum.Ignore;
@@ -314,8 +314,8 @@ public partial class TeamSelectScreen : Control
         });
         cover.AddThemeStyleboxOverride("pressed", clear);
         cover.AddThemeStyleboxOverride("focus", clear);
-        cover.AddThemeColorOverride("font_color", FlowUi.Ink);
-        cover.AddThemeColorOverride("font_hover_color", FlowUi.Ink);
+        cover.AddThemeColorOverride("font_color", GameTheme.FlowUi.Ink);
+        cover.AddThemeColorOverride("font_hover_color", GameTheme.FlowUi.Ink);
         cover.Pressed += () => { TeamRoster.TourneyTeam = idx; this.Refresh(); };
         rowBox.AddChild(cover);
       }
@@ -324,15 +324,15 @@ public partial class TeamSelectScreen : Control
         var minus = new Button
         {
           Text = "−",
-          CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize),
+          CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize),
           SizeFlagsVertical = SizeFlags.ShrinkCenter
         };
         minus.AddThemeFontSizeOverride("font_size", TeamRemoveFontSize);
-        minus.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(FlowUi.PanelButtonNormal));
-        minus.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(FlowUi.PanelButtonHover));
-        minus.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(FlowUi.PanelButtonPressed));
-        minus.AddThemeColorOverride("font_color", FlowUi.Ink);
-        minus.AddThemeColorOverride("font_hover_color", FlowUi.Gold);
+        minus.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonNormal));
+        minus.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonHover));
+        minus.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonPressed));
+        minus.AddThemeColorOverride("font_color", GameTheme.FlowUi.Ink);
+        minus.AddThemeColorOverride("font_hover_color", GameTheme.FlowUi.Gold);
         minus.Pressed += () => this.RemoveTeam(idx);
         rowBox.AddChild(minus);
       }
@@ -363,19 +363,19 @@ public partial class TeamSelectScreen : Control
       var member = open[r];
       bool protectedSeat = sel == 0 && idx == 0;
       var card = new PanelContainer();
-      var cardSb = FlowUi.Panel(FlowUi.NavySoft, FlowUi.RiderCardAlpha);
+      var cardSb = FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.RiderCardAlpha);
       // Vertical padding matches the horizontal 10
       // (owner, 2026-11-15).
-      cardSb.ContentMarginLeft = FlowUi.RiderCardPadding; cardSb.ContentMarginRight = FlowUi.RiderCardPadding;
-      cardSb.ContentMarginTop = FlowUi.RiderCardPadding; cardSb.ContentMarginBottom = FlowUi.RiderCardPadding;
+      cardSb.ContentMarginLeft = GameTheme.FlowUi.RiderCardPadding; cardSb.ContentMarginRight = GameTheme.FlowUi.RiderCardPadding;
+      cardSb.ContentMarginTop = GameTheme.FlowUi.RiderCardPadding; cardSb.ContentMarginBottom = GameTheme.FlowUi.RiderCardPadding;
       card.AddThemeStyleboxOverride("panel", cardSb);
       var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", FlowUi.RowSeparation);
+      row.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
       card.AddChild(row);
       // One line per rider (owner, 2026-11-15): name,
       // tonnage and class all live inside the selector -
       // '< Name - 75T - Heavy >'.
-      var slider = FlowUi.SelectorRow(out var rname, FlowUi.RiderSelectorFontSize, step =>
+      var slider = FlowUi.SelectorRow(out var rname, GameTheme.FlowUi.RiderSelectorFontSize, step =>
       {
         int cur = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == member.Spec.Id);
         int n = RiderSpecs.AvailableRiders.Length;
@@ -399,15 +399,15 @@ public partial class TeamSelectScreen : Control
         var rm = new Button
         {
           Text = "−",
-          CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize),
+          CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize),
           SizeFlagsVertical = SizeFlags.ShrinkCenter
         };
-        rm.AddThemeFontSizeOverride("font_size", FlowUi.RemoveButtonFontSize);
-        rm.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(FlowUi.PanelButtonNormal));
-        rm.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(FlowUi.PanelButtonHover));
-        rm.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(FlowUi.PanelButtonPressed));
-        rm.AddThemeColorOverride("font_color", FlowUi.Ink);
-        rm.AddThemeColorOverride("font_hover_color", FlowUi.Gold);
+        rm.AddThemeFontSizeOverride("font_size", GameTheme.FlowUi.RemoveButtonFontSize);
+        rm.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonNormal));
+        rm.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonHover));
+        rm.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonPressed));
+        rm.AddThemeColorOverride("font_color", GameTheme.FlowUi.Ink);
+        rm.AddThemeColorOverride("font_hover_color", GameTheme.FlowUi.Gold);
         rm.Pressed += () => this.RemoveRider(idx);
         row.AddChild(rm);
       }
@@ -415,7 +415,7 @@ public partial class TeamSelectScreen : Control
       {
         // Reserve the remove button's slot so the
         // slider split is identical on every row.
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(FlowUi.RemoveButtonSize, FlowUi.RemoveButtonSize) });
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize) });
       }
       this.RiderRows.AddChild(card);
     }

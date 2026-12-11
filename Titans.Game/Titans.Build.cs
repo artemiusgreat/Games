@@ -148,7 +148,7 @@ public partial class Titans : Node3D
     // stream in. _Process and _Input stay gated on Built
     // until the last chunk lands.
     this.BuildCover = new CanvasLayer { Layer = BuildCoverLayer };
-    var buildBg = new ColorRect { Color = FlowUi.LoadingBg };
+    var buildBg = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
     buildBg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     this.BuildCover.AddChild(buildBg);
     this.BuildCover.AddChild(FlowUi.MakeLoadingArt());

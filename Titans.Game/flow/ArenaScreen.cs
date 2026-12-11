@@ -60,35 +60,35 @@ public partial class ArenaScreen : Control
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", FlowUi.ScreenMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", FlowUi.ScreenMarginVertical);
-    margin.AddThemeConstantOverride("margin_bottom", FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.FlowUi.ScreenMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.FlowUi.ScreenMarginVertical);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.FlowUi.ScreenMarginVertical);
     this.AddChild(margin);
     var root = new VBoxContainer();
-    root.AddThemeConstantOverride("separation", FlowUi.ScreenSeparation);
+    root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
     // ---- menu bar ----
     var menu = new HBoxContainer();
-    menu.AddThemeConstantOverride("separation", FlowUi.MenuSeparation);
+    menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
-    var back = FlowUi.MakeButton("Back", FlowUi.MenuButtonFontSize);
+    var back = FlowUi.MakeButton("Back", GameTheme.FlowUi.MenuButtonFontSize);
     back.Pressed += () => this.Flow.GoPlanet();
     menu.AddChild(back);
     menu.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-    var next = FlowUi.MakeButton("Continue", FlowUi.MenuButtonFontSize);
+    var next = FlowUi.MakeButton("Continue", GameTheme.FlowUi.MenuButtonFontSize);
     next.Pressed += () => this.Flow.GoTeams();
     menu.AddChild(next);
 
     // ---- middle: info slider | visualized map ----
     var mid = new HBoxContainer();
-    mid.AddThemeConstantOverride("separation", FlowUi.MidSeparation);
+    mid.AddThemeConstantOverride("separation", GameTheme.FlowUi.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
     var side = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.Navy));
+    side.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     var sideScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
     side.AddChild(sideScroll);
     var sv = new VBoxContainer
@@ -96,24 +96,24 @@ public partial class ArenaScreen : Control
       SizeFlagsHorizontal = SizeFlags.ExpandFill,
       SizeFlagsVertical = SizeFlags.ExpandFill
     };
-    sv.AddThemeConstantOverride("separation", FlowUi.PanelColumnSeparation);
+    sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     sideScroll.AddChild(sv);
     mid.AddChild(side);
 
     // Map section: displays the arena.
-    sv.AddChild(FlowUi.NavHeading("Map", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
-    this.NameLabel = FlowUi.NavHeading("", ArenaNameFontSize, FlowUi.Gold);
+    sv.AddChild(FlowUi.NavHeading("Map", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
+    this.NameLabel = FlowUi.NavHeading("", ArenaNameFontSize, GameTheme.FlowUi.Gold);
     sv.AddChild(this.NameLabel);
-    this.SubLabel = FlowUi.MakeLabel("", FlowUi.SubTextFontSize, FlowUi.Dim);
+    this.SubLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.SubTextFontSize, GameTheme.FlowUi.Dim);
     sv.AddChild(this.SubLabel);
     var descScroll = new ScrollContainer
     {
-      CustomMinimumSize = new Vector2(0f, FlowUi.DescriptionScrollMinHeight),
+      CustomMinimumSize = new Vector2(0f, GameTheme.FlowUi.DescriptionScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       SizeFlagsStretchRatio = DescScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this.DescLabel = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.DescLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
     this.DescLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     descScroll.AddChild(this.DescLabel);
     descScroll.Resized += () => FlowUi.FitTextWidth(descScroll, this.DescLabel);
@@ -122,7 +122,7 @@ public partial class ArenaScreen : Control
     sv.AddChild(descMonitor);
 
     // Arena section: the chooser.
-    sv.AddChild(FlowUi.NavHeading("Arena", FlowUi.SectionHeadingFontSize, FlowUi.Gold));
+    sv.AddChild(FlowUi.NavHeading("Arena", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
     sv.AddChild(FlowUi.SelectorRow(out this.ArenaName, ArenaSelectorFontSize, this.StepArena));
     var arenaScroll = new ScrollContainer
     {
@@ -131,7 +131,7 @@ public partial class ArenaScreen : Control
       SizeFlagsStretchRatio = ArenaScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this.ArenaBody = FlowUi.MakeLabel("", FlowUi.BodyTextFontSize, FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.ArenaBody = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
     this.ArenaBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     arenaScroll.AddChild(this.ArenaBody);
     arenaScroll.Resized += () => FlowUi.FitTextWidth(arenaScroll, this.ArenaBody);
@@ -141,7 +141,7 @@ public partial class ArenaScreen : Control
 
     // Visual panel: the arena top-down.
     var centerPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    centerPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(FlowUi.NavySoft, FlowUi.VisualPanelAlpha));
+    centerPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.VisualPanelAlpha));
     mid.AddChild(centerPanel);
     var holder = new Control
     {
@@ -189,6 +189,6 @@ public partial class ArenaScreen : Control
     this.ArenaBody.Text =
             $"Arena: {a.Name}\nTerrain: {bt.Name}\nSize: {Units.Km(ArenaSize)}\nFormat: Team battle - teams are formed on the next step\n" +
             $"Purse: Last team standing\n\n{bt.Desc}";
-    this.View.Texture = FlowUi.ArenaTexture(FlowUi.ArenaTextureSize, (int)a.Biome);
+    this.View.Texture = FlowUi.ArenaTexture(GameTheme.FlowUi.ArenaTextureSize, (int)a.Biome);
   }
 }
