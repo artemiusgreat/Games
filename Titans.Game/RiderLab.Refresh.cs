@@ -178,7 +178,7 @@ public partial class RiderLab : Control
   {
     var rangePart = full ? $" · rng {Units.Km(d.Range)}" : "";
     var cdPart = withCd ? $" · cd {d.Cooldown:0.00}s" : "";
-    float shot = CombatMath.ShotDamage(atClass, d.Cooldown, 1);
+    float shot = CombatMath.ShotDamage(d.Type, atClass, d.Cooldown, 1);
     return d.Type == WeaponSlotType.Missile
       ? $"{d.Weight:F0}t · {shot / d.Rockets:F0} dmg ×{d.Rockets}{cdPart}{rangePart}"
       : $"{d.Weight:F0}t · dmg {shot:F0}{cdPart}{rangePart}";

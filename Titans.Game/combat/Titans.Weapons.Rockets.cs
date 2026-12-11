@@ -88,7 +88,7 @@ public partial class Titans
     foreach (var (_, def, cls) in podLGuns)
     {
       leftDefs.Add(def);
-      float perRocket = CombatMath.ShotDamage(cls, def.Cooldown, family) / def.Rockets;
+      float perRocket = CombatMath.ShotDamage(def.Type, cls, def.Cooldown, family) / def.Rockets;
       for (int i = 0; i < def.Rockets; i++)
       {
         leftDmg.Add(perRocket);
@@ -100,7 +100,7 @@ public partial class Titans
     foreach (var (_, def, cls) in podRGuns)
     {
       rightDefs.Add(def);
-      float perRocket = CombatMath.ShotDamage(cls, def.Cooldown, family) / def.Rockets;
+      float perRocket = CombatMath.ShotDamage(def.Type, cls, def.Cooldown, family) / def.Rockets;
       for (int i = 0; i < def.Rockets; i++)
       {
         rightDmg.Add(perRocket);

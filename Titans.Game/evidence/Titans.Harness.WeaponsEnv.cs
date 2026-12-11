@@ -233,7 +233,7 @@ public partial class Titans
     // budget on the fitted-class formula, scaled by the
     // matrix: a single beam landing exactly as ruled
     // must pass (more beams only add).
-    float wantFarDmg = CombatMath.ShotDamage(this.PlayerSpec.Class, WeaponCatalog.LargeLaser.Cooldown, this.GunsEnergy.Count)
+    float wantFarDmg = CombatMath.ShotDamage(WeaponCatalog.LargeLaser.Type, this.PlayerSpec.Class, WeaponCatalog.LargeLaser.Cooldown, this.GunsEnergy.Count)
       * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
     if (farDmg < wantFarDmg - WTolerance)
     { this.WFail($"far cursor shot did not damage the Hector (hp={this.HpEnemy:F0})"); return; }
@@ -297,7 +297,7 @@ public partial class Titans
         this.WFail($"hector return fire unreliable at matched speed: {hits} hits in {this.EnemyShots} shots");
       }
 
-      float perHit = CombatMath.ShotDamage(this.EnemyWeapon?.Class ?? this.EnemySpec.Class, this.DefEnemyBallistic.Cooldown, 1);
+      float perHit = CombatMath.ShotDamage(this.DefEnemyBallistic.Type, this.EnemyWeapon?.Class ?? this.EnemySpec.Class, this.DefEnemyBallistic.Cooldown, 1);
       if (Mathf.Abs(this.PlayerDmgTotal - hits * perHit) > WTolerance)
       {
         this.WFail($"hector dmg total={this.PlayerDmgTotal:F1} != hits*{perHit:F1} ({hits * perHit:F1})");

@@ -41,6 +41,19 @@ public static class CombatMath
   // A weapon group's volley deals 6 x class in total - the
   // weapons in the group share the budget.
   public const float VolleyDamagePerClassStep = 6f;
+  // Direct-fire step (owner, 2026-12-10: "slightly
+  // increase damage but only for lasers and cannons"):
+  // energy and ballistic weapons volley at 7 x class
+  // while missiles stay at 6 x class. The 5-hit rule
+  // still holds with room - the hardest direct-fire hit
+  // is the heavy cannon at 5.6 x class a shot, so a
+  // same-class shield holds 10.7 hits at class 10
+  // (26.8 at class 1); 7 is one round step up from 6,
+  // not the ceiling - the heavy cannon would still hold
+  // 5 hits at step 15. The machine gun rides along as
+  // a member of the ballistic family (0.42 x class
+  // a shot, 142.9 hits at class 10).
+  public const float DirectFireVolleyStep = 7f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when
@@ -73,16 +86,26 @@ public static class CombatMath
   public static float GroupVolleyDamage(int weaponClass) =>
     VolleyDamagePerClassStep * weaponClass;
 
+  // The typed volley: missiles stay on the base step,
+  // lasers and cannons (energy and ballistic) volley on
+  // the direct-fire step. The weapon's TYPE decides
+  // which step it volleys at, never its identity.
+  public static float GroupVolleyDamage(WeaponSlotType type, int weaponClass) =>
+    type == WeaponSlotType.Missile ? GroupVolleyDamage(weaponClass) : DirectFireVolleyStep * weaponClass;
+
   // One shot's damage (owner's ruling, 2026-12-07: every
   // fitted weapon carries its own class, at most its
-  // rider's). The group's budget is a RATE - 6 x class per
-  // VolleyCycleSeconds - so a shot carries the share its
-  // own cooldown spans, divided across the fitted weapons
-  // of its firing family: a family's sustained damage is
-  // 3 x class per second whatever its mix of cooldowns,
-  // and a homogeneous volley totals exactly the budget.
-  public static float ShotDamage(int weaponClass, float cooldown, int familySize) =>
-    GroupVolleyDamage(weaponClass) * cooldown / VolleyCycleSeconds / Math.Max(1, familySize);
+  // rider's). The group's budget is a RATE - its step
+  // x class per VolleyCycleSeconds (6 for missiles, 7
+  // for lasers and cannons) - so a shot carries the
+  // share its own cooldown spans, divided across the
+  // fitted weapons of its firing family: a missile
+  // family's sustained damage is 3 x class per second
+  // and a direct-fire family's 3.5 x class per second,
+  // whatever their mix of cooldowns, and a homogeneous
+  // volley totals exactly the budget.
+  public static float ShotDamage(WeaponSlotType type, int weaponClass, float cooldown, int familySize) =>
+    GroupVolleyDamage(type, weaponClass) * cooldown / VolleyCycleSeconds / Math.Max(1, familySize);
 
   // The matrix's base-weapon column (spec section 3, RULED,
   // assigned by each shield's character): Harpies Kinetic
