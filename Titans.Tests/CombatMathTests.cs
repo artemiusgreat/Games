@@ -49,8 +49,8 @@ public class CombatMathTests
   // classes up kills in 25 volleys = 50 s at every class
   // - the floor binds there by construction. The floor
   // is stated on the base (missile) step: direct-fire
-  // volleys at 7 x class kill two up in 150 / 7 = 21.4
-  // volleys = 43 s.
+  // volleys at 8 x class kill two up in 150 / 8 = 18.75
+  // volleys = 37.5 s.
   [Fact]
   public void TwoClassesUpIsExactlyTheFiftySecondFloor()
   {
@@ -84,14 +84,14 @@ public class CombatMathTests
 
   // Direct fire volleys one round step above missiles
   // (owner, 2026-12-10: "slightly increase damage but
-  // only for lasers and cannons"): 7 x class for energy
+  // only for lasers and cannons"): 8 x class for energy
   // and ballistic, 6 x class for missiles.
   [Fact]
-  public void DirectFireVolleyDamageIsSevenPerClass()
+  public void DirectFireVolleyDamageIsEightPerClass()
   {
-    Assert.Equal(7f, CombatMath.GroupVolleyDamage(WeaponSlotType.Energy, 1));
-    Assert.Equal(35f, CombatMath.GroupVolleyDamage(WeaponSlotType.Ballistic, 5));
-    Assert.Equal(70f, CombatMath.GroupVolleyDamage(WeaponSlotType.Energy, 10));
+    Assert.Equal(8f, CombatMath.GroupVolleyDamage(WeaponSlotType.Energy, 1));
+    Assert.Equal(40f, CombatMath.GroupVolleyDamage(WeaponSlotType.Ballistic, 5));
+    Assert.Equal(80f, CombatMath.GroupVolleyDamage(WeaponSlotType.Energy, 10));
     Assert.Equal(6f, CombatMath.GroupVolleyDamage(WeaponSlotType.Missile, 1));
     Assert.Equal(60f, CombatMath.GroupVolleyDamage(WeaponSlotType.Missile, 10));
   }
@@ -100,8 +100,8 @@ public class CombatMathTests
   // direct-fire step: a same-class shield survives at
   // least 5 direct hits of a same-class laser or cannon
   // at every class. The heavy cannon is the hardest
-  // direct-fire hit (5.6 x class a shot), worst at
-  // class 10: 600 / 56 = 10.714 hits - the step is
+  // direct-fire hit (6.4 x class a shot), worst at
+  // class 10: 600 / 64 = 9.375 hits - the step is
   // slight, not the ceiling (step 15 would still hold
   // exactly 5).
   [Fact]
@@ -122,29 +122,29 @@ public class CombatMathTests
     }
 
     float worstShot = CombatMath.ShotDamage(WeaponSlotType.Ballistic, 10, WeaponCatalog.HeavyCannon.Cooldown, 1);
-    Assert.Equal(10.714f, CombatMath.ShieldCapacity(10) / worstShot, 3);
+    Assert.Equal(9.375f, CombatMath.ShieldCapacity(10) / worstShot, 3);
   }
 
   // The budget is a rate: a missile family's sustained
   // damage is 3 x class per second and a direct-fire
-  // family's 3.5 x class per second, whatever its
+  // family's 4 x class per second, whatever its
   // cooldown mix, so a homogeneous volley of n identical
   // weapons totals the budget share its cycle spans.
   [Fact]
   public void ShotDamageSharesTheBudgetAcrossTheFamily()
   {
-    // Solo Large Laser, class 10: 70 x 0.45 / 2 = 15.75 a shot.
-    Assert.Equal(15.75f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 1));
+    // Solo Large Laser, class 10: 80 x 0.45 / 2 = 18 a shot.
+    Assert.Equal(18f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 1));
     // Four of them fitted: each beam carries a quarter.
-    Assert.Equal(3.9375f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 4));
-    // A class-5 machine gun alone: 35 x 0.12 / 2 = 2.1 a shot -
-    // the stream still sums to the same 17.5 damage a second.
-    Assert.Equal(2.1f, CombatMath.ShotDamage(WeaponSlotType.Ballistic, 5, 0.12f, 1), 3);
+    Assert.Equal(4.5f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 4));
+    // A class-5 machine gun alone: 40 x 0.12 / 2 = 2.4 a shot -
+    // the stream still sums to the same 20 damage a second.
+    Assert.Equal(2.4f, CombatMath.ShotDamage(WeaponSlotType.Ballistic, 5, 0.12f, 1), 3);
     // Missiles are unchanged: a class-10 LRM salvo is still
     // 60 x 3.5 / 2 = 105.
     Assert.Equal(105f, CombatMath.ShotDamage(WeaponSlotType.Missile, 10, 3.5f, 1));
     // Family size never divides by zero.
-    Assert.Equal(15.75f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 0));
+    Assert.Equal(18f, CombatMath.ShotDamage(WeaponSlotType.Energy, 10, 0.45f, 0));
   }
 
   [Fact]

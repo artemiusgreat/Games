@@ -43,17 +43,17 @@ public static class CombatMath
   public const float VolleyDamagePerClassStep = 6f;
   // Direct-fire step (owner, 2026-12-10: "slightly
   // increase damage but only for lasers and cannons"):
-  // energy and ballistic weapons volley at 7 x class
+  // energy and ballistic weapons volley at 8 x class
   // while missiles stay at 6 x class. The 5-hit rule
   // still holds with room - the hardest direct-fire hit
-  // is the heavy cannon at 5.6 x class a shot, so a
-  // same-class shield holds 10.7 hits at class 10
-  // (26.8 at class 1); 7 is one round step up from 6,
+  // is the heavy cannon at 6.4 x class a shot, so a
+  // same-class shield holds 9.375 hits at class 10
+  // (23.4 at class 1); 8 is one round step up from 7,
   // not the ceiling - the heavy cannon would still hold
   // 5 hits at step 15. The machine gun rides along as
-  // a member of the ballistic family (0.42 x class
-  // a shot, 142.9 hits at class 10).
-  public const float DirectFireVolleyStep = 7f;
+  // a member of the ballistic family (0.48 x class
+  // a shot, 125 hits at class 10).
+  public const float DirectFireVolleyStep = 8f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
   // cycle a weapon's own cooldown is measured against when
@@ -96,12 +96,12 @@ public static class CombatMath
   // One shot's damage (owner's ruling, 2026-12-07: every
   // fitted weapon carries its own class, at most its
   // rider's). The group's budget is a RATE - its step
-  // x class per VolleyCycleSeconds (6 for missiles, 7
+  // x class per VolleyCycleSeconds (6 for missiles, 8
   // for lasers and cannons) - so a shot carries the
   // share its own cooldown spans, divided across the
   // fitted weapons of its firing family: a missile
   // family's sustained damage is 3 x class per second
-  // and a direct-fire family's 3.5 x class per second,
+  // and a direct-fire family's 4 x class per second,
   // whatever their mix of cooldowns, and a homogeneous
   // volley totals exactly the budget.
   public static float ShotDamage(WeaponSlotType type, int weaponClass, float cooldown, int familySize) =>
