@@ -45,8 +45,8 @@ public static class Babylon
     public Vector2 C { get; }
     public float R { get; }
     public int Guards { get; }
-    public float BlockR { get; } // the building's solid footprint radius (rider push-out)
-    public float BldH { get; }   // the building's height over its pad (push-out's roof line)
+    public float BlockR { get; } // the camp's single-disc solid footprint radius (rider push-out)
+    public float BldH { get; }   // the camp's single-disc height over its pad (push-out's roof line)
     // The camp's house affiliation (owner, 2026-12-09;
     // phase 3b): the outpost's faction. House.None is a
     // rogue / independent outpost - it takes anyone.
@@ -57,7 +57,16 @@ public static class Babylon
     // contract is to take it. Other camps' guards follow
     // reputation.
     public bool Objective { get; }
-    public Site(float x, float z, float r, int guards, float blockR, float bldH, House house, bool objective)
+    // One building's own solid footprint (owner,
+    // 2026-12-10: colliders sit on the buildings, not the
+    // area - a camp whose buildings are listed here pushes
+    // riders out of each building's box, so the gaps
+    // between buildings stay walkable). A camp with no
+    // list keeps the single BlockR disc above. C is the
+    // box centre, Hx/Hz its half-extents, Roof its roof
+    // line as an absolute height.
+    public Building[] Buildings { get; }
+    public Site(float x, float z, float r, int guards, float blockR, float bldH, House house, bool objective, Building[] buildings)
     {
       this.C = new Vector2(x, z);
       this.R = r;
@@ -66,6 +75,33 @@ public static class Babylon
       this.BldH = bldH;
       this.House = house;
       this.Objective = objective;
+      this.Buildings = buildings;
+    }
+  }
+
+  // One building's solid footprint: an axis-aligned box
+  // in the map's XZ plane, solid from the pad up to Roof
+  // (absolute height). The boxes below are measured off
+  // the FBX scene, never guessed: each camp mesh was
+  // dumped from the imported scene (node AABBs) and its
+  // rider-height band (pad to pad + 13, the riders' 12-14
+  // height) rasterized at 1u, so a box covers what a
+  // walking rider can actually hit. Box edges sit within
+  // 1u of the measured footprint - under a rider's 2-2.5
+  // radius, so no rider clips a visible wall - and the
+  // roofs are the measured mesh tops, rounded up.
+  public readonly struct Building
+  {
+    public Vector2 C { get; }
+    public float Hx { get; }
+    public float Hz { get; }
+    public float Roof { get; }
+    public Building(float x, float z, float hx, float hz, float roof)
+    {
+      this.C = new Vector2(x, z);
+      this.Hx = hx;
+      this.Hz = hz;
+      this.Roof = roof;
     }
   }
 
@@ -79,10 +115,67 @@ public static class Babylon
   // ring musters ON R, clear of the building. (The camp
   // pads themselves are terraced level in the baked grid
   // under each building's footprint - see the prep
-  // pipeline.) BlockR/BldH are the building's own solid
-  // footprint and height (half the measured geometry
-  // span, its measured height): riders collide with
-  // the BlockR circle up to the pad + BldH roof line.
+  // pipeline.) BlockR/BldH are the camp's single-disc
+  // solid footprint and height (half the measured geometry
+  // span, its measured height): the Citadel still rides
+  // that disc (see below), the outposts list their
+  // buildings instead and ignore it.
+  //
+  // The outposts' buildings (measured 2026-12-10 off the
+  // imported FBX scene: node AABBs, then the rider-height
+  // band rasterized at 1u - see the Building comment):
+  // OutpostA is one big block with an east annex - the
+  // 10u slot between them stays open, sealed at both ends
+  // by the block's own south step and a north connector.
+  // OutpostB is eight separate buildings - the towers
+  // B1/B2 stand 19u apart, the blocks leave 6-11u lanes.
+  // OutpostC is a U - two legs, a chamfered north end and
+  // a south building around a 19x46u courtyard. The
+  // Citadel keeps the disc: its band shows a walled
+  // fortress (a continuous outer ring, no gate at rider
+  // height, 49 separate pieces, wall radius 60-144u) whose
+  // wall lines do not reduce to a few boxes from the
+  // available data - the disc over-blocks its corners
+  // rather than ever letting a rider through a visible
+  // wall, so it stays until the author supplies the wall
+  // centrelines.
+  private static readonly Building[] OutpostABuildings =
+  {
+    // North part of the main block, east annex, south
+    // step (the block widens east below z 412), and the
+    // connector sealing the slot's north end.
+    new(-510f, 443f, 45f, 31f, 178f),
+    new(-503f, 392f, 53f, 21f, 178f),
+    new(-451f, 439f, 6f, 27f, 165f),
+    new(-461f, 462f, 4f, 6f, 164f),
+  };
+
+  private static readonly Building[] OutpostBBuildings =
+  {
+    // Main block, the two thin towers, the long block,
+    // and the three south blocks plus the east block.
+    new(560f, 41f, 12f, 17f, 48f),
+    new(510f, 42f, 4f, 3f, 61f),
+    new(537f, 42f, 4f, 3f, 57f),
+    new(585f, 73f, 27f, 9f, 54f),
+    new(567f, 106f, 11f, 16f, 43f),
+    new(547f, 105f, 6f, 14f, 39f),
+    new(597f, 106f, 15f, 14f, 41f),
+    new(596f, 39f, 15f, 14f, 42f),
+  };
+
+  private static readonly Building[] OutpostCBuildings =
+  {
+    // West and east legs, the chamfered north end (two
+    // boxes), and the south building. The courtyard
+    // between them is open ground.
+    new(504f, 345f, 10f, 25f, 88f),
+    new(540f, 342f, 7f, 28f, 74f),
+    new(511f, 315f, 13f, 7f, 63f),
+    new(527f, 308f, 12f, 5f, 61f),
+    new(525f, 373f, 20f, 5f, 60f),
+  };
+
   public static readonly Site[] Camps =
   {
         // The Citadel (Shadows) is the mission objective;
@@ -90,10 +183,10 @@ public static class Babylon
         // OutpostC is Dragons (owner, 2026-12-09; phase 3b).
         // The house assignment is provisional (owner: a
         // prototype, review later).
-        new(-441.4f, -440.6f, 200f, 5, 127f, 63f, House.Shadows, true),
-        new(-500.0f, 423.1f, 100f, 2, 55f, 52f, House.None, false),
-        new(559.0f, 71.7f, 98f, 1, 53f, 38f, House.Harpies, false),
-        new(520.8f, 340.4f, 80f, 3, 38f, 63f, House.Dragons, false),
+        new(-441.4f, -440.6f, 200f, 5, 127f, 63f, House.Shadows, true, null),
+        new(-500.0f, 423.1f, 100f, 2, 55f, 52f, House.None, false, OutpostABuildings),
+        new(559.0f, 71.7f, 98f, 1, 53f, 38f, House.Harpies, false, OutpostBBuildings),
+        new(520.8f, 340.4f, 80f, 3, 38f, 63f, House.Dragons, false, OutpostCBuildings),
     };
 
   // The player's team appears here (his word, 2026-12-05:
@@ -203,16 +296,29 @@ public static class Babylon
 
   // Rider push-out against the camp buildings (owner,
   // 2026-12-05: riders walked straight through them -
-  // the heightfield knows nothing of walls). Each camp's
-  // building is a solid disc of BlockR around its centre
-  // up to its roof line (pad height + BldH); a rider
-  // whose root is below the roof and inside the disc is
-  // set down on the disc's edge. Above the roof a rider
-  // is free (thruster flight over the camps is legal).
+  // the heightfield knows nothing of walls). A camp with
+  // per-building boxes pushes the rider out of each
+  // building's box up to its roof line (pad height +
+  // BldH is the Citadel's disc roof line); a camp with
+  // no list keeps the single BlockR disc around its
+  // centre up to its roof line. A rider whose root is
+  // below the roof and inside a solid is set down on
+  // the solid's edge. Above the roof a rider is free
+  // (thruster flight over the camps is legal).
   public static Vector3 PushOut(Vector3 pos, float radius)
   {
     for (int i = 0; i < Camps.Length; i++)
     {
+      if (Camps[i].Buildings != null)
+      {
+        for (int b = 0; b < Camps[i].Buildings.Length; b++)
+        {
+          pos = PushOutBox(pos, radius, Camps[i].Buildings[b]);
+        }
+
+        continue;
+      }
+
       if (pos.Y > CampH[i] + Camps[i].BldH)
       {
         continue;
@@ -228,6 +334,50 @@ public static class Babylon
 
       var edge = len > 0.001f ? Camps[i].C + d / len * rr : Camps[i].C + new Vector2(rr, 0f);
       pos = new Vector3(edge.X, pos.Y, edge.Y);
+    }
+
+    return pos;
+  }
+
+  // Push-out against one building's box: the rider is a
+  // circle of radius around its root, so the box grows
+  // by that radius on every side and a root inside the
+  // grown box is set down on its nearest face.
+  private static Vector3 PushOutBox(Vector3 pos, float radius, Building b)
+  {
+    if (pos.Y > b.Roof)
+    {
+      return pos;
+    }
+
+    float minX = b.C.X - b.Hx - radius;
+    float maxX = b.C.X + b.Hx + radius;
+    float minZ = b.C.Y - b.Hz - radius;
+    float maxZ = b.C.Y + b.Hz + radius;
+    if (pos.X < minX || pos.X > maxX || pos.Z < minZ || pos.Z > maxZ)
+    {
+      return pos;
+    }
+
+    float dxMin = pos.X - minX;
+    float dxMax = maxX - pos.X;
+    float dzMin = pos.Z - minZ;
+    float dzMax = maxZ - pos.Z;
+    if (dxMin <= dxMax && dxMin <= dzMin && dxMin <= dzMax)
+    {
+      pos.X = minX;
+    }
+    else if (dxMax <= dzMin && dxMax <= dzMax)
+    {
+      pos.X = maxX;
+    }
+    else if (dzMin <= dzMax)
+    {
+      pos.Z = minZ;
+    }
+    else
+    {
+      pos.Z = maxZ;
     }
 
     return pos;
