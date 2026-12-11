@@ -87,12 +87,12 @@ public partial class Titans
   // one soft glow, no bright core ray (owner, 2026-12-10:
   // lasers are supposed to be blurry, not solid lines).
   // Thinned 2026-12-10 (owner: 'flat tape') - 0.15u read
-  // as a wide ribbon from the shooter's own view, so the
-  // halo is a third as wide; the 0.3 alpha is untouched,
-  // so the centre stays readable against sky and ground.
+  // as a wide ribbon, so the halo is a third as wide.
+  // Alpha 0.3 -> 0.7, 2026-12-10 (owner: 'more noticeable'):
+  // 0.5 showed no change in the long frame, 0.7 reads +12% peak.
   private const float BeamWidth = 0.05f;
   private const float BeamLife = 0.1f;
-  private const float BeamGlowAlpha = 0.3f;
+  private const float BeamGlowAlpha = 0.7f;
   private const float MuzzleFlashSize = 0.3f;
   private const float CannonMuzzleFlashSize = 0.4f;
   private const float MuzzleFlashLife = 0.1f;
