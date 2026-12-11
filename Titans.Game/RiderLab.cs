@@ -55,124 +55,19 @@ public partial class RiderLab : Control
   public Func<Vector2?> CenterProjector { get; set; }
   private PaperdollArea Paperdoll;
 
-  // Lab look and layout conventions (owner's refactor rules:
-  // look-and-feel values live in named fields, defined once;
-  // every value below is EXACTLY the value it replaces - this
-  // pass changes names, not the lab's appearance or geometry).
-  private static readonly Color DragPreviewBackground = new(0.1f, 0.13f, 0.17f, 0.95f);
-  private static readonly Color DragPreviewText = new(1f, 0.95f, 0.6f);
-  private static readonly Color PpcAccent = new(0.45f, 0.72f, 1f);
-  private static readonly Color EnergyAccent = new(1f, 0.45f, 0.32f);
-  private static readonly Color BallisticAccent = new(1f, 0.8f, 0.35f);
-  private static readonly Color MissileAccent = new(0.95f, 0.6f, 0.3f);
-  private static readonly Color MissileFlame = new(1f, 0.55f, 0.2f);
-  private static readonly Color IconBackground = new(0.07f, 0.09f, 0.12f, 1f);
-  private static readonly Color IconBand = new(0.04f, 0.05f, 0.07f, 1f);
-  private static readonly Color TileStripBackground = new(0f, 0f, 0f, 0.62f);
-  private static readonly Color TileShadow = new(0f, 0f, 0f, 0.9f);
-  private static readonly Color LabBackground = new(0.012f, 0.02f, 0.035f, 0.55f);
-  private static readonly Color TitleText = new(0.97f, 0.98f, 1f);
-  private static readonly Color TextPrimary = new(0.93f, 0.96f, 0.98f);
-  private static readonly Color TextBright = new(0.95f, 0.97f, 1f);
-  private static readonly Color TextMuted = new(0.62f, 0.68f, 0.75f);
-  private static readonly Color TextSubtle = new(0.82f, 0.88f, 0.94f);
-  private static readonly Color AccentGold = new(1f, 0.85f, 0.5f);
-  private static readonly Color SteelBorder = new(0.42f, 0.48f, 0.56f, 0.8f);
-  private static readonly Color FontShadow = new(0, 0, 0, 0.85f);
-  private static readonly Color HoverBrighten = new(1.3f, 1.3f, 1.3f);
-  private static readonly Color SidebarBackground = new(0.045f, 0.065f, 0.105f, 0.85f);
-  private static readonly Color SlotPanelBackground = new(0.06f, 0.085f, 0.12f, 0.72f);
-  private static readonly Color TileFrameBackground = new(0.10f, 0.12f, 0.16f, 0.95f);
-  private static readonly Color TileFrameBorder = new(0.62f, 0.68f, 0.75f, 0.95f);
-  private static readonly Color SlotHeadText = new(0.8f, 0.86f, 0.92f);
-  private static readonly Color SelectorArrowHover = new(0.98f, 0.80f, 0.35f);
-  private static readonly Color EmptySlotText = new(0.55f, 0.5f, 0.45f);
-  private static readonly Color FittedRowBackground = new(0.10f, 0.12f, 0.15f, 0.55f);
-  private static readonly Color JetsDisabledTint = new(1f, 1f, 1f, 0.45f);
-
-  private const int IconSize = 48;
-  private const int IconLastPixel = IconSize - 1;
-  private const int IconBandTop = 37;
-  private const float IconShadeFactor = 0.55f;
-  private const int DragPreviewMarginX = 8;
-  private const int DragPreviewMarginY = 6;
-  private const int DragPreviewCornerRadius = 4;
-  private const int DragPreviewFontSize = 15;
-  private const float LargeTileThreshold = 44f;
-  private const float TileStripInset = 2f;
-  private const float TileStripLargeHeight = 18f;
-  private const float TileStripSmallHeight = 16f;
-  private const int TileAbbrevLargeFontSize = 12;
-  private const int TileAbbrevSmallFontSize = 10;
-  private const int TileLabelShadowOffset = 1;
-  private const int ThinBorderWidth = 1;
-  private const int PanelCornerRadius = 6;
-  private const int SmallPanelCornerRadius = 4;
-  private const int RootSeparation = 6;
-  private const float RootSideMargin = 40f;
-  private const float RootTopMargin = 28f;
-  private const float RootBottomMargin = 24f;
-  private const int TitleFontSize = 26;
-  private const int MidSeparation = 28;
-  private const float SidebarWidth = 400f;
-  private const float SidebarMinHeight = 280f;
-  private const int SidebarPadding = 10;
-  private const int SidebarWrapMargin = 16;
-  private const int SidebarSeparation = 8;
-  private const int TabSelectorFontSize = 14;
-  private const int RowsSeparation = 3;
-  private const float GroupSpacerHeight = 6f;
-  private const int GroupHeadingFontSize = 12;
-  private const float CatalogRowHeight = 44f;
-  private const int CatalogRowSeparation = 12;
-  private const int RowTextSeparation = 1;
-  private const int WeaponNameFontSize = 13;
-  private const int WeaponStatsFontSize = 11;
+  // Lab look and layout values live in theme.ini [rider_lab]
+  // (owner, 2026-12-11); derived values stay in code.
+  private static int IconLastPixel => GameTheme.RiderLab.IconSize - 1;
   // One tile size for the catalog and the fitted slot
   // rows (owner's report: the catalog icons read smaller
   // and squeezed next to the slot icons - they were 34
   // against the slots' 40 under one shared name in the
   // comments only).
-  private const float TileSize = 40f;
   // NeedW's fixed parts: panel margins, the scroll's
   // scrollbar, and a trailing slack.
-  private const float NeedWMargins = 24f, NeedWScrollbar = 14f, NeedWTrailingSlack = 4f;
-  private const int FittedRowSeparation = 7;
-  private const float GroupButtonWidth = 38f;
-  private const int GroupButtonFontSize = 12;
-  private const int TileFrameFontSize = 12;
-  private const int SlotHeadFontSize = 13;
-  private const float SlotPanelMinWidth = 215f;
-  private const float SlotPanelMinHeight = 64f;
-  private const int SlotPanelMarginSide = 12;
-  private const int SlotPanelMarginVertical = 10;
-  private const int SlotListSeparation = 4;
-  private const int StatusSeparation = 2;
-  private const int StatusFontSize = 15;
-  private const int ButtonRowSeparation = 12;
-  private const int DeployFontSize = 18;
-  private const float SelectorPanelExtraMargin = 8f;
-  private const int ButtonPaddingSide = 18;
-  private const int ButtonPaddingVertical = 11;
-  private const int LabPanelMarginSide = 6;
-  private const int LabPanelMarginTop = 5;
-  private const int LabPanelMarginBottom = 5;
-  private const int SelectorSeparation = 8;
-  private const float SelectorRoleGap = 22f;
-  private const float SelectorNameWidth = 170f;
-  private const int SelectorFontSize = 18;
-  private const int EmptySlotFontSize = 12;
-  private const int FittedRowMarginSide = 5;
-  private const int FittedRowMarginTop = 4;
-  private const int FittedRowMarginBottom = 4;
   // Icon artwork transform (Icon's Poly): silhouettes are
   // authored on the 48px tile, then squeezed into the top
   // band above the abbreviation strip.
-  private const float IconArtCenter = 24f;
-  private const float IconArtScaleX = 0.82f;
-  private const float IconArtTop = 1f;
-  private const float IconArtScaleY = 0.68f;
-  private const int EquipmentSeparation = 4; // the equipment page's row separation
   private const float RunSpeedMultiplier = 3f; // run speed as a multiple of walk speed (the status line's figure)
 
   public override void _Process(double delta)
@@ -219,14 +114,14 @@ public partial class RiderLab : Control
       return cached;
     }
 
-    var accent = MissileAccent;
-    if (w.Beam == BeamKind.Ppc) { accent = PpcAccent; }
-    else if (w.Type == WeaponSlotType.Energy) { accent = EnergyAccent; }
-    else if (w.Type == WeaponSlotType.Ballistic) { accent = BallisticAccent; }
-    var img = Image.CreateEmpty(IconSize, IconSize, false, Image.Format.Rgba8);
-    img.Fill(IconBackground);
-    var border = accent * IconShadeFactor; border.A = 1f;
-    for (int i = 0; i < IconSize; i++)
+    var accent = GameTheme.RiderLab.MissileAccent;
+    if (w.Beam == BeamKind.Ppc) { accent = GameTheme.RiderLab.PpcAccent; }
+    else if (w.Type == WeaponSlotType.Energy) { accent = GameTheme.RiderLab.EnergyAccent; }
+    else if (w.Type == WeaponSlotType.Ballistic) { accent = GameTheme.RiderLab.BallisticAccent; }
+    var img = Image.CreateEmpty(GameTheme.RiderLab.IconSize, GameTheme.RiderLab.IconSize, false, Image.Format.Rgba8);
+    img.Fill(GameTheme.RiderLab.IconBackground);
+    var border = accent * GameTheme.RiderLab.IconShadeFactor; border.A = 1f;
+    for (int i = 0; i < GameTheme.RiderLab.IconSize; i++)
     {
       img.SetPixel(i, 0, border); img.SetPixel(i, IconLastPixel, border);
       img.SetPixel(0, i, border); img.SetPixel(IconLastPixel, i, border);
@@ -239,12 +134,13 @@ public partial class RiderLab : Control
       // 'cut image' in the owner's screenshots).
       for (int i = 0; i < pts.Length; i++)
       {
-        pts[i] = new Vector2(IconArtCenter + (pts[i].X - IconArtCenter) * IconArtScaleX, IconArtTop + pts[i].Y * IconArtScaleY);
+        pts[i] = new Vector2(GameTheme.RiderLab.IconArtCenter + (pts[i].X - GameTheme.RiderLab.IconArtCenter) * GameTheme.RiderLab.IconArtScaleX,
+          GameTheme.RiderLab.IconArtTop + pts[i].Y * GameTheme.RiderLab.IconArtScaleY);
       }
 
-      for (int y = 0; y < IconSize; y++)
+      for (int y = 0; y < GameTheme.RiderLab.IconSize; y++)
       {
-        for (int x = 0; x < IconSize; x++)
+        for (int x = 0; x < GameTheme.RiderLab.IconSize; x++)
         {
           var pt = new Vector2(x + 0.5f, y + 0.5f);
           bool inside = false;
@@ -271,19 +167,19 @@ public partial class RiderLab : Control
       case WeaponSlotType.Ballistic: // shell: tip + body + base band
         Poly(accent, new Vector2(19, 16), new Vector2(29, 16), new Vector2(24, 4));
         Poly(accent, new Vector2(19, 16), new Vector2(29, 16), new Vector2(29, 41), new Vector2(19, 41));
-        Poly(accent * IconShadeFactor, new Vector2(19, 35), new Vector2(29, 35), new Vector2(29, 41), new Vector2(19, 41));
+        Poly(accent * GameTheme.RiderLab.IconShadeFactor, new Vector2(19, 35), new Vector2(29, 35), new Vector2(29, 41), new Vector2(19, 41));
         break;
       default: // Missile: rocket with fins + flame
         Poly(accent, new Vector2(24, 3), new Vector2(30, 13), new Vector2(30, 30), new Vector2(18, 30), new Vector2(18, 13));
         Poly(accent, new Vector2(18, 25), new Vector2(11, 38), new Vector2(18, 38));
         Poly(accent, new Vector2(30, 25), new Vector2(37, 38), new Vector2(30, 38));
-        Poly(MissileFlame, new Vector2(21, 39), new Vector2(27, 39), new Vector2(24, 45));
+        Poly(GameTheme.RiderLab.MissileFlame, new Vector2(21, 39), new Vector2(27, 39), new Vector2(24, 45));
         break;
     }
     // Contrast band (owner): the abbreviation sits on this
     // dark strip instead of over the bright silhouette.
-    var band = IconBand;
-    for (int y = IconBandTop; y < IconLastPixel; y++)
+    var band = GameTheme.RiderLab.IconBand;
+    for (int y = GameTheme.RiderLab.IconBandTop; y < IconLastPixel; y++)
     {
       for (int x = 1; x < IconLastPixel; x++)
       {
@@ -291,7 +187,7 @@ public partial class RiderLab : Control
       }
     }
 
-    for (int i = 0; i < IconSize; i++)
+    for (int i = 0; i < GameTheme.RiderLab.IconSize; i++)
     {
       img.SetPixel(i, 0, border); img.SetPixel(i, IconLastPixel, border);
       img.SetPixel(0, i, border); img.SetPixel(IconLastPixel, i, border);
@@ -323,11 +219,13 @@ public partial class RiderLab : Control
     root.AddChild(tex);
     // Backdrop strip behind the abbreviation (owner): a real
     // UI element, not just the baked texture band.
-    var strip = new ColorRect { Color = TileStripBackground, MouseFilter = MouseFilterEnum.Ignore };
+    var strip = new ColorRect { Color = GameTheme.RiderLab.TileStripBackground, MouseFilter = MouseFilterEnum.Ignore };
     strip.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
-    strip.OffsetLeft = TileStripInset; strip.OffsetRight = -TileStripInset; // inset: the strip must not cover the tile's border (owner)
-    strip.OffsetTop = -(size >= LargeTileThreshold ? TileStripLargeHeight : TileStripSmallHeight) - TileStripInset;
-    strip.OffsetBottom = -TileStripInset;
+    strip.OffsetLeft = GameTheme.RiderLab.TileStripInset; strip.OffsetRight =
+      -GameTheme.RiderLab.TileStripInset; // inset: the strip must not cover the tile's border (owner)
+    strip.OffsetTop = -(size >= GameTheme.RiderLab.LargeTileThreshold
+      ? GameTheme.RiderLab.TileStripLargeHeight : GameTheme.RiderLab.TileStripSmallHeight) - GameTheme.RiderLab.TileStripInset;
+    strip.OffsetBottom = -GameTheme.RiderLab.TileStripInset;
     root.AddChild(strip);
     var ab = new Label
     {
@@ -336,19 +234,20 @@ public partial class RiderLab : Control
       VerticalAlignment = VerticalAlignment.Center,
       MouseFilter = MouseFilterEnum.Ignore
     };
-    ab.AddThemeFontSizeOverride("font_size", size >= LargeTileThreshold ? TileAbbrevLargeFontSize : TileAbbrevSmallFontSize);
-    ab.AddThemeColorOverride("font_color", TextBright);
-    ab.AddThemeColorOverride("font_shadow_color", TileShadow);
-    ab.AddThemeConstantOverride("shadow_offset_x", TileLabelShadowOffset);
-    ab.AddThemeConstantOverride("shadow_offset_y", TileLabelShadowOffset);
+    ab.AddThemeFontSizeOverride("font_size", size >= GameTheme.RiderLab.LargeTileThreshold
+      ? GameTheme.RiderLab.TileAbbrevLargeFontSize : GameTheme.RiderLab.TileAbbrevSmallFontSize);
+    ab.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextBright);
+    ab.AddThemeColorOverride("font_shadow_color", GameTheme.RiderLab.TileShadow);
+    ab.AddThemeConstantOverride("shadow_offset_x", GameTheme.RiderLab.TileLabelShadowOffset);
+    ab.AddThemeConstantOverride("shadow_offset_y", GameTheme.RiderLab.TileLabelShadowOffset);
     // The label fills the STRIP's rect (not the whole tile)
     // with the text centered in it: the abbreviation gets a
     // couple of pixels of breathing room at the top and the
     // bottom (owner). Bottom-aligned in the full tile it sat
     // flush on the tile's bottom edge, below the strip.
     ab.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
-    ab.OffsetLeft = TileStripInset; ab.OffsetRight = -TileStripInset;
-    ab.OffsetTop = strip.OffsetTop; ab.OffsetBottom = -TileStripInset;
+    ab.OffsetLeft = GameTheme.RiderLab.TileStripInset; ab.OffsetRight = -GameTheme.RiderLab.TileStripInset;
+    ab.OffsetTop = strip.OffsetTop; ab.OffsetBottom = -GameTheme.RiderLab.TileStripInset;
     root.AddChild(ab);
     return root;
   }

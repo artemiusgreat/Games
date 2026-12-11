@@ -38,8 +38,6 @@ public partial class RiderLab : Control
     public Func<PartId, Vector2?> Projector;
     public Func<Vector2?> CenterProj;
 
-    private static readonly Color ConnectorLineColor = new(0.5f, 0.58f, 0.66f, 0.5f);
-    private static readonly Color AnchorDotColor = new(0.95f, 0.8f, 0.45f, 0.9f);
     private static readonly Vector2 FallbackBodyCenter = new(0.47f, 0.42f);
     private static readonly Vector2 FallbackOutwardDirection = new(0.3f, -0.2f);
     private static readonly Vector2 FallbackPanelCenter = new(0.5f, 0.5f);
@@ -55,29 +53,6 @@ public partial class RiderLab : Control
       [PartId.Gun] = new Vector2(0.5f, 0.88f),
     };
 
-    private const float StackGap = 8f;
-    private const float MinLivePanelAreaHeight = 60f;
-    private const float TwoRowPanelHeight = 141f;
-    private const float OneRowPanelHeight = 89f;
-    private const float PaperdollRowPitch = 48f;
-    private const float PaperdollRowGap = 4f;
-    private const float MinScrollHeight = 20f;
-    private const float OneRowPanelOverhead = 41f; // a one-row panel's non-scroll height (head + chrome): the scroll gets the rest
-    private const float MinPanelWidth = 200f;
-    private const float PanelWidthMargin = 6f;
-    private const float NearCenterDistance = 14f;
-    private const float PanelOutwardClearance = 14f;
-    private const float DirectionComponentEpsilon = 0.02f;
-    private const float FallbackDirectionLengthSquared = 0.001f;
-    private const int SeparationPasses = 8;
-    private const float PairSeparationPadding = 6f;
-    private const float HorizontalOvershoot = 60f;
-    private const float VerticalOvershoot = 20f;
-    private const float LevelPairGap = 12f;
-    private const float DrawMinWidth = 10f;
-    private const float ConnectorLineWidth = 2f;
-    private const float AnchorDotRadius = 3.5f;
-    private const float RectEdgeEpsilon = 0.001f;
 
     public Vector2? LiveAnchor(PartId id) =>
         this.Live.TryGetValue(id, out var v) ? v + this.GetGlobalPosition() : null;
@@ -198,20 +173,22 @@ public partial class RiderLab : Control
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
       int maxSide = this.MaxSideCount();
-      float avail = Mathf.Max(MinLivePanelAreaHeight, (this.Size.Y - (maxSide - 1) * StackGap) / maxSide);
-      int rowsVisible = avail >= TwoRowPanelHeight ? 2 : 1;
-      float scrollH = rowsVisible * PaperdollRowPitch + (rowsVisible - 1) * PaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
-      float panelH = rowsVisible == 2 ? TwoRowPanelHeight : Mathf.Min(OneRowPanelHeight, avail);
-      if (rowsVisible == 1 && panelH < OneRowPanelHeight)
+      float avail = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight,
+        (this.Size.Y - (maxSide - 1) * GameTheme.RiderLab.PaperdollAreaStackGap) / maxSide);
+      int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight ? 2 : 1;
+      float scrollH = rowsVisible * GameTheme.RiderLab.PaperdollAreaPaperdollRowPitch
+        + (rowsVisible - 1) * GameTheme.RiderLab.PaperdollAreaPaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
+      float panelH = rowsVisible == 2 ? GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight : Mathf.Min(GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight, avail);
+      if (rowsVisible == 1 && panelH < GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight)
       {
-        scrollH = Mathf.Max(MinScrollHeight, panelH - OneRowPanelOverhead);
+        scrollH = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinScrollHeight, panelH - GameTheme.RiderLab.PaperdollAreaOneRowPanelOverhead);
       }
 
       foreach (var (id, panel) in this.Panels)
       {
         if (this.Live.ContainsKey(id))
         {
-          float capW = Mathf.Max(MinPanelWidth, this.Size.X * 0.5f - PanelWidthMargin);
+          float capW = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinPanelWidth, this.Size.X * 0.5f - GameTheme.RiderLab.PaperdollAreaPanelWidthMargin);
           float needW = panel.GetCombinedMinimumSize().X;
           if (panel is SlotPanel spn)
           {
@@ -234,7 +211,7 @@ public partial class RiderLab : Control
         }
 
         var dir = an - center;
-        if (dir.Length() < NearCenterDistance)
+        if (dir.Length() < GameTheme.RiderLab.PaperdollAreaNearCenterDistance)
         {
           // The dot sits (almost) at the center -
           // the chest: push it out along its
@@ -242,16 +219,16 @@ public partial class RiderLab : Control
           dir = Anchors.TryGetValue(id, out var fr)
               ? fr - FallbackBodyCenter
               : FallbackOutwardDirection;
-          if (dir.LengthSquared() < FallbackDirectionLengthSquared)
+          if (dir.LengthSquared() < GameTheme.RiderLab.PaperdollAreaFallbackDirectionLengthSquared)
           {
             dir = FallbackOutwardDirection;
           }
         }
         dir = dir.Normalized();
-        float tx = Mathf.Abs(dir.X) > DirectionComponentEpsilon
-            ? (panel.Size.X * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.X) : float.MaxValue;
-        float ty = Mathf.Abs(dir.Y) > DirectionComponentEpsilon
-            ? (panel.Size.Y * 0.5f + PanelOutwardClearance) / Mathf.Abs(dir.Y) : float.MaxValue;
+        float tx = Mathf.Abs(dir.X) > GameTheme.RiderLab.PaperdollAreaDirectionComponentEpsilon
+            ? (panel.Size.X * 0.5f + GameTheme.RiderLab.PaperdollAreaPanelOutwardClearance) / Mathf.Abs(dir.X) : float.MaxValue;
+        float ty = Mathf.Abs(dir.Y) > GameTheme.RiderLab.PaperdollAreaDirectionComponentEpsilon
+            ? (panel.Size.Y * 0.5f + GameTheme.RiderLab.PaperdollAreaPanelOutwardClearance) / Mathf.Abs(dir.Y) : float.MaxValue;
         var c = an + dir * Mathf.Min(tx, ty);
         c = new Vector2(
             Mathf.Clamp(c.X, panel.Size.X * 0.5f, Mathf.Max(panel.Size.X * 0.5f, this.Size.X - panel.Size.X * 0.5f)),
@@ -314,12 +291,12 @@ public partial class RiderLab : Control
           continue;
         }
 
-        float total = group.Count * panelH + (group.Count - 1) * StackGap;
+        float total = group.Count * panelH + (group.Count - 1) * GameTheme.RiderLab.PaperdollAreaStackGap;
         float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
         for (int i = 0; i < group.Count; i++)
         {
           var pp = group[i].Panel;
-          pp.Position = new Vector2(pp.Position.X, startY + i * (panelH + StackGap));
+          pp.Position = new Vector2(pp.Position.X, startY + i * (panelH + GameTheme.RiderLab.PaperdollAreaStackGap));
         }
       }
       // Level-pair spread: at the same stack level the
@@ -359,7 +336,7 @@ public partial class RiderLab : Control
             (a, b) = (b, a);
           }
 
-          float need = (a.Size.X + b.Size.X) * 0.5f + LevelPairGap; // + a clear 12px gap: merely touching reads as overlapping
+          float need = (a.Size.X + b.Size.X) * 0.5f + GameTheme.RiderLab.PaperdollAreaLevelPairGap; // + a clear 12px gap: merely touching reads as overlapping
           float dist = (b.Position.X + b.Size.X * 0.5f) - (a.Position.X + a.Size.X * 0.5f);
           if (dist >= need)
           {
@@ -367,8 +344,8 @@ public partial class RiderLab : Control
           }
 
           float push = (need - dist) * 0.5f;
-          a.Position = new Vector2(Mathf.Max(a.Position.X - push, -HorizontalOvershoot), a.Position.Y);
-          b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
+          a.Position = new Vector2(Mathf.Max(a.Position.X - push, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), a.Position.Y);
+          b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), b.Position.Y);
         }
       }
       // The level-pair spread above moves panels in X
@@ -383,13 +360,13 @@ public partial class RiderLab : Control
 
     public override void _Draw()
     {
-      if (this.Size.X < DrawMinWidth)
+      if (this.Size.X < GameTheme.RiderLab.PaperdollAreaDrawMinWidth)
       {
         return;
       }
 
-      var line = ConnectorLineColor;
-      var dot = AnchorDotColor;
+      var line = GameTheme.RiderLab.PaperdollAreaConnectorLineColor;
+      var dot = GameTheme.RiderLab.PaperdollAreaAnchorDotColor;
       foreach (var (id, panel) in this.Panels)
       {
         Vector2 anchor;
@@ -412,18 +389,18 @@ public partial class RiderLab : Control
         var c = rect.GetCenter();
         var dir = anchor - c;
         float t = 1f;
-        if (Mathf.Abs(dir.X) > RectEdgeEpsilon)
+        if (Mathf.Abs(dir.X) > GameTheme.RiderLab.PaperdollAreaRectEdgeEpsilon)
         {
           t = Mathf.Min(t, (rect.Size.X * 0.5f) / Mathf.Abs(dir.X));
         }
 
-        if (Mathf.Abs(dir.Y) > RectEdgeEpsilon)
+        if (Mathf.Abs(dir.Y) > GameTheme.RiderLab.PaperdollAreaRectEdgeEpsilon)
         {
           t = Mathf.Min(t, (rect.Size.Y * 0.5f) / Mathf.Abs(dir.Y));
         }
 
-        this.DrawLine(c + dir * t, anchor, line, ConnectorLineWidth);
-        this.DrawCircle(anchor, AnchorDotRadius, dot);
+        this.DrawLine(c + dir * t, anchor, line, GameTheme.RiderLab.PaperdollAreaConnectorLineWidth);
+        this.DrawCircle(anchor, GameTheme.RiderLab.PaperdollAreaAnchorDotRadius, dot);
       }
     }
   }

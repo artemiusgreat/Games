@@ -29,37 +29,37 @@ public partial class RiderLab : Control
     // their first four rows in full. The minimum height
     // below is what guarantees it on a short window; the
     // root's tighter separation above pays for it.
-    var sidePanel = new PanelContainer { CustomMinimumSize = new Vector2(SidebarWidth, SidebarMinHeight) };
+    var sidePanel = new PanelContainer { CustomMinimumSize = new Vector2(GameTheme.RiderLab.SidebarWidth, GameTheme.RiderLab.SidebarMinHeight) };
     sidePanel.SizeFlagsVertical = SizeFlags.ExpandFill; // the list adjusts to the screen height (owner, 2026-11-23)
     var sideSb = new StyleBoxFlat
     {
-      BgColor = SidebarBackground,
-      BorderColor = SteelBorder,
-      ContentMarginLeft = SidebarPadding,
-      ContentMarginRight = SidebarPadding,
-      ContentMarginTop = SidebarPadding,
-      ContentMarginBottom = SidebarPadding
+      BgColor = GameTheme.RiderLab.SidebarBackground,
+      BorderColor = GameTheme.RiderLab.SteelBorder,
+      ContentMarginLeft = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginRight = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginTop = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginBottom = GameTheme.RiderLab.SidebarPadding
     };
-    sideSb.SetBorderWidthAll(ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15: all lab borders thin)
-    sideSb.SetCornerRadiusAll(PanelCornerRadius);
+    sideSb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15: all lab borders thin)
+    sideSb.SetCornerRadiusAll(GameTheme.RiderLab.PanelCornerRadius);
     sidePanel.AddThemeStyleboxOverride("panel", sideSb);
     // Air above and below the sidebar (owner, 2026-11-14):
     // it no longer runs flush into the subtitle and the
     // status lines.
     var sideWrap = new MarginContainer();
     sideWrap.SizeFlagsVertical = SizeFlags.ExpandFill;
-    sideWrap.AddThemeConstantOverride("margin_top", SidebarWrapMargin);
-    sideWrap.AddThemeConstantOverride("margin_bottom", SidebarWrapMargin);
+    sideWrap.AddThemeConstantOverride("margin_top", GameTheme.RiderLab.SidebarWrapMargin);
+    sideWrap.AddThemeConstantOverride("margin_bottom", GameTheme.RiderLab.SidebarWrapMargin);
     mid.AddChild(sideWrap);
     sideWrap.AddChild(sidePanel);
     var catBox = new VBoxContainer();
-    catBox.AddThemeConstantOverride("separation", SidebarSeparation);
+    catBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.SidebarSeparation);
     sidePanel.AddChild(catBox);
     // The page switch is a slider (owner, 2026-11-14):
     // the front-end's selector row cycling Weapon /
     // Equipment, the same control as the planet and
     // rider selectors. Either arrow flips the page.
-    var tabSlider = FlowUi.SelectorRow(out this.TabName, TabSelectorFontSize,
+    var tabSlider = FlowUi.SelectorRow(out this.TabName, GameTheme.RiderLab.TabSelectorFontSize,
       step => this.ShowLabTab(this.Tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
     // The page name reads in Open Sans (owner, 2026-11-15:
     // the same-day Cinzel pass reverted at his word), and
@@ -90,14 +90,15 @@ public partial class RiderLab : Control
     scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     catBox.AddChild(scroll);
     var rowsBox = new VBoxContainer();
-    rowsBox.AddThemeConstantOverride("separation", RowsSeparation);
+    rowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
     rowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     var rowsMargin = new MarginContainer();
     // rows take the sidebar's full width, like the equipment page (owner, 2026-11-14): without the expand flag the scroll's child chain kept its content
     // minimum and the rows stopped short
     rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    rowsMargin.AddThemeConstantOverride("margin_right",
-      SidebarPadding); // air between the rows and the scrollbar: equal to the panel padding on the scrollbar's other side (owner, 2026-11-14)
+    // Air between the rows and the scrollbar: equal to the panel
+    // padding on the scrollbar's other side (owner, 2026-11-14).
+    rowsMargin.AddThemeConstantOverride("margin_right", GameTheme.RiderLab.SidebarPadding);
     rowsMargin.AddChild(rowsBox);
     scroll.AddChild(rowsMargin);
     // The catalog is three stacked lists (owner): Lasers,
@@ -117,13 +118,13 @@ public partial class RiderLab : Control
     {
       if (!firstGroup)
       {
-        rowsBox.AddChild(new Control { CustomMinimumSize = new Vector2(0, GroupSpacerHeight) });
+        rowsBox.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.GroupSpacerHeight) });
       }
 
       firstGroup = false;
       var gh = new Label { Text = gTitle };
-      gh.AddThemeFontSizeOverride("font_size", GroupHeadingFontSize);
-      gh.AddThemeColorOverride("font_color", AccentGold);
+      gh.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupHeadingFontSize);
+      gh.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
       rowsBox.AddChild(gh);
       foreach (var w in WeaponCatalog.All)
       {
@@ -134,23 +135,24 @@ public partial class RiderLab : Control
         // Row = [draggable tile] + inert text (owner: drag and
         // click live on the square icon, not the text). Rows
         // carry no boxes and no separators (owner, 2026-11-14).
-        var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, CatalogRowHeight) };
-        hb.AddThemeConstantOverride("separation", CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
+        var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
+        hb.AddThemeConstantOverride("separation",
+          GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
         var drag = new DragTile { Weapon = w.Id, Lab = this };
-        drag.MouseEntered += () => drag.Modulate = HoverBrighten;
+        drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
         drag.MouseExited += () => drag.Modulate = Colors.White;
-        var tileCtl = TileVisual(w, TileSize, drag);
+        var tileCtl = TileVisual(w, GameTheme.RiderLab.TileSize, drag);
         tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
         hb.AddChild(tileCtl);
         var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        texts.AddThemeConstantOverride("separation", RowTextSeparation);
+        texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
         var nm = new Label { Text = w.Name, MouseFilter = MouseFilterEnum.Ignore };
-        nm.AddThemeFontSizeOverride("font_size", WeaponNameFontSize);
-        nm.AddThemeColorOverride("font_color", TextPrimary);
+        nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+        nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
         texts.AddChild(nm);
         var st = new Label { Text = StatsLine(w, full: true, this.Spec.Class), MouseFilter = MouseFilterEnum.Ignore };
-        st.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
-        st.AddThemeColorOverride("font_color", TextMuted);
+        st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+        st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
         texts.AddChild(st);
         hb.AddChild(texts);
         rowsBox.AddChild(hb);
@@ -166,19 +168,19 @@ public partial class RiderLab : Control
     // format as the weapons catalog; the jets toggle lives
     // here now instead of a bottom-bar button.
     var equipBox = new VBoxContainer { Visible = false };
-    equipBox.AddThemeConstantOverride("separation", EquipmentSeparation);
+    equipBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.EquipmentSeparation);
     catBox.AddChild(equipBox);
     this.PageEquipment = equipBox;
     // A plain row, like the weapons list (owner,
     // 2026-11-14): no box of its own.
-    var jhb = new HBoxContainer { CustomMinimumSize = new Vector2(0, CatalogRowHeight) };
-    jhb.AddThemeConstantOverride("separation", CatalogRowSeparation);
+    var jhb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
+    jhb.AddThemeConstantOverride("separation", GameTheme.RiderLab.CatalogRowSeparation);
     // The TH tile carries the weapon icons' framed look
     // (owner, 2026-11-14): a bordered square, not a plain
     // button face. The Button itself is faceless - the
     // frame and the 'TH' are children that ignore the
     // mouse, so the press lands on the button.
-    this.JetsTileBtn = new Button { CustomMinimumSize = new Vector2(TileSize, TileSize) };
+    this.JetsTileBtn = new Button { CustomMinimumSize = new Vector2(GameTheme.RiderLab.TileSize, GameTheme.RiderLab.TileSize) };
     this.JetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
     this.JetsTileBtn.TooltipText = "Fit or remove the thrusters";
     foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
@@ -190,8 +192,8 @@ public partial class RiderLab : Control
     thFrame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     // Thin and square, like the weapon icons' own frames
     // (owner, 2026-11-14).
-    var thSb = new StyleBoxFlat { BgColor = TileFrameBackground, BorderColor = TileFrameBorder };
-    thSb.SetBorderWidthAll(ThinBorderWidth);
+    var thSb = new StyleBoxFlat { BgColor = GameTheme.RiderLab.TileFrameBackground, BorderColor = GameTheme.RiderLab.TileFrameBorder };
+    thSb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth);
     thSb.SetCornerRadiusAll(0);
     thFrame.AddThemeStyleboxOverride("panel", thSb);
     var thLabel = new Label
@@ -201,11 +203,11 @@ public partial class RiderLab : Control
       VerticalAlignment = VerticalAlignment.Center,
       MouseFilter = MouseFilterEnum.Ignore
     };
-    thLabel.AddThemeFontSizeOverride("font_size", TileFrameFontSize);
-    thLabel.AddThemeColorOverride("font_color", TextBright);
+    thLabel.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.TileFrameFontSize);
+    thLabel.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextBright);
     thFrame.AddChild(thLabel);
     this.JetsTileBtn.AddChild(thFrame);
-    this.JetsTileBtn.MouseEntered += () => thFrame.Modulate = HoverBrighten;
+    this.JetsTileBtn.MouseEntered += () => thFrame.Modulate = GameTheme.RiderLab.HoverBrighten;
     this.JetsTileBtn.MouseExited += () => thFrame.Modulate = Colors.White;
     this.JetsTileBtn.Pressed += () =>
         {
@@ -215,14 +217,14 @@ public partial class RiderLab : Control
         };
     jhb.AddChild(this.JetsTileBtn);
     var jtexts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-    jtexts.AddThemeConstantOverride("separation", RowTextSeparation);
+    jtexts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
     var jnm = new Label { Text = "Thrusters", MouseFilter = MouseFilterEnum.Ignore };
-    jnm.AddThemeFontSizeOverride("font_size", WeaponNameFontSize);
-    jnm.AddThemeColorOverride("font_color", TextPrimary);
+    jnm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+    jnm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
     jtexts.AddChild(jnm);
     this.JetsLine = new Label { MouseFilter = MouseFilterEnum.Ignore };
-    this.JetsLine.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
-    this.JetsLine.AddThemeColorOverride("font_color", TextMuted);
+    this.JetsLine.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    this.JetsLine.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     jtexts.AddChild(this.JetsLine);
     jhb.AddChild(jtexts);
     equipBox.AddChild(jhb);
@@ -240,25 +242,31 @@ public partial class RiderLab : Control
     mid.AddChild(paperdoll);
     foreach (var slot in this.Spec.Slots)
     {
-      var panel = new SlotPanel { SlotId = slot.Id, Lab = this, CustomMinimumSize = new Vector2(SlotPanelMinWidth, SlotPanelMinHeight) };
+      var panel = new SlotPanel
+      {
+        SlotId = slot.Id,
+        Lab = this,
+        CustomMinimumSize = new Vector2(GameTheme.RiderLab.SlotPanelMinWidth,
+        GameTheme.RiderLab.SlotPanelMinHeight)
+      };
       var sb = new StyleBoxFlat
       {
-        BgColor = SlotPanelBackground, // translucent (owner): the rider shows through the slot backdrops
-        BorderColor = SteelBorder, // Deploy's steel (owner, 2026-11-15)
-        ContentMarginLeft = SlotPanelMarginSide,
-        ContentMarginRight = SlotPanelMarginSide,
-        ContentMarginTop = SlotPanelMarginVertical,
-        ContentMarginBottom = SlotPanelMarginVertical
+        BgColor = GameTheme.RiderLab.SlotPanelBackground, // translucent (owner): the rider shows through the slot backdrops
+        BorderColor = GameTheme.RiderLab.SteelBorder, // Deploy's steel (owner, 2026-11-15)
+        ContentMarginLeft = GameTheme.RiderLab.SlotPanelMarginSide,
+        ContentMarginRight = GameTheme.RiderLab.SlotPanelMarginSide,
+        ContentMarginTop = GameTheme.RiderLab.SlotPanelMarginVertical,
+        ContentMarginBottom = GameTheme.RiderLab.SlotPanelMarginVertical
       };
-      sb.SetBorderWidthAll(ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15)
-      sb.SetCornerRadiusAll(PanelCornerRadius);
+      sb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15)
+      sb.SetCornerRadiusAll(GameTheme.RiderLab.PanelCornerRadius);
       panel.AddThemeStyleboxOverride("panel", sb);
       var vb = new VBoxContainer();
       panel.AddChild(vb);
       var head = new Label { Text = $"{slot.Type} · max {slot.MaxWeight:F0}t" }; // slot names removed (owner): type + capacity only
       panel.HeadLabel = head;
-      head.AddThemeFontSizeOverride("font_size", SlotHeadFontSize); // smaller head: the panel's width is no longer forced by its title
-      head.AddThemeColorOverride("font_color", SlotHeadText);
+      head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.SlotHeadFontSize); // smaller head: the panel's width is no longer forced by its title
+      head.AddThemeColorOverride("font_color", GameTheme.RiderLab.SlotHeadText);
       vb.AddChild(head);
       // The weapon list scrolls inside the panel (owner,
       // round 30): the panel's height is fixed by the
@@ -269,7 +277,7 @@ public partial class RiderLab : Control
       panel.Scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
       vb.AddChild(panel.Scroll);
       panel.ListBox = new VBoxContainer();
-      panel.ListBox.AddThemeConstantOverride("separation", SlotListSeparation);
+      panel.ListBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.SlotListSeparation);
       panel.ListBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
       panel.Scroll.AddChild(panel.ListBox);
       var capturedSlot = slot;
@@ -318,7 +326,7 @@ public partial class RiderLab : Control
     // is removed; Deploy sits on the right with the rider
     // selector just before it.
     var statusBox = new VBoxContainer();
-    statusBox.AddThemeConstantOverride("separation", StatusSeparation);
+    statusBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.StatusSeparation);
     root.AddChild(statusBox);
     // Identity under the list (owner, 2026-11-23):
     // tonnage, class and house, moved out of the title.
@@ -332,25 +340,25 @@ public partial class RiderLab : Control
     })
     {
       var ident = new Label { Text = field };
-      ident.AddThemeFontSizeOverride("font_size", StatusFontSize);
-      ident.AddThemeColorOverride("font_color", TextPrimary);
+      ident.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
+      ident.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
       statusBox.AddChild(ident);
     }
     this.Tonnage = new Label();
-    this.Tonnage.AddThemeFontSizeOverride("font_size", StatusFontSize);
-    this.Tonnage.AddThemeColorOverride("font_color", TextPrimary);
+    this.Tonnage.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
+    this.Tonnage.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
     statusBox.AddChild(this.Tonnage);
     this.Speed = new Label();
-    this.Speed.AddThemeFontSizeOverride("font_size", StatusFontSize);
-    this.Speed.AddThemeColorOverride("font_color", TextPrimary);
+    this.Speed.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
+    this.Speed.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
     statusBox.AddChild(this.Speed);
     // No standing instruction text (owner): the line starts
     // empty - it only speaks as action feedback via SetHint.
     this.Hint = new Label();
-    this.Hint.AddThemeColorOverride("font_color", AccentGold);
+    this.Hint.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
     root.AddChild(this.Hint);
     var btnRow = new HBoxContainer();
-    btnRow.AddThemeConstantOverride("separation", ButtonRowSeparation);
+    btnRow.AddThemeConstantOverride("separation", GameTheme.RiderLab.ButtonRowSeparation);
     root.AddChild(btnRow);
     // Back to the briefing / arena screen (owner) - only
     // when the front-end flow brought the player here; a
@@ -374,7 +382,7 @@ public partial class RiderLab : Control
     }
     btnRow.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
     var start = new Button { Text = "Deploy" };
-    start.AddThemeFontSizeOverride("font_size", DeployFontSize);
+    start.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.DeployFontSize);
     start.Pressed += () => this.OnStart?.Invoke();
     PadButton(start);
     LabBorder(start); // before the selector panel duplicates this face, so it inherits the border
@@ -387,8 +395,8 @@ public partial class RiderLab : Control
     var selSb = (StyleBox)start.GetThemeStylebox("normal").Duplicate();
     if (selSb is StyleBoxFlat selFlat)
     {
-      selFlat.ContentMarginLeft += SelectorPanelExtraMargin;
-      selFlat.ContentMarginRight += SelectorPanelExtraMargin;
+      selFlat.ContentMarginLeft += GameTheme.RiderLab.SelectorPanelExtraMargin;
+      selFlat.ContentMarginRight += GameTheme.RiderLab.SelectorPanelExtraMargin;
     }
     selPanel.AddThemeStyleboxOverride("panel", selSb);
     selPanel.AddChild(this.RiderSelector("", true));

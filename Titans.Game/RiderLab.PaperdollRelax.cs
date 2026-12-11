@@ -46,7 +46,7 @@ public partial class RiderLab : Control
         livePanels.Add(p);
       }
 
-      for (int pass = 0; pass < SeparationPasses; pass++)
+      for (int pass = 0; pass < GameTheme.RiderLab.PaperdollAreaSeparationPasses; pass++)
       {
         bool moved = false;
         for (int i = 0; i < livePanels.Count; i++)
@@ -55,14 +55,14 @@ public partial class RiderLab : Control
           {
             var a = livePanels[i]; var b = livePanels[j];
             float ox = Mathf.Min(a.Position.X + a.Size.X, b.Position.X + b.Size.X)
-                     - Mathf.Max(a.Position.X, b.Position.X) + PairSeparationPadding;
+                     - Mathf.Max(a.Position.X, b.Position.X) + GameTheme.RiderLab.PaperdollAreaPairSeparationPadding;
             if (ox <= 0f)
             {
               continue;
             }
 
             float oy = Mathf.Min(a.Position.Y + a.Size.Y, b.Position.Y + b.Size.Y)
-                                     - Mathf.Max(a.Position.Y, b.Position.Y) + PairSeparationPadding;
+                                     - Mathf.Max(a.Position.Y, b.Position.Y) + GameTheme.RiderLab.PaperdollAreaPairSeparationPadding;
             if (oy <= 0f)
             {
               continue;
@@ -74,13 +74,15 @@ public partial class RiderLab : Control
               float push = ox * 0.5f;
               if (a.Position.X + a.Size.X * 0.5f <= b.Position.X + b.Size.X * 0.5f)
               {
-                a.Position = new Vector2(Mathf.Max(a.Position.X - push, -HorizontalOvershoot), a.Position.Y);
-                b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + HorizontalOvershoot), b.Position.Y);
+                a.Position = new Vector2(Mathf.Max(a.Position.X - push, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), a.Position.Y);
+                b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot),
+                  b.Position.Y);
               }
               else
               {
-                a.Position = new Vector2(Mathf.Min(a.Position.X + push, this.Size.X - a.Size.X + HorizontalOvershoot), a.Position.Y);
-                b.Position = new Vector2(Mathf.Max(b.Position.X - push, -HorizontalOvershoot), b.Position.Y);
+                a.Position = new Vector2(Mathf.Min(a.Position.X + push, this.Size.X - a.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot),
+                  a.Position.Y);
+                b.Position = new Vector2(Mathf.Max(b.Position.X - push, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), b.Position.Y);
               }
             }
             else
@@ -88,13 +90,15 @@ public partial class RiderLab : Control
               float push = oy * 0.5f;
               if (a.Position.Y + a.Size.Y * 0.5f <= b.Position.Y + b.Size.Y * 0.5f)
               {
-                a.Position = new Vector2(a.Position.X, Mathf.Max(a.Position.Y - push, -VerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Min(b.Position.Y + push, this.Size.Y - b.Size.Y + VerticalOvershoot));
+                a.Position = new Vector2(a.Position.X, Mathf.Max(a.Position.Y - push, -GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
+                b.Position = new Vector2(b.Position.X, Mathf.Min(b.Position.Y + push, this.Size.Y - b.Size.Y
+                  + GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
               }
               else
               {
-                a.Position = new Vector2(a.Position.X, Mathf.Min(a.Position.Y + push, this.Size.Y - a.Size.Y + VerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Max(b.Position.Y - push, -VerticalOvershoot));
+                a.Position = new Vector2(a.Position.X, Mathf.Min(a.Position.Y + push, this.Size.Y - a.Size.Y
+                  + GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
+                b.Position = new Vector2(b.Position.X, Mathf.Max(b.Position.Y - push, -GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
               }
             }
           }

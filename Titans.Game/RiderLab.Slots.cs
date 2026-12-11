@@ -52,8 +52,8 @@ public partial class RiderLab : Control
     // for the whole lab subtree, with the game's label and
     // button shadow colours kept from game_theme.tres.
     var labTheme = new Theme { DefaultFont = FlowUi.BodyFont };
-    labTheme.SetColor("font_shadow_color", "Label", FontShadow);
-    labTheme.SetColor("font_shadow_color", "Button", FontShadow);
+    labTheme.SetColor("font_shadow_color", "Label", GameTheme.RiderLab.FontShadow);
+    labTheme.SetColor("font_shadow_color", "Button", GameTheme.RiderLab.FontShadow);
     this.Theme = labTheme;
     // Anchors AND offsets: SetAnchorsPreset alone left this
     // code-created control at a 0x0 rect under its CanvasLayer
@@ -62,21 +62,22 @@ public partial class RiderLab : Control
     // lab's text sat directly on the bright scene.
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     // light dim (owner): the rider is the lab's centerpiece and must read clearly through it; panels and rows carry their own opaque backgrounds
-    var bg = new ColorRect { Color = LabBackground };
+    var bg = new ColorRect { Color = GameTheme.RiderLab.LabBackground };
     bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     this.AddChild(bg);
 
     var root = new VBoxContainer();
     root.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    root.AddThemeConstantOverride("separation", RootSeparation);
-    root.OffsetLeft = RootSideMargin; root.OffsetTop = RootTopMargin; root.OffsetRight = -RootSideMargin; root.OffsetBottom = -RootBottomMargin;
+    root.AddThemeConstantOverride("separation", GameTheme.RiderLab.RootSeparation);
+    root.OffsetLeft = GameTheme.RiderLab.RootSideMargin; root.OffsetTop = GameTheme.RiderLab.RootTopMargin; root.OffsetRight =
+      -GameTheme.RiderLab.RootSideMargin; root.OffsetBottom = -GameTheme.RiderLab.RootBottomMargin;
     this.AddChild(root);
 
     // title is the rider name only (owner, 2026-11-23); tonnage/class/house moved to the status stack below the weapon list
     var title = new Label { Text = this.Spec.Name };
     FlowUi.Heading(title);
-    title.AddThemeFontSizeOverride("font_size", TitleFontSize);
-    title.AddThemeColorOverride("font_color", TitleText);
+    title.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.TitleFontSize);
+    title.AddThemeColorOverride("font_color", GameTheme.RiderLab.TitleText);
     root.AddChild(title);
     var sub = new Label
     {
@@ -85,7 +86,7 @@ public partial class RiderLab : Control
         + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
         + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel); the C-button sets its class (never above the rider's)."
     };
-    sub.AddThemeColorOverride("font_color", TextSubtle);
+    sub.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     root.AddChild(sub);
 
@@ -94,7 +95,7 @@ public partial class RiderLab : Control
     // 2026-11-14).
 
     var mid = new HBoxContainer();
-    mid.AddThemeConstantOverride("separation", MidSeparation);
+    mid.AddThemeConstantOverride("separation", GameTheme.RiderLab.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(mid);
 
@@ -121,17 +122,17 @@ public partial class RiderLab : Control
       var preview = new PanelContainer();
       var sb = new StyleBoxFlat
       {
-        BgColor = DragPreviewBackground,
-        ContentMarginLeft = DragPreviewMarginX,
-        ContentMarginRight = DragPreviewMarginX,
-        ContentMarginTop = DragPreviewMarginY,
-        ContentMarginBottom = DragPreviewMarginY
+        BgColor = GameTheme.RiderLab.DragPreviewBackground,
+        ContentMarginLeft = GameTheme.RiderLab.DragPreviewMarginX,
+        ContentMarginRight = GameTheme.RiderLab.DragPreviewMarginX,
+        ContentMarginTop = GameTheme.RiderLab.DragPreviewMarginY,
+        ContentMarginBottom = GameTheme.RiderLab.DragPreviewMarginY
       };
-      sb.SetCornerRadiusAll(DragPreviewCornerRadius);
+      sb.SetCornerRadiusAll(GameTheme.RiderLab.DragPreviewCornerRadius);
       preview.AddThemeStyleboxOverride("panel", sb);
       var pl = new Label { Text = Abbrev(w) };
-      pl.AddThemeFontSizeOverride("font_size", DragPreviewFontSize);
-      pl.AddThemeColorOverride("font_color", DragPreviewText);
+      pl.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.DragPreviewFontSize);
+      pl.AddThemeColorOverride("font_color", GameTheme.RiderLab.DragPreviewText);
       preview.AddChild(pl);
       this.SetDragPreview(preview);
       return this.Weapon.ToString();

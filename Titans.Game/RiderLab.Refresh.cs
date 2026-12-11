@@ -29,8 +29,8 @@ public partial class RiderLab : Control
     {
       if (b.GetThemeStylebox(state).Duplicate() is StyleBoxFlat sb)
       {
-        sb.BorderColor = SteelBorder;
-        sb.SetBorderWidthAll(ThinBorderWidth);
+        sb.BorderColor = GameTheme.RiderLab.SteelBorder;
+        sb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth);
         b.AddThemeStyleboxOverride(state, sb);
       }
     }
@@ -70,8 +70,8 @@ public partial class RiderLab : Control
     {
       if (b.GetThemeStylebox(state).Duplicate() is StyleBox sb)
       {
-        sb.ContentMarginLeft = ButtonPaddingSide; sb.ContentMarginRight = ButtonPaddingSide;
-        sb.ContentMarginTop = ButtonPaddingVertical; sb.ContentMarginBottom = ButtonPaddingVertical;
+        sb.ContentMarginLeft = GameTheme.RiderLab.ButtonPaddingSide; sb.ContentMarginRight = GameTheme.RiderLab.ButtonPaddingSide;
+        sb.ContentMarginTop = GameTheme.RiderLab.ButtonPaddingVertical; sb.ContentMarginBottom = GameTheme.RiderLab.ButtonPaddingVertical;
         b.AddThemeStyleboxOverride(state, sb);
       }
     }
@@ -87,13 +87,13 @@ public partial class RiderLab : Control
       BgColor = bg,
       BorderColor = border,
       DrawCenter = drawCenter,
-      ContentMarginLeft = LabPanelMarginSide,
-      ContentMarginRight = LabPanelMarginSide,
-      ContentMarginTop = LabPanelMarginTop,
-      ContentMarginBottom = LabPanelMarginBottom
+      ContentMarginLeft = GameTheme.RiderLab.LabPanelMarginSide,
+      ContentMarginRight = GameTheme.RiderLab.LabPanelMarginSide,
+      ContentMarginTop = GameTheme.RiderLab.LabPanelMarginTop,
+      ContentMarginBottom = GameTheme.RiderLab.LabPanelMarginBottom
     };
-    sb.SetBorderWidthAll(ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15: all lab borders thin)
-    sb.SetCornerRadiusAll(SmallPanelCornerRadius);
+    sb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth); // 1px like Deploy (owner, 2026-11-15: all lab borders thin)
+    sb.SetCornerRadiusAll(GameTheme.RiderLab.SmallPanelCornerRadius);
     return sb;
   }
 
@@ -102,24 +102,24 @@ public partial class RiderLab : Control
   private HBoxContainer RiderSelector(string role, bool playerSide)
   {
     var box = new HBoxContainer();
-    box.AddThemeConstantOverride("separation", SelectorSeparation);
+    box.AddThemeConstantOverride("separation", GameTheme.RiderLab.SelectorSeparation);
     if (!string.IsNullOrEmpty(role))
     {
       var lab = new Label { Text = role + ":", VerticalAlignment = VerticalAlignment.Center };
-      lab.AddThemeColorOverride("font_color", TextSubtle);
+      lab.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
       box.AddChild(lab);
       // Wider gap between the role label and the selector
       // (owner, 2026-11-04).
-      box.AddChild(new Control { CustomMinimumSize = new Vector2(SelectorRoleGap, 0) });
+      box.AddChild(new Control { CustomMinimumSize = new Vector2(GameTheme.RiderLab.SelectorRoleGap, 0) });
     }
     var name = new Label
     {
-      CustomMinimumSize = new Vector2(SelectorNameWidth, 0),
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.SelectorNameWidth, 0),
       HorizontalAlignment = HorizontalAlignment.Center,
       VerticalAlignment = VerticalAlignment.Center
     };
-    name.AddThemeFontSizeOverride("font_size", SelectorFontSize); // Deploy size (owner, 2026-11-15: the selector read smaller)
-    name.AddThemeColorOverride("font_color", TextBright);
+    name.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.SelectorFontSize); // Deploy size (owner, 2026-11-15: the selector read smaller)
+    name.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextBright);
     int Index()
     {
       var id = playerSide ? this.PlayerSpecId : this.EnemySpecId;
@@ -162,7 +162,7 @@ public partial class RiderLab : Control
         ab.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
       }
 
-      ab.AddThemeColorOverride("font_hover_color", SelectorArrowHover);
+      ab.AddThemeColorOverride("font_hover_color", GameTheme.RiderLab.SelectorArrowHover);
     }
     name.Text = NameCase(RiderSpecs.AvailableRiders[Index()].Name);
     box.AddChild(prev);
@@ -201,10 +201,10 @@ public partial class RiderLab : Control
     var grpBtn = new Button
     {
       Text = $"G{this.Loadout.GroupAt(sid, idx)}",
-      CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.GroupButtonWidth, GameTheme.RiderLab.TileSize),
       TooltipText = "Firing group - click to change"
     };
-    grpBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
+    grpBtn.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
     grpBtn.Pressed += () =>
     {
       int n = this.Loadout.GroupAt(sid, idx);
@@ -215,10 +215,10 @@ public partial class RiderLab : Control
     var clsBtn = new Button
     {
       Text = $"C{wcls}",
-      CustomMinimumSize = new Vector2(GroupButtonWidth, TileSize),
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.GroupButtonWidth, GameTheme.RiderLab.TileSize),
       TooltipText = "Weapon class - click to change"
     };
-    clsBtn.AddThemeFontSizeOverride("font_size", GroupButtonFontSize);
+    clsBtn.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
     clsBtn.Pressed += () =>
     {
       int n = this.Loadout.ClassAt(sid, idx, this.Spec);
@@ -267,11 +267,12 @@ public partial class RiderLab : Control
         continue;
       }
 
-      textW = Mathf.Max(textW, font.GetStringSize(d.Name, HorizontalAlignment.Left, -1f, WeaponNameFontSize).X);
-      textW = Mathf.Max(textW, font.GetStringSize(Metrics(d), HorizontalAlignment.Left, -1f, WeaponStatsFontSize).X);
+      textW = Mathf.Max(textW, font.GetStringSize(d.Name, HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponNameFontSize).X);
+      textW = Mathf.Max(textW, font.GetStringSize(Metrics(d), HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponStatsFontSize).X);
     }
-    panel.NeedW = ids.Count == 0 ? 0f : NeedWMargins + NeedWScrollbar + TileSize + FittedRowSeparation + textW + FittedRowSeparation
-      + GroupButtonWidth + NeedWTrailingSlack;
+    panel.NeedW = ids.Count == 0 ? 0f : GameTheme.RiderLab.NeedWMargins + GameTheme.RiderLab.NeedWScrollbar + GameTheme.RiderLab.TileSize
+      + GameTheme.RiderLab.FittedRowSeparation + textW + GameTheme.RiderLab.FittedRowSeparation
+      + GameTheme.RiderLab.GroupButtonWidth + GameTheme.RiderLab.NeedWTrailingSlack;
   }
 
   public void Refresh()
@@ -279,7 +280,7 @@ public partial class RiderLab : Control
     if (this.JetsTileBtn != null)
     {
       this.JetsTileBtn.Disabled = !this.Spec.JumpCapable;
-      this.JetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : JetsDisabledTint;
+      this.JetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : GameTheme.RiderLab.JetsDisabledTint;
       var jetsText = "Not fitted";
       if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot fit thrusters"; }
       else if (this.Loadout.JumpJets) { jetsText = "Fitted - hold Space in the duel to fly"; }
@@ -322,8 +323,8 @@ public partial class RiderLab : Control
       if (ids.Count == 0)
       {
         var empty = new Label { Text = "- EMPTY -" };
-        empty.AddThemeFontSizeOverride("font_size", EmptySlotFontSize);
-        empty.AddThemeColorOverride("font_color", EmptySlotText);
+        empty.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.EmptySlotFontSize);
+        empty.AddThemeColorOverride("font_color", GameTheme.RiderLab.EmptySlotText);
         panel.ListBox.AddChild(empty);
       }
       for (int i = 0; i < ids.Count; i++)
@@ -336,15 +337,15 @@ public partial class RiderLab : Control
 
         int idx = i; PartId sid = id;
         var rowPanel = new PanelContainer();
-        var rsb = new StyleBoxFlat { BgColor = FittedRowBackground };
-        rsb.SetCornerRadiusAll(SmallPanelCornerRadius);
-        rsb.ContentMarginLeft = FittedRowMarginSide; rsb.ContentMarginRight = FittedRowMarginSide;
-        rsb.ContentMarginTop = FittedRowMarginTop; rsb.ContentMarginBottom = FittedRowMarginBottom;
+        var rsb = new StyleBoxFlat { BgColor = GameTheme.RiderLab.FittedRowBackground };
+        rsb.SetCornerRadiusAll(GameTheme.RiderLab.SmallPanelCornerRadius);
+        rsb.ContentMarginLeft = GameTheme.RiderLab.FittedRowMarginSide; rsb.ContentMarginRight = GameTheme.RiderLab.FittedRowMarginSide;
+        rsb.ContentMarginTop = GameTheme.RiderLab.FittedRowMarginTop; rsb.ContentMarginBottom = GameTheme.RiderLab.FittedRowMarginBottom;
         rowPanel.AddThemeStyleboxOverride("panel", rsb);
         var rhb = new HBoxContainer();
-        rhb.AddThemeConstantOverride("separation", FittedRowSeparation);
+        rhb.AddThemeConstantOverride("separation", GameTheme.RiderLab.FittedRowSeparation);
         rowPanel.AddChild(rhb);
-        var tile = TileVisual(def, TileSize); // same size as the catalog tiles (owner: the fitted icons read smaller)
+        var tile = TileVisual(def, GameTheme.RiderLab.TileSize); // same size as the catalog tiles (owner: the fitted icons read smaller)
         tile.MouseFilter = MouseFilterEnum.Ignore;
         rhb.AddChild(tile);
         // ExpandFill is load-bearing: an HBox gives a
@@ -354,8 +355,8 @@ public partial class RiderLab : Control
         // the metrics clipped at ~10 characters (measured).
         var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var nm = new Label { Text = def.Name };
-        nm.AddThemeFontSizeOverride("font_size", WeaponNameFontSize);
-        nm.AddThemeColorOverride("font_color", TextPrimary);
+        nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+        nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
         texts.AddChild(nm);
         // No wrap (owner): a fitted weapon is exactly two
         // lines - name, metrics. The label's full-width
@@ -364,8 +365,8 @@ public partial class RiderLab : Control
         // instead of wrapping it onto extra lines.
         int wcls = this.Loadout.ClassAt(sid, idx, this.Spec);
         var mt = new Label { Text = Metrics(def, wcls, fitted: true), ClipText = true };
-        mt.AddThemeFontSizeOverride("font_size", WeaponStatsFontSize);
-        mt.AddThemeColorOverride("font_color", TextMuted);
+        mt.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+        mt.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
         texts.AddChild(mt);
         rhb.AddChild(texts);
         // Firing-group pick (owner): the G-button cycles
