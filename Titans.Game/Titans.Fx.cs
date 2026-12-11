@@ -83,7 +83,17 @@ public partial class Titans
   // torso, so a billboard centred on it is buried behind
   // the chest plate - a capture proved the fireballs never
   // showed, while a test ball 1u toward the camera did.
-  private const float ExplosionViewOffset = 1f;
+  // Raised to 2u (owner, 2026-12-10): 1u cleared the
+  // FRONT but not the BACK - the rear torso / backpack
+  // protrudes further past the capsule than the chest
+  // plate does, so on back hits the billboard's top edge
+  // stayed buried behind it (staged front/back captures:
+  // the front ball showed whole, the back ball only its
+  // lower part; the buried top edge measured ~0.5u, so
+  // 2u clears it with margin). The offset runs along the
+  // view ray, so the bundle keeps its screen position on
+  // the hit point - the extra distance only un-buries it.
+  private const float ExplosionViewOffset = 2f;
   // Extra fireballs for the impact bundle (owner, 2026-12-10):
   // two more, offset up to 0.8u from the impact point and
   // 60-75% of the main size, so three overlapping fireballs
