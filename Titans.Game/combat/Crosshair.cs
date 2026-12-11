@@ -3,10 +3,10 @@ using Godot;
 namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no textures),
-// a minimal reticle in cyan (owner, 2026-12-10): two thick
-// glowing arcs (upper-left and lower-right) around a small
-// centre cross. The hitmarker X flashes on a registered
-// hit, as before. The reticle never wanders: there is no
+// a minimal reticle in cyan (owner, 2026-12-10): two thin
+// glowing arcs (top and bottom, symmetric about the vertical
+// axis) around a small centre cross. The hitmarker X flashes
+// on a registered hit, as before. The reticle never wanders: there is no
 // sway offset (the head-loss "sensor sway" was removed at
 // the owner's word, 2026-11-15).
 //
@@ -70,13 +70,13 @@ public partial class Crosshair : Control
     this.DrawArc(c, radius, start, end, points, colr, wdt, true);
   }
 
-  private void DrawThickArcs(Vector2 c)
+  private void DrawArcs(Vector2 c)
   {
     float r = GameTheme.Reticle.ArcRadius;
     float span = GameTheme.Reticle.ArcSpanDeg;
     foreach (float center in new[] { (float)GameTheme.Reticle.Arc1CenterDeg, (float)GameTheme.Reticle.Arc2CenterDeg })
     {
-      // Glow first (wide, faint), then the bright core.
+      // Glow first (faint halo), then the bright core.
       this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcGlow, GameTheme.Reticle.ArcGlowWidth, ArcPointCount);
       this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcCore, GameTheme.Reticle.ArcWidth, ArcPointCount);
     }
@@ -107,7 +107,7 @@ public partial class Crosshair : Control
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    this.DrawThickArcs(c);
+    this.DrawArcs(c);
     this.DrawCentreCross(c);
     if (this.Hitmark > 0f)
     {
