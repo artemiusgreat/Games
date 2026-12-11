@@ -12,15 +12,6 @@ public partial class ArenaScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private const float ArenaScrollMinHeight = 132f;
-  private const int ArenaNameFontSize = 16;
-  private const int ArenaSelectorFontSize = 15;
-  private const float DescScrollStretchRatio = 1.25f;
-  private const float ArenaScrollStretchRatio = 0.8f;
-  private const float ViewHolderMinWidth = 386f;
-  private const float ViewHolderMinHeight = 420f;
-  private const float ViewMinSize = 380f;
-  private const float ArenaSize = 260f;
 
   private Label NameLabel, SubLabel, DescLabel, ArenaName, ArenaBody;
   private TextureRect View;
@@ -102,7 +93,7 @@ public partial class ArenaScreen : Control
 
     // Map section: displays the arena.
     sv.AddChild(FlowUi.NavHeading("Map", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
-    this.NameLabel = FlowUi.NavHeading("", ArenaNameFontSize, GameTheme.FlowUi.Gold);
+    this.NameLabel = FlowUi.NavHeading("", GameTheme.Arena.ArenaNameFontSize, GameTheme.FlowUi.Gold);
     sv.AddChild(this.NameLabel);
     this.SubLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.SubTextFontSize, GameTheme.FlowUi.Dim);
     sv.AddChild(this.SubLabel);
@@ -110,7 +101,7 @@ public partial class ArenaScreen : Control
     {
       CustomMinimumSize = new Vector2(0f, GameTheme.FlowUi.DescriptionScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
-      SizeFlagsStretchRatio = DescScrollStretchRatio,
+      SizeFlagsStretchRatio = GameTheme.Arena.DescScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     this.DescLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
@@ -123,12 +114,12 @@ public partial class ArenaScreen : Control
 
     // Arena section: the chooser.
     sv.AddChild(FlowUi.NavHeading("Arena", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this.ArenaName, ArenaSelectorFontSize, this.StepArena));
+    sv.AddChild(FlowUi.SelectorRow(out this.ArenaName, GameTheme.Arena.ArenaSelectorFontSize, this.StepArena));
     var arenaScroll = new ScrollContainer
     {
-      CustomMinimumSize = new Vector2(0f, ArenaScrollMinHeight),
+      CustomMinimumSize = new Vector2(0f, GameTheme.Arena.ArenaScrollMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
-      SizeFlagsStretchRatio = ArenaScrollStretchRatio,
+      SizeFlagsStretchRatio = GameTheme.Arena.ArenaScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
     this.ArenaBody = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
@@ -145,7 +136,7 @@ public partial class ArenaScreen : Control
     mid.AddChild(centerPanel);
     var holder = new Control
     {
-      CustomMinimumSize = new Vector2(ViewHolderMinWidth, ViewHolderMinHeight),
+      CustomMinimumSize = new Vector2(GameTheme.Arena.ViewHolderMinWidth, GameTheme.Arena.ViewHolderMinHeight),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       SizeFlagsHorizontal = SizeFlags.ExpandFill
     };
@@ -157,7 +148,7 @@ public partial class ArenaScreen : Control
       MouseFilter = MouseFilterEnum.Ignore
     };
     this.View.SetAnchorsPreset(LayoutPreset.Center);
-    this.View.CustomMinimumSize = new Vector2(ViewMinSize, ViewMinSize);
+    this.View.CustomMinimumSize = new Vector2(GameTheme.Arena.ViewMinSize, GameTheme.Arena.ViewMinSize);
     this.View.GrowHorizontal = GrowDirection.Both;
     this.View.GrowVertical = GrowDirection.Both;
     holder.AddChild(this.View);
@@ -187,7 +178,7 @@ public partial class ArenaScreen : Control
     this.ArenaName.Text = a.Name;
     var bt = BiomeText(a.Biome);
     this.ArenaBody.Text =
-            $"Arena: {a.Name}\nTerrain: {bt.Name}\nSize: {Units.Km(ArenaSize)}\nFormat: Team battle - teams are formed on the next step\n" +
+            $"Arena: {a.Name}\nTerrain: {bt.Name}\nSize: {Units.Km(GameTheme.Arena.ArenaSize)}\nFormat: Team battle - teams are formed on the next step\n" +
             $"Purse: Last team standing\n\n{bt.Desc}";
     this.View.Texture = FlowUi.ArenaTexture(GameTheme.FlowUi.ArenaTextureSize, (int)a.Biome);
   }

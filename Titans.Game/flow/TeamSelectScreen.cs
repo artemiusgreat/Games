@@ -24,18 +24,7 @@ public partial class TeamSelectScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private static readonly Color SelectedTeamFill = new(0.14f, 0.13f, 0.05f, 0.95f);
-  private static readonly Color TeamRowHoverFill = new(0.16f, 0.20f, 0.28f, 0.35f);
 
-  private const float TeamsPanelStretchRatio = 0.85f;
-  private const float RidersPanelStretchRatio = 1.15f;
-  private const float TeamRowHeight = 46f;
-  private const float TeamRowBorderWidth = 0.95f;
-  private const int TeamRowMarginLeft = 14;
-  private const int TeamRowMarginRight = 6;
-  private const int TeamRowMarginVertical = 4;
-  private const int TeamRowFontSize = 15;
-  private const int TeamRemoveFontSize = 16;
 
   private VBoxContainer TeamRows, RiderRows;
   private Label RiderHead, TeamCount, RiderCount;
@@ -92,7 +81,7 @@ public partial class TeamSelectScreen : Control
     var panel = new PanelContainer
     {
       SizeFlagsHorizontal = SizeFlags.ExpandFill,
-      SizeFlagsStretchRatio = teams ? TeamsPanelStretchRatio : RidersPanelStretchRatio
+      SizeFlagsStretchRatio = teams ? GameTheme.TeamSelect.TeamsPanelStretchRatio : GameTheme.TeamSelect.RidersPanelStretchRatio
     };
     panel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.Navy));
     var pv = new VBoxContainer();
@@ -272,16 +261,16 @@ public partial class TeamSelectScreen : Control
       int idx = t;
       var team = TeamRoster.Tourney[t];
       bool selected = t == sel;
-      var rowPanel = new PanelContainer { CustomMinimumSize = new Vector2(0, TeamRowHeight) };
+      var rowPanel = new PanelContainer { CustomMinimumSize = new Vector2(0, GameTheme.TeamSelect.TeamRowHeight) };
       var rowSb = FlowUi.Panel(
-          selected ? SelectedTeamFill : GameTheme.FlowUi.NavySoft, TeamRowBorderWidth);
+          selected ? GameTheme.TeamSelect.SelectedTeamFill : GameTheme.FlowUi.NavySoft, GameTheme.TeamSelect.TeamRowBorderWidth);
       // Left padding matches the row's effective
       // vertical padding (owner, 2026-11-15): the
       // 46px row centres its ~19px line, leaving
       // ~14px above and below the text, so the text
       // starts 14px in from the left border too.
-      rowSb.ContentMarginLeft = TeamRowMarginLeft; rowSb.ContentMarginRight = TeamRowMarginRight;
-      rowSb.ContentMarginTop = TeamRowMarginVertical; rowSb.ContentMarginBottom = TeamRowMarginVertical;
+      rowSb.ContentMarginLeft = GameTheme.TeamSelect.TeamRowMarginLeft; rowSb.ContentMarginRight = GameTheme.TeamSelect.TeamRowMarginRight;
+      rowSb.ContentMarginTop = GameTheme.TeamSelect.TeamRowMarginVertical; rowSb.ContentMarginBottom = GameTheme.TeamSelect.TeamRowMarginVertical;
       rowPanel.AddThemeStyleboxOverride("panel", rowSb);
       var rowBox = new HBoxContainer();
       rowBox.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
@@ -289,7 +278,7 @@ public partial class TeamSelectScreen : Control
       string teamText = $"TEAM {t + 1} - {team.Count} RIDER{(team.Count == 1 ? "" : "S")}" + (t == 0 ? " · ACTIVE" : "");
       if (selected)
       {
-        var lbl = FlowUi.MakeLabel(teamText, TeamRowFontSize, GameTheme.FlowUi.Gold);
+        var lbl = FlowUi.MakeLabel(teamText, GameTheme.TeamSelect.TeamRowFontSize, GameTheme.FlowUi.Gold);
         lbl.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         lbl.VerticalAlignment = VerticalAlignment.Center;
         lbl.MouseFilter = MouseFilterEnum.Ignore;
@@ -299,14 +288,14 @@ public partial class TeamSelectScreen : Control
       {
         var cover = new Button { Text = teamText, Alignment = HorizontalAlignment.Left };
         cover.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        cover.AddThemeFontSizeOverride("font_size", TeamRowFontSize);
+        cover.AddThemeFontSizeOverride("font_size", GameTheme.TeamSelect.TeamRowFontSize);
         // Empty boxes: a Panel stylebox here drew its
         // border as a stray pill inside the row.
         var clear = new StyleBoxEmpty();
         cover.AddThemeStyleboxOverride("normal", clear);
         cover.AddThemeStyleboxOverride("hover", new StyleBoxFlat
         {
-          BgColor = TeamRowHoverFill,
+          BgColor = GameTheme.TeamSelect.TeamRowHoverFill,
           ContentMarginLeft = 0f,
           ContentMarginRight = 0f,
           ContentMarginTop = 0f,
@@ -327,7 +316,7 @@ public partial class TeamSelectScreen : Control
           CustomMinimumSize = new Vector2(GameTheme.FlowUi.RemoveButtonSize, GameTheme.FlowUi.RemoveButtonSize),
           SizeFlagsVertical = SizeFlags.ShrinkCenter
         };
-        minus.AddThemeFontSizeOverride("font_size", TeamRemoveFontSize);
+        minus.AddThemeFontSizeOverride("font_size", GameTheme.TeamSelect.TeamRemoveFontSize);
         minus.AddThemeStyleboxOverride("normal", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonNormal));
         minus.AddThemeStyleboxOverride("hover", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonHover));
         minus.AddThemeStyleboxOverride("pressed", FlowUi.RowButtonBox(GameTheme.FlowUi.PanelButtonPressed));

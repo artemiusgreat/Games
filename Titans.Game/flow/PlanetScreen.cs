@@ -15,9 +15,6 @@ public partial class PlanetScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private const float MapMinSize = 420f;
-  private const float MapPanelStretchRatio = 1.3f;
-  private const int PlanetSelectorFontSize = 16;
 
   private Label NameLabel, SubLabel, DescLabel;
   private UniverseMap Map;
@@ -94,7 +91,7 @@ public partial class PlanetScreen : Control
     sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
     sv.AddChild(FlowUi.NavHeading("Planet", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this.NameLabel, PlanetSelectorFontSize, this.StepPlanet));
+    sv.AddChild(FlowUi.SelectorRow(out this.NameLabel, GameTheme.Planet.PlanetSelectorFontSize, this.StepPlanet));
     this.SubLabel = FlowUi.MakeLabel("", GameTheme.FlowUi.SubTextFontSize, GameTheme.FlowUi.Dim);
     sv.AddChild(this.SubLabel);
     var descScroll = new ScrollContainer
@@ -114,14 +111,14 @@ public partial class PlanetScreen : Control
       GameTheme.FlowUi.Dim,
       HorizontalAlignment.Left, wrap: true));
 
-    var mapPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = MapPanelStretchRatio };
+    var mapPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = GameTheme.Planet.MapPanelStretchRatio };
     // Frame only, no fill: the screen's photograph is the
     // chart's background too (owner, 2026-11-25).
     mapPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, 0f));
     mid.AddChild(mapPanel);
     this.Map = new UniverseMap
     {
-      CustomMinimumSize = new Vector2(MapMinSize, MapMinSize),
+      CustomMinimumSize = new Vector2(GameTheme.Planet.MapMinSize, GameTheme.Planet.MapMinSize),
       SizeFlagsVertical = SizeFlags.ExpandFill,
       SizeFlagsHorizontal = SizeFlags.ExpandFill
     };

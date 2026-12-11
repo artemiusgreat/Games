@@ -31,8 +31,6 @@ public partial class MapNode : Node3D
   // outside visibility, so a hidden prop still blocks
   // shots and still burns.
   private readonly List<(Node3D Node, Vector2 Centre, float Range)> Streamed = new();
-  private const float StaticStreamBaseRange = 750f;  // a static renders within this + its size margin
-  private const float StaticStreamSizeFactor = 0.75f; // size margin per unit of half-diagonal
 
   public int StreamedCount => this.Streamed.Count;
 
@@ -68,7 +66,7 @@ public partial class MapNode : Node3D
 
       var centre = new Vector2(box.GetCenter().X, box.GetCenter().Z);
       float halfDiag = 0.5f * new Vector2(box.Size.X, box.Size.Z).Length();
-      this.Streamed.Add((n3, centre, StaticStreamBaseRange + StaticStreamSizeFactor * halfDiag));
+      this.Streamed.Add((n3, centre, GameTheme.MapNode.StaticStreamBaseRange + GameTheme.MapNode.StaticStreamSizeFactor * halfDiag));
       statics++;
     }
 
