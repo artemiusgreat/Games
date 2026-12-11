@@ -263,10 +263,18 @@ public partial class RiderWalker : Node3D
       // No blocked special case (owner, 2026-11-11
       // round 3): the two gait behaviours tried earlier
       // today - stand still, then march in place - are
-      // both REMOVED. Against a collider the generic
-      // trigger below is all there is: whatever the rig
-      // does at a wall is what it does everywhere.
-      if (best != null)
+      // both REMOVED. The one exception the owner asked
+      // for on 2026-12-10, after seeing the march again:
+      // while the root is PINNED (going nowhere at all,
+      // not just making no headway) and the rider is not
+      // turning, no NEW step begins - the feet stay
+      // planted instead of marching in place against the
+      // wall. A step already swinging finishes; stepping
+      // resumes the moment the way opens, the rider turns,
+      // or the drive stops. The gate is net displacement,
+      // so a wall slide still steps (its root moves), and
+      // a turn still steps (turn-in-place needs it).
+      if (best != null && !(this.Pinned && this.YawRate < SettleYawRateThreshold))
       {
         this.BeginStep(best);
       }
@@ -420,18 +428,28 @@ public partial class RiderWalker : Node3D
       if (spd > MinDriveSpeed)
       {
         this.CohWinNet += (rootXZ - this.CohPrev).Dot(new Vector2(vel.X, vel.Z) / spd); // signed: snap-back subtracts
+        this.CohWinNetVec += rootXZ - this.CohPrev; // net: the same snap-back cancels in the vector sum too
         this.CohWinWant += spd * h;
       }
       this.CohWinT += h;
       if (this.CohWinT >= CohesionWindowSeconds)
       {
         this.CohRatio = this.CohWinWant > CohesionMinWant ? Mathf.Clamp(this.CohWinNet / this.CohWinWant, 0f, 1f) : 1f;
+        this.CohNetRatio = this.CohWinWant > CohesionMinWant ? Mathf.Clamp(this.CohWinNetVec.Length() / this.CohWinWant, 0f, 1f) : 1f;
         this.CohWinNet = 0f; this.CohWinWant = 0f; this.CohWinT = 0f;
+        this.CohWinNetVec = Vector2.Zero;
       }
     }
     this.CohPrev = rootXZ; this.CohInit = true;
     bool cohBlocked = this.CohRatio < CohesionBlockedRatio && Mathf.Abs(this.TargetSpeed) > MinDriveSpeed && this.FallT < 0f;
     this.CohBlockT = cohBlocked ? this.CohBlockT + h : 0f;
+    // Pinned (owner, 2026-12-10): net displacement, not
+    // heading progress - a wall slide still moves the root
+    // so it never reads pinned, however head-on the heading
+    // is; only a root going nowhere at all does. Same window
+    // and persistence as Blocked.
+    bool cohPinned = this.CohNetRatio < CohesionPinnedRatio && Mathf.Abs(this.TargetSpeed) > MinDriveSpeed && this.FallT < 0f;
+    this.CohPinT = cohPinned ? this.CohPinT + h : 0f;
     this.RootPos += vel * h;
     // Solid footprints (Babylon's camp buildings): the
     // map pushes the root out of any footprint it

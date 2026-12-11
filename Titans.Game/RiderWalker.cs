@@ -104,6 +104,7 @@ public partial class RiderWalker : Node3D
   private const float CohesionBlockedSeconds = 0.25f; // blocked must persist this long to read Blocked
   private const float CohesionMinWant = 0.02f;       // asked-for travel below this leaves the ratio at 1
   private const float CohesionBlockedRatio = 0.35f;  // progress ratio below which the way reads blocked
+  private const float CohesionPinnedRatio = 0.1f;    // net-progress ratio below which the rider reads pinned (going nowhere at all)
   private const float SettleSpeedThreshold = 0.15f;  // settling: live speed below this
   private const float SettleYawRateThreshold = 0.05f; // settling: yaw rate below this
   private const float SettleStepThreshold = 0.10f;   // settling: step-lift lag threshold
@@ -197,10 +198,21 @@ public partial class RiderWalker : Node3D
   // blocked - I want to see how it acts naturally at
   // colliders'): nothing in the gait reads this any more;
   // the harness uses it to time its phase-12 verdict.
+  // The 2026-12-10 exception reads a DIFFERENT signal -
+  // Pinned (net displacement, below) gates new steps
+  // while the root goes nowhere; the signed ratio here
+  // stays telemetry-only (a wall slide reads Blocked
+  // while the root still moves).
   private Vector2 CohPrev; private bool CohInit;
   private float CohWinNet; private float CohWinWant; private float CohWinT;
   private float CohRatio = 1f; private float CohBlockT;
   public bool Blocked => this.CohBlockT > CohesionBlockedSeconds;
+  // Pinned (owner, 2026-12-10): the same window, but on NET
+  // displacement - the root going nowhere at all - where
+  // Blocked above is signed progress along the heading. A
+  // wall slide reads Blocked but not Pinned, so only Pinned gates the gait.
+  private Vector2 CohWinNetVec; private float CohNetRatio = 1f; private float CohPinT;
+  public bool Pinned => this.CohPinT > CohesionBlockedSeconds;
   private bool FreezeLegs; // thruster flight: legs held (owner, 2026-11-11 round 4)
   private int PlantedFrames;
   private float HipRiseW;
