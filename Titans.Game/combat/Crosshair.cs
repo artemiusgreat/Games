@@ -3,22 +3,19 @@ using Godot;
 namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no textures),
-// a minimal reticle in blue (owner, 2026-12-10): two thin
-// glowing arcs (left and right, symmetric about the horizontal
-// axis) around a small centre cross. The hitmarker X flashes
-// on a registered hit, as before. The reticle never wanders: there is no
-// sway offset (the head-loss "sensor sway" was removed at
-// the owner's word, 2026-11-15).
+// a minimal yellow reticle (owner, 2026-12-10): a small centre
+// cross only - the arcs around it were removed at the owner's
+// word. The hitmarker X flashes on a registered hit, as before.
+// The reticle never wanders: there is no sway offset (the
+// head-loss "sensor sway" was removed at the owner's word,
+// 2026-11-15).
 //
 // Look-and-feel lives in res://theme.ini (GameTheme.Reticle),
-// not here - colours, radii, widths and arc spans are all
-// theme values with fallbacks equal to the values below.
-// Only the draw quality (arc point counts) and the
-// hitmarker fade time stay class-local.
+// not here - colours, radii and widths are all theme values
+// with fallbacks equal to the values below. Only the
+// hitmarker fade time stays class-local.
 public partial class Crosshair : Control
 {
-  // Draw quality: points per arc (smooth at these radii).
-  private const int ArcPointCount = 64;
   // Hitmarker fade: Hitmark 1 -> 0 over this long (timing,
   // not a look value, so it stays here).
   private const float HitmarkFadeSeconds = 0.22f;
@@ -60,28 +57,6 @@ public partial class Crosshair : Control
     this.QueueRedraw();
   }
 
-  // One arc from a centre angle and a span, both in degrees.
-  // Godot arc angles are radians from +X, clockwise (Y down):
-  // 0 is right, 90 is down, 180 is left, 270 is up.
-  private void DrawArcDeg(Vector2 c, float radius, float centerDeg, float spanDeg, Color colr, float wdt, int points)
-  {
-    float start = Mathf.DegToRad(centerDeg - spanDeg * 0.5f);
-    float end = Mathf.DegToRad(centerDeg + spanDeg * 0.5f);
-    this.DrawArc(c, radius, start, end, points, colr, wdt, true);
-  }
-
-  private void DrawArcs(Vector2 c)
-  {
-    float r = GameTheme.Reticle.ArcRadius;
-    float span = GameTheme.Reticle.ArcSpanDeg;
-    foreach (float center in new[] { (float)GameTheme.Reticle.Arc1CenterDeg, (float)GameTheme.Reticle.Arc2CenterDeg })
-    {
-      // Glow first (faint halo), then the bright core.
-      this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcGlow, GameTheme.Reticle.ArcGlowWidth, ArcPointCount);
-      this.DrawArcDeg(c, r, center, span, GameTheme.Reticle.ArcCore, GameTheme.Reticle.ArcWidth, ArcPointCount);
-    }
-  }
-
   private void DrawCentreCross(Vector2 c)
   {
     float half = GameTheme.Reticle.CentreHalf;
@@ -107,7 +82,6 @@ public partial class Crosshair : Control
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    this.DrawArcs(c);
     this.DrawCentreCross(c);
     if (this.Hitmark > 0f)
     {
