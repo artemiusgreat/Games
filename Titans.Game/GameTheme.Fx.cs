@@ -68,7 +68,7 @@ public static partial class GameTheme
     public static float ExplosionFireballSize => GameTheme.Config.GetValue("fx", "explosion_fireball_size", 3.4f).AsSingle();
     public static float ExplosionFireballSeconds => GameTheme.Config.GetValue("fx", "explosion_fireball_seconds", 0.9f).AsSingle();
     public static float ExplosionFullScale => GameTheme.Config.GetValue("fx", "explosion_full_scale", 1f).AsSingle();
-    public static float ExplosionViewOffset => GameTheme.Config.GetValue("fx", "explosion_view_offset", 2f).AsSingle();
+    public static float ExplosionViewOffset => GameTheme.Config.GetValue("fx", "explosion_view_offset", 3.5f).AsSingle();
     public static int ExplosionFireballExtraCount => GameTheme.Config.GetValue("fx", "explosion_fireball_extra_count", 2).AsInt32();
     public static float ExplosionFireballOffset => GameTheme.Config.GetValue("fx", "explosion_fireball_offset", 0.8f).AsSingle();
     public static float ExplosionFireballExtraSizeMin => GameTheme.Config.GetValue("fx", "explosion_fireball_extra_size_min", 0.6f).AsSingle();

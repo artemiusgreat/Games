@@ -123,7 +123,16 @@ public partial class Titans
     this.FxBooms++;
     // Sit the bundle toward the viewer: the hit point is on
     // the struck surface, and a billboard centred there is
-    // buried behind it (see GameTheme.Fx.ExplosionViewOffset).
+    // buried behind it. The offset outgrew its first value
+    // (owner, 2026-12-11: "Shooting at the back of the
+    // rider still hides explosion"): capsule hits land
+    // ~2u from the rider axis while torso backs protrude
+    // 3.4-3.9u (measured mesh AABBs, four riders), so the
+    // old 2u offset left the fireball centre only
+    // 0.1-0.5u clear of the backpack with most of the
+    // sprite occluded. 3.5u puts the centre ~5.5u out,
+    // clear of the protrusion with the whole fireball
+    // showing (see GameTheme.Fx.ExplosionViewOffset).
     var at = point;
     if (this.Cam != null)
     {
