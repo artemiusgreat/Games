@@ -18,42 +18,8 @@ public partial class UniverseMap : Control
   public Action<int> OnSelect { get; set; }
   public int Selected { get; set; }
 
-  private static readonly Color GridColor = new(0.38f, 0.52f, 0.75f, 0.055f);
-  private static readonly Color LaneColor = new(0.45f, 0.60f, 0.85f, 0.28f);
-  private static readonly Color DecoNodeColor = new(0.55f, 0.75f, 0.95f, 0.55f);
-  private static readonly Color RouteColor = new(0.45f, 0.60f, 0.85f, 0.40f);
-  private static readonly Color LabelShadowColor = new(0f, 0f, 0f, 0.55f);
 
-  private const int GridDivisions = 12;
-  private const float HitMinDistance = 26f;
-  private const float HitDistanceFraction = 0.035f;
-  private const float DecoNodeRadius = 3f;
-  private const float RouteWidth = 1.5f;
-  private const float RouteHotAlpha = 0.75f;       // a route touching the selected planet brightens to this
-  private const float SelectedHaloAlpha = 0.16f;
-  private const int RingSegments = 40;             // arc smoothness for every node ring
-  private const float HoverRingAlpha = 0.7f;
-  private const float NodeBodyLerp = 0.55f;        // node body: base colour lerped this far toward the land colour
-  private const float NodeHighlightOffset = 4f;    // the polar highlight sits this far up-left of the centre
-  private const float NodeHighlightAlpha = 0.5f;
-  private const float RouteHotWidth = 2f;
-  private const float NodeRadius = 12f;
-  private const float NodeHighlightRadius = 5f;
-  private const float NodeBorderRadius = 14f;
   // Owner's tuned node borders (2026-11-25): named, not rounded.
-  private const float NodeBorderWidth = 3.5f;
-  private const float NodeSelectedBorderWidth = 4.5f;
-  private const float SelectedHaloRadius = 25f;
-  private const float SelectedRingRadius = 21f;
-  private const float SelectedRingWidth = 2f;
-  private const float HoverRingRadius = 19f;
-  private const float HoverRingWidth = 1.5f;
-  private const float LabelWidth = 160f;
-  private const float NameLabelOffsetY = 48f;
-  private const float SystemLabelOffsetY = 64f;
-  private const int NameFontSize = 16;
-  private const int SystemFontSize = 11;
-  private const float LabelShadowOffset = 1.5f;
 
   private int Hover = -1;
   private static readonly Vector2[] DecoPos =
@@ -84,7 +50,7 @@ public partial class UniverseMap : Control
 
   private int NodeAt(Vector2 p)
   {
-    float hit = Mathf.Max(HitMinDistance, this.Size.X * HitDistanceFraction);
+    float hit = Mathf.Max(GameTheme.UniverseMap.HitMinDistance, this.Size.X * GameTheme.UniverseMap.HitDistanceFraction);
     for (int i = 0; i < MissionCatalog.Planets.Count; i++)
     {
       if (p.DistanceTo(this.NodePos(i)) < hit)
@@ -127,16 +93,16 @@ public partial class UniverseMap : Control
     // screen's universe photograph shows through; the
     // chart draws only its grid and nodes over it.
     // Faint chart grid (kept at the owner's word).
-    var gridC = GridColor;
-    for (int i = 1; i < GridDivisions; i++)
+    var gridC = GameTheme.UniverseMap.GridColor;
+    for (int i = 1; i < GameTheme.UniverseMap.GridDivisions; i++)
     {
-      float x = this.Size.X * i / GridDivisions;
+      float x = this.Size.X * i / GameTheme.UniverseMap.GridDivisions;
       this.DrawLine(new Vector2(x, 0f), new Vector2(x, this.Size.Y), gridC, 1f);
-      float y = this.Size.Y * i / GridDivisions;
+      float y = this.Size.Y * i / GameTheme.UniverseMap.GridDivisions;
       this.DrawLine(new Vector2(0f, y), new Vector2(this.Size.X, y), gridC, 1f);
     }
     // Decorative systems + their lanes.
-    var laneC = LaneColor;
+    var laneC = GameTheme.UniverseMap.LaneColor;
     foreach (var (a, b) in DecoLinks)
     {
       this.DrawLine(DecoPos[a] * this.Size, DecoPos[b] * this.Size, laneC, 1f);
@@ -144,7 +110,7 @@ public partial class UniverseMap : Control
 
     foreach (var d in DecoPos)
     {
-      this.DrawCircle(d * this.Size, DecoNodeRadius, DecoNodeColor);
+      this.DrawCircle(d * this.Size, GameTheme.UniverseMap.DecoNodeRadius, GameTheme.UniverseMap.DecoNodeColor);
     }
     // Routes between the playable planets.
     int n = MissionCatalog.Planets.Count;
@@ -154,8 +120,8 @@ public partial class UniverseMap : Control
       {
         bool hot = i == this.Selected || j == this.Selected;
         this.DrawLine(this.NodePos(i), this.NodePos(j),
-                hot ? new Color(GameTheme.FlowUi.Gold, RouteHotAlpha) : RouteColor,
-                hot ? RouteHotWidth : RouteWidth, true);
+                hot ? new Color(GameTheme.FlowUi.Gold, GameTheme.UniverseMap.RouteHotAlpha) : GameTheme.UniverseMap.RouteColor,
+                hot ? GameTheme.UniverseMap.RouteHotWidth : GameTheme.UniverseMap.RouteWidth, true);
       }
     }
 
@@ -173,39 +139,45 @@ public partial class UniverseMap : Control
       bool hov = i == this.Hover;
       if (sel)
       {
-        this.DrawCircle(ctr, SelectedHaloRadius, new Color(GameTheme.FlowUi.Gold, SelectedHaloAlpha));
-        this.DrawArc(ctr, SelectedRingRadius, 0f, Mathf.Tau, RingSegments, GameTheme.FlowUi.Gold, SelectedRingWidth, true);
+        this.DrawCircle(ctr, GameTheme.UniverseMap.SelectedHaloRadius, new Color(GameTheme.FlowUi.Gold, GameTheme.UniverseMap.SelectedHaloAlpha));
+        this.DrawArc(ctr, GameTheme.UniverseMap.SelectedRingRadius, 0f, Mathf.Tau, GameTheme.UniverseMap.RingSegments, GameTheme.FlowUi.Gold,
+          GameTheme.UniverseMap.SelectedRingWidth, true);
       }
       else if (hov)
       {
-        this.DrawArc(ctr, HoverRingRadius, 0f, Mathf.Tau, RingSegments, new Color(GameTheme.FlowUi.Ink, HoverRingAlpha), HoverRingWidth, true);
+        this.DrawArc(ctr, GameTheme.UniverseMap.HoverRingRadius, 0f, Mathf.Tau, GameTheme.UniverseMap.RingSegments, new Color(GameTheme.FlowUi.Ink,
+          GameTheme.UniverseMap.HoverRingAlpha), GameTheme.UniverseMap.HoverRingWidth, true);
       }
 
-      var body = p.BaseColor.Lerp(p.LandColor, NodeBodyLerp);
-      this.DrawCircle(ctr, NodeRadius, body);
-      this.DrawCircle(ctr + new Vector2(-NodeHighlightOffset, -NodeHighlightOffset), NodeHighlightRadius, new Color(p.PolarColor, NodeHighlightAlpha));
+      var body = p.BaseColor.Lerp(p.LandColor, GameTheme.UniverseMap.NodeBodyLerp);
+      this.DrawCircle(ctr, GameTheme.UniverseMap.NodeRadius, body);
+      this.DrawCircle(ctr + new Vector2(-GameTheme.UniverseMap.NodeHighlightOffset, -GameTheme.UniverseMap.NodeHighlightOffset),
+        GameTheme.UniverseMap.NodeHighlightRadius, new Color(p.PolarColor, GameTheme.UniverseMap.NodeHighlightAlpha));
       // Border ring (owner, 2026-11-25, screenshot of a
       // node): the old 1.5px Steel ring (0.5 grey at 0.6
       // alpha) washed out against the photograph - the
       // ring is now thicker and brighter on every planet:
       // near-white Ink at full alpha, Gold when selected.
-      this.DrawArc(ctr, NodeBorderRadius, 0f, Mathf.Tau, RingSegments, sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, sel
-        ? NodeSelectedBorderWidth : NodeBorderWidth, true);
+      this.DrawArc(ctr, GameTheme.UniverseMap.NodeBorderRadius, 0f, Mathf.Tau, GameTheme.UniverseMap.RingSegments, sel
+        ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, sel
+        ? GameTheme.UniverseMap.NodeSelectedBorderWidth : GameTheme.UniverseMap.NodeBorderWidth, true);
       // Text shadow under the name lines (owner,
       // 2026-11-25): over the photograph's bright
       // nebulae the bare labels washed out - a soft
       // dark copy offset down-right keeps them legible.
-      var shadowC = LabelShadowColor;
-      var shadowOff = new Vector2(LabelShadowOffset, LabelShadowOffset);
-      this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, NameLabelOffsetY) + shadowOff, FlowUi.NameCase(p.Name),
-                HorizontalAlignment.Center, LabelWidth, NameFontSize, shadowC);
-      this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, SystemLabelOffsetY) + shadowOff, FlowUi.NameCase(p.System),
-                HorizontalAlignment.Center, LabelWidth, SystemFontSize, shadowC);
-      this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, NameLabelOffsetY), FlowUi.NameCase(p.Name),
-                HorizontalAlignment.Center, LabelWidth, NameFontSize,
+      var shadowC = GameTheme.UniverseMap.LabelShadowColor;
+      var shadowOff = new Vector2(GameTheme.UniverseMap.LabelShadowOffset, GameTheme.UniverseMap.LabelShadowOffset);
+      this.DrawString(font, ctr + new Vector2(-GameTheme.UniverseMap.LabelWidth / 2f, GameTheme.UniverseMap.NameLabelOffsetY) + shadowOff,
+        FlowUi.NameCase(p.Name),
+                HorizontalAlignment.Center, GameTheme.UniverseMap.LabelWidth, GameTheme.UniverseMap.NameFontSize, shadowC);
+      this.DrawString(font, ctr + new Vector2(-GameTheme.UniverseMap.LabelWidth / 2f, GameTheme.UniverseMap.SystemLabelOffsetY) + shadowOff,
+        FlowUi.NameCase(p.System),
+                HorizontalAlignment.Center, GameTheme.UniverseMap.LabelWidth, GameTheme.UniverseMap.SystemFontSize, shadowC);
+      this.DrawString(font, ctr + new Vector2(-GameTheme.UniverseMap.LabelWidth / 2f, GameTheme.UniverseMap.NameLabelOffsetY), FlowUi.NameCase(p.Name),
+                HorizontalAlignment.Center, GameTheme.UniverseMap.LabelWidth, GameTheme.UniverseMap.NameFontSize,
                 sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink);
-      this.DrawString(font, ctr + new Vector2(-LabelWidth / 2f, SystemLabelOffsetY), FlowUi.NameCase(p.System),
-                HorizontalAlignment.Center, LabelWidth, SystemFontSize,
+      this.DrawString(font, ctr + new Vector2(-GameTheme.UniverseMap.LabelWidth / 2f, GameTheme.UniverseMap.SystemLabelOffsetY), FlowUi.NameCase(p.System),
+                HorizontalAlignment.Center, GameTheme.UniverseMap.LabelWidth, GameTheme.UniverseMap.SystemFontSize,
                 sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Steel);
     }
   }
