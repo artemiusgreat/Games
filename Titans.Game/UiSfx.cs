@@ -22,7 +22,6 @@ public partial class UiSfx : Node
   private static UiSfx Current;
   private static AudioStream Stream;
   private const int PoolSize = 3;
-  private const float TickVolumeDb = -36f; // owner: the first cut (-11) was too loud; -20 and then -27 still too loud (2026-11-25); tune here
   private readonly AudioStreamPlayer[] Pool = new AudioStreamPlayer[PoolSize];
   private int Next;
   public static int WiredCount { get; set; } // harness visibility
@@ -34,7 +33,7 @@ public partial class UiSfx : Node
     root.AddChild(sfx);
     for (int i = 0; i < sfx.Pool.Length; i++)
     {
-      var p = new AudioStreamPlayer { Stream = Stream, VolumeDb = TickVolumeDb }; // the clip itself is also baked 6 dB down in make_sfx.py
+      var p = new AudioStreamPlayer { Stream = Stream, VolumeDb = GameTheme.Audio.TickVolumeDb }; // the clip itself is also baked 6 dB down in make_sfx.py
       sfx.AddChild(p);
       sfx.Pool[i] = p;
     }

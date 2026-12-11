@@ -28,26 +28,10 @@ public partial class Titans
   // current values - a refactor never retunes sound).
   private const int WavSampleRate = 22050;             // loop-end math for the baked WAVs
   private const int SfxPoolSize = 20;
-  private const float SfxPoolMaxDistance = 220f;
-  private const float SfxBaseVolumeDb = -6f;           // pool baseline; callers offset from it
-  private const float VoxVolumeDb = -4f;               // order-announcement level
-  private const float AmbienceSilentDb = -60f;         // the ambience floor (effectively off)
-  private const float WindWorldDb = -38f;              // wind bed level in the world (silent in the lab)
-  private const float WindFadeRate = 9f, ServoFadeRate = 26f;
-  private const float ServoBaseDb = -46f, ServoActivityDb = 6f; // owner, 2026-12-09: much quieter (max -40, was -16); wind unchanged
-  private const float ServoPitchBase = 0.92f, ServoPitchRange = 0.16f;
-  private const float PitchJitterMin = 0.94f, PitchJitterMax = 1.06f;
-  private const float RunStepSpeedThreshold = 7f;      // gait speed that counts as running, for step sounds
-  private const float PlayerStepDb = -1f, NpcStepDb = -3f, RunStepDbBonus = 2.5f, RunStepPitch = 0.9f;
-  private const float ThrusterMaxDistance = 260f, ThrusterVolumeDb = -13f;
-  private const float ThrusterSoundHeight = 2f;        // thruster loop rides this far above the rider's root
-                                                       // Servo-bed activity mix: ground speed and torso yaw rate,
-                                                       // each normalized by its scale and weighted; at or below
-                                                       // the idle threshold the bed drops to the silent floor.
-  private const float ServoSpeedScale = 4.2f, ServoSpeedWeight = 0.75f;
-  private const float ServoYawScale = 1.2f, ServoYawWeight = 0.6f;
-  private const float ServoIdleThreshold = 0.02f;
-  private float WindDb = AmbienceSilentDb, ServoDb = AmbienceSilentDb, PrevTorsoYaw;
+  // Servo-bed activity mix: ground speed and torso yaw rate,
+  // each normalized by its scale and weighted; at or below
+  // the idle threshold the bed drops to the silent floor.
+  private float WindDb = GameTheme.Audio.AmbienceSilentDb, ServoDb = GameTheme.Audio.AmbienceSilentDb, PrevTorsoYaw;
   private readonly List<AudioStreamPlayer3D> SfxPool = new();
   private readonly List<bool> SfxProtected = new();
   private int SfxNext;
@@ -104,11 +88,11 @@ public partial class Titans
     this.VoxAttackNearby = GD.Load<AudioStream>(Paths.VoxAttackNearby);
     this.VoxProtect = GD.Load<AudioStream>(Paths.VoxProtect);
     this.VoxStop = GD.Load<AudioStream>(Paths.VoxStop);
-    this.VoxPlayer = new AudioStreamPlayer { VolumeDb = VoxVolumeDb }; // announcement level; tune here
+    this.VoxPlayer = new AudioStreamPlayer { VolumeDb = GameTheme.Audio.VoxVolumeDb }; // announcement level; tune here
     this.AddChild(this.VoxPlayer);
     for (int i = 0; i < SfxPoolSize; i++)
     {
-      var p = new AudioStreamPlayer3D { MaxDistance = SfxPoolMaxDistance, VolumeDb = SfxBaseVolumeDb };
+      var p = new AudioStreamPlayer3D { MaxDistance = GameTheme.Audio.SfxPoolMaxDistance, VolumeDb = GameTheme.Audio.SfxBaseVolumeDb };
       this.AddChild(p);
       this.SfxPool.Add(p);
       this.SfxProtected.Add(false);
@@ -160,8 +144,10 @@ public partial class Titans
       return;
     }
 
-    float windTarget = this.LabOpen ? AmbienceSilentDb : WindWorldDb; // owner, 2026-11-24: -26 buried the fight, -32 still too loud - the bed sits lower now
-    this.WindDb = Mathf.MoveToward(this.WindDb, windTarget, dt * WindFadeRate);
+    // Owner, 2026-11-24: -26 buried the fight, -32 still too
+    // loud - the wind bed sits lower now.
+    float windTarget = this.LabOpen ? GameTheme.Audio.AmbienceSilentDb : GameTheme.Audio.WindWorldDb;
+    this.WindDb = Mathf.MoveToward(this.WindDb, windTarget, dt * GameTheme.Audio.WindFadeRate);
     this.WindPlayer.VolumeDb = this.WindDb;
 
     float torso = this.Player != null ? this.Player.TorsoYawWorld : 0f;
@@ -170,14 +156,15 @@ public partial class Titans
     float activity = 0f;
     if (!this.LabOpen && this.Player != null && !this.PlayerDead)
     {
-      activity = Mathf.Clamp(this.PlayerVel.Length() / ServoSpeedScale, 0f, 1f) * ServoSpeedWeight
-               + Mathf.Clamp(yawRate / ServoYawScale, 0f, 1f) * ServoYawWeight;
+      activity = Mathf.Clamp(this.PlayerVel.Length() / GameTheme.Audio.ServoSpeedScale, 0f, 1f) * GameTheme.Audio.ServoSpeedWeight
+               + Mathf.Clamp(yawRate / GameTheme.Audio.ServoYawScale, 0f, 1f) * GameTheme.Audio.ServoYawWeight;
       activity = Mathf.Clamp(activity, 0f, 1f);
     }
-    float servoTarget = activity <= ServoIdleThreshold ? AmbienceSilentDb : ServoBaseDb + activity * ServoActivityDb;
-    this.ServoDb = Mathf.MoveToward(this.ServoDb, servoTarget, dt * ServoFadeRate);
+    float servoTarget = activity <= GameTheme.Audio.ServoIdleThreshold ? GameTheme.Audio.AmbienceSilentDb : GameTheme.Audio.ServoBaseDb
+      + activity * GameTheme.Audio.ServoActivityDb;
+    this.ServoDb = Mathf.MoveToward(this.ServoDb, servoTarget, dt * GameTheme.Audio.ServoFadeRate);
     this.ServoPlayer.VolumeDb = this.ServoDb;
-    this.ServoPlayer.PitchScale = ServoPitchBase + ServoPitchRange * activity;
+    this.ServoPlayer.PitchScale = GameTheme.Audio.ServoPitchBase + GameTheme.Audio.ServoPitchRange * activity;
   }
 
   private void PlaySfx(AudioStream stream, Vector3 pos, float volDb = 0f, float pitch = 1f)
@@ -227,8 +214,8 @@ public partial class Titans
     this.SfxProtected[pi] = prot;
     p.Stream = stream;
     p.GlobalPosition = pos;
-    p.VolumeDb = SfxBaseVolumeDb + volDb;
-    p.PitchScale = pitch * this.FxRng.RandfRange(PitchJitterMin, PitchJitterMax);
+    p.VolumeDb = GameTheme.Audio.SfxBaseVolumeDb + volDb;
+    p.PitchScale = pitch * this.FxRng.RandfRange(GameTheme.Audio.PitchJitterMin, GameTheme.Audio.PitchJitterMax);
     p.Play();
   }
 
@@ -273,9 +260,9 @@ public partial class Titans
       this.StepsSeen[w] = w.Steps;
       bool alt = this.StepAltW.TryGetValue(w, out bool a) && a;
       this.StepAltW[w] = !alt;
-      bool running = w.Speed > RunStepSpeedThreshold;
-      float vol = (w == this.Player ? PlayerStepDb : NpcStepDb) + (running ? RunStepDbBonus : 0f);
-      this.PlaySfx(alt ? this.SfxStepA : this.SfxStepB, w.RootPos, vol, running ? RunStepPitch : 1f);
+      bool running = w.Speed > GameTheme.Audio.RunStepSpeedThreshold;
+      float vol = (w == this.Player ? GameTheme.Audio.PlayerStepDb : GameTheme.Audio.NpcStepDb) + (running ? GameTheme.Audio.RunStepDbBonus : 0f);
+      this.PlaySfx(alt ? this.SfxStepA : this.SfxStepB, w.RootPos, vol, running ? GameTheme.Audio.RunStepPitch : 1f);
     }
   }
 
@@ -304,13 +291,13 @@ public partial class Titans
           p = new AudioStreamPlayer3D
           {
             Stream = this.SfxThruster,
-            MaxDistance = ThrusterMaxDistance,
-            VolumeDb = ThrusterVolumeDb
+            MaxDistance = GameTheme.Audio.ThrusterMaxDistance,
+            VolumeDb = GameTheme.Audio.ThrusterVolumeDb
           };  // owner, 2026-11-17: thrusters sit under the fight, not over it
           this.AddChild(p);
           this.ThrusterPlayers[w] = p;
         }
-        p.GlobalPosition = w.RootPos + Vector3.Up * ThrusterSoundHeight;
+        p.GlobalPosition = w.RootPos + Vector3.Up * GameTheme.Audio.ThrusterSoundHeight;
         if (!p.Playing)
         {
           p.Play();

@@ -33,7 +33,6 @@ public partial class Crosshair : Control
 {
   // Hitmarker fade: Hitmark 1 -> 0 over this long (timing,
   // not a look value, so it stays here).
-  private const float HitmarkFadeSeconds = 0.22f;
 
   // ReticlePos sentinel: a coordinate this far off-screen
   // means "unset" (fall back to screen center).
@@ -42,8 +41,6 @@ public partial class Crosshair : Control
 
   // Arc smoothness: polyline points per arc (rendering
   // detail, not a look value).
-  private const int InnerArcPoints = 24;
-  private const int BracketArcPoints = 32;
 
   // The inner arcs centre on the diagonals, one per
   // quadrant; the brackets centre on the horizontal.
@@ -78,7 +75,7 @@ public partial class Crosshair : Control
   {
     if (this.Hitmark > 0f)
     {
-      this.Hitmark = Mathf.Max(this.Hitmark - (float)delta / HitmarkFadeSeconds, 0f);
+      this.Hitmark = Mathf.Max(this.Hitmark - (float)delta / GameTheme.Reticle.HitmarkFadeSeconds, 0f);
     }
     // Redraw every frame: the first _Draw can run before layout
     // gives this control its size, and a reticle drawn once at a
@@ -119,7 +116,7 @@ public partial class Crosshair : Control
     {
       float mid = DiagonalDeg + i * QuadrantDeg;
       this.DrawArc(c, radius, Mathf.DegToRad(mid - halfSpan), Mathf.DegToRad(mid + halfSpan),
-        InnerArcPoints, colour, width, true);
+        GameTheme.Reticle.InnerArcPoints, colour, width, true);
     }
   }
 
@@ -141,7 +138,7 @@ public partial class Crosshair : Control
     float radius = GameTheme.Reticle.BracketRadius;
     float halfSpan = GameTheme.Reticle.BracketHalfSpanDeg;
     this.DrawArc(c, radius, Mathf.DegToRad(midDeg - halfSpan), Mathf.DegToRad(midDeg + halfSpan),
-      BracketArcPoints, colour, width, true);
+      GameTheme.Reticle.BracketArcPoints, colour, width, true);
     // Scale ticks along the bracket, pointing outward
     // and floating clear of the arc by the tick gap.
     float tickGap = GameTheme.Reticle.BracketTickGap;

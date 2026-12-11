@@ -42,5 +42,8 @@ public static partial class GameTheme
     public static float HitmarkOuter => GameTheme.Config.GetValue("reticle", "hitmark_outer", 22f).AsSingle();
     public static float HitmarkInner => GameTheme.Config.GetValue("reticle", "hitmark_inner", 12f).AsSingle();
     public static float HitmarkWidth => GameTheme.Config.GetValue("reticle", "hitmark_width", 3.5f).AsSingle();
+    public static float HitmarkFadeSeconds => GameTheme.Config.GetValue("reticle", "hitmark_fade_seconds", 0.22f).AsSingle();
+    public static int InnerArcPoints => GameTheme.Config.GetValue("reticle", "inner_arc_points", 24).AsInt32();
+    public static int BracketArcPoints => GameTheme.Config.GetValue("reticle", "bracket_arc_points", 32).AsInt32();
   }
 }
