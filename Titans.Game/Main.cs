@@ -71,27 +71,6 @@ public partial class Main : Node3D
   // named fields, not inline at the lerp sites).
   // Terrain material factory values (the scanned rock
   // detail set's response on the standard terrain).
-  private const float TerrainRoughness = 0.95f;
-  private const float TerrainUvScale = 0.036f;
-  private const float TerrainNormalScale = 0.7f;
-  private static readonly Color DesertGroundLow = new(0.70f, 0.565f, 0.335f);
-  private static readonly Color DesertGroundHigh = new(0.79f, 0.66f, 0.42f);
-  private static readonly Color CityGroundLow = new(0.345f, 0.35f, 0.36f);
-  private static readonly Color CityGroundHigh = new(0.41f, 0.405f, 0.395f);
-  private static readonly Color ForestGroundLow = new(0.185f, 0.36f, 0.145f);
-  private static readonly Color ForestGroundHigh = new(0.36f, 0.485f, 0.21f);
-  private static readonly Color DryPatchColor = new(0.44f, 0.43f, 0.235f);
-  private static readonly Color DesertDirtColor = new(0.60f, 0.46f, 0.29f);
-  private static readonly Color CityDirtColor = new(0.42f, 0.385f, 0.335f); // rubble
-  private static readonly Color ForestDirtColor = new(0.40f, 0.315f, 0.205f);
-  private static readonly Color RockBaseColor = new(0.395f, 0.395f, 0.415f);
-  private static readonly Color DesertPeakColor = new(0.84f, 0.75f, 0.57f);
-  private static readonly Color PeakColor = new(0.72f, 0.71f, 0.685f);
-  private static readonly Color DesertAsphaltColor = new(0.50f, 0.40f, 0.27f); // packed earth
-  private static readonly Color CityAsphaltColor = new(0.235f, 0.235f, 0.25f);
-  private static readonly Color ForestAsphaltColor = new(0.16f, 0.16f, 0.175f);
-  private static readonly Color DesertRoadEdgeColor = new(0.72f, 0.62f, 0.45f); // worn edge line
-  private static readonly Color RoadEdgeColor = new(0.5f, 0.48f, 0.4f);
 
   // Ground color without any texture image: grass tones varied by two
   // noise fields (patchiness + fine breakup), dirt on mid slopes, rock
@@ -100,29 +79,14 @@ public partial class Main : Node3D
   // blend value named, and the recipe rounded to tidy steps
   // - the bands and gains below are the whole recipe; the
   // two noise fields' offsets are decorrelation shifts).
-  private const float PatchFieldScale = 23f;  // patchiness field size (world units)
-  private const float GrainFieldScale = 6.5f; // fine breakup field size
-  private const int ColorFieldOctaves = 3;
-  private const float DryPatchThreshold = 0.6f, DryPatchGain = 1.5f, DryPatchMax = 0.5f; // dry patches where the patch field runs high
-  private const float GrainLightBase = 0.9f, GrainLightAmp = 0.25f;   // per-grain brightness swing
-  private const float DirtSlopeStart = 0.05f, DirtSlopeEnd = 0.1f;    // dirt takes over over this slope band (slope = 1 - n.Y)
-  private const float DirtGrainWobble = 0.05f, DirtBlend = 0.8f;      // the grain field wobbles the dirt line; dirt never fully covers
-  private const float RockSlopeStart = 0.15f, RockSlopeEnd = 0.3f;    // rock takes the steeper band above dirt
-  private const float RockGrainWobble = 0.05f;                        // same wobble as dirt's (one value, owner: collapse imperceptible differences)
-  private const float RockLightBase = 0.8f, RockLightAmp = 0.35f;     // per-grain rock brightness
-  private const float PeakHeightStart = 13.5f, PeakHeightEnd = 19f;   // pale summits over this height band
-  private const float PeakGrainWobble = 3f, PeakBlend = 0.85f;
-  private const float RoadPaintDistance = 3f;                         // asphalt paints inside this distance of a road centreline
-  private const float RoadShoulderStart = 2.5f;                       // the asphalt fades over the outer half-unit shoulder
-  private const float AsphaltLightBase = 0.85f, AsphaltLightAmp = 0.3f;
-  private const float RoadEdgeStart = 2f, RoadEdgeEnd = 2.5f;         // the worn edge line band
-  private const float RoadEdgeBlend = 0.35f, AsphaltBlend = 0.95f;
 
   public static Color TerrainColor(float x, float z, float h, Vector3 n)
   {
     float slope = 1f - n.Y; // 0 flat, grows with gradient
-    float patch = TerrainMath.Fbm(x / PatchFieldScale - 47f, z / PatchFieldScale + 5f, ColorFieldOctaves, NoiseSeed) * 0.5f + 0.5f;
-    float grain = TerrainMath.Fbm(x / GrainFieldScale + 31f, z / GrainFieldScale - 11f, ColorFieldOctaves, NoiseSeed) * 0.5f + 0.5f;
+    float patch = TerrainMath.Fbm(x / GameTheme.Main.PatchFieldScale - 47f, z / GameTheme.Main.PatchFieldScale + 5f, GameTheme.Main.ColorFieldOctaves,
+      NoiseSeed) * 0.5f + 0.5f;
+    float grain = TerrainMath.Fbm(x / GameTheme.Main.GrainFieldScale + 31f, z / GameTheme.Main.GrainFieldScale - 11f, GameTheme.Main.ColorFieldOctaves,
+      NoiseSeed) * 0.5f + 0.5f;
     // Biome palettes (owner's map types): Forest keeps the
     // original greens; Desert runs sand; City runs urban
     // concrete. The city tint varies SMOOTHLY (the patch
@@ -133,45 +97,46 @@ public partial class Main : Node3D
     // be removed everywhere').
     bool desert = WorldConfig.Biome == WorldConfig.BiomeKind.Desert;
     bool city = WorldConfig.Biome == WorldConfig.BiomeKind.City;
-    var groundLow = ForestGroundLow;
-    var groundHigh = ForestGroundHigh;
-    if (desert) { groundLow = DesertGroundLow; groundHigh = DesertGroundHigh; }
-    else if (city) { groundLow = CityGroundLow; groundHigh = CityGroundHigh; }
+    var groundLow = GameTheme.Main.ForestGroundLow;
+    var groundHigh = GameTheme.Main.ForestGroundHigh;
+    if (desert) { groundLow = GameTheme.Main.DesertGroundLow; groundHigh = GameTheme.Main.DesertGroundHigh; }
+    else if (city) { groundLow = GameTheme.Main.CityGroundLow; groundHigh = GameTheme.Main.CityGroundHigh; }
     var col = groundLow.Lerp(groundHigh, patch);
     if (!desert && !city)
     {
-      col = col.Lerp(DryPatchColor, Mathf.Clamp((patch - DryPatchThreshold) * DryPatchGain, 0f, DryPatchMax)); // dry patches
+      col = col.Lerp(GameTheme.Main.DryPatchColor, Mathf.Clamp((patch - GameTheme.Main.DryPatchThreshold) * GameTheme.Main.DryPatchGain, 0f,
+        GameTheme.Main.DryPatchMax)); // dry patches
     }
 
-    float l = GrainLightBase + GrainLightAmp * grain;
+    float l = GameTheme.Main.GrainLightBase + GameTheme.Main.GrainLightAmp * grain;
     col = new Color(col.R * l, col.G * l, col.B * l);
-    float dirtW = TerrainMath.Smooth(DirtSlopeStart, DirtSlopeEnd, slope + (grain - 0.5f) * DirtGrainWobble);
-    var dirtC = ForestDirtColor;
-    if (desert) { dirtC = DesertDirtColor; }
-    else if (city) { dirtC = CityDirtColor; }
-    col = col.Lerp(dirtC, dirtW * DirtBlend);
-    float rockW = TerrainMath.Smooth(RockSlopeStart, RockSlopeEnd, slope + (grain - 0.5f) * RockGrainWobble);
-    var rock = RockBaseColor;
-    float rl = RockLightBase + RockLightAmp * grain;
+    float dirtW = TerrainMath.Smooth(GameTheme.Main.DirtSlopeStart, GameTheme.Main.DirtSlopeEnd, slope + (grain - 0.5f) * GameTheme.Main.DirtGrainWobble);
+    var dirtC = GameTheme.Main.ForestDirtColor;
+    if (desert) { dirtC = GameTheme.Main.DesertDirtColor; }
+    else if (city) { dirtC = GameTheme.Main.CityDirtColor; }
+    col = col.Lerp(dirtC, dirtW * GameTheme.Main.DirtBlend);
+    float rockW = TerrainMath.Smooth(GameTheme.Main.RockSlopeStart, GameTheme.Main.RockSlopeEnd, slope + (grain - 0.5f) * GameTheme.Main.RockGrainWobble);
+    var rock = GameTheme.Main.RockBaseColor;
+    float rl = GameTheme.Main.RockLightBase + GameTheme.Main.RockLightAmp * grain;
     col = col.Lerp(new Color(rock.R * rl, rock.G * rl, rock.B * rl), rockW);
-    float peakW = TerrainMath.Smooth(PeakHeightStart, PeakHeightEnd, h + (grain - 0.5f) * PeakGrainWobble);
-    col = col.Lerp(desert ? DesertPeakColor : PeakColor, peakW * PeakBlend);
+    float peakW = TerrainMath.Smooth(GameTheme.Main.PeakHeightStart, GameTheme.Main.PeakHeightEnd, h + (grain - 0.5f) * GameTheme.Main.PeakGrainWobble);
+    col = col.Lerp(desert ? GameTheme.Main.DesertPeakColor : GameTheme.Main.PeakColor, peakW * GameTheme.Main.PeakBlend);
     // Asphalt on the roads, blended over a soft shoulder.
     float roadD = Maps.Active.RoadDistance(x, z);
-    if (roadD < RoadPaintDistance)
+    if (roadD < GameTheme.Main.RoadPaintDistance)
     {
-      float rw = 1f - TerrainMath.Smooth(RoadShoulderStart, RoadPaintDistance, roadD);
-      float al = AsphaltLightBase + AsphaltLightAmp * grain;
-      var asphaltBase = ForestAsphaltColor;
-      if (desert) { asphaltBase = DesertAsphaltColor; }
-      else if (city) { asphaltBase = CityAsphaltColor; }
+      float rw = 1f - TerrainMath.Smooth(GameTheme.Main.RoadShoulderStart, GameTheme.Main.RoadPaintDistance, roadD);
+      float al = GameTheme.Main.AsphaltLightBase + GameTheme.Main.AsphaltLightAmp * grain;
+      var asphaltBase = GameTheme.Main.ForestAsphaltColor;
+      if (desert) { asphaltBase = GameTheme.Main.DesertAsphaltColor; }
+      else if (city) { asphaltBase = GameTheme.Main.CityAsphaltColor; }
       var asphalt = new Color(asphaltBase.R * al, asphaltBase.G * al, asphaltBase.B * al);
-      if (roadD > RoadEdgeStart && roadD < RoadEdgeEnd)
+      if (roadD > GameTheme.Main.RoadEdgeStart && roadD < GameTheme.Main.RoadEdgeEnd)
       {
-        asphalt = asphalt.Lerp(desert ? DesertRoadEdgeColor : RoadEdgeColor, RoadEdgeBlend); // worn edge line
+        asphalt = asphalt.Lerp(desert ? GameTheme.Main.DesertRoadEdgeColor : GameTheme.Main.RoadEdgeColor, GameTheme.Main.RoadEdgeBlend); // worn edge line
       }
 
-      col = col.Lerp(asphalt, rw * AsphaltBlend);
+      col = col.Lerp(asphalt, rw * GameTheme.Main.AsphaltBlend);
     }
     // No district street darkening (owner, 2026-11-11
     // round 5: checkerboard removed everywhere): the grid
@@ -239,15 +204,15 @@ public partial class Main : Node3D
     var tmat = new StandardMaterial3D
     {
       VertexColorUseAsAlbedo = true,
-      Roughness = TerrainRoughness,
+      Roughness = GameTheme.Main.TerrainRoughness,
       Uv1Triplanar = true,
       Uv1WorldTriplanar = true,
-      Uv1Scale = new Vector3(TerrainUvScale, TerrainUvScale, TerrainUvScale),
+      Uv1Scale = new Vector3(GameTheme.Main.TerrainUvScale, GameTheme.Main.TerrainUvScale, GameTheme.Main.TerrainUvScale),
     };
     if (RockNor != null)
     {
       tmat.NormalTexture = RockNor;
-      tmat.NormalScale = TerrainNormalScale;
+      tmat.NormalScale = GameTheme.Main.TerrainNormalScale;
     }
     if (RockArm != null)
     {
