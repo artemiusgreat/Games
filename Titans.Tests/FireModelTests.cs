@@ -74,9 +74,42 @@ public class FireModelTests
   public void BlendDurationsCarryTheirFloors()
   {
     Assert.Equal(0.55f, Guidance.InitialDuration(0.5f), 3);
-    Assert.Equal(0.8f, Guidance.InitialDuration(1f), 3);
+    Assert.Equal(1f, Guidance.InitialDuration(1f), 3);
     Assert.Equal(0.3f, Guidance.ResolveDuration(0.2f), 3);
-    Assert.Equal(1.6f, Guidance.ResolveDuration(2f), 3);
+    Assert.Equal(2f, Guidance.ResolveDuration(2f), 3);
+  }
+
+  [Fact]
+  public void BlendConvergesOnlyAtTheAimPoint()
+  {
+    // Two pods, one aim point (owner, 2026-12-10): the
+    // blend window IS the flight, so each rocket rides
+    // its own offset path and the salvo meets only at
+    // the target - never merged into one line halfway
+    // there. The offset from a rocket's solved arc is
+    // (1 - beta) * its pod offset, so it is still
+    // measurable at 80% of the flight (the old merge
+    // point, where it was exactly zero) and vanishes
+    // only on arrival, at the aim point itself.
+    var aim = new Vector3(100f, 5f, 40f);
+    var axisOrigin = new Vector3(0f, 12f, 0f);
+    var axisDir = Vector3.Normalize(aim - axisOrigin);
+    var muzzles = new[] { new Vector3(2f, 10f, -1.5f), new Vector3(2f, 10f, 1.5f) };
+    foreach (var muzzle in muzzles)
+    {
+      float tPod = Vector3.Dot(muzzle - axisOrigin, axisDir);
+      var solveFrom = axisOrigin + axisDir * tPod;
+      var delta = solveFrom - muzzle;
+      var arc = Ballistics.Solve(solveFrom, aim, 36f, 11f, 2.2f, 1f);
+      float tof = arc.TimeOfFlight;
+      float dur = Guidance.InitialDuration(tof);
+      Assert.Equal(tof, dur, 3);
+      Vector3 blendedAt(float t) => Guidance.Position(muzzle, arc.Velocity, 11f, t, delta, Guidance.Blend(t, dur));
+      Vector3 arcAt(float t) => ArcPosition(solveFrom, arc, t);
+      float offArc = Vector3.Distance(blendedAt(tof * 0.8f), arcAt(tof * 0.8f));
+      Assert.True(offArc > 0.1f, $"still merged at 80% of flight: {offArc:F3}u off the arc");
+      Assert.True(Vector3.Distance(blendedAt(tof), aim) < Tolerance, $"arrived at {blendedAt(tof)}, aimed at {aim}");
+    }
   }
 
   [Fact]

@@ -91,14 +91,16 @@ public partial class Titans
       proj.GuideOrigin = solveFrom;
       proj.GuideStart = muzzle;
       // Converge AT the reticle, not out of the tubes
-      // (owner, 2026-11-23): the blend used to finish in
+      // (owner, 2026-11-23) and not halfway there
+      // (owner, 2026-12-10): the blend used to finish in
       // 0.55 s, so the salvo merged into a single file
       // almost at the muzzle and flew most of the way as
-      // one dotted line. The blend now runs over 80% of
-      // the flight - the rockets ride their own offset
-      // paths and curve together only near the target,
-      // still passing exactly through the aim point
-      // (the blend completes before arrival).
+      // one dotted line; the 80% window that replaced it
+      // still merged the pods onto the one solved arc
+      // with a fifth of the flight to go. The blend now
+      // runs the whole flight - the rockets ride their
+      // own offset paths and meet only at the aim point
+      // (the blend completes on arrival).
       proj.GuideDur = Guidance.InitialDuration(tof);
       proj.GuideVel0 = vel;
       proj.GuideTime = 0f;

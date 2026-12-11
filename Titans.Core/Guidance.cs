@@ -5,20 +5,26 @@ namespace Titans.Core;
 
 // Rocket guidance blend (step 3, phase 3): a rocket launched
 // from an off-axis pod opens on its own pod arc and blends
-// onto the solved arc over the first fraction of the flight.
-// The position is an explicit smoothstep blend between the
-// pod-launched arc and the axis arc - the two differ by the
-// constant offset (origin - start), so the blend is the pod
-// arc shifted by beta * offset - and the velocity is that
-// blend's exact derivative. At the end of the window the
-// rocket sits ON the solved arc with the arc's own velocity,
-// so the ballistic continuation is the exact solution.
+// onto the solved arc over the whole flight. The position is
+// an explicit smoothstep blend between the pod-launched arc
+// and the axis arc - the two differ by the constant offset
+// (origin - start), so the blend is the pod arc shifted by
+// beta * offset - and the velocity is that blend's exact
+// derivative. At the end of the window the rocket sits ON
+// the solved arc with the arc's own velocity, so the
+// ballistic continuation is the exact solution.
 public static class Guidance
 {
-  // The blend runs over this fraction of the flight: the
-  // rockets ride their own offset paths and curve together
-  // only near the target (owner, 2026-11-23).
-  public const float BlendFlightFraction = 0.8f;
+  // The blend runs over this fraction of the flight. It is
+  // the WHOLE flight (owner, 2026-12-10): at 0.8 the blend
+  // finished at 80% of the flight, so the two pods' rockets
+  // had already merged onto the one solved arc and flew
+  // the last stretch as a single straight file - the
+  // screenshot's line halfway to the target. With the
+  // window equal to the flight, beta reaches 1 only at
+  // arrival: the rockets ride their own offset paths and
+  // meet exactly at the aim point, never before it.
+  public const float BlendFlightFraction = 1.0f;
 
   // Floor for the INITIAL blend window (a fresh launch).
   public const float InitialBlendMin = 0.55f;
