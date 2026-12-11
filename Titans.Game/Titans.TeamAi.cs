@@ -62,6 +62,8 @@ public partial class Titans
   private const float FormationBackOffset = 20f;
   private const float FormationBackOffsetRear = 31f; // the third follower rides deeper
   private const float FormationStopDist = 7f;
+  private const float FormationArrivalRange = 35f; // pace eases across this approach band (see MoveToward)
+  private const float FormationMinPaceFraction = 0.15f; // slowest arrival pace, fraction of walk cap
 
   private TeamOrder CurrentTeamOrder = TeamOrder.Follow;
   private int AllyShots; // harness counter (the team test reads it)
@@ -256,76 +258,6 @@ public partial class Titans
       if (d < bd) { bd = d; best = a.Walker; }
     }
     return best;
-  }
-
-  // The ally's station when it is not engaging: a loose
-  // echelon behind the leader, spread by team position.
-  // Widened 2026-11-18 (owner): more minimum distance
-  // between all riders of the team under Follow me -
-  // leader to follower ~26-31u, follower to follower
-  // ~34u (was ~17-22u / 22u).
-  private Vector3 FormationPoint(Ally a)
-  {
-    var f = new Vector3(-Mathf.Sin(this.PlayerYaw), 0f, -Mathf.Cos(this.PlayerYaw)); // leader forward
-    var r = new Vector3(-f.Z, 0f, f.X);                                       // leader right
-    int idx = this.Allies.IndexOf(a);
-    float side = 0f;
-    if (idx == 0) { side = -FormationSideOffset; }
-    else if (idx == 1) { side = FormationSideOffset; }
-    float back = idx == 2 ? FormationBackOffsetRear : FormationBackOffset;
-    return this.Player.RootPos + r * side - f * back;
-  }
-
-  // Walk to a point and stop there - the patrol steering
-  // idiom (turn-clamped heading, torso on the walk bearing).
-  private void MoveToward(Ally a, Vector3 point, float dt)
-  {
-    var w = a.Walker;
-    var to = new Vector3(point.X - w.RootPos.X, 0f, point.Z - w.RootPos.Z);
-    float dist = to.Length();
-    if (dist < FormationStopDist)
-    {
-      Titans.ApplyDriveCommand(w, a.Parts, a.Spec, RiderCommand.Neutral, dt,
-          NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: false);
-      return;
-    }
-    float yawTo = RiderWalker.YawOf(to.Normalized());
-    // Movement under an explicit order is RUN (owner,
-    // 2026-12-06; supersedes the 2026-12-05 rule that the
-    // team runs only when the player runs): a teammate
-    // travelling to its station runs, never walks. Full
-    // walk throttle with the run flag set - the shared
-    // drive applies RunFactor, the leader's own x3.
-    bool run = true;
-    float pace = a.Spec.MaxSpeed;
-    // Hold the universal separation (owner, 2026-11-15):
-    // never steer into another rider's space, the leader's
-    // above all - the formation stop radius alone let a
-    // follower end its approach inside the leader's
-    // separation and grind against the collision pass.
-    // When the way to the station is blocked, sidestep
-    // around the rider at the boundary instead of halting
-    // nose-first: the station may lie straight past him.
-    // The sidestep used to SNAP the legs yaw to the offset
-    // in one tick; on the command path (step 3, phase 4d)
-    // the offset names the desired yaw and the shared
-    // steering clamp arcs the legs onto it - the avoidance
-    // is the same, the turn is the standard NPC turn.
-    float desiredYaw = yawTo;
-    float turnedYaw = a.Yaw + DriveMath.TurnStep(
-        DriveMath.TurnAxisToward(yawTo, a.Yaw, NpcTurnRate, dt), NpcTurnRate, 1f, dt);
-    if (this.RiderAhead(w, turnedYaw))
-    {
-      if (!this.RiderAhead(w, turnedYaw + SidestepAngle)) { desiredYaw = yawTo + SidestepAngle; }
-      else if (!this.RiderAhead(w, turnedYaw - SidestepAngle)) { desiredYaw = yawTo - SidestepAngle; }
-      else
-      {
-        pace = 0f;
-      }
-    }
-    var cmd = Titans.AiDriveCommand(desiredYaw, a.Yaw, pace, a.Spec.MaxSpeed, yawTo, dt, run);
-    a.Yaw = Titans.ApplyDriveCommand(w, a.Parts, a.Spec, cmd, dt,
-        NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
   }
 
   // The bounded orders' bookkeeping (owner, 2026-12-06):
