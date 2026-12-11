@@ -230,11 +230,23 @@ public partial class Titans
             Roles.Foe, tag, target, vel, this.Foe0.Weapon?.Class ?? this.Foe0.Spec.Class, () => { this.Foe0.Weapon?.StartCooldown(); this.FoeShots++; });
   }
 
-  // Cannon gunnery, shared: range + line-of-sight gated, leads
-  // the target's velocity at time-of-flight, seeded inaccuracy
-  // cone (1.2° with sensors, 3.6° once the head is gone). Shell
+  // Cannon gunnery, shared: gated on the FITTED WEAPON's
+  // own reach plus line of sight, leads the target's
+  // velocity at time-of-flight, seeded inaccuracy cone
+  // (1.2° with sensors, 3.6° once the head is gone). Shell
   // speed follows the weapon def (MuzzleSpeed), as the
-  // player's does.
+  // player's does. The reach gate used to be one fixed
+  // 75u cap for every NPC (owner, 2026-12-11: "When enemy
+  // detects me or team, they should start shooting as
+  // soon as they come within a reach of their weapon.
+  // Right now, shooting seems to start only within
+  // specific range.") - an autocannon guard (750u reach)
+  // held fire until 75u. Now the weapon decides:
+  // autocannon/heavy cannon 750, machine gun 250.
+  // Detection (500) and the leash (560) still govern
+  // whether a guard engages and pursues; an alerted
+  // guard, engaged at any distance, fires out to its
+  // weapon's full reach.
   private void UpdateFoeGunnery(RiderWalker w, RiderParts parts, WeaponDef def, PartId? slot,
       string tag, string targetTag, RiderWalker target, Vector3 targetVel,
       int weaponClass, Action onFired)
@@ -247,7 +259,7 @@ public partial class Titans
     var muzzle = MuzzleFor(w, slot ?? PartId.ArmR);
     var tp = target.RootPos + Vector3.Up * GunneryAimHeight;
     float dist = muzzle.DistanceTo(tp);
-    if (dist > NpcGunneryRange)
+    if (dist > (def?.Range ?? NpcGunneryFallbackRange))
     {
       return;
     }

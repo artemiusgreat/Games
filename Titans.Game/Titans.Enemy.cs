@@ -37,7 +37,7 @@ public partial class Titans
   private const float NpcTurnRate = 0.7f; // rad/s, every NPC steering clamp
   private const float SidestepAngle = 1.35f; // yaw offset tried on each side when the way ahead is blocked (MoveToward, the range game)
   private const float NpcFallbackCooldown = 2.4f; // cannon cooldown when a record has no def (defensive default)
-  private const float NpcGunneryRange = 75f; // the shared cannon gunnery's range cap
+  private const float NpcGunneryFallbackRange = 75f; // gunnery reach when the shooter has no weapon def (defensive default)
   private const float AdvanceRange = 38f; // the range game: advance beyond this
   private const float RetreatRange = 26f; // walk out inside this; orbit in the band between
   private const float HeadlessTorsoRate = 0.6f; // rad/s torso lag once the head (sensors) is gone
