@@ -400,9 +400,9 @@ public partial class Titans
   // staged ballistic family - each shot carries its share
   // of the group budget (CombatMath.ShotDamage).
   private float WLaserExpectedDamage => 3f * CombatMath.ShotDamage(
-    this.GunsEnergy[0].Def.Type, this.GunsEnergy[0].Class, this.GunsEnergy[0].Def.Cooldown, this.GunsEnergy.Count);
+    this.GunsEnergy[0].Def.VolleyFamily, this.GunsEnergy[0].Class, this.GunsEnergy[0].Def.Cooldown, this.GunsEnergy.Count);
   private float WAcExpectedDamage => 2f * CombatMath.ShotDamage(
-    this.GunsBallistic[0].Def.Type, this.GunsBallistic[0].Class, this.GunsBallistic[0].Def.Cooldown, this.GunsBallistic.Count);
+    this.GunsBallistic[0].Def.VolleyFamily, this.GunsBallistic[0].Class, this.GunsBallistic[0].Def.Cooldown, this.GunsBallistic.Count);
   private const float WAcLegHpExpected = 90f;
   private const float WJoltMin = 0.3f;
   private const float WReturnFirePlayerZ = 20f;

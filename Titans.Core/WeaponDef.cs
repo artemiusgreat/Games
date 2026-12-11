@@ -14,6 +14,16 @@ public enum WeaponId { SmallLaser, MediumLaser, LargeLaser, Ppc, MachineGun, Aut
 
 public enum WeaponSlotType { Energy, Ballistic, Missile }
 
+// The damage-step family a weapon volleys on (owner,
+// 2026-12-11): lasers, cannons, the machine gun and
+// missiles each carry their own volley step, so the
+// step cannot key on the slot type alone (the machine
+// gun shares Ballistic with the cannons). Data on the
+// definition, like every other per-weapon difference -
+// the PPC rides with the lasers as the other energy
+// beam. CombatMath owns the step values.
+public enum DamageFamily { Laser, Cannon, MachineGun, Missile }
+
 // Energy beam look: the PPC's blue bolt vs the lasers' red.
 public enum BeamKind { Laser, Ppc }
 
@@ -23,6 +33,7 @@ public sealed class WeaponDef
   public string Name { get; set; }
   public string ShortName { get; set; }    // panel row label
   public WeaponSlotType Type { get; set; }
+  public DamageFamily VolleyFamily { get; set; }
   public float Weight { get; set; }        // tons (per launcher for missile packs)
   // Damage is NOT data any more (spec section 1, owner's
   // 2026-12-07 ruling): a fitted weapon's shot damage is
@@ -85,6 +96,7 @@ public static class WeaponCatalog
     Name = "Small Laser",
     ShortName = "S LAS",
     Type = WeaponSlotType.Energy,
+    VolleyFamily = DamageFamily.Laser,
     Weight = 1f,
     Cooldown = 0.25f,
     Range = 250f
@@ -95,6 +107,7 @@ public static class WeaponCatalog
     Name = "Medium Laser",
     ShortName = "M LAS",
     Type = WeaponSlotType.Energy,
+    VolleyFamily = DamageFamily.Laser,
     Weight = 3f,
     Cooldown = 0.35f,
     Range = 500f
@@ -105,6 +118,7 @@ public static class WeaponCatalog
     Name = "Large Laser",
     ShortName = "LAS",
     Type = WeaponSlotType.Energy,
+    VolleyFamily = DamageFamily.Laser,
     Weight = 5f,
     Cooldown = 0.45f,
     Range = 750f
@@ -115,6 +129,7 @@ public static class WeaponCatalog
     Name = "PPC",
     ShortName = "PPC",
     Type = WeaponSlotType.Energy,
+    VolleyFamily = DamageFamily.Laser,
     Weight = 9f,
     Cooldown = 1.4f,
     Range = 1000f,
@@ -126,6 +141,7 @@ public static class WeaponCatalog
     Name = "Machine Gun",
     ShortName = "MG",
     Type = WeaponSlotType.Ballistic,
+    VolleyFamily = DamageFamily.MachineGun,
     Weight = 2f,
     Cooldown = 0.12f,
     Range = 250f,
@@ -139,6 +155,7 @@ public static class WeaponCatalog
     Name = "Autocannon",
     ShortName = "AC",
     Type = WeaponSlotType.Ballistic,
+    VolleyFamily = DamageFamily.Cannon,
     Weight = 12f,
     Cooldown = 0.85f,
     Range = 750f,
@@ -150,6 +167,7 @@ public static class WeaponCatalog
     Name = "Heavy Cannon",
     ShortName = "HVY",
     Type = WeaponSlotType.Ballistic,
+    VolleyFamily = DamageFamily.Cannon,
     Weight = 16f,
     Cooldown = 1.6f,
     Range = 750f,
@@ -165,6 +183,7 @@ public static class WeaponCatalog
     Name = "SRM Pack",
     ShortName = "SRM",
     Type = WeaponSlotType.Missile,
+    VolleyFamily = DamageFamily.Missile,
     Weight = 4f,
     Cooldown = 2.0f,
     Rockets = 3,
@@ -181,6 +200,7 @@ public static class WeaponCatalog
     Name = "LRM Pack",
     ShortName = "LRM",
     Type = WeaponSlotType.Missile,
+    VolleyFamily = DamageFamily.Missile,
     Weight = 10f,
     Cooldown = 3.5f,
     Rockets = 4,

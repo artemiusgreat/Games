@@ -155,7 +155,7 @@ public partial class Titans
           new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
       }
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
-      float dmg = CombatMath.ShotDamage(fired[i].Def.Type, fired[i].Class, fired[i].Def.Cooldown, family);
+      float dmg = CombatMath.ShotDamage(fired[i].Def.VolleyFamily, fired[i].Class, fired[i].Def.Cooldown, family);
       if (hit.Target == Roles.Enemy)
       {
         this.ApplyDamage(this.Enemy, dmg, hit, Roles.Player, HitKinds.Laser, fired[i].Def.Type);
@@ -242,7 +242,7 @@ public partial class Titans
       // the crosshair draws is the line the shell flies.
       // (Rockets keep their solved arcs.)
       (float spd, float grav) = (def.MuzzleSpeed, 0f);
-      float dmg = CombatMath.ShotDamage(def.Type, cls, def.Cooldown, family);
+      float dmg = CombatMath.ShotDamage(def.VolleyFamily, cls, def.Cooldown, family);
       var shell = this.SpawnProjectile(muzzle, dir * spd, grav, dmg, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
