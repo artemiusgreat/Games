@@ -74,12 +74,14 @@ public sealed partial class RiderParts
     return best;
   }
 
-  // Ray vs the per-part bone-space boxes (slab test in each bone's
-  // frame; the affine map preserves the ray parameter). Returns the
-  // nearest (t, partId) or t < 0. Destroyed parts are gone and skipped.
-  // The TORSO is excluded on purpose: the rider capsule is its hit
-  // volume, and its core AABB is a wide slab that would otherwise
-  // shadow the shoulder/arm boxes behind its corners.
+  // Ray vs the per-part bone-space hit boxes (slab test in each
+  // bone's frame; the affine map preserves the ray parameter).
+  // Returns the nearest (t, partId) or t < 0. Destroyed parts
+  // are gone and skipped. The torso tests its clustered
+  // sub-boxes (RiderParts.HitVolumes.cs), not its slab, so
+  // mesh protruding past the capsule - shoulders, backpack,
+  // launcher base - registers hits without the slab's empty
+  // corners shadowing the shoulder/arm boxes.
   public (float T, PartId Part) RaycastParts(Vector3 origin, Vector3 dir, float maxDist)
   {
     float bestT = -1f;
@@ -90,12 +92,12 @@ public sealed partial class RiderParts
     var poseInv = new Dictionary<int, Transform3D>();
     foreach (var part in this.Parts.Values)
     {
-      if (part.Destroyed || part.Id == PartId.Torso)
+      if (part.Destroyed)
       {
         continue;
       }
 
-      foreach (var vol in part.Volumes)
+      foreach (var vol in part.HitVolumes)
       {
         if (!poseInv.TryGetValue(vol.Bone, out var inv))
         {

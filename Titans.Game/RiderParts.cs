@@ -63,7 +63,7 @@ public sealed partial class RiderParts
     public float RestGroundY { get; set; }
   }
 
-  public sealed class Part
+  public sealed partial class Part
   {
     public PartId Id { get; set; }
     public string Display { get; set; }
@@ -80,6 +80,7 @@ public sealed partial class RiderParts
     {
       this.Meshes = new();
       this.Volumes = new();
+      this.HitVolumes = new();
     }
   }
 
@@ -141,6 +142,7 @@ public sealed partial class RiderParts
         part.Volumes.Add(this.MakeVolume(rec));
       }
       Dbg.Print(line.ToString() + "]");
+      this.BuildHitVolumes(part);
     }
     var centers = new StringBuilder($"{this.RiderId} PARTCENTERS root={this.Walker.RootPos}");
     foreach (var part in this.Parts.Values)
@@ -455,33 +457,6 @@ public sealed partial class RiderParts
     bindIndex = best;
     boneName = mi.Skin.GetBindName(best);
     return this.Skel.FindBone(boneName);
-  }
-
-  private Volume MakeVolume(MeshRec rec)
-  {
-    var aabb = rec.Mi.GetAabb();
-    // A mesh whose dominant bind names a bone the skeleton
-    // does not carry (Hermes's skin binds do this) resolves
-    // Bone to -1: the volume then comes from the skin's own
-    // bind pose - the same transform the detach path below
-    // uses - instead of querying the skeleton with -1,
-    // which logged an engine error per mesh and left the
-    // volume in identity space.
-    var inv = Transform3D.Identity;
-    if (rec.Bone >= 0) { inv = this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse(); }
-    else if (rec.BindIndex >= 0 && rec.OrigSkin != null) { inv = rec.OrigSkin.GetBindPose(rec.BindIndex); }
-    Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-    Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-    for (int i = 0; i < 8; i++)
-    {
-      var c = new Vector3(
-          (i & 1) == 0 ? aabb.Position.X : aabb.End.X,
-          (i & 2) == 0 ? aabb.Position.Y : aabb.End.Y,
-          (i & 4) == 0 ? aabb.Position.Z : aabb.End.Z);
-      var b = inv * c;
-      mn = mn.Min(b); mx = mx.Max(b);
-    }
-    return new Volume { Bone = rec.Bone, CenterB = (mn + mx) * 0.5f, HalfB = (mx - mn) * 0.5f };
   }
 
   // ---------- torso split ----------
