@@ -29,9 +29,12 @@ public partial class Titans
 
     this.BeamsSpawned++;
     // Halo only (owner, 2026-12-10): the bright core ray
-    // is gone - the beam is one soft glow with a radial
-    // falloff, no solid centre line.
-    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, GameTheme.Weapons.BeamGlowAlpha), width * GameTheme.Weapons.BeamGlowWidthScale);
+    // is gone - the beam is one soft glow, no solid
+    // centre line. The strip faces the camera around its
+    // axis (owner, 2026-12-11: no sharp tape edges).
+    var camPos = this.Cam != null ? this.Cam.GlobalPosition : a + Vector3.Up;
+    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, GameTheme.Weapons.BeamGlowAlpha),
+        width * GameTheme.Weapons.BeamGlowWidthScale, camPos);
     this.AddChild(beam);
     this.Fx.Add((beam, life, 0));
   }

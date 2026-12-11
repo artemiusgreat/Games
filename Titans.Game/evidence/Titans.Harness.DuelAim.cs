@@ -190,7 +190,7 @@ public partial class Titans
     float beamLen = -1f;
     for (int i = this.Fx.Count - 1; i >= 0; i--)
     {
-      if (this.Fx[i].Node is MeshInstance3D bmi && bmi.Mesh is BoxMesh bxm) { beamLen = bxm.Size.Z; break; }
+      if (this.Fx[i].Node is MeshInstance3D bmi && bmi.Mesh is QuadMesh quad) { beamLen = quad.Size.Y; break; }
     }
 
     float wantLen = this.GunsEnergy[this.GunsEnergy.Count - 1].Def.Range;

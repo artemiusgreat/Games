@@ -94,9 +94,8 @@ public static partial class GameTheme
     public static Color RocketTipColor => GameTheme.Config.GetValue("weapons", "rocket_tip_color", new Color(1f, 0.45f, 0.1f)).AsColor();
     public static Color TrailPuffColor => GameTheme.Config.GetValue("weapons", "trail_puff_color", new Color(0.9f, 0.9f, 0.92f, 0.45f)).AsColor();
     public static float BeamMinLength => GameTheme.Config.GetValue("weapons", "beam_min_length", 0.1f).AsSingle();
-    public static float OpaqueAlpha => GameTheme.Config.GetValue("weapons", "opaque_alpha", 0.99f).AsSingle();
-    public static int BeamFalloffTexSize => GameTheme.Config.GetValue("weapons", "beam_falloff_tex_size", 64).AsInt32();
-    public static float BeamFalloffSharpness => GameTheme.Config.GetValue("weapons", "beam_falloff_sharpness", 2f).AsSingle();
+    public static float BeamEdgePower => GameTheme.Config.GetValue("weapons", "beam_edge_power", 1.5f).AsSingle();
+    public static float BeamAxisEpsilon => GameTheme.Config.GetValue("weapons", "beam_axis_epsilon", 0.0001f).AsSingle();
     public static float TracerMetallic => GameTheme.Config.GetValue("weapons", "tracer_metallic", 0.8f).AsSingle();
     public static float TracerRoughness => GameTheme.Config.GetValue("weapons", "tracer_roughness", 0.32f).AsSingle();
     public static float TracerEmissionEnergy => GameTheme.Config.GetValue("weapons", "tracer_emission_energy", 0.35f).AsSingle();

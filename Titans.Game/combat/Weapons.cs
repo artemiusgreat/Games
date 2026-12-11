@@ -206,51 +206,81 @@ public static class WeaponFx
   private static StandardMaterial3D RocketBodyMat;
   private static StandardMaterial3D RocketFinMat;
   private static StandardMaterial3D RocketTipMat;
-  private static ImageTexture BeamFalloffTex; // shared by every beam material; built once, never mutated
+  private static Shader BeamShader; // shared by every beam material; built once, never mutated
 
-  // Beam falloff sprite (BeamFalloffTexture): a radial
-  // Gaussian - full alpha at the face centre, fading to
-  // ~0 at the edges. A box face's UVs put the beam's
-  // length on one axis and its width on the other, and
-  // the two swap between the side and top faces, so a
-  // one-axis gradient would leave hard edges on the faces
-  // seen from above (the owner's screenshot angle); the
-  // radial falloff is soft on every face from every angle,
-  // and also softens the beam's ends. Same pattern as the
-  // flame sprite in Titans.Fx.cs.
-  private static ImageTexture BeamFalloffTexture()
+  // Beam shader (owner, 2026-12-11: "Lasers still look
+  // like flat tape primarily because of sharp edges along
+  // the ray"). The old beam was a thin BOX wearing a
+  // radial-Gaussian texture, but a BoxMesh face's UVs are
+  // an atlas sub-rectangle, not the full texture - the
+  // Gaussian was never centred on a face, so alpha ramped
+  // across the beam and stood near full at one silhouette
+  // edge, then stepped to nothing: the tape edge, measured
+  // on a capture as a 19 -> 146 ramp ending in a one-pixel
+  // cliff. The beam is now one strip turned to face the
+  // camera around its own axis (there is one viewer; the
+  // strip is oriented at spawn and lives 0.1 s), whose
+  // alpha is a bell across its width: full at the
+  // centreline, exactly zero at both edges, whatever
+  // angle the beam runs at - no edge can exist. A
+  // fresnel cylinder was measured and rejected: beams run
+  // roughly along the view axis, where a cylinder's
+  // facing factor collapses and the beam goes faint. The
+  // ends fade over one beam width so the strip rim never
+  // shows at the muzzle or the hit point.
+  private static Shader GetBeamShader()
   {
-    int N = GameTheme.Weapons.BeamFalloffTexSize;
-    var img = Image.CreateEmpty(N, N, false, Image.Format.Rgba8);
-    for (int y = 0; y < N; y++)
+    BeamShader ??= new Shader
     {
-      for (int x = 0; x < N; x++)
-      {
-        float du = (x / (float)(N - 1) - 0.5f) * 2f;
-        float dv = (y / (float)(N - 1) - 0.5f) * 2f;
-        float a = Mathf.Exp(-GameTheme.Weapons.BeamFalloffSharpness * (du * du + dv * dv));
-        img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-      }
-    }
-
-    return ImageTexture.CreateFromImage(img);
+      Code = @"
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+uniform vec4 beam_color : source_color;
+uniform float edge_power = 1.5;
+uniform float half_width = 0.125;
+uniform float half_length = 1.0;
+uniform float end_fade = 0.25;
+varying vec2 local;
+void vertex() { local = VERTEX.xy; }
+void fragment() {
+  float q = clamp(local.x / half_width, -1.0, 1.0);
+  float across = pow(max(1.0 - q * q, 0.0), edge_power);
+  float ends = smoothstep(half_length, half_length - end_fade, abs(local.y));
+  ALBEDO = beam_color.rgb;
+  ALPHA = beam_color.a * across * ends;
+}
+"
+    };
+    return BeamShader;
   }
 
-  // Laser beam: thin box stretched from a to b, wearing
-  // the radial falloff so it reads as a soft glow, not a
-  // solid line. Own material instance so the owner can
-  // fade it over its short life.
-  public static MeshInstance3D MakeBeam(Vector3 a, Vector3 b, Color col, float width)
+  // Laser beam: a camera-facing strip stretched from a
+  // to b, soft-edged by the beam shader above. Own
+  // material instance so each beam carries its colour
+  // and size.
+  public static MeshInstance3D MakeBeam(Vector3 a, Vector3 b, Color col, float width, Vector3 cameraPos)
   {
     var mi = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    float len = a.DistanceTo(b);
-    mi.Mesh = new BoxMesh { Size = new Vector3(width, width, Mathf.Max(len, GameTheme.Weapons.BeamMinLength)) };
-    var mat = Unshaded(col, alpha: col.A < GameTheme.Weapons.OpaqueAlpha);
-    mat.AlbedoTexture = BeamFalloffTex ??= BeamFalloffTexture();
+    float len = Mathf.Max(a.DistanceTo(b), GameTheme.Weapons.BeamMinLength);
+    mi.Mesh = new QuadMesh { Size = new Vector2(width, len) };
+    var mat = new ShaderMaterial { Shader = GetBeamShader() };
+    mat.SetShaderParameter("beam_color", col);
+    mat.SetShaderParameter("edge_power", GameTheme.Weapons.BeamEdgePower);
+    mat.SetShaderParameter("half_width", width * 0.5f);
+    mat.SetShaderParameter("half_length", len * 0.5f);
+    mat.SetShaderParameter("end_fade", width);
     mi.MaterialOverride = mat;
     var dir = (b - a).Normalized();
-    var basis = Basis.LookingAt(dir, Vector3.Up);
-    mi.GlobalTransform = new Transform3D(basis, (a + b) * 0.5f);
+    var mid = (a + b) * 0.5f;
+    var side = dir.Cross((cameraPos - mid).Normalized());
+    if (side.LengthSquared() < GameTheme.Weapons.BeamAxisEpsilon)
+    {
+      side = Vector3.Up.Cross(dir);
+    }
+
+    side = side.Normalized();
+    var basis = new Basis(side, dir, side.Cross(dir));
+    mi.GlobalTransform = new Transform3D(basis, mid);
     return mi;
   }
 
