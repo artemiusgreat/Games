@@ -39,9 +39,9 @@ public partial class Titans
   // lab (each cycle re-enters OpenLab), then deploy and
   // count the stands. Exactly one may exist in the lab and
   // none may survive into the game world.
-  private bool SplatDump;
+  private bool SplatDump; // --splat-dump: bake the terrain splat to proof/splat.png and quit
   private bool SlopeShot; // --slope-shot: staged close views of the center relief
-  private int SlopeShotFrames; // --splat-dump: bake the terrain splat to proof/splat.png and quit
+  private int SlopeShotFrames;
   private bool StandTest;
   private enum StandTestStage { FirstSwap, SecondSwap, Deploy, AfterDeploy }
   private const int StandFirstSwapFrame = 25;
@@ -69,8 +69,15 @@ public partial class Titans
     }
 
     this.SlopeShotFrames = SlopeShotFiredFrames; // fire once
+    // Terrain portraits, not gameplay: the HUD and
+    // crosshair stay out of the frame (they only stayed
+    // out before because the lab hid them).
+    this.SetHudPanelsVisible(false);
+    this.Radar.Visible = false;
+    this.Cross.Visible = false;
     this.QueueCapture(ProofDir + "slope_vista.png", CaptureTags.SlopeVista, CamMode.SlopeVista, () =>
-            this.QueueCapture(ProofDir + "slope_close.png", CaptureTags.SlopeClose, CamMode.SlopeClose));
+            this.QueueCapture(ProofDir + "slope_close.png", CaptureTags.SlopeClose, CamMode.SlopeClose, () =>
+            { Dbg.Print("SLOPE SHOTS DONE"); this.GetTree().Quit(0); }));
   }
 
 

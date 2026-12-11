@@ -294,7 +294,7 @@ public partial class Titans : Node3D
         || this.DebrisProbe || this.GuardProbe || this.FfProbe || this.SfxProbe || this.TargetProbe || this.FeedProbe
         || this.AmbientProbe || this.BeamShot || this.ControlsShot || this.BindingsProbe || this.StoneShot || this.BoneProbe
         || this.BrakeTest || this.LrmProbe || this.GaitShot || this.ViewShot || this.FlipbookTest || this.GrassShot || this.BoomShot || this.LeaveShot
-        || OS.HasEnvironment("AOT_VERBOSE");
+        || this.SlopeShot || OS.HasEnvironment("AOT_VERBOSE");
     if (this.BracketTest)
     {
       SeedBracketTest();
