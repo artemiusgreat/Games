@@ -16,76 +16,24 @@ public partial class Titans
   // signal the stomp sounds poll). Prints live ~75 s and
   // fade over the last 20 s. Only plants within 500u of the
   // player stamp - prints are a near-field detail.
-  private const int PrintPool = 384;
-  private const float PrintLife = 75f;
-  private const float PrintFadeSeconds = 20f;      // prints fade over their last 20 s
-  private const float PrintMaxAlpha = 0.55f;
-  private const float PrintStampRange = 500f;      // only plants within this of the player stamp
-  private const float PrintLift = 0.12f;           // stamp offset along the terrain normal
-  private const float SnowfallFollowHeight = 4f;   // snowfall box rides this far above the camera
-                                                   // Snowfall particle recipe (the falling-snow box).
-  private const float SnowEmissionHalfWidth = 55f, SnowEmissionHalfHeight = 26f;
-  private const float SnowDriftX = 0.25f, SnowDriftZ = 0.1f; // fall direction tilt
-  private const float SnowSpreadDeg = 10f;
-  private const float SnowFallSpeedMin = 2.2f, SnowFallSpeedMax = 3.4f;
-  private const float SnowGravityY = -0.55f;
-  private const float SnowFlakeScaleMin = 0.7f, SnowFlakeScaleMax = 1.4f;
-  private const float FlakeQuadSize = 0.11f;
-  private const int SnowAmount = 1400;
-  private const float SnowLifetime = 7f;
-  private const float SnowVisHalfExtent = 70f, SnowVisBelow = 35f; // visibility box around the box
-  private const float PrintGradientStep = 1.5f;    // terrain-normal sampling distance for a print
-  private const float MinPrintForwardSq = 0.01f;   // squared forward length below which a print has no direction
+  // Snowfall particle recipe (the falling-snow box).
   private static readonly Vector2 PrintPlaneSize = new(1.8f, 2.7f);
   // Footprint stamp canvas and shape recipe (owner,
   // 2026-11-27): the toe/arch/heel rounded-rect shapes in
   // UV space (centre, half-size, corner radius), the
   // arch's lighter contact, the soft rim, and the toe's
   // tread grooves.
-  private const int PrintTextureWidth = 96, PrintTextureHeight = 144;
   private static readonly Vector2 PrintToeCenter = new(0.5f, 0.30f);
   private static readonly Vector2 PrintToeHalfSize = new(0.31f, 0.235f);
-  private const float PrintToeRadius = 0.10f;
   private static readonly Vector2 PrintArchCenter = new(0.5f, 0.545f);
   private static readonly Vector2 PrintArchHalfSize = new(0.155f, 0.075f);
-  private const float PrintArchRadius = 0.06f;
   private static readonly Vector2 PrintHeelCenter = new(0.5f, 0.775f);
   private static readonly Vector2 PrintHeelHalfSize = new(0.235f, 0.155f);
-  private const float PrintHeelRadius = 0.08f;
-  private const float PrintArchLighten = 0.012f;   // SDF offset: the arch sits lighter (less contact)
-  private const float PrintEdgeSoftness = 0.055f;  // SDF range the stamp's rim fades over
-  private const float PrintGrooveInset = -0.015f;  // grooves only well inside the toe pad
-  private const float PrintGrooveY1 = 0.185f, PrintGrooveY2 = 0.415f; // groove rows across the toe
-  private const float PrintGrooveHalfWidth = 0.016f;
-  private const float PrintGrooveDim = 0.45f;      // alpha factor inside a groove
-                                                   // Snowflake recipe (owner, 2026-11-27): arm length and
-                                                   // width with their jitter ranges, the branch geometry,
-                                                   // the broken arm's gap, the melt specks, and the alpha
-                                                   // construction. The LCG constants in FlakeTexture stay
-                                                   // inline - they ARE the generator algorithm.
-  private const float FlakeArmLength = 0.92f;
-  private const float FlakeArmLengthMin = 0.74f, FlakeArmLengthRange = 0.26f; // per-arm length jitter
-  private const float FlakeArmAngleJitter = 0.24f;
-  private const float FlakeArmBaseWidth = 0.050f;
-  private const float FlakeArmWidthMin = 0.8f, FlakeArmWidthRange = 0.4f; // per-arm width jitter (fractions)
-  private const float FlakeArmTipWidth = 0.016f;
-  private const float FlakeBrokenTaperStart = 0.8f, FlakeBrokenTaperEnd = 0.62f; // broken-arm width, fractions of the base width
-  private const float FlakeBrokenGapStart = 0.34f, FlakeBrokenGapEnd = 0.58f; // the melted gap, fractions of the arm length
-  private const float FlakeBrokenTipWidth = 0.014f;
-  private const float FlakeBranchT = 0.52f, FlakeBranchTJitter = 0.1f;   // lone branch pair's position along the arm
-  private const float FlakeBranchTStart = 0.40f, FlakeBranchTStep = 0.24f, FlakeBranchTJitter2 = 0.08f; // two-pair positions
-  private const float FlakeBranchLengthGain = 0.52f, FlakeBranchLengthRange = 0.22f;
-  private const float FlakeBranchAngle = 0.96f, FlakeBranchAngleJitter = 0.3f;
-  private const float FlakeBranchBaseWidth = 0.030f, FlakeBranchTipWidth = 0.007f;
-  private const float FlakeSnappedBranchFactor = 0.4f; // the one snapped branch's length factor
-  private const int FlakeSpeckCount = 4;
-  private const float FlakeSpeckRadiusMin = 0.016f, FlakeSpeckRadiusRange = 0.02f;
-  private const float FlakeEdgeSoftness = 0.6f;    // alpha fade range, as a fraction of the local thickness
-  private const float FlakePeakAlpha = 0.30f;
-  private const float FlakeCoreRadius = 0.16f, FlakeCoreAlpha = 0.18f; // the centre knot
-  private static readonly Color PrintColor = new(0.40f, 0.48f, 0.68f, 0f); // alpha driven per-frame by the fade
-  private static readonly Color FlakeColor = new(1f, 1f, 1f, 0.95f);
-  private static readonly Color FlakeTint = new(0.96f, 0.98f, 1f); // flake RGB; alpha comes from the distance field
+  // Snowflake recipe (owner, 2026-11-27): arm length and
+  // width with their jitter ranges, the branch geometry,
+  // the broken arm's gap, the melt specks, and the alpha
+  // construction. The LCG constants in FlakeTexture stay
+  // inline - they ARE the generator algorithm.
   private MeshInstance3D[] Prints;
   private StandardMaterial3D[] PrintMats;
   private float[] PrintAge;
@@ -116,25 +64,25 @@ public partial class Titans
     // forward. Alpha comes from the shapes' signed
     // distance, so the rim is soft and a corner sunk into
     // a slope fades instead of slicing the shape.
-    var img = Image.CreateEmpty(PrintTextureWidth, PrintTextureHeight, false, Image.Format.Rgba8);
-    for (int y = 0; y < PrintTextureHeight; y++)
+    var img = Image.CreateEmpty(GameTheme.World.PrintTextureWidth, GameTheme.World.PrintTextureHeight, false, Image.Format.Rgba8);
+    for (int y = 0; y < GameTheme.World.PrintTextureHeight; y++)
     {
-      for (int x = 0; x < PrintTextureWidth; x++)
+      for (int x = 0; x < GameTheme.World.PrintTextureWidth; x++)
       {
-        var p = new Vector2((x + 0.5f) / PrintTextureWidth, (y + 0.5f) / PrintTextureHeight);
-        float dToe = RRect(p, PrintToeCenter, PrintToeHalfSize, PrintToeRadius);
-        float dArch = RRect(p, PrintArchCenter, PrintArchHalfSize, PrintArchRadius);
-        float dHeel = RRect(p, PrintHeelCenter, PrintHeelHalfSize, PrintHeelRadius);
-        float d = Mathf.Min(Mathf.Min(dToe, dHeel), dArch + PrintArchLighten); // arch sits lighter (less contact)
-        float a = Mathf.Clamp(0.5f - d / PrintEdgeSoftness, 0f, 1f);
+        var p = new Vector2((x + 0.5f) / GameTheme.World.PrintTextureWidth, (y + 0.5f) / GameTheme.World.PrintTextureHeight);
+        float dToe = RRect(p, PrintToeCenter, PrintToeHalfSize, GameTheme.World.PrintToeRadius);
+        float dArch = RRect(p, PrintArchCenter, PrintArchHalfSize, GameTheme.World.PrintArchRadius);
+        float dHeel = RRect(p, PrintHeelCenter, PrintHeelHalfSize, GameTheme.World.PrintHeelRadius);
+        float d = Mathf.Min(Mathf.Min(dToe, dHeel), dArch + GameTheme.World.PrintArchLighten); // arch sits lighter (less contact)
+        float a = Mathf.Clamp(0.5f - d / GameTheme.World.PrintEdgeSoftness, 0f, 1f);
         a = a * a * (3f - 2f * a);
         // Tread grooves across the toe pad.
-        if (dToe < PrintGrooveInset)
+        if (dToe < GameTheme.World.PrintGrooveInset)
         {
-          float g1 = Mathf.Abs(p.Y - PrintGrooveY1), g2 = Mathf.Abs(p.Y - PrintGrooveY2);
-          if (Mathf.Min(g1, g2) < PrintGrooveHalfWidth)
+          float g1 = Mathf.Abs(p.Y - GameTheme.World.PrintGrooveY1), g2 = Mathf.Abs(p.Y - GameTheme.World.PrintGrooveY2);
+          if (Mathf.Min(g1, g2) < GameTheme.World.PrintGrooveHalfWidth)
           {
-            a *= PrintGrooveDim;
+            a *= GameTheme.World.PrintGrooveDim;
           }
         }
         img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
@@ -147,11 +95,11 @@ public partial class Titans
   private void InitSnowFx()
   {
     var tex = PrintTexture();
-    this.Prints = new MeshInstance3D[PrintPool];
-    this.PrintMats = new StandardMaterial3D[PrintPool];
-    this.PrintAge = new float[PrintPool];
+    this.Prints = new MeshInstance3D[GameTheme.World.PrintPool];
+    this.PrintMats = new StandardMaterial3D[GameTheme.World.PrintPool];
+    this.PrintAge = new float[GameTheme.World.PrintPool];
     var mesh = new PlaneMesh { Size = PrintPlaneSize };
-    for (int i = 0; i < PrintPool; i++)
+    for (int i = 0; i < GameTheme.World.PrintPool; i++)
     {
       var mat = new StandardMaterial3D
       {
@@ -161,13 +109,13 @@ public partial class Titans
         // as a blob pasted ON the snow (owner,
         // 2026-11-23); a depression reads darker and
         // takes the scene's light.
-        AlbedoColor = PrintColor,
+        AlbedoColor = GameTheme.World.PrintColor,
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         NoDepthTest = false,
       };
       this.PrintMats[i] = mat;
-      this.PrintAge[i] = PrintLife + 1f;
+      this.PrintAge[i] = GameTheme.World.PrintLife + 1f;
       this.Prints[i] = new MeshInstance3D
       {
         Mesh = mesh,
@@ -184,22 +132,22 @@ public partial class Titans
     var pm = new ParticleProcessMaterial
     {
       EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
-      EmissionBoxExtents = new Vector3(SnowEmissionHalfWidth, SnowEmissionHalfHeight, SnowEmissionHalfWidth),
-      Direction = new Vector3(SnowDriftX, -1f, SnowDriftZ),
-      Spread = SnowSpreadDeg,
-      InitialVelocityMin = SnowFallSpeedMin,
-      InitialVelocityMax = SnowFallSpeedMax,
-      Gravity = new Vector3(0f, SnowGravityY, 0f),
-      ScaleMin = SnowFlakeScaleMin,
-      ScaleMax = SnowFlakeScaleMax,
+      EmissionBoxExtents = new Vector3(GameTheme.World.SnowEmissionHalfWidth, GameTheme.World.SnowEmissionHalfHeight, GameTheme.World.SnowEmissionHalfWidth),
+      Direction = new Vector3(GameTheme.World.SnowDriftX, -1f, GameTheme.World.SnowDriftZ),
+      Spread = GameTheme.World.SnowSpreadDeg,
+      InitialVelocityMin = GameTheme.World.SnowFallSpeedMin,
+      InitialVelocityMax = GameTheme.World.SnowFallSpeedMax,
+      Gravity = new Vector3(0f, GameTheme.World.SnowGravityY, 0f),
+      ScaleMin = GameTheme.World.SnowFlakeScaleMin,
+      ScaleMax = GameTheme.World.SnowFlakeScaleMax,
     };
     var flake = new QuadMesh
     {
-      Size = new Vector2(FlakeQuadSize, FlakeQuadSize),
+      Size = new Vector2(GameTheme.World.FlakeQuadSize, GameTheme.World.FlakeQuadSize),
       Material = new StandardMaterial3D
       {
         AlbedoTexture = FlakeTexture(),
-        AlbedoColor = FlakeColor,
+        AlbedoColor = GameTheme.World.FlakeColor,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
@@ -207,12 +155,13 @@ public partial class Titans
     };
     this.Snowfall = new GpuParticles3D
     {
-      Amount = SnowAmount,
-      Lifetime = SnowLifetime,
+      Amount = GameTheme.World.SnowAmount,
+      Lifetime = GameTheme.World.SnowLifetime,
       LocalCoords = false,
       ProcessMaterial = pm,
       DrawPass1 = flake,
-      VisibilityAabb = new Aabb(-SnowVisHalfExtent, -SnowVisBelow, -SnowVisHalfExtent, SnowVisHalfExtent * 2f, SnowVisBelow * 2f, SnowVisHalfExtent * 2f),
+      VisibilityAabb = new Aabb(-GameTheme.World.SnowVisHalfExtent, -GameTheme.World.SnowVisBelow, -GameTheme.World.SnowVisHalfExtent,
+        GameTheme.World.SnowVisHalfExtent * 2f, GameTheme.World.SnowVisBelow * 2f, GameTheme.World.SnowVisHalfExtent * 2f),
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
     };
     this.AddChild(this.Snowfall);
@@ -221,18 +170,18 @@ public partial class Titans
   private void StampPrint(RiderWalker w)
   {
     Vector3 pos = w.LastPlantPos;
-    if (this.Player != null && pos.DistanceTo(this.Player.RootPos) > PrintStampRange)
+    if (this.Player != null && pos.DistanceTo(this.Player.RootPos) > GameTheme.World.PrintStampRange)
     {
       return;
     }
     // Terrain normal from the height gradient.
-    float e = PrintGradientStep;
+    float e = GameTheme.World.PrintGradientStep;
     float hx = Main.HeightAt(pos.X + e, pos.Z) - Main.HeightAt(pos.X - e, pos.Z);
     float hz = Main.HeightAt(pos.X, pos.Z + e) - Main.HeightAt(pos.X, pos.Z - e);
     var n = new Vector3(-hx / (2f * e), 1f, -hz / (2f * e)).Normalized();
     var fwd = -w.LastPlantBasis.Z;
     fwd = (fwd - n * fwd.Dot(n)).Normalized();
-    if (fwd.LengthSquared() < MinPrintForwardSq)
+    if (fwd.LengthSquared() < GameTheme.World.MinPrintForwardSq)
     {
       return; // foot pointing straight down - no sane print
     }
@@ -241,9 +190,9 @@ public partial class Titans
     var zAxis = xAxis.Cross(n).Normalized();
     var basis = new Basis(xAxis, n, zAxis);
     int i = this.PrintHead;
-    this.PrintHead = (this.PrintHead + 1) % PrintPool;
+    this.PrintHead = (this.PrintHead + 1) % GameTheme.World.PrintPool;
     this.PrintAge[i] = 0f;
-    this.Prints[i].GlobalTransform = new Transform3D(basis, pos + n * PrintLift); // 0.05 clipped corners into slopes (owner, 2026-11-23)
+    this.Prints[i].GlobalTransform = new Transform3D(basis, pos + n * GameTheme.World.PrintLift); // 0.05 clipped corners into slopes (owner, 2026-11-23)
     this.Prints[i].Visible = true;
   }
 
@@ -279,13 +228,13 @@ public partial class Titans
       this.StampPrint(w);
     }
 
-    for (int i = 0; i < PrintPool; i++)
+    for (int i = 0; i < GameTheme.World.PrintPool; i++)
     {
-      if (this.PrintAge[i] > PrintLife) { if (this.Prints[i].Visible) { this.Prints[i].Visible = false; } continue; }
+      if (this.PrintAge[i] > GameTheme.World.PrintLife) { if (this.Prints[i].Visible) { this.Prints[i].Visible = false; } continue; }
       this.PrintAge[i] += dt;
-      float fade = Mathf.Clamp((PrintLife - this.PrintAge[i]) / PrintFadeSeconds, 0f, 1f);
+      float fade = Mathf.Clamp((GameTheme.World.PrintLife - this.PrintAge[i]) / GameTheme.World.PrintFadeSeconds, 0f, 1f);
       var c = this.PrintMats[i].AlbedoColor;
-      c.A = PrintMaxAlpha * fade;
+      c.A = GameTheme.World.PrintMaxAlpha * fade;
       this.PrintMats[i].AlbedoColor = c;
     }
 
@@ -294,7 +243,7 @@ public partial class Titans
       this.Snowfall.Emitting = !this.LabOpen;
       if (this.Cam != null)
       {
-        this.Snowfall.GlobalPosition = this.Cam.GlobalPosition + Vector3.Up * SnowfallFollowHeight;
+        this.Snowfall.GlobalPosition = this.Cam.GlobalPosition + Vector3.Up * GameTheme.World.SnowfallFollowHeight;
       }
     }
   }
@@ -327,43 +276,44 @@ public partial class Titans
     int[] pairs = { 2, 1, 2, 0, 2, 1 };
     for (int k = 0; k < 6; k++)
     {
-      float a = k * Mathf.Pi / 3f + (Rand() - 0.5f) * FlakeArmAngleJitter;
+      float a = k * Mathf.Pi / 3f + (Rand() - 0.5f) * GameTheme.World.FlakeArmAngleJitter;
       var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
       var side = new Vector2(-dir.Y, dir.X);
-      float len = FlakeArmLength * (FlakeArmLengthMin + FlakeArmLengthRange * Rand());
-      float w0 = FlakeArmBaseWidth * (FlakeArmWidthMin + FlakeArmWidthRange * Rand());
+      float len = GameTheme.World.FlakeArmLength * (GameTheme.World.FlakeArmLengthMin + GameTheme.World.FlakeArmLengthRange * Rand());
+      float w0 = GameTheme.World.FlakeArmBaseWidth * (GameTheme.World.FlakeArmWidthMin + GameTheme.World.FlakeArmWidthRange * Rand());
       if (k == 3)
       {
         // the broken arm: a melted gap mid-shaft
-        segs.Add((Vector2.Zero, dir * (len * FlakeBrokenGapStart), w0, w0 * FlakeBrokenTaperStart));
-        segs.Add((dir * (len * FlakeBrokenGapEnd), dir * len, w0 * FlakeBrokenTaperEnd, FlakeBrokenTipWidth));
+        segs.Add((Vector2.Zero, dir * (len * GameTheme.World.FlakeBrokenGapStart), w0, w0 * GameTheme.World.FlakeBrokenTaperStart));
+        segs.Add((dir * (len * GameTheme.World.FlakeBrokenGapEnd), dir * len, w0 * GameTheme.World.FlakeBrokenTaperEnd, GameTheme.World.FlakeBrokenTipWidth));
       }
       else
       {
-        segs.Add((Vector2.Zero, dir * len, w0, FlakeArmTipWidth));
+        segs.Add((Vector2.Zero, dir * len, w0, GameTheme.World.FlakeArmTipWidth));
       }
 
       for (int b = 0; b < pairs[k]; b++)
       {
-        float t = pairs[k] == 1 ? FlakeBranchT + (Rand() - 0.5f) * FlakeBranchTJitter
-                                : FlakeBranchTStart + FlakeBranchTStep * b + (Rand() - 0.5f) * FlakeBranchTJitter2;
+        float t = pairs[k] == 1 ? GameTheme.World.FlakeBranchT + (Rand() - 0.5f) * GameTheme.World.FlakeBranchTJitter
+                                : GameTheme.World.FlakeBranchTStart + GameTheme.World.FlakeBranchTStep * b
+                                  + (Rand() - 0.5f) * GameTheme.World.FlakeBranchTJitter2;
         var bas = dir * (len * t);
-        float bl = len * (1f - t) * (FlakeBranchLengthGain + FlakeBranchLengthRange * Rand()) / FlakeArmLength;
+        float bl = len * (1f - t) * (GameTheme.World.FlakeBranchLengthGain + GameTheme.World.FlakeBranchLengthRange * Rand()) / GameTheme.World.FlakeArmLength;
         foreach (float sgn in new[] { -1f, 1f })
         {
-          float ba = FlakeBranchAngle + (Rand() - 0.5f) * FlakeBranchAngleJitter;
+          float ba = GameTheme.World.FlakeBranchAngle + (Rand() - 0.5f) * GameTheme.World.FlakeBranchAngleJitter;
           var bd = (dir * Mathf.Cos(ba) + side * (sgn * Mathf.Sin(ba))).Normalized();
-          float l2 = (k == 1 && b == 0 && sgn > 0f) ? bl * FlakeSnappedBranchFactor : bl; // one snapped branch
-          segs.Add((bas, bas + bd * l2, FlakeBranchBaseWidth, FlakeBranchTipWidth));
+          float l2 = (k == 1 && b == 0 && sgn > 0f) ? bl * GameTheme.World.FlakeSnappedBranchFactor : bl; // one snapped branch
+          segs.Add((bas, bas + bd * l2, GameTheme.World.FlakeBranchBaseWidth, GameTheme.World.FlakeBranchTipWidth));
         }
       }
     }
     // melt specks drifting off the flake
-    for (int i = 0; i < FlakeSpeckCount; i++)
+    for (int i = 0; i < GameTheme.World.FlakeSpeckCount; i++)
     {
-      float a = Rand() * Mathf.Tau, d = FlakeArmLength * (0.5f + 0.5f * Rand());
+      float a = Rand() * Mathf.Tau, d = GameTheme.World.FlakeArmLength * (0.5f + 0.5f * Rand());
       var c = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
-      float r = FlakeSpeckRadiusMin + FlakeSpeckRadiusRange * Rand();
+      float r = GameTheme.World.FlakeSpeckRadiusMin + GameTheme.World.FlakeSpeckRadiusRange * Rand();
       segs.Add((c, c, r, r));
     }
     for (int y = 0; y < S; y++)
@@ -380,10 +330,10 @@ public partial class Titans
           float d = (p - (A + ab * t)).Length();
           if (d < best) { best = d; thick = Mathf.Lerp(T0, T1, t); }
         }
-        float core = Mathf.Clamp(1f - p.Length() / FlakeCoreRadius, 0f, 1f);
-        float alpha = Mathf.Clamp((thick - best) / (thick * FlakeEdgeSoftness), 0f, 1f) * FlakePeakAlpha;
-        alpha = Mathf.Max(alpha, core * FlakeCoreAlpha);
-        img.SetPixel(x, y, new Color(FlakeTint, alpha));
+        float core = Mathf.Clamp(1f - p.Length() / GameTheme.World.FlakeCoreRadius, 0f, 1f);
+        float alpha = Mathf.Clamp((thick - best) / (thick * GameTheme.World.FlakeEdgeSoftness), 0f, 1f) * GameTheme.World.FlakePeakAlpha;
+        alpha = Mathf.Max(alpha, core * GameTheme.World.FlakeCoreAlpha);
+        img.SetPixel(x, y, new Color(GameTheme.World.FlakeTint, alpha));
       }
     }
 

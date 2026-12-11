@@ -44,48 +44,20 @@ public partial class Titans : Node3D
   private const float MarchRange = 130f; // mission approach distance past which the AI marches at full chassis speed (see PaceFor)
   private const float RunFactor = 3.0f; // SHIFT run mode: walk speed x3 (owner, 2026-10-29; was x1.65)
   private const float TurnRate = 1.35f; // A/D leg turn, rad/s (owner, 2026-11-11: 'keys A and D should rotate rider faster' - was 0.85)
-  private const float ShakeDecayRate = 1.6f; // camera shake bleeds off at this rate
-  private const int FxMinFrames = 3; // an FX node must survive at least this many rendered frames (see the Fx step)
   private const float MaxSimStepSeconds = 0.09f; // walker substep: the largest simulated step
                                                  // Lab showroom camera (owner's tuned framing): centre
                                                  // height, view angle, distance and pan, scaled by the
                                                  // chassis over ReferenceChassisHeight like the chase cam.
-  private const float LabCamCenterHeight = 5.6f;
-  private const float LabCamViewAngle = 2.72f; // offset from the rider's heading (HeadingVec): three-quarter front
-  private const float LabCamDistance = 17.5f; // was 14.5 in the chase-camera era: at the real distance the pods clipped the frame top
-  private const float LabCamHeight = 3.4f;
-  private const float LabCamPanAngle = 0.46f;
   private static float WorldBound => Maps.Active.WorldBound > 0f ? Maps.Active.WorldBound : WorldConfig.WorldBound; // a map's own bound wins, else mode default
 
   // Scene look (owner: look-and-feel values live in named
   // fields): the duel's sun, lab fill, hero fill, sky and
   // fog colours and the HUD bar glass, defined once here
   // and consumed by the _Ready scene build.
-  private static readonly Color SunColor = new(1f, 0.955f, 0.885f);
-  private static readonly Color LabFillColor = new(0.9f, 0.95f, 1f);
-  private static readonly Color HeroFillColor = new(0.85f, 0.92f, 1f);
-  private static readonly Color DuelSkyTopColor = new(0.20f, 0.40f, 0.71f);
-  private static readonly Color DuelSkyHorizonColor = new(0.63f, 0.73f, 0.84f);
-  private static readonly Color DuelGroundBottomColor = new(0.16f, 0.145f, 0.12f);
-  private static readonly Color DuelGroundHorizonColor = new(0.56f, 0.56f, 0.52f);
-  private static readonly Color FogDesertColor = new(0.82f, 0.72f, 0.56f);
-  private static readonly Color FogCityColor = new(0.45f, 0.54f, 0.62f);
-  private static readonly Color FogForestColor = new(0.63f, 0.73f, 0.84f); // matches the sky horizon by design
-  private static readonly Color BarTrackColor = new(0.03f, 0.05f, 0.08f, 0.9f);
-  private static readonly Color BarBorderColor = new(0.4f, 0.6f, 0.7f, 0.35f);
 
   // Scene rig numbers (the _Ready build): sun angle/energy/
   // shadow, the lab and hero fills, sky curves, ambient and
   // fog, and the staged-build cover's canvas layer.
-  private const float SunPitchDeg = -48f, SunYawDeg = -35f;
-  private const float SunShadowOpacity = 0.55f, SunEnergy = 1.45f;
-  private const float SunShadowMaxDistance = 320f;
-  private const float LabFillEnergy = 0.85f;
-  private const float HeroFillEnergy = 0.30f, HeroFillRange = 24f;
-  private const float DuelSkyCurve = 0.09f, DuelGroundCurve = 0.08f;
-  private const float DuelAmbientEnergy = 0.34f;
-  private const float FogDensityMission = 0.00042f, FogDensityArena = 0.0011f;
-  private const float FogSunScatter = 0.25f;
   private const int BuildCoverLayer = 10;
 
   private RiderWalker Player;
@@ -396,12 +368,11 @@ public partial class Titans : Node3D
   private ProgressBar BarPlayer, BarEnemy, BarFoe, CdBarThr, BarPlayerShield, BarEnemyShield;
   // The weapons panel lists EVERY fitted weapon (owner,
   // MW4-style): a row per weapon instance, pooled here.
-  private const int MaxWeaponRows = 18;
-  private readonly ProgressBar[] WpnBars = new ProgressBar[MaxWeaponRows];
-  private readonly Label[] WpnLabels = new Label[MaxWeaponRows];
-  private readonly Label[] WpnGroupCells = new Label[MaxWeaponRows];
-  private readonly TriMark[] WpnMarks = new TriMark[MaxWeaponRows];
-  private readonly Control[] WpnRows = new Control[MaxWeaponRows];
+  private readonly ProgressBar[] WpnBars = new ProgressBar[GameTheme.World.MaxWeaponRows];
+  private readonly Label[] WpnLabels = new Label[GameTheme.World.MaxWeaponRows];
+  private readonly Label[] WpnGroupCells = new Label[GameTheme.World.MaxWeaponRows];
+  private readonly TriMark[] WpnMarks = new TriMark[GameTheme.World.MaxWeaponRows];
+  private readonly Control[] WpnRows = new Control[GameTheme.World.MaxWeaponRows];
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblWeaponStatus, LblThr;

@@ -53,7 +53,7 @@ public partial class Titans
       return;
     }
 
-    if (d.Kind == DestrKind.Tree) { this.DestroyTree(d, HitSmokeSeconds); }
+    if (d.Kind == DestrKind.Tree) { this.DestroyTree(d, GameTheme.World.HitSmokeSeconds); }
   }
 
   private void RemovePropColliders(Destructible d)
@@ -68,38 +68,11 @@ public partial class Titans
   // names only, exact values) - the tree-death bursts,
   // flashes, lights and chunks.
   private static readonly Vector3 FireBurstGravity = new(0f, -6f, 0f); // shared by the collapse and tree fire bursts
-  private const float TreeBurstHeightFraction = 0.7f;
-  private static readonly Color TreeFlashColor = new(1f, 0.5f, 0.16f);
-  private const float TreeFlashRadius = 1.1f, TreeFlashLife = 0.24f;
-  private static readonly Color TreeSparkColor = new(1f, 0.6f, 0.22f);
-  private const int TreeSparkCount = 9;
-  private const float TreeSparkSpeed = 4.4f;
-  private static readonly Color TreeLightColor = new(1f, 0.55f, 0.2f);
-  private const float TreeLightEnergy = 2.6f, TreeLightRange = 11f, TreeLightLife = 0.55f;
-  private const int SplinterCount = 5;
-  private const float SplinterSizeMin = 0.45f, SplinterSizeMax = 0.95f;
-  private const float SplinterUpMin = 2.5f, SplinterUpMax = 5f;
-  private const int TreeFireCount = 48;
-  private const float TreeFireLifetime = 1.25f;
-  private const float TreeFireVelMin = 4f, TreeFireVelMax = 8.5f;
-  private const float TreeFireMeshRadius = 0.22f;
-  private const float TreeFireScaleMin = 0.9f, TreeFireScaleMax = 1.9f;
-  private const float TreeBurnSeconds = 5f, TreeBurnEmitterHeight = 0.5f;
-  private const int TreePuffCount = 3;
-  private const float TreePuffBaseHeight = 0.8f, TreePuffStepHeight = 0.9f, TreePuffLife = 0.8f;
-  private const float TreeSmokeMinScale = 0.15f, TreeSmokeScaleRange = 0.85f;
-  private const float TreeSmokePuffInterval = 0.2f;
-  private const float TreeSmokePuffBase = 1f, TreeSmokePuffHeightFraction = 0.4f;
-  private const float TreeSmokePuffSizeMin = 6f, TreeSmokePuffSizeMax = 9f, TreeSmokePuffLife = 1.3f;
   // The pine's cone tiers (base height, radius, height) -
   // the tree builder's own recipe, shared by every map
   // that scatters pines (owner, 2026-11-27: named table).
   private static readonly (float Y, float R, float H)[] PineTiers = { (3.1f, 1.8f, 3.0f), (4.6f, 1.35f, 2.6f), (5.9f, 0.9f, 2.2f) };
 
-  private const float TreeSmokeFlashInterval = 0.34f;
-  private const float TreeSmokeFlashBase = 0.8f, TreeSmokeFlashHeightFraction = 0.3f;
-  private static readonly Color TreeSmokeFlashColor = new(1f, 0.5f, 0.15f);
-  private const float TreeSmokeFlashRadius = 0.9f, TreeSmokeFlashLife = 0.22f;
 
   private void DestroyTree(Destructible d, float smokeLen)
   {
@@ -112,25 +85,27 @@ public partial class Titans
     d.PhaseLen = smokeLen;
     d.Timer = smokeLen;
     this.RemovePropColliders(d);
-    var top = d.Center + Vector3.Up * d.Height * TreeBurstHeightFraction;
+    var top = d.Center + Vector3.Up * d.Height * GameTheme.World.TreeBurstHeightFraction;
     // Destruction FX (round 7): a fire flash, an ember burst and
     // wooden splinters that scatter and settle - a hit tree goes
     // out with a burst of sparks, then smokes out.
     this.EnvFxEvents++;
-    this.SpawnFlash(top, TreeFlashColor, TreeFlashRadius, TreeFlashLife);
-    this.SpawnSparks(top, TreeSparkColor, TreeSparkCount, TreeSparkSpeed);
+    this.SpawnFlash(top, GameTheme.World.TreeFlashColor, GameTheme.World.TreeFlashRadius, GameTheme.World.TreeFlashLife);
+    this.SpawnSparks(top, GameTheme.World.TreeSparkColor, GameTheme.World.TreeSparkCount, GameTheme.World.TreeSparkSpeed);
     this.FxSparkBursts--; // tree embers are not a laser burst; keep the counters honest
-    this.SpawnImpactLight(top, TreeLightColor, TreeLightEnergy, TreeLightRange, TreeLightLife);
+    this.SpawnImpactLight(top, GameTheme.World.TreeLightColor, GameTheme.World.TreeLightEnergy, GameTheme.World.TreeLightRange, GameTheme.World.TreeLightLife);
     this.PlaySfx(this.SfxTree, d.Center, 0f);
-    this.SpawnChunks(top, SplinterCount, SplinterSizeMin, SplinterSizeMax, SplinterMat, SplinterUpMin, SplinterUpMax);
-    this.SpawnBurst(top, FireParticleMat, TreeFireCount, TreeFireLifetime, TreeFireVelMin, TreeFireVelMax, FireBurstGravity, TreeFireMeshRadius,
-      TreeFireScaleMin, TreeFireScaleMax);
-    this.SpawnBurnEmitter(d.Center + Vector3.Up * TreeBurnEmitterHeight, TreeBurnSeconds);
-    for (int i = 0; i < TreePuffCount; i++)
+    this.SpawnChunks(top, GameTheme.World.SplinterCount, GameTheme.World.SplinterSizeMin, GameTheme.World.SplinterSizeMax, SplinterMat,
+      GameTheme.World.SplinterUpMin, GameTheme.World.SplinterUpMax);
+    this.SpawnBurst(top, FireParticleMat, GameTheme.World.TreeFireCount, GameTheme.World.TreeFireLifetime, GameTheme.World.TreeFireVelMin,
+      GameTheme.World.TreeFireVelMax, FireBurstGravity, GameTheme.World.TreeFireMeshRadius,
+      GameTheme.World.TreeFireScaleMin, GameTheme.World.TreeFireScaleMax);
+    this.SpawnBurnEmitter(d.Center + Vector3.Up * GameTheme.World.TreeBurnEmitterHeight, GameTheme.World.TreeBurnSeconds);
+    for (int i = 0; i < GameTheme.World.TreePuffCount; i++)
     {
-      var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (TreePuffBaseHeight + i * TreePuffStepHeight));
+      var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (GameTheme.World.TreePuffBaseHeight + i * GameTheme.World.TreePuffStepHeight));
       this.AddChild(puff);
-      this.Puffs.Add((puff, TreePuffLife));
+      this.Puffs.Add((puff, GameTheme.World.TreePuffLife));
     }
     Dbg.Print($"ENV tree at ({d.Center.X:F0},{d.Center.Z:F0}) DESTROYED");
   }
@@ -143,22 +118,24 @@ public partial class Titans
       {
         d.Timer -= dt;
         float u = Mathf.Clamp(d.Timer / d.PhaseLen, 0f, 1f);
-        d.Node.Scale = Vector3.One * d.StartScale * (TreeSmokeMinScale + TreeSmokeScaleRange * u);
+        d.Node.Scale = Vector3.One * d.StartScale * (GameTheme.World.TreeSmokeMinScale + GameTheme.World.TreeSmokeScaleRange * u);
         d.PuffAcc += dt;
-        if (d.PuffAcc > TreeSmokePuffInterval)
+        if (d.PuffAcc > GameTheme.World.TreeSmokePuffInterval)
         {
           d.PuffAcc = 0f;
-          var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (TreeSmokePuffBase + d.Height * TreeSmokePuffHeightFraction * u));
-          puff.Scale = Vector3.One * this.FxRng.RandfRange(TreeSmokePuffSizeMin, TreeSmokePuffSizeMax);
+          var puff = WeaponFx.MakeTrailPuff(d.Center + Vector3.Up * (GameTheme.World.TreeSmokePuffBase
+            + d.Height * GameTheme.World.TreeSmokePuffHeightFraction * u));
+          puff.Scale = Vector3.One * this.FxRng.RandfRange(GameTheme.World.TreeSmokePuffSizeMin, GameTheme.World.TreeSmokePuffSizeMax);
           this.AddChild(puff);
-          this.Puffs.Add((puff, TreeSmokePuffLife));
+          this.Puffs.Add((puff, GameTheme.World.TreeSmokePuffLife));
         }
         d.FxAcc += dt;
-        if (d.FxAcc > TreeSmokeFlashInterval)
+        if (d.FxAcc > GameTheme.World.TreeSmokeFlashInterval)
         {
           d.FxAcc = 0f;
-          this.SpawnFlash(d.Center + Vector3.Up * (TreeSmokeFlashBase + d.Height * TreeSmokeFlashHeightFraction * u),
-                        TreeSmokeFlashColor, TreeSmokeFlashRadius, TreeSmokeFlashLife); // the fire still burning as it smokes out
+          this.SpawnFlash(d.Center + Vector3.Up * (GameTheme.World.TreeSmokeFlashBase + d.Height * GameTheme.World.TreeSmokeFlashHeightFraction * u),
+                        GameTheme.World.TreeSmokeFlashColor, GameTheme.World.TreeSmokeFlashRadius,
+                          GameTheme.World.TreeSmokeFlashLife); // the fire still burning as it smokes out
         }
         if (d.Timer <= 0f)
         {

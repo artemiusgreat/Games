@@ -18,8 +18,6 @@ public partial class Titans
   // per-frame rescale cost frames and made the sky swim
   // while zooming - the sky now magnifies with the scope
   // like everything else in it.)
-  private const float TiledSkyRepeats = 3f;
-  private const float StarLayerBaseScale = 1f;
 
   private static void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
@@ -37,7 +35,7 @@ public partial class Titans
     {
       var tm = new ShaderMaterial { Shader = tileShader };
       tm.SetShaderParameter("tile", tileTex);
-      tm.SetShaderParameter("repeats", Titans.TiledSkyRepeats);
+      tm.SetShaderParameter("repeats", GameTheme.World.TiledSkyRepeats);
       env.Sky = new Sky { SkyMaterial = tm };
       TunePaintedSky(env, sun);
       Dbg.Print($"SKY tiled sky applied: {tilePath}");
@@ -62,7 +60,7 @@ public partial class Titans
     {
       var sm = new ShaderMaterial { Shader = starShader };
       sm.SetShaderParameter("panorama", tex);
-      sm.SetShaderParameter("star_scale", StarLayerBaseScale);
+      sm.SetShaderParameter("star_scale", GameTheme.World.StarLayerBaseScale);
       skyMat = sm;
       starsOn = true;
     }
@@ -84,13 +82,6 @@ public partial class Titans
   // darker sky than the lit scene, ambient decoupled from
   // the sky, moonlight sun, fog kept off the sky itself.
   // Painted-sky lighting tune (naming pass, 2026-11-27).
-  private const float PaintedSkyEnergy = 0.48f;    // background energy: the painted sky darker than the lit scene
-  private static readonly Color MoonAmbientColor = new(0.62f, 0.72f, 0.95f);
-  private const float PaintedSkyExposure = 1.25f;
-  private const float MoonAmbientEnergy = 0.9f;
-  private const float MoonSunEnergy = 1.1f;
-  private const float PaintedSkyShadowOpacity = 0.55f;
-  private static readonly Color MoonSunColor = new(0.62f, 0.72f, 1.0f);
 
   // Lunar day (owner, 2026-12-06, after the Tripo lunar
   // shooter's look): airless noon - one hard sun, ambient
@@ -100,13 +91,6 @@ public partial class Titans
   // dark against the bright ground. Applied last in
   // TunePaintedSky, over both the moonlight tune above and
   // PhotoEnv.Tune's biome fog, for LunarDay contracts only.
-  private const float LunarSunEnergy = 1.6f;
-  private static readonly Color LunarSunColor = new(1.0f, 0.98f, 0.94f);
-  private static readonly Color LunarAmbientColor = new(0.45f, 0.52f, 0.68f);
-  private const float LunarAmbientEnergy = 0.15f;
-  private const float LunarExposure = 0.5f;
-  private const float LunarSkyEnergy = 0.35f;
-  private const float LunarSdfgiEnergy = 0.3f;
 
   private static void TunePaintedSky(Environment env, DirectionalLight3D sun)
   {
@@ -114,31 +98,33 @@ public partial class Titans
     // are composed to be looked AT, so turn the composition
     // to -Z (the direction of advance on most maps).
     env.SkyRotation = new Vector3(0f, 180f, 0f);
-    env.BackgroundEnergyMultiplier = PaintedSkyEnergy; // painted sky darker than the lit scene (owner); 0.48 nets ~0.6 after the 1.25 exposure lift
+    // Painted sky darker than the lit scene (owner); 0.48 nets
+    // ~0.6 after the 1.25 exposure lift.
+    env.BackgroundEnergyMultiplier = GameTheme.World.PaintedSkyEnergy;
     env.AmbientLightSource = Environment.AmbientSource.Color; // decouple ambient from the darkened sky, else the scene dims with it
-    env.AmbientLightColor = MoonAmbientColor; // bright moonlight ambient (owner: game brighter)
-    env.TonemapExposure = PaintedSkyExposure; // overall scene lift; the sky stays darker via BackgroundEnergyMultiplier 0.7 (net 0.88)
-    env.AmbientLightEnergy = MoonAmbientEnergy;
-    sun.LightEnergy = MoonSunEnergy;
-    sun.ShadowOpacity = PaintedSkyShadowOpacity; // real shade depth (owner round 6: rider's shadow was too bright)
-    sun.LightColor = MoonSunColor;
-    env.FogLightColor = NightHazeColor;
+    env.AmbientLightColor = GameTheme.World.MoonAmbientColor; // bright moonlight ambient (owner: game brighter)
+    env.TonemapExposure = GameTheme.World.PaintedSkyExposure; // overall scene lift; the sky stays darker via BackgroundEnergyMultiplier 0.7 (net 0.88)
+    env.AmbientLightEnergy = GameTheme.World.MoonAmbientEnergy;
+    sun.LightEnergy = GameTheme.World.MoonSunEnergy;
+    sun.ShadowOpacity = GameTheme.World.PaintedSkyShadowOpacity; // real shade depth (owner round 6: rider's shadow was too bright)
+    sun.LightColor = GameTheme.World.MoonSunColor;
+    env.FogLightColor = GameTheme.World.NightHazeColor;
     // The painting carries its own atmosphere: distance fog
     // must not wash the sky itself out (at mission far-plane
     // depths the exponential fog would otherwise replace
     // ~80% of the painting with flat fog color). Fog still
     // applies to terrain and buildings normally.
     env.FogSkyAffect = 0f;
-    env.VolumetricFogAlbedo = NightHazeColor;
+    env.VolumetricFogAlbedo = GameTheme.World.NightHazeColor;
     if (WorldConfig.LunarDay)
     {
-      sun.LightEnergy = LunarSunEnergy;
-      sun.LightColor = LunarSunColor;
-      env.AmbientLightColor = LunarAmbientColor;
-      env.AmbientLightEnergy = LunarAmbientEnergy;
-      env.TonemapExposure = LunarExposure;
-      env.BackgroundEnergyMultiplier = LunarSkyEnergy;
-      env.SdfgiEnergy = LunarSdfgiEnergy;
+      sun.LightEnergy = GameTheme.World.LunarSunEnergy;
+      sun.LightColor = GameTheme.World.LunarSunColor;
+      env.AmbientLightColor = GameTheme.World.LunarAmbientColor;
+      env.AmbientLightEnergy = GameTheme.World.LunarAmbientEnergy;
+      env.TonemapExposure = GameTheme.World.LunarExposure;
+      env.BackgroundEnergyMultiplier = GameTheme.World.LunarSkyEnergy;
+      env.SdfgiEnergy = GameTheme.World.LunarSdfgiEnergy;
       env.FogDensity = 0f;
       env.VolumetricFogEnabled = false;
       Dbg.Print("SKY lunar day: hard sun, near-zero ambient, no atmosphere");

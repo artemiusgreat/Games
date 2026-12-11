@@ -149,7 +149,7 @@ public partial class Titans : Node3D
     // Pill bars in the owner's example style (2026-11-22):
     // full-height rounding on a dark glass track.
     int pill = Mathf.Max(2, Mathf.CeilToInt(minSize.Y / 2f));
-    var bg = new StyleBoxFlat { BgColor = BarTrackColor, BorderColor = BarBorderColor };
+    var bg = new StyleBoxFlat { BgColor = GameTheme.World.BarTrackColor, BorderColor = GameTheme.World.BarBorderColor };
     bg.SetBorderWidthAll(1);
     bg.SetCornerRadiusAll(pill);
     var fg = new StyleBoxFlat { BgColor = fill };
@@ -201,7 +201,7 @@ public partial class Titans : Node3D
       p.Step(dt, this.Hit);
       if (p.Dead) { this.Shots.RemoveAt(i); this.LastPuff.Remove(p); p.QueueFree(); }
     }
-    this.Shake = Mathf.Max(this.Shake - dt * ShakeDecayRate, 0f);
+    this.Shake = Mathf.Max(this.Shake - dt * GameTheme.World.ShakeDecayRate, 0f);
     for (int i = this.Puffs.Count - 1; i >= 0; i--)
     {
       float life = this.Puffs[i].Life - dt;
@@ -235,7 +235,7 @@ public partial class Titans : Node3D
       // would be freed before ever being drawn.
       float life = this.Fx[i].Life - dt;
       int frames = this.Fx[i].Frames + 1;
-      if (life <= 0f && frames >= FxMinFrames) { this.Fx[i].Node.QueueFree(); this.Fx.RemoveAt(i); }
+      if (life <= 0f && frames >= GameTheme.World.FxMinFrames) { this.Fx[i].Node.QueueFree(); this.Fx.RemoveAt(i); }
       else
       {
         this.Fx[i] = (this.Fx[i].Node, life, frames);

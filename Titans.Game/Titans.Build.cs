@@ -59,25 +59,25 @@ public partial class Titans : Node3D
 
     var sun = new DirectionalLight3D
     {
-      RotationDegrees = new Vector3(SunPitchDeg, SunYawDeg, 0f),
+      RotationDegrees = new Vector3(GameTheme.World.SunPitchDeg, GameTheme.World.SunYawDeg, 0f),
       ShadowEnabled = true,
       // Shadow depth (owner, 2026-11-11 round 6:
       // 'rider's shadow looks too bright and
       // unrealistic'): 0.28 leaked so much sun that a
       // rider in shadow read as fully lit; 0.55
       // restores real shade.
-      ShadowOpacity = SunShadowOpacity,
+      ShadowOpacity = GameTheme.World.SunShadowOpacity,
       ShadowBlur = SunShadowBlur,
-      LightEnergy = SunEnergy,
-      LightColor = SunColor
+      LightEnergy = GameTheme.World.SunEnergy,
+      LightColor = GameTheme.World.SunColor
     };
-    sun.DirectionalShadowMaxDistance = SunShadowMaxDistance;
+    sun.DirectionalShadowMaxDistance = GameTheme.World.SunShadowMaxDistance;
     sun.DirectionalShadowBlendSplits = true;
     this.AddChild(sun);
     this.LabLight = new DirectionalLight3D
     {
-      LightEnergy = LabFillEnergy,
-      LightColor = LabFillColor,
+      LightEnergy = GameTheme.World.LabFillEnergy,
+      LightColor = GameTheme.World.LabFillColor,
       ShadowEnabled = false,
       Visible = false
     };
@@ -88,21 +88,21 @@ public partial class Titans : Node3D
       // shadowless pool flattened the rider - no dark
       // side anywhere. 0.30 keeps him readable in shade
       // while his shadow side can actually go dark.
-      LightEnergy = HeroFillEnergy,
-      LightColor = HeroFillColor,
-      OmniRange = HeroFillRange,
+      LightEnergy = GameTheme.World.HeroFillEnergy,
+      LightColor = GameTheme.World.HeroFillColor,
+      OmniRange = GameTheme.World.HeroFillRange,
       ShadowEnabled = false
     };
     this.AddChild(this.HeroLight);
     var skyMat = new ProceduralSkyMaterial
     {
-      SkyTopColor = DuelSkyTopColor,
-      SkyHorizonColor = DuelSkyHorizonColor,
-      SkyCurve = DuelSkyCurve,
+      SkyTopColor = GameTheme.World.DuelSkyTopColor,
+      SkyHorizonColor = GameTheme.World.DuelSkyHorizonColor,
+      SkyCurve = GameTheme.World.DuelSkyCurve,
       SkyEnergyMultiplier = 1.0f,
-      GroundBottomColor = DuelGroundBottomColor,
-      GroundHorizonColor = DuelGroundHorizonColor,
-      GroundCurve = DuelGroundCurve
+      GroundBottomColor = GameTheme.World.DuelGroundBottomColor,
+      GroundHorizonColor = GameTheme.World.DuelGroundHorizonColor,
+      GroundCurve = GameTheme.World.DuelGroundCurve
     };
     var duelEnv = new Environment
     {
@@ -113,18 +113,18 @@ public partial class Titans : Node3D
       // color (owner: 'riders look like solid default material').
       // Lower ambient + stronger sun lets the texture and normal
       // maps model the surface again; fog thinned to match.
-      AmbientLightEnergy = DuelAmbientEnergy,
+      AmbientLightEnergy = GameTheme.World.DuelAmbientEnergy,
       ReflectedLightSource = Environment.ReflectionSource.Sky,
       TonemapMode = Environment.ToneMapper.Aces,
       FogEnabled = true,
       FogLightColor = WorldConfig.Biome switch
       {
-        WorldConfig.BiomeKind.Desert => FogDesertColor,
-        WorldConfig.BiomeKind.City => FogCityColor,
-        _ => FogForestColor
+        WorldConfig.BiomeKind.Desert => GameTheme.World.FogDesertColor,
+        WorldConfig.BiomeKind.City => GameTheme.World.FogCityColor,
+        _ => GameTheme.World.FogForestColor
       },
-      FogDensity = WorldConfig.IsMission ? FogDensityMission : FogDensityArena,
-      FogSunScatter = FogSunScatter
+      FogDensity = WorldConfig.IsMission ? GameTheme.World.FogDensityMission : GameTheme.World.FogDensityArena,
+      FogSunScatter = GameTheme.World.FogSunScatter
     };
     // A Photoreal contract takes the photo environment
     // tune in the standard scene too (owner, 2026-11-20,

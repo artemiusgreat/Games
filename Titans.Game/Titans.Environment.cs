@@ -54,37 +54,16 @@ public partial class Titans
   }
   private readonly List<EnvChunk> EnvChunks = new();
   private int EnvFxEvents; // destruction-FX firings (harness-visible)
-  private static readonly Color SplinterColor = new(0.23f, 0.16f, 0.09f);
-  private const float SplinterRoughness = 1f;
   private static readonly StandardMaterial3D SplinterMat = new StandardMaterial3D
-  { AlbedoColor = SplinterColor, Roughness = SplinterRoughness };
+  { AlbedoColor = GameTheme.World.SplinterColor, Roughness = GameTheme.World.SplinterRoughness };
   // Environment chunk spawn recipe and physics (the
   // destruction debris of trees and buildings).
-  private const float ChunkSquashMin = 0.5f, ChunkSquashMax = 0.9f;   // chunk height as a fraction of its size
-  private const float ChunkSpawnRadius = 1.2f;
-  private const float ChunkSpawnHeightMin = 0.5f, ChunkSpawnHeightMax = 2.2f;
-  private const float ChunkSpeedMin = 1.2f, ChunkSpeedMax = 3.8f;
-  private const float ChunkAngSpeedMin = 2f, ChunkAngSpeedMax = 5.5f;
-  private const float ChunkRadiusFactor = 0.55f;  // resting radius as a fraction of size
-  private const float ChunkLifeJitterMin = 0.8f, ChunkLifeJitterMax = 1.25f;
-  private const float ChunkGravity = 20f;
   private const float ChunkSubstepSeconds = 1f / 120f;
-  private const float ChunkMinAngSpeed = 0.02f;
-  private const float ChunkBounceMinSpeed = 1.6f;
-  private const float ChunkRestitution = 0.22f;
-  private const float ChunkBounceFriction = 0.55f, ChunkBounceAngDamp = 0.45f;
   private const float PitRiseMax = 4f;            // ground climbing more than this around a plot reads as a bowl
   private const float PitDropMax = 9f;            // ...and ground falling more than this reads as a cliff edge
                                                   // Procedural tree materials.
-  private static readonly Color TrunkColor = new(0.36f, 0.23f, 0.12f);
-  private const float TrunkRoughness = 0.95f;
-  private static readonly Color CrownColorA = new(0.13f, 0.42f, 0.14f);
-  private static readonly Color CrownColorB = new(0.20f, 0.50f, 0.16f);
-  private static readonly Color CrownColorC = new(0.09f, 0.34f, 0.11f);
-  private const float CrownTintWeightA = 0.05f, CrownTintWeightB = 0.05f, CrownTintWeightC = 0.04f; // per-tree tint added to the red channel
-  private const float CrownRoughness = 0.9f;
-  // Building factory materials: glass panes, detail
-  // trim, plain walls/roofs and signs.
+                                                  // Building factory materials: glass panes, detail
+                                                  // trim, plain walls/roofs and signs.
 
   private void SpawnChunks(Vector3 center, int count, float sizeMin, float sizeMax,
       Material mat, float upMin, float upMax, float life = -1f)
@@ -94,22 +73,22 @@ public partial class Titans
       float size = this.FxRng.RandfRange(sizeMin, sizeMax);
       var mi = new MeshInstance3D
       {
-        Mesh = new BoxMesh { Size = new Vector3(size, size * this.FxRng.RandfRange(ChunkSquashMin, ChunkSquashMax), size) },
+        Mesh = new BoxMesh { Size = new Vector3(size, size * this.FxRng.RandfRange(GameTheme.World.ChunkSquashMin, GameTheme.World.ChunkSquashMax), size) },
         MaterialOverride = mat,
       };
       float ang = this.FxRng.RandfRange(0f, Mathf.Tau);
-      mi.GlobalPosition = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * this.FxRng.RandfRange(0f, ChunkSpawnRadius)
-             + Vector3.Up * this.FxRng.RandfRange(ChunkSpawnHeightMin, ChunkSpawnHeightMax);
+      mi.GlobalPosition = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * this.FxRng.RandfRange(0f, GameTheme.World.ChunkSpawnRadius)
+             + Vector3.Up * this.FxRng.RandfRange(GameTheme.World.ChunkSpawnHeightMin, GameTheme.World.ChunkSpawnHeightMax);
       this.Map.AddChild(mi);
       var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
       this.EnvChunks.Add(new EnvChunk
       {
         Node = mi,
-        Vel = dir * this.FxRng.RandfRange(ChunkSpeedMin, ChunkSpeedMax) + Vector3.Up * this.FxRng.RandfRange(upMin, upMax),
+        Vel = dir * this.FxRng.RandfRange(GameTheme.World.ChunkSpeedMin, GameTheme.World.ChunkSpeedMax) + Vector3.Up * this.FxRng.RandfRange(upMin, upMax),
         AngAxis = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized(),
-        AngSpeed = this.FxRng.RandfRange(ChunkAngSpeedMin, ChunkAngSpeedMax),
-        Radius = size * ChunkRadiusFactor,
-        Life = life > 0f ? life * this.FxRng.RandfRange(ChunkLifeJitterMin, ChunkLifeJitterMax) : -1f,
+        AngSpeed = this.FxRng.RandfRange(GameTheme.World.ChunkAngSpeedMin, GameTheme.World.ChunkAngSpeedMax),
+        Radius = size * GameTheme.World.ChunkRadiusFactor,
+        Life = life > 0f ? life * this.FxRng.RandfRange(GameTheme.World.ChunkLifeJitterMin, GameTheme.World.ChunkLifeJitterMax) : -1f,
       });
     }
   }
@@ -154,9 +133,9 @@ public partial class Titans
           continue;
         }
 
-        c.Vel.Y -= ChunkGravity * h;
+        c.Vel.Y -= GameTheme.World.ChunkGravity * h;
         c.Node.GlobalPosition += c.Vel * h;
-        if (c.AngSpeed > ChunkMinAngSpeed)
+        if (c.AngSpeed > GameTheme.World.ChunkMinAngSpeed)
         {
           var gt = c.Node.GlobalTransform;
           var nb = new Basis(new Quaternion(c.AngAxis, c.AngSpeed * h)) * gt.Basis;
@@ -167,10 +146,11 @@ public partial class Titans
         if (pos.Y <= groundY)
         {
           c.Node.GlobalPosition = new Vector3(pos.X, groundY, pos.Z);
-          if (c.Vel.Y < -ChunkBounceMinSpeed)
+          if (c.Vel.Y < -GameTheme.World.ChunkBounceMinSpeed)
           {
-            c.Vel = new Vector3(c.Vel.X * ChunkBounceFriction, -c.Vel.Y * ChunkRestitution, c.Vel.Z * ChunkBounceFriction);
-            c.AngSpeed *= ChunkBounceAngDamp;
+            c.Vel = new Vector3(c.Vel.X * GameTheme.World.ChunkBounceFriction, -c.Vel.Y * GameTheme.World.ChunkRestitution,
+              c.Vel.Z * GameTheme.World.ChunkBounceFriction);
+            c.AngSpeed *= GameTheme.World.ChunkBounceAngDamp;
           }
           else { c.Settled = true; c.Vel = Vector3.Zero; c.AngSpeed = 0f; }
         }
@@ -261,10 +241,6 @@ public partial class Titans
   // Mission grove zones (owner, 2026-11-27: constants, not
   // literals at the Add call): a grove around each spawn
   // pad, plus the sparse wild growth across the front.
-  private const float PadGroveRadius = 250f;
-  private const int PadGroveTrees = 12;
-  private const float WildGroveRadius = 700f;
-  private const int WildGroveTrees = 26;
 
   // One seed for every nature scatter (mission and arena
   // alike): the layouts are deterministic, and both passes

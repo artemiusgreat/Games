@@ -183,8 +183,10 @@ public partial class Titans
           continue;
         }
 
-        float gx = (Main.HeightAt(p.X + GradeStep, p.Y) - Main.HeightAt(p.X - GradeStep, p.Y)) / (2f * GradeStep);
-        float gz = (Main.HeightAt(p.X, p.Y + GradeStep) - Main.HeightAt(p.X, p.Y - GradeStep)) / (2f * GradeStep);
+        float gx = (Main.HeightAt(p.X + GameTheme.World.GradeStep, p.Y) - Main.HeightAt(p.X - GameTheme.World.GradeStep,
+          p.Y)) / (2f * GameTheme.World.GradeStep);
+        float gz = (Main.HeightAt(p.X, p.Y + GameTheme.World.GradeStep) - Main.HeightAt(p.X,
+          p.Y - GameTheme.World.GradeStep)) / (2f * GameTheme.World.GradeStep);
         uphillYaw = RiderWalker.YawOf(new Vector3(gx, 0f, gz).Normalized());
         spot = new Vector3(p.X, Main.HeightAt(p.X, p.Y), p.Y);
         bestG = g;

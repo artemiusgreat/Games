@@ -238,12 +238,12 @@ public partial class Titans
     // triangle rides the selected group's first live row.
     int wi = 0;
     bool markPlaced = false;
-    for (int gi = 0; gi < this.Groups.Count && wi < MaxWeaponRows; gi++)
+    for (int gi = 0; gi < this.Groups.Count && wi < GameTheme.World.MaxWeaponRows; gi++)
     {
       var grp = this.Groups[gi];
       foreach (var gun in grp.Guns)
       {
-        if (wi >= MaxWeaponRows)
+        if (wi >= GameTheme.World.MaxWeaponRows)
         {
           break;
         }
@@ -272,7 +272,7 @@ public partial class Titans
         wi++;
       }
     }
-    for (; wi < MaxWeaponRows; wi++)
+    for (; wi < GameTheme.World.MaxWeaponRows; wi++)
     {
       this.WpnRows[wi].Visible = false;
     }

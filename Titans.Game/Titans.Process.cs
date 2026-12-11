@@ -262,7 +262,7 @@ public partial class Titans : Node3D
 
       this.WarmPoseFrames++;
       ulong warmEl = Time.GetTicksMsec() - this.WarmStart;
-      var wc = this.Player.RootPos + Vector3.Up * LabCamCenterHeight;
+      var wc = this.Player.RootPos + Vector3.Up * GameTheme.World.LabCamCenterHeight;
       this.ProcessLabWarmPose(wc);
       this.LabLight.GlobalRotation = this.Cam.GlobalRotation;
       if (!this.WarmFx && this.CurrentWarmPose >= WarmPose.Ground)
@@ -289,14 +289,14 @@ public partial class Titans : Node3D
       return;
     }
     float labK = this.PlayerSpec.Height / ReferenceChassisHeight; // showroom framing scales with the chassis, like the chase cam
-    var center = this.Player.RootPos + Vector3.Up * (LabCamCenterHeight * labK);
+    var center = this.Player.RootPos + Vector3.Up * (GameTheme.World.LabCamCenterHeight * labK);
     var fwd = new Vector3(Mathf.Sin(this.Player.LegsYaw), 0f, Mathf.Cos(this.Player.LegsYaw));
     // Static showroom camera (owner, 2026-11-25): the
     // slow sinusoidal sway that used to ride this angle
     // is gone - the frame is fixed, straight and level
     // with the horizon (LookAt on world Up, no roll).
-    var viewDir = fwd.Rotated(Vector3.Up, LabCamViewAngle); // mostly in front of the rider, slightly to its side
-    this.Cam.GlobalPosition = center + viewDir * (LabCamDistance * labK) + Vector3.Up * (LabCamHeight * labK);
+    var viewDir = fwd.Rotated(Vector3.Up, GameTheme.World.LabCamViewAngle); // mostly in front of the rider, slightly to its side
+    this.Cam.GlobalPosition = center + viewDir * (GameTheme.World.LabCamDistance * labK) + Vector3.Up * (GameTheme.World.LabCamHeight * labK);
     this.Cam.LookAt(center, Vector3.Up);
     // Pan as a yaw around WORLD Up, premultiplied onto the
     // LookAt basis (owner's report, 2026-11-28: the stand
@@ -307,7 +307,7 @@ public partial class Titans : Node3D
     // vector exactly level, and the pan still shifts the
     // rider right, centered under its slot panels (owner,
     // adjusted twice at his word).
-    var camBasis = new Basis(Vector3.Up, LabCamPanAngle) * this.Cam.GlobalBasis;
+    var camBasis = new Basis(Vector3.Up, GameTheme.World.LabCamPanAngle) * this.Cam.GlobalBasis;
     this.Cam.GlobalBasis = camBasis;
     // Deck alignment (owner, 2026-11-25): the lab stand's
     // plate grid keeps its local X parallel to the camera's

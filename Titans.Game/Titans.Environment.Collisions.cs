@@ -191,10 +191,10 @@ public partial class Titans
           continue;
         }
 
-        this.DestroyTree(d, StompSmokeSeconds);
+        this.DestroyTree(d, GameTheme.World.StompSmokeSeconds);
         if (w == this.Player)
         {
-          this.Shake = Mathf.Max(this.Shake, StompShake);
+          this.Shake = Mathf.Max(this.Shake, GameTheme.World.StompShake);
         }
 
         Dbg.Print($"DUEL STOMP {this.TagOf(w)} crushed the tree at ({d.Center.X:F0},{d.Center.Z:F0})");

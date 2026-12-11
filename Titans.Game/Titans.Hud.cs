@@ -280,7 +280,7 @@ public partial class Titans
     // group number cell, the weapon's name, and its own
     // cooldown bar. Rows are pooled; UpdateHud fills them
     // in group order.
-    for (int wi = 0; wi < MaxWeaponRows; wi++)
+    for (int wi = 0; wi < GameTheme.World.MaxWeaponRows; wi++)
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
