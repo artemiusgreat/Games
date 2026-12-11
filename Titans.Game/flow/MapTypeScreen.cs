@@ -29,59 +29,10 @@ public partial class MapTypeScreen : Control
 
   // Card layout (the Layout() fit works from these same
   // values, so the designed card and the fitted card agree).
-  private const int PageMarginHorizontal = 44;
-  private const int PageMarginTop = 30;
-  private const int PageMarginBottom = 34;
-  private const int CardGap = 30;
-  private const float CardMinWidth = 320f;
-  private const float CardMaxWidth = 600f;
-  private const float CardMinHeight = 380f;
-  private const float CardMaxHeight = 620f;
-  private const float CardVerticalAllowance = 225f;
-  private const float CardMarginAllowance = 62f;
-  private const float CardInteriorAllowance = 182f;
-  private const float DescBreakpointWidth = 470f;
-  private const float DescWideHeight = 62f;
-  private const float DescNarrowHeight = 84f;
-  private const float DescMinHeight = 72f;
-  private const float CardTextInset = 52f;
-  private const float ArtMinHeight = 72f;
-  private const float ArtMaxHeight = 246f;
-  private const float TitleBaseWidth = 300f;
-  private const float TitleBaseHeight = 96f;
-  private const float TitleMinHeight = 60f;
-  private const float TitleMaxHeight = 96f;
-  private const float TitleHeightFraction = 0.115f;
-  private const float TitleAspect = TitleBaseWidth / TitleBaseHeight;
-  private const int CardMarginHorizontal = 26;
-  private const int CardMarginTop = 22;
-  private const int CardMarginBottom = 32;
-  private const int CardColumnSeparation = 14;
-  private const int CardHeaderSeparation = 16;
-  private const float CardIconSize = 56f;
-  private const float MinLayoutViewportWidth = 200f; // below this the card layout does not run
-  private const float CardRuleAlpha = 0.55f;         // the gold rule under a card's titles
-  private const int CardTitleSeparation = 3;         // title/subtitle stack spacing
-  private const int CardTitleFontSize = 34;
-  private const int CardSubtitleFontSize = 12;
-  private const int CardDescFontSize = 15;
-  private const int CardActionFontSize = 19;
-  private const float CardSpacerHeight = 4f;
-  private const float ActionBarHeight = 50f;
-  private const float CardCornerRadius = 18f;
-  private const float ActionBarCornerRadius = 20f;
-  private const float CardBorderWidth = 2f;
-  private const float RuleHeight = 2f;
+  private static float TitleAspect => GameTheme.MapType.TitleBaseWidth / GameTheme.MapType.TitleBaseHeight;
 
   // Action-bar palette (the featured card's bar is solid
   // gold; the other card's is dark with a steel frame).
-  private static readonly Color BarFeaturedNormal = new(0.83f, 0.64f, 0.22f, 1f);
-  private static readonly Color BarFeaturedHover = new(0.88f, 0.69f, 0.26f, 1f);
-  private static readonly Color BarPlainNormal = new(0.08f, 0.11f, 0.16f, 0.95f);
-  private static readonly Color BarPlainHover = new(0.12f, 0.16f, 0.23f, 0.98f);
-  private static readonly Color BarPressed = new(0.70f, 0.53f, 0.18f, 1f);
-  private static readonly Color BarFeaturedBorder = new(0.98f, 0.82f, 0.42f, 1f);
-  private static readonly Color BarFeaturedText = new(0.09f, 0.07f, 0.02f);
 
   private static FontFile CinzelBoldCache, SansCache, SansSemiCache;
   private static FontFile CinzelBold => CinzelBoldCache ??= GD.Load<FontFile>(Paths.CinzelBold);
@@ -93,10 +44,10 @@ public partial class MapTypeScreen : Control
     this.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", PageMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", PageMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", PageMarginTop);
-    margin.AddThemeConstantOverride("margin_bottom", PageMarginBottom);
+    margin.AddThemeConstantOverride("margin_left", GameTheme.MapType.PageMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.MapType.PageMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.MapType.PageMarginTop);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.MapType.PageMarginBottom);
     this.AddChild(margin);
     var root = new VBoxContainer();
     root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
@@ -109,7 +60,7 @@ public partial class MapTypeScreen : Control
     this.TitleRect = new TextureRect
     {
       Texture = GD.Load<Texture2D>(Paths.TitleCard),
-      CustomMinimumSize = new Vector2(TitleBaseWidth, TitleBaseHeight),
+      CustomMinimumSize = new Vector2(GameTheme.MapType.TitleBaseWidth, GameTheme.MapType.TitleBaseHeight),
       ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
       StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
       SizeFlagsHorizontal = SizeFlags.ShrinkBegin
@@ -121,7 +72,7 @@ public partial class MapTypeScreen : Control
     centre.SizeFlagsVertical = SizeFlags.ExpandFill;
     root.AddChild(centre);
     var cards = new HBoxContainer();
-    cards.AddThemeConstantOverride("separation", CardGap);
+    cards.AddThemeConstantOverride("separation", GameTheme.MapType.CardGap);
     centre.AddChild(cards);
     cards.AddChild(this.Card(
         "TOURNAMENT", "SELECT YOUR CHAMPION",
@@ -157,25 +108,28 @@ public partial class MapTypeScreen : Control
   private void Layout()
   {
     var vp = this.GetViewportRect().Size;
-    if (vp.X < MinLayoutViewportWidth || this.CardT == null)
+    if (vp.X < GameTheme.MapType.MinLayoutViewportWidth || this.CardT == null)
     {
       return;
     }
 
-    float cardW = Mathf.Clamp((vp.X - 2f * PageMarginHorizontal - CardGap) / 2f, CardMinWidth, CardMaxWidth);
-    float cardH = Mathf.Clamp(vp.Y - CardVerticalAllowance, CardMinHeight,
-      CardMaxHeight); // 250 while the bottom telemetry row stood; it was removed at the owner's word (2026-11-15)
+    float cardW = Mathf.Clamp((vp.X - 2f * GameTheme.MapType.PageMarginHorizontal - GameTheme.MapType.CardGap) / 2f, GameTheme.MapType.CardMinWidth,
+      GameTheme.MapType.CardMaxWidth);
+    float cardH = Mathf.Clamp(vp.Y - GameTheme.MapType.CardVerticalAllowance, GameTheme.MapType.CardMinHeight,
+      GameTheme.MapType.CardMaxHeight); // 250 while the bottom telemetry row stood; it was removed at the owner's word (2026-11-15)
     var cs = new Vector2(cardW, cardH);
     this.CardT.CustomMinimumSize = cs;
     this.CardM.CustomMinimumSize = cs;
-    float descH = cardW >= DescBreakpointWidth ? DescWideHeight : DescNarrowHeight; // wrapped lines at the card's text width
-    float artH = Mathf.Clamp(cardH - CardMarginAllowance - CardInteriorAllowance - descH, ArtMinHeight, ArtMaxHeight);
+    float descH = cardW >= GameTheme.MapType.DescBreakpointWidth
+      ? GameTheme.MapType.DescWideHeight : GameTheme.MapType.DescNarrowHeight; // wrapped lines at the card's text width
+    float artH = Mathf.Clamp(cardH - GameTheme.MapType.CardMarginAllowance - GameTheme.MapType.CardInteriorAllowance - descH,
+      GameTheme.MapType.ArtMinHeight, GameTheme.MapType.ArtMaxHeight);
     this.ArtT.CustomMinimumSize = new Vector2(0f, artH);
     this.ArtM.CustomMinimumSize = new Vector2(0f, artH);
-    var dsz = new Vector2(cardW - CardTextInset, 0f);
+    var dsz = new Vector2(cardW - GameTheme.MapType.CardTextInset, 0f);
     this.DescT.CustomMinimumSize = dsz;
     this.DescM.CustomMinimumSize = dsz;
-    float th = Mathf.Clamp(vp.Y * TitleHeightFraction, TitleMinHeight, TitleMaxHeight);
+    float th = Mathf.Clamp(vp.Y * GameTheme.MapType.TitleHeightFraction, GameTheme.MapType.TitleMinHeight, GameTheme.MapType.TitleMaxHeight);
     this.TitleRect.CustomMinimumSize = new Vector2(th * TitleAspect, th);
   }
 
@@ -208,7 +162,7 @@ public partial class MapTypeScreen : Control
   private Button Card(string title, string sub, string artPath, string desc,
       string action, bool featured, CardIcon.Kind icon, Action go)
   {
-    var card = new Button { CustomMinimumSize = new Vector2(CardMaxWidth, CardMaxHeight) };
+    var card = new Button { CustomMinimumSize = new Vector2(GameTheme.MapType.CardMaxWidth, GameTheme.MapType.CardMaxHeight) };
     if (featured)
     {
       this.CardT = card;
@@ -229,8 +183,8 @@ public partial class MapTypeScreen : Control
     // its palette follows the button's state.
     var shell = new CutPanel
     {
-      Cut = CardCornerRadius,
-      BorderWidth = CardBorderWidth,
+      Cut = GameTheme.MapType.CardCornerRadius,
+      BorderWidth = GameTheme.MapType.CardBorderWidth,
       FillNormal = GameTheme.FlowUi.Navy,
       FillHover = GameTheme.FlowUi.NavySoft,
       FillPressed = GameTheme.FlowUi.ButtonPressed,
@@ -248,38 +202,38 @@ public partial class MapTypeScreen : Control
 
     var margin = new MarginContainer();
     margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    margin.AddThemeConstantOverride("margin_left", CardMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_right", CardMarginHorizontal);
-    margin.AddThemeConstantOverride("margin_top", CardMarginTop);
-    margin.AddThemeConstantOverride("margin_bottom", CardMarginBottom); // bar -> card edge = text -> bar (owner's rule)
+    margin.AddThemeConstantOverride("margin_left", GameTheme.MapType.CardMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_right", GameTheme.MapType.CardMarginHorizontal);
+    margin.AddThemeConstantOverride("margin_top", GameTheme.MapType.CardMarginTop);
+    margin.AddThemeConstantOverride("margin_bottom", GameTheme.MapType.CardMarginBottom); // bar -> card edge = text -> bar (owner's rule)
     card.AddChild(margin);
     var v = new VBoxContainer();
-    v.AddThemeConstantOverride("separation", CardColumnSeparation);
+    v.AddThemeConstantOverride("separation", GameTheme.MapType.CardColumnSeparation);
     margin.AddChild(v);
 
     // Header: line icon + title / subtitle stack, over a
     // gold rule. (The 01/02 panel indices were removed at
     // the owner's word.)
     var head = new HBoxContainer();
-    head.AddThemeConstantOverride("separation", CardHeaderSeparation);
+    head.AddThemeConstantOverride("separation", GameTheme.MapType.CardHeaderSeparation);
     v.AddChild(head);
     head.AddChild(new CardIcon
     {
       IconKind = icon,
       Tint = featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Dim,
-      CustomMinimumSize = new Vector2(CardIconSize, CardIconSize)
+      CustomMinimumSize = new Vector2(GameTheme.MapType.CardIconSize, GameTheme.MapType.CardIconSize)
     });
     var titles = new VBoxContainer();
-    titles.AddThemeConstantOverride("separation", CardTitleSeparation);
+    titles.AddThemeConstantOverride("separation", GameTheme.MapType.CardTitleSeparation);
     titles.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     head.AddChild(titles);
-    titles.AddChild(Serif(title, CardTitleFontSize, featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, CinzelBold));
-    var subL = Serif(Spread(sub), CardSubtitleFontSize, featured ? GameTheme.FlowUi.GoldDim : GameTheme.FlowUi.Dim, SansSemi);
+    titles.AddChild(Serif(title, GameTheme.MapType.CardTitleFontSize, featured ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, CinzelBold));
+    var subL = Serif(Spread(sub), GameTheme.MapType.CardSubtitleFontSize, featured ? GameTheme.FlowUi.GoldDim : GameTheme.FlowUi.Dim, SansSemi);
     titles.AddChild(subL);
     var rule = new ColorRect
     {
-      Color = new Color(GameTheme.FlowUi.GoldDim, CardRuleAlpha),
-      CustomMinimumSize = new Vector2(0f, RuleHeight)
+      Color = new Color(GameTheme.FlowUi.GoldDim, GameTheme.MapType.CardRuleAlpha),
+      CustomMinimumSize = new Vector2(0f, GameTheme.MapType.RuleHeight)
     };
     v.AddChild(rule);
 
@@ -304,7 +258,7 @@ public partial class MapTypeScreen : Control
     var art = new TextureRect
     {
       Texture = GD.Load<Texture2D>(artPath),
-      CustomMinimumSize = new Vector2(0f, ArtMaxHeight),
+      CustomMinimumSize = new Vector2(0f, GameTheme.MapType.ArtMaxHeight),
       ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
       StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
       SizeFlagsVertical = SizeFlags.ExpandFill // absorbs leftover height with the spacer
@@ -320,7 +274,7 @@ public partial class MapTypeScreen : Control
 
     v.AddChild(art);
 
-    var d = Serif(desc, CardDescFontSize, GameTheme.FlowUi.Ink, Sans);
+    var d = Serif(desc, GameTheme.MapType.CardDescFontSize, GameTheme.FlowUi.Ink, Sans);
     if (featured)
     {
       this.DescT = d;
@@ -331,7 +285,7 @@ public partial class MapTypeScreen : Control
     }
 
     d.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-    d.CustomMinimumSize = new Vector2(CardMaxWidth - CardTextInset, DescMinHeight);
+    d.CustomMinimumSize = new Vector2(GameTheme.MapType.CardMaxWidth - GameTheme.MapType.CardTextInset, GameTheme.MapType.DescMinHeight);
     v.AddChild(d);
 
     // Fixed 4px spacer (owner's rule): with the two 14px
@@ -339,21 +293,21 @@ public partial class MapTypeScreen : Control
     // the button is 32 - exactly the button's bottom
     // margin to the card's lower edge. Leftover height
     // goes to the art (ExpandFill), never to this gap.
-    var spacer = new Control { CustomMinimumSize = new Vector2(0f, CardSpacerHeight) };
+    var spacer = new Control { CustomMinimumSize = new Vector2(0f, GameTheme.MapType.CardSpacerHeight) };
     v.AddChild(spacer);
 
     // Action bar: a chamfered plate - solid gold on the
     // featured card, dark with a steel frame on the other.
-    var barWrap = new Control { CustomMinimumSize = new Vector2(0f, ActionBarHeight) };
+    var barWrap = new Control { CustomMinimumSize = new Vector2(0f, GameTheme.MapType.ActionBarHeight) };
     v.AddChild(barWrap);
     var bar = new CutPanel
     {
-      Cut = ActionBarCornerRadius,
-      BorderWidth = CardBorderWidth,
-      FillNormal = featured ? BarFeaturedNormal : BarPlainNormal,
-      FillHover = featured ? BarFeaturedHover : BarPlainHover,
-      FillPressed = BarPressed,
-      BorderNormal = featured ? BarFeaturedBorder : GameTheme.FlowUi.Steel,
+      Cut = GameTheme.MapType.ActionBarCornerRadius,
+      BorderWidth = GameTheme.MapType.CardBorderWidth,
+      FillNormal = featured ? GameTheme.MapType.BarFeaturedNormal : GameTheme.MapType.BarPlainNormal,
+      FillHover = featured ? GameTheme.MapType.BarFeaturedHover : GameTheme.MapType.BarPlainHover,
+      FillPressed = GameTheme.MapType.BarPressed,
+      BorderNormal = featured ? GameTheme.MapType.BarFeaturedBorder : GameTheme.FlowUi.Steel,
       BorderHover = GameTheme.FlowUi.Gold
     };
     bar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -364,7 +318,7 @@ public partial class MapTypeScreen : Control
     card.MouseExited += () => { bar.Hover = false; bar.QueueRedraw(); };
     card.ButtonDown += () => { bar.Pressed = true; bar.QueueRedraw(); };
     card.ButtonUp += () => { bar.Pressed = false; bar.QueueRedraw(); };
-    var act = Serif(action, CardActionFontSize, featured ? BarFeaturedText : GameTheme.FlowUi.Ink,
+    var act = Serif(action, GameTheme.MapType.CardActionFontSize, featured ? GameTheme.MapType.BarFeaturedText : GameTheme.FlowUi.Ink,
         CinzelBold, HorizontalAlignment.Center);
     act.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     act.VerticalAlignment = VerticalAlignment.Center;
@@ -386,8 +340,6 @@ public partial class MapTypeScreen : Control
 // owning button.
 public partial class CutPanel : Control
 {
-  private const float DefaultCut = 16f;
-  private const float DefaultBorderWidth = 2f;
   public float Cut { get; set; }
   public float BorderWidth { get; set; }
   public Color FillNormal { get; set; }
@@ -398,17 +350,15 @@ public partial class CutPanel : Control
 
   public CutPanel()
   {
-    this.Cut = DefaultCut;
-    this.BorderWidth = DefaultBorderWidth;
+    this.Cut = GameTheme.MapType.DefaultCut;
+    this.BorderWidth = GameTheme.MapType.DefaultBorderWidth;
     this.FillNormal = Colors.Transparent;
     this.FillHover = Colors.Transparent;
     this.FillPressed = Colors.Transparent;
-    this.BorderNormal = DefaultBorder;
-    this.BorderHover = DefaultBorderHover;
+    this.BorderNormal = GameTheme.MapType.DefaultBorder;
+    this.BorderHover = GameTheme.MapType.DefaultBorderHover;
   }
 
-  private static readonly Color DefaultBorder = new(1, 1, 1, 0.5f);
-  private static readonly Color DefaultBorderHover = new(1, 1, 1, 0.8f);
   public bool Hover { get; set; }
   public bool Pressed { get; set; }
   public bool Focused { get; set; }
@@ -438,22 +388,8 @@ public partial class CardIcon : Control
 {
   // Stroke recipe shared by both marks (the radius
   // fractions and dot sizes are each icon's own artwork).
-  private const float IconStrokeWidth = 1.5f;
-  private const float IconThinStrokeWidth = 1.25f;
-  private const int IconArcSegments = 48;
-  private const int IconInnerArcSegments = 32;
-  private const float IconCenterFraction = 0.5f;   // both marks are centred in the box
-  private const float IconRadiusFraction = 0.46f;  // outer radius against the box's short side
   private const float QuarterTurn = Mathf.Pi * 0.5f;
   private const float EighthTurn = Mathf.Pi * 0.25f;
-  private const float CompassPointReach = 1.02f;   // long points overshoot the ring slightly
-  private const float CompassShortPointFraction = 0.55f;
-  private const float CompassDotRadius = 2.5f;
-  private const float TargetRingFraction = 0.78f;
-  private const float TargetInnerRingFraction = 0.30f;
-  private const float TickInnerFraction = 0.52f;
-  private const float TickOuterReach = 1.05f;
-  private const float TargetDotRadius = 2f;
 
   public enum Kind { Compass, Target }
   public Kind IconKind { get; set; }
@@ -466,34 +402,38 @@ public partial class CardIcon : Control
 
   public override void _Draw()
   {
-    var c = this.Size * IconCenterFraction;
-    float r = Mathf.Min(this.Size.X, this.Size.Y) * IconRadiusFraction;
+    var c = this.Size * GameTheme.MapType.IconCenterFraction;
+    float r = Mathf.Min(this.Size.X, this.Size.Y) * GameTheme.MapType.IconRadiusFraction;
     if (this.IconKind == Kind.Compass)
     {
-      this.DrawArc(c, r, 0f, Mathf.Tau, IconArcSegments, this.Tint, IconStrokeWidth, true);
+      this.DrawArc(c, r, 0f, Mathf.Tau, GameTheme.MapType.IconArcSegments, this.Tint, GameTheme.MapType.IconStrokeWidth, true);
       // Four long points, four short diagonals.
       for (int i = 0; i < 4; i++)
       {
         float a = i * QuarterTurn;
         var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        this.DrawLine(c - dir * r * CompassPointReach, c + dir * r * CompassPointReach, this.Tint, IconStrokeWidth, true);
+        this.DrawLine(c - dir * r * GameTheme.MapType.CompassPointReach, c + dir * r * GameTheme.MapType.CompassPointReach, this.Tint,
+          GameTheme.MapType.IconStrokeWidth, true);
         float b = a + EighthTurn;
         var d2 = new Vector2(Mathf.Cos(b), Mathf.Sin(b));
-        this.DrawLine(c, c + d2 * r * CompassShortPointFraction, this.Tint, IconThinStrokeWidth, true);
+        this.DrawLine(c, c + d2 * r * GameTheme.MapType.CompassShortPointFraction, this.Tint, GameTheme.MapType.IconThinStrokeWidth, true);
       }
-      this.DrawCircle(c, CompassDotRadius, this.Tint);
+      this.DrawCircle(c, GameTheme.MapType.CompassDotRadius, this.Tint);
     }
     else
     {
-      this.DrawArc(c, r * TargetRingFraction, 0f, Mathf.Tau, IconArcSegments, this.Tint, IconStrokeWidth, true);
-      this.DrawArc(c, r * TargetInnerRingFraction, 0f, Mathf.Tau, IconInnerArcSegments, this.Tint, IconThinStrokeWidth, true);
+      this.DrawArc(c, r * GameTheme.MapType.TargetRingFraction, 0f, Mathf.Tau, GameTheme.MapType.IconArcSegments, this.Tint,
+        GameTheme.MapType.IconStrokeWidth, true);
+      this.DrawArc(c, r * GameTheme.MapType.TargetInnerRingFraction, 0f, Mathf.Tau, GameTheme.MapType.IconInnerArcSegments, this.Tint,
+        GameTheme.MapType.IconThinStrokeWidth, true);
       for (int i = 0; i < 4; i++)
       {
         float a = i * QuarterTurn;
         var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        this.DrawLine(c + dir * r * TickInnerFraction, c + dir * r * TickOuterReach, this.Tint, IconStrokeWidth, true);
+        this.DrawLine(c + dir * r * GameTheme.MapType.TickInnerFraction, c + dir * r * GameTheme.MapType.TickOuterReach, this.Tint,
+          GameTheme.MapType.IconStrokeWidth, true);
       }
-      this.DrawCircle(c, TargetDotRadius, this.Tint);
+      this.DrawCircle(c, GameTheme.MapType.TargetDotRadius, this.Tint);
     }
   }
 }
