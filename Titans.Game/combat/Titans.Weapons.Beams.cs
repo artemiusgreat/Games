@@ -147,7 +147,8 @@ public partial class Titans
       if (fresh)
       {
         fxPoints.Add(hit.Point);
-        this.SpawnFlash(hit.Point, anyPpc ? PpcImpactColor : LaserImpactColor, LaserImpactFlashSize, LaserImpactFlashLife);
+        this.SpawnExplosionFx(hit.Point, ImpactExplosionScale); // laser: the missile explosion at half size, not a flash sphere
+        this.FxBooms--; // a laser impact is not a rocket hit; keep the counters honest
         this.SpawnSparks(hit.Point, anyPpc ? PpcSparkColor : LaserSparkColor, LaserImpactSparkCount, LaserImpactSparkSpeed); // electric breaker spray
         this.SpawnImpactLight(hit.Point, anyPpc ? PpcLightColor : LaserLightColor, LaserImpactLightEnergy, LaserImpactLightRange, LaserImpactLightLife);
         this.SpawnBurst(hit.Point, SparkParticleMat, LaserImpactBurstCount, LaserImpactBurstLife, LaserImpactBurstVelMin, LaserImpactBurstVelMax,

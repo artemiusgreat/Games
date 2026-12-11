@@ -249,7 +249,8 @@ public partial class Titans
 
       return;
     }
-    this.SpawnFlash(hit.Point, CannonImpactColor, CannonImpactFlashSize, CannonImpactFlashLife);
+    this.SpawnExplosionFx(hit.Point, ImpactExplosionScale); // cannon: the missile explosion at half size, not a flash sphere
+    this.FxBooms--; // a cannon impact is not a rocket hit; keep the counters honest
     this.SpawnSparks(hit.Point, CannonSparkColor, CannonImpactSparkCount, CannonImpactSparkSpeed);
     this.FxSparkBursts--; // cannon impact sparks are not a laser burst
     this.SpawnBurst(hit.Point, FireParticleMat, CannonImpactBurstCount, CannonImpactBurstLife, CannonImpactBurstVelMin, CannonImpactBurstVelMax,

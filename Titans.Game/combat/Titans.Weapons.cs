@@ -131,7 +131,10 @@ public partial class Titans
 
   // Impact FX recipes (the Spawn* argument sets at each
   // hit kind's call site, named per effect).
-  private const float LaserImpactFlashSize = 0.5f, LaserImpactFlashLife = 0.15f;
+  // Cannon and laser impacts use the missile explosion
+  // (SpawnExplosionFx) at half size: a full 3.4u burst on
+  // every laser hit would overwhelm the fight.
+  private const float ImpactExplosionScale = 0.5f;
   private const int LaserImpactSparkCount = 16;
   private const float LaserImpactSparkSpeed = 6.0f;
   private const float LaserImpactLightEnergy = 2.5f, LaserImpactLightRange = 10f, LaserImpactLightLife = 0.3f;
@@ -144,7 +147,6 @@ public partial class Titans
   private const float RocketImpactBurstLife = 1f, RocketImpactBurstVelMin = 5f, RocketImpactBurstVelMax = 10f;
   private const float RocketImpactBurstGravityY = -7f, RocketImpactBurstMeshRadius = 0.15f;
   private const float RocketImpactBurstScaleMin = 0.8f, RocketImpactBurstScaleMax = 1.5f;
-  private const float CannonImpactFlashSize = 0.6f, CannonImpactFlashLife = 0.2f;
   private const int CannonImpactSparkCount = 10;
   private const float CannonImpactSparkSpeed = 5f;
   private const float CannonImpactLightEnergy = 2.5f, CannonImpactLightRange = 11f, CannonImpactLightLife = 0.35f;
@@ -179,15 +181,12 @@ public partial class Titans
   private static readonly Color LaserBeamColor = new(1f, 0.82f, 0.18f);
   private static readonly Color PpcBeamColor = new(1f, 1f, 1f);
   private static readonly Color LaserMuzzleColor = new(1f, 0.8f, 0.25f);
-  private static readonly Color LaserImpactColor = new(1f, 0.88f, 0.35f);
-  private static readonly Color PpcImpactColor = new(0.7f, 0.95f, 1f);
   private static readonly Color LaserSparkColor = new(1f, 0.82f, 0.3f);
   private static readonly Color PpcSparkColor = new(0.65f, 0.95f, 1f);
   private static readonly Color LaserLightColor = new(1f, 0.78f, 0.3f);
   private static readonly Color PpcLightColor = new(0.55f, 0.9f, 1f);
   private static readonly Color CannonMuzzleColor = new(1f, 0.6f, 0.2f);
   private static readonly Color RocketColor = new(1f, 0.55f, 0.2f);
-  private static readonly Color CannonImpactColor = new(1f, 0.72f, 0.35f);
   private static readonly Color CannonSparkColor = new(1f, 0.8f, 0.5f);
   private static readonly Color CannonLightColor = new(1f, 0.75f, 0.4f);
   private static readonly Color BreakFlashColor = new(1f, 0.62f, 0.22f);

@@ -76,6 +76,14 @@ public partial class Titans
   private const float FlipbookTailSeconds = 0.1f;
   // Rocket-impact explosion bundle (SpawnExplosionFx).
   private const float ExplosionFireballSize = 3.4f, ExplosionFireballSeconds = 0.9f;
+  private const float ExplosionFullScale = 1f; // the missile/rocket explosion's own size; cannon/laser impacts pass ImpactExplosionScale
+  // The bundle sits this far toward the viewer from the hit
+  // point (owner, 2026-12-10): the point is on the struck
+  // surface and the rider capsule is inside the visual
+  // torso, so a billboard centred on it is buried behind
+  // the chest plate - a capture proved the fireballs never
+  // showed, while a test ball 1u toward the camera did.
+  private const float ExplosionViewOffset = 1f;
   // Extra fireballs for the impact bundle (owner, 2026-12-10):
   // two more, offset up to 0.8u from the impact point and
   // 60-75% of the main size, so three overlapping fireballs

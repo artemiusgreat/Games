@@ -97,8 +97,8 @@ public partial class Titans
     this.TimedFx.Add((s, seconds + FlipbookTailSeconds, false));
   }
 
-  // Rocket impact bundle: fireballs, core flash and sparks -
-  // the mini-explosion. Three overlapping fireballs (the main
+  // Explosion bundle: fireballs and sparks - the
+  // mini-explosion. Three overlapping fireballs (the main
   // one plus two smaller, offset) so the shape reads as one
   // irregular mass, not a single perfect disc (owner,
   // 2026-12-10). No distortion - every fireball keeps the
@@ -107,18 +107,31 @@ public partial class Titans
   // stretching (no ellipsoids). NO smoke puffs (owner's
   // standing rule, repeated 2026-11-20): the puffs read as
   // bubbles; an explosion is fire, flash and sparks only.
-  private void SpawnExplosionFx(Vector3 point)
+  // Scale is the bundle's size relative to the missile
+  // explosion (1.0): rockets and the death burst use full
+  // size, cannon and laser impacts half size (owner,
+  // 2026-12-10 - the flash sphere at those impacts drew a
+  // sharp solid disc, so they use this bundle instead).
+  private void SpawnExplosionFx(Vector3 point, float scale = ExplosionFullScale)
   {
     this.FxBooms++;
-    this.SpawnFlipbookFireball(point, ExplosionFireballSize, ExplosionFireballSeconds);
+    // Sit the bundle toward the viewer: the hit point is on
+    // the struck surface, and a billboard centred there is
+    // buried behind it (see ExplosionViewOffset).
+    var at = point;
+    if (this.Cam != null)
+    {
+      at += (this.Cam.GlobalPosition - point).Normalized() * ExplosionViewOffset;
+    }
+    this.SpawnFlipbookFireball(at, ExplosionFireballSize * scale, ExplosionFireballSeconds);
     for (int i = 0; i < ExplosionFireballExtraCount; i++)
     {
       var offset = new Vector3(
           this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
           this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset),
-          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset));
-      float size = ExplosionFireballSize * this.FxRng.RandfRange(ExplosionFireballExtraSizeMin, ExplosionFireballExtraSizeMax);
-      this.SpawnFlipbookFireball(point + offset, size, ExplosionFireballSeconds);
+          this.FxRng.RandfRange(-ExplosionFireballOffset, ExplosionFireballOffset)) * scale;
+      float size = ExplosionFireballSize * scale * this.FxRng.RandfRange(ExplosionFireballExtraSizeMin, ExplosionFireballExtraSizeMax);
+      this.SpawnFlipbookFireball(at + offset, size, ExplosionFireballSeconds);
     }
     // The two flash spheres are gone (owner, 2026-12-10):
     // their opaque unshaded SphereMesh drew the sharp solid
@@ -127,10 +140,12 @@ public partial class Titans
     // sparks. A third flash sphere at the same point, in the
     // rocket-impact branch of OnProjectileHit, was missed
     // by that fix and drew the disc again - it is gone too
-    // (owner, 2026-12-10). Flash spheres remain for cannon
-    // impacts and the death sequence, which the owner did
-    // not flag.
-    this.SpawnSparks(point, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
+    // (owner, 2026-12-10). The cannon and laser impact
+    // flash spheres are gone the same way (owner,
+    // 2026-12-10): both impacts use this bundle at half
+    // size instead. Flash spheres remain only for the death
+    // sequence, which the owner did not flag.
+    this.SpawnSparks(at, ExplosionSparkColor, ExplosionSparkCount, ExplosionSparkSpeed);
     this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
   }
 
