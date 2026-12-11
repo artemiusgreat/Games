@@ -14,7 +14,7 @@ namespace Titans;
 // the values being tuned. Radar is the pilot section;
 // more sections follow the same pattern (one nested
 // class per instrument, one key per value).
-public static class GameTheme
+public static partial class GameTheme
 {
   private static ConfigFile Loaded;
 
@@ -84,80 +84,4 @@ public static class GameTheme
     public static float CornerBracketLength => GameTheme.Config.GetValue("radar", "corner_bracket_length", 12f).AsSingle();
     public static float CornerBracketAlpha => GameTheme.Config.GetValue("radar", "corner_bracket_alpha", 0.45f).AsSingle();
   }
-
-  // The in-game HUD (owner, 2026-12-10): panel, text,
-  // bar and popup colours. Same pattern as Radar.
-  public static class Hud
-  {
-    public static Color HudCyan => GameTheme.Config.GetValue("hud", "hud_cyan", new Color(0.30f, 0.80f, 0.95f)).AsColor();
-    public static Color HudRed => GameTheme.Config.GetValue("hud", "hud_red", new Color(1.0f, 0.35f, 0.22f)).AsColor();
-    public static Color LabelShadow => GameTheme.Config.GetValue("hud", "label_shadow", new Color(0f, 0f, 0f, 0.9f)).AsColor();
-    public static Color PanelFillTransparent => GameTheme.Config.GetValue("hud", "panel_fill_transparent", new Color(0, 0, 0, 0)).AsColor();
-    public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(0.98f, 0.88f, 0.62f)).AsColor();
-    public static Color HeaderText => GameTheme.Config.GetValue("hud", "header_text", new Color(0.90f, 0.96f, 1.0f)).AsColor();
-    public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(0.85f, 0.95f, 0.85f)).AsColor();
-    public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(0.3f, 0.85f, 0.32f)).AsColor();
-    public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.45f, 0.7f, 1f)).AsColor();
-    public static Color PartText => GameTheme.Config.GetValue("hud", "part_text", new Color(0.75f, 0.8f, 0.85f)).AsColor();
-    public static Color PartFill => GameTheme.Config.GetValue("hud", "part_fill", new Color(0.45f, 0.75f, 0.5f)).AsColor();
-    public static Color GroupText => GameTheme.Config.GetValue("hud", "group_text", new Color(0.62f, 0.85f, 0.95f)).AsColor();
-    public static Color EnemyText => GameTheme.Config.GetValue("hud", "enemy_text", new Color(0.98f, 0.85f, 0.8f)).AsColor();
-    public static Color ReadoutText => GameTheme.Config.GetValue("hud", "readout_text", new Color(0.85f, 0.88f, 0.9f)).AsColor();
-    public static Color MarkerText => GameTheme.Config.GetValue("hud", "marker_text", new Color(1f, 0.95f, 0.6f)).AsColor();
-    public static Color SelectedText => GameTheme.Config.GetValue("hud", "selected_text", new Color(1f, 0.85f, 0.3f)).AsColor();
-    public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.35f, 0.9f, 0.75f)).AsColor();
-    public static Color PartWarningFill => GameTheme.Config.GetValue("hud", "part_warning_fill", new Color(0.9f, 0.45f, 0.2f)).AsColor();
-    public static Color OverlayDim => GameTheme.Config.GetValue("hud", "overlay_dim", new Color(0f, 0f, 0f, 0.93f)).AsColor();
-    public static Color PopupPanel => GameTheme.Config.GetValue("hud", "popup_panel", new Color(0.015f, 0.03f, 0.07f, 0.85f)).AsColor();
-    public static Color PopupPanelColorDense => GameTheme.Config.GetValue("hud", "popup_panel_color_dense", new Color(0.015f, 0.03f, 0.07f, 0.88f)).AsColor();
-    public static Color PopupBorder => GameTheme.Config.GetValue("hud", "popup_border", new Color(1f, 1f, 1f, 0.18f)).AsColor();
-    public static Color PopupGold => GameTheme.Config.GetValue("hud", "popup_gold", new Color(0.98f, 0.80f, 0.35f)).AsColor();
-    public static Color PopupInk => GameTheme.Config.GetValue("hud", "popup_ink", new Color(0.92f, 0.94f, 0.96f)).AsColor();
-    public static Color PopupSteel => GameTheme.Config.GetValue("hud", "popup_steel", new Color(0.5f, 0.56f, 0.62f, 0.65f)).AsColor();
-    public static Color PopupMutedText => GameTheme.Config.GetValue("hud", "popup_muted_text", new Color(0.55f, 0.58f, 0.62f)).AsColor();
-    public static Color PopupFace => GameTheme.Config.GetValue("hud", "popup_face", new Color(0.08f, 0.11f, 0.17f, 0.95f)).AsColor();
-    public static Color CornerBracket => GameTheme.Config.GetValue("hud", "corner_bracket", new Color(1f, 1f, 1f, 0.9f)).AsColor();
-    public static Color WeaponStatus => GameTheme.Config.GetValue("hud", "weapon_status", new Color(1f, 0.42f, 0.32f)).AsColor();
-    public static Color EnemyBarFill => GameTheme.Config.GetValue("hud", "enemy_bar_fill", new Color(0.88f, 0.3f, 0.24f)).AsColor();
-    public static Color FoeBarFill => GameTheme.Config.GetValue("hud", "foe_bar_fill", new Color(0.88f, 0.45f, 0.24f)).AsColor();
-    public static Color BannerSubText => GameTheme.Config.GetValue("hud", "banner_sub_text", new Color(0.9f, 0.9f, 0.9f)).AsColor();
-  }
-
-  // The centre reticle (owner, 2026-12-11): solid-white
-  // centre cross with a tiny box, faint semi-transparent
-  // cyan hairlines around it over a faint dark border so
-  // it reads on light and dark ground, sparse ticks
-  // floating clear of the lines they decorate.
-  // Same pattern as Radar/Hud.
-  public static class Reticle
-  {
-    public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(1f, 1f, 1f)).AsColor();
-    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.35f)).AsColor();
-    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.35f)).AsColor();
-    public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
-    public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
-    public static float LineWidth => GameTheme.Config.GetValue("reticle", "line_width", 0.5f).AsSingle();
-    public static float CentreWidth => GameTheme.Config.GetValue("reticle", "centre_width", 1f).AsSingle();
-    public static float BorderWidth => GameTheme.Config.GetValue("reticle", "border_width", 0.25f).AsSingle();
-    public static float CentreHalf => GameTheme.Config.GetValue("reticle", "centre_half", 6f).AsSingle();
-    public static float CentreBoxHalf => GameTheme.Config.GetValue("reticle", "centre_box_half", 2f).AsSingle();
-    public static float InnerArcRadius => GameTheme.Config.GetValue("reticle", "inner_arc_radius", 23f).AsSingle();
-    public static float InnerArcSpanDeg => GameTheme.Config.GetValue("reticle", "inner_arc_span_deg", 60f).AsSingle();
-    public static float TickInnerRadius => GameTheme.Config.GetValue("reticle", "tick_inner_radius", 28f).AsSingle();
-    public static float TickOuterRadius => GameTheme.Config.GetValue("reticle", "tick_outer_radius", 31f).AsSingle();
-    public static float TickStepDeg => GameTheme.Config.GetValue("reticle", "tick_step_deg", 22.5f).AsSingle();
-    public static float DashInnerRadius => GameTheme.Config.GetValue("reticle", "dash_inner_radius", 33f).AsSingle();
-    public static float DashOuterRadius => GameTheme.Config.GetValue("reticle", "dash_outer_radius", 36f).AsSingle();
-    public static float BracketRadius => GameTheme.Config.GetValue("reticle", "bracket_radius", 45f).AsSingle();
-    public static float BracketHalfSpanDeg => GameTheme.Config.GetValue("reticle", "bracket_half_span_deg", 35f).AsSingle();
-    public static float BracketTickGap => GameTheme.Config.GetValue("reticle", "bracket_tick_gap", 2f).AsSingle();
-    public static float BracketTickLength => GameTheme.Config.GetValue("reticle", "bracket_tick_length", 2f).AsSingle();
-    public static float BracketTickStepDeg => GameTheme.Config.GetValue("reticle", "bracket_tick_step_deg", 10f).AsSingle();
-    public static float LineInnerRadius => GameTheme.Config.GetValue("reticle", "line_inner_radius", 38f).AsSingle();
-    public static float TipOuterRadius => GameTheme.Config.GetValue("reticle", "tip_outer_radius", 42f).AsSingle();
-    public static float HitmarkOuter => GameTheme.Config.GetValue("reticle", "hitmark_outer", 22f).AsSingle();
-    public static float HitmarkInner => GameTheme.Config.GetValue("reticle", "hitmark_inner", 12f).AsSingle();
-    public static float HitmarkWidth => GameTheme.Config.GetValue("reticle", "hitmark_width", 3.5f).AsSingle();
-  }
 }
-
