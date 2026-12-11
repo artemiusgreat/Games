@@ -59,7 +59,6 @@ public partial class Projectile : Node3D
   // Guidance model's (step 3, phase 3b).
   private const float GuideResolveDistSq = 0.0225f; // re-solve when the tracked point moved > 0.15u (squared)
   private const float StepMinLength = 1e-5f;        // shorter steps skip the swept test
-  private const float OrientMinSpeedSq = 0.01f;     // below 0.1 u/s the node keeps its facing (squared)
   private const float OrientMinDistSq = 1e-6f;      // look-target must differ from the position (squared)
 
   public Func<Vector3?> GuideTrack { get; set; }
@@ -164,7 +163,7 @@ public partial class Projectile : Node3D
       }
     }
     this.GlobalPosition = to;
-    if (this.Vel.LengthSquared() > OrientMinSpeedSq)
+    if (this.Vel.LengthSquared() > GameTheme.Weapons.OrientMinSpeedSq)
     {
       var target = to + this.Vel;
       if (this.GlobalPosition.DistanceSquaredTo(target) > OrientMinDistSq)
@@ -199,40 +198,8 @@ public static class WeaponFx
     return m;
   }
 
-  private static readonly Color TracerCoreColor = new(0.23f, 0.16f, 0.07f); // dark brass slug
-  private static readonly Color TracerEmissionColor = new(1f, 0.38f, 0.06f);
-  private static readonly Color TracerGlowColor = new(1f, 0.5f, 0.1f, 0.3f);
-  private static readonly Color RocketBodyColor = new(0.15f, 0.15f, 0.2f); // dark gunmetal
-  private static readonly Color RocketFinColor = new(0.62f, 0.62f, 0.66f);  // fins stay bright gray
-  private static readonly Color RocketTipColor = new(1f, 0.45f, 0.1f);
-  private static readonly Color TrailPuffColor = new(0.9f, 0.9f, 0.92f, 0.45f);
 
   // FX recipe values (owner's rules: named, exact values).
-  private const float BeamMinLength = 0.1f;         // a beam never collapses below this
-  private const float OpaqueAlpha = 0.99f;          // at/above this alpha the beam skips transparency
-  private const int BeamFalloffTexSize = 64;        // beam falloff sprite is square, this many px a side
-  private const float BeamFalloffSharpness = 2f;    // radial Gaussian falloff: 2 = soft edge, ~0.14 at the rim
-  private const float TracerMetallic = 0.8f;
-  private const float TracerRoughness = 0.32f;
-  private const float TracerEmissionEnergy = 0.35f;
-  private const float TracerRadius = 0.075f;
-  private const float TracerBodyLength = 0.62f;
-  private const float TracerTipLength = 0.3f;
-  private const float TracerTipOffsetZ = -0.46f;    // seats the tip against the body end
-  private const int TracerRadialSegments = 8;
-  private const float TracerGlowRadius = 0.09f;
-  private const int TracerGlowRings = 4;
-  private const float TracerGlowStretch = 8f;       // slim streak: 0.18 wide, 1.44 long
-  private const float RocketBodyRoughness = 0.5f;
-  private const float RocketRadius = 0.09f;
-  private const float RocketBodyLength = 0.72f;
-  private const float RocketTipLength = 0.3f;
-  private const float RocketTipOffsetZ = -0.5f;
-  private const float RocketFinSpan = 0.1f;      // a fin sticks this far out from the body surface
-  private const float RocketFinChord = 0.25f;    // fin length along the body
-  private const float RocketFinThickness = 0.02f; // thin flat fin
-  private const float RocketFinOffsetZ = 0.25f;  // fin centre, near the tail
-  private const float TrailPuffSize = 0.14f;
 
   private static StandardMaterial3D TracerCoreMat;
   private static StandardMaterial3D TracerGlowMat;
@@ -253,7 +220,7 @@ public static class WeaponFx
   // flame sprite in Titans.Fx.cs.
   private static ImageTexture BeamFalloffTexture()
   {
-    const int N = BeamFalloffTexSize;
+    int N = GameTheme.Weapons.BeamFalloffTexSize;
     var img = Image.CreateEmpty(N, N, false, Image.Format.Rgba8);
     for (int y = 0; y < N; y++)
     {
@@ -261,7 +228,7 @@ public static class WeaponFx
       {
         float du = (x / (float)(N - 1) - 0.5f) * 2f;
         float dv = (y / (float)(N - 1) - 0.5f) * 2f;
-        float a = Mathf.Exp(-BeamFalloffSharpness * (du * du + dv * dv));
+        float a = Mathf.Exp(-GameTheme.Weapons.BeamFalloffSharpness * (du * du + dv * dv));
         img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
       }
     }
@@ -277,8 +244,8 @@ public static class WeaponFx
   {
     var mi = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     float len = a.DistanceTo(b);
-    mi.Mesh = new BoxMesh { Size = new Vector3(width, width, Mathf.Max(len, BeamMinLength)) };
-    var mat = Unshaded(col, alpha: col.A < OpaqueAlpha);
+    mi.Mesh = new BoxMesh { Size = new Vector3(width, width, Mathf.Max(len, GameTheme.Weapons.BeamMinLength)) };
+    var mat = Unshaded(col, alpha: col.A < GameTheme.Weapons.OpaqueAlpha);
     mat.AlbedoTexture = BeamFalloffTex ??= BeamFalloffTexture();
     mi.MaterialOverride = mat;
     var dir = (b - a).Normalized();
@@ -307,30 +274,50 @@ public static class WeaponFx
   {
     TracerCoreMat ??= new StandardMaterial3D
     {
-      AlbedoColor = TracerCoreColor,
-      Metallic = TracerMetallic,
-      Roughness = TracerRoughness,
+      AlbedoColor = GameTheme.Weapons.TracerCoreColor,
+      Metallic = GameTheme.Weapons.TracerMetallic,
+      Roughness = GameTheme.Weapons.TracerRoughness,
       EmissionEnabled = true,
-      Emission = TracerEmissionColor,
-      EmissionEnergyMultiplier = TracerEmissionEnergy
+      Emission = GameTheme.Weapons.TracerEmissionColor,
+      EmissionEnergyMultiplier = GameTheme.Weapons.TracerEmissionEnergy
     };
-    TracerGlowMat ??= Unshaded(TracerGlowColor, alpha: true);
+    TracerGlowMat ??= Unshaded(GameTheme.Weapons.TracerGlowColor, alpha: true);
     var root = new Node3D();
     var body = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    body.Mesh = new CylinderMesh { TopRadius = TracerRadius, BottomRadius = TracerRadius, Height = TracerBodyLength, RadialSegments = TracerRadialSegments };
+    body.Mesh = new CylinderMesh
+    {
+      TopRadius = GameTheme.Weapons.TracerRadius,
+      BottomRadius = GameTheme.Weapons.TracerRadius,
+      Height =
+      GameTheme.Weapons.TracerBodyLength,
+      RadialSegments = GameTheme.Weapons.TracerRadialSegments
+    };
     body.MaterialOverride = TracerCoreMat;
     body.RotationDegrees = new Vector3(90f, 0f, 0f); // cylinder Y axis -> Z
     root.AddChild(body);
     var tip = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    tip.Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = TracerRadius, Height = TracerTipLength, RadialSegments = TracerRadialSegments };
+    tip.Mesh = new CylinderMesh
+    {
+      TopRadius = 0f,
+      BottomRadius = GameTheme.Weapons.TracerRadius,
+      Height = GameTheme.Weapons.TracerTipLength,
+      RadialSegments = GameTheme.Weapons.TracerRadialSegments
+    };
     tip.MaterialOverride = TracerCoreMat;
     tip.RotationDegrees = new Vector3(-90f, 0f, 0f); // point toward -Z (rocket tip pattern)
-    tip.Position = new Vector3(0f, 0f, TracerTipOffsetZ);
+    tip.Position = new Vector3(0f, 0f, GameTheme.Weapons.TracerTipOffsetZ);
     root.AddChild(tip);
     var glow = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    glow.Mesh = new SphereMesh { Radius = TracerGlowRadius, Height = TracerGlowRadius * 2f, RadialSegments = TracerRadialSegments, Rings = TracerGlowRings };
+    glow.Mesh = new SphereMesh
+    {
+      Radius = GameTheme.Weapons.TracerGlowRadius,
+      Height = GameTheme.Weapons.TracerGlowRadius * 2f,
+      RadialSegments =
+      GameTheme.Weapons.TracerRadialSegments,
+      Rings = GameTheme.Weapons.TracerGlowRings
+    };
     glow.MaterialOverride = TracerGlowMat;
-    glow.Scale = new Vector3(1f, 1f, TracerGlowStretch);
+    glow.Scale = new Vector3(1f, 1f, GameTheme.Weapons.TracerGlowStretch);
     root.AddChild(glow);
     return root;
   }
@@ -341,30 +328,36 @@ public static class WeaponFx
   // of a plain tube. Fins stay bright gray while the body is dark.
   public static Node3D MakeRocket()
   {
-    RocketBodyMat ??= new StandardMaterial3D { AlbedoColor = RocketBodyColor, Roughness = RocketBodyRoughness };
-    RocketFinMat ??= new StandardMaterial3D { AlbedoColor = RocketFinColor, Roughness = RocketBodyRoughness };
-    RocketTipMat ??= Unshaded(RocketTipColor);
+    RocketBodyMat ??= new StandardMaterial3D { AlbedoColor = GameTheme.Weapons.RocketBodyColor, Roughness = GameTheme.Weapons.RocketBodyRoughness };
+    RocketFinMat ??= new StandardMaterial3D { AlbedoColor = GameTheme.Weapons.RocketFinColor, Roughness = GameTheme.Weapons.RocketBodyRoughness };
+    RocketTipMat ??= Unshaded(GameTheme.Weapons.RocketTipColor);
     var root = new Node3D();
     var body = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    body.Mesh = new CylinderMesh { TopRadius = RocketRadius, BottomRadius = RocketRadius, Height = RocketBodyLength };
+    body.Mesh = new CylinderMesh
+    {
+      TopRadius = GameTheme.Weapons.RocketRadius,
+      BottomRadius = GameTheme.Weapons.RocketRadius,
+      Height =
+      GameTheme.Weapons.RocketBodyLength
+    };
     body.MaterialOverride = RocketBodyMat;
     body.RotationDegrees = new Vector3(90f, 0f, 0f); // cylinder Y axis -> Z
     var tip = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    tip.Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = RocketRadius, Height = RocketTipLength };
+    tip.Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = GameTheme.Weapons.RocketRadius, Height = GameTheme.Weapons.RocketTipLength };
     tip.MaterialOverride = RocketTipMat;
     tip.RotationDegrees = new Vector3(-90f, 0f, 0f);
-    tip.Position = new Vector3(0f, 0f, RocketTipOffsetZ);
+    tip.Position = new Vector3(0f, 0f, GameTheme.Weapons.RocketTipOffsetZ);
     root.AddChild(body);
     root.AddChild(tip);
-    float finOut = RocketRadius + RocketFinSpan * 0.5f;
-    var finX = new Vector3(RocketFinSpan, RocketFinThickness, RocketFinChord);
-    var finY = new Vector3(RocketFinThickness, RocketFinSpan, RocketFinChord);
+    float finOut = GameTheme.Weapons.RocketRadius + GameTheme.Weapons.RocketFinSpan * 0.5f;
+    var finX = new Vector3(GameTheme.Weapons.RocketFinSpan, GameTheme.Weapons.RocketFinThickness, GameTheme.Weapons.RocketFinChord);
+    var finY = new Vector3(GameTheme.Weapons.RocketFinThickness, GameTheme.Weapons.RocketFinSpan, GameTheme.Weapons.RocketFinChord);
     foreach (var (pos, size) in new[]
         {
-            (new Vector3(finOut, 0f, RocketFinOffsetZ), finX),
-            (new Vector3(-finOut, 0f, RocketFinOffsetZ), finX),
-            (new Vector3(0f, finOut, RocketFinOffsetZ), finY),
-            (new Vector3(0f, -finOut, RocketFinOffsetZ), finY)
+            (new Vector3(finOut, 0f, GameTheme.Weapons.RocketFinOffsetZ), finX),
+            (new Vector3(-finOut, 0f, GameTheme.Weapons.RocketFinOffsetZ), finX),
+            (new Vector3(0f, finOut, GameTheme.Weapons.RocketFinOffsetZ), finY),
+            (new Vector3(0f, -finOut, GameTheme.Weapons.RocketFinOffsetZ), finY)
         })
     {
       var fin = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -381,8 +374,8 @@ public static class WeaponFx
   public static MeshInstance3D MakeTrailPuff(Vector3 pos)
   {
     var mi = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-    mi.Mesh = new BoxMesh { Size = new Vector3(TrailPuffSize, TrailPuffSize, TrailPuffSize) };
-    mi.MaterialOverride = Unshaded(TrailPuffColor, alpha: true);
+    mi.Mesh = new BoxMesh { Size = new Vector3(GameTheme.Weapons.TrailPuffSize, GameTheme.Weapons.TrailPuffSize, GameTheme.Weapons.TrailPuffSize) };
+    mi.MaterialOverride = Unshaded(GameTheme.Weapons.TrailPuffColor, alpha: true);
     mi.GlobalTransform = new Transform3D(Basis.Identity, pos);
     return mi;
   }

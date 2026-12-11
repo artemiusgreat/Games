@@ -132,12 +132,12 @@ public partial class Titans
       proj.GuideTrack = () => this.WalkerAlive(lt) ? lt.RootPos + Vector3.Up * (lt.Height * LockTrackHeightFraction) : (Vector3?)null;
       Dbg.Print($"LRM LOCK on rider at {lt.RootPos}");
     }
-    this.SpawnFlash(muzzle, RocketColor, MuzzleFlashSize, MuzzleFlashLife);
+    this.SpawnFlash(muzzle, GameTheme.Weapons.RocketColor, GameTheme.Weapons.MuzzleFlashSize, GameTheme.Weapons.MuzzleFlashLife);
   }
 
   private void OnRocketStep(Projectile p)
   {
-    if (this.LastPuff.TryGetValue(p, out var last) && last.DistanceSquaredTo(p.GlobalPosition) < PuffSpacingSq)
+    if (this.LastPuff.TryGetValue(p, out var last) && last.DistanceSquaredTo(p.GlobalPosition) < GameTheme.Weapons.PuffSpacingSq)
     {
       return;
     }
@@ -145,7 +145,7 @@ public partial class Titans
     this.LastPuff[p] = p.GlobalPosition;
     var puff = WeaponFx.MakeTrailPuff(p.GlobalPosition);
     this.AddChild(puff);
-    this.Puffs.Add((puff, PuffLife));
+    this.Puffs.Add((puff, GameTheme.Weapons.PuffLife));
   }
 
   private void ExplodeSplash(HitModel.Result hit, Projectile p)
@@ -203,11 +203,11 @@ public partial class Titans
       Type = type
     };
     var vis = rocket ? WeaponFx.MakeRocket() : WeaponFx.MakeTracer();
-    vis.Scale = Vector3.One * ProjectileScale; // owner: projectiles slightly larger, one scale for both kinds (2026-11-25)
+    vis.Scale = Vector3.One * GameTheme.Weapons.ProjectileScale; // owner: projectiles slightly larger, one scale for both kinds (2026-11-25)
     p.AddChild(vis);
     this.AddChild(p);
     p.GlobalPosition = pos;
-    if (vel.LengthSquared() > MinOrientSpeedSq)
+    if (vel.LengthSquared() > GameTheme.Weapons.MinOrientSpeedSq)
     {
       p.LookAt(pos + vel, Vector3.Up);
     }
@@ -240,9 +240,12 @@ public partial class Titans
       // point (SplashFlashColor, radius 1.5). The fireballs
       // carry the explosion on their own now, with the
       // sparks, burst and light below.
-      this.SpawnImpactLight(hit.Point, RocketColor, SplashLightIntensity, RocketImpactLightRange, RocketImpactLightLife);
-      this.SpawnBurst(hit.Point, FireParticleMat, RocketImpactBurstCount, RocketImpactBurstLife, RocketImpactBurstVelMin, RocketImpactBurstVelMax,
-        new Vector3(0f, RocketImpactBurstGravityY, 0f), RocketImpactBurstMeshRadius, RocketImpactBurstScaleMin, RocketImpactBurstScaleMax);
+      this.SpawnImpactLight(hit.Point, GameTheme.Weapons.RocketColor, GameTheme.Weapons.SplashLightIntensity, GameTheme.Weapons.RocketImpactLightRange,
+        GameTheme.Weapons.RocketImpactLightLife);
+      this.SpawnBurst(hit.Point, FireParticleMat, GameTheme.Weapons.RocketImpactBurstCount, GameTheme.Weapons.RocketImpactBurstLife,
+        GameTheme.Weapons.RocketImpactBurstVelMin, GameTheme.Weapons.RocketImpactBurstVelMax,
+        new Vector3(0f, GameTheme.Weapons.RocketImpactBurstGravityY, 0f), GameTheme.Weapons.RocketImpactBurstMeshRadius,
+          GameTheme.Weapons.RocketImpactBurstScaleMin, GameTheme.Weapons.RocketImpactBurstScaleMax);
       this.ExplodeSplash(hit, p);
       if (hit.Target == Roles.Prop)
       {
@@ -251,13 +254,16 @@ public partial class Titans
 
       return;
     }
-    this.SpawnExplosionFx(hit.Point, ImpactExplosionScale); // cannon: the missile explosion at half size, not a flash sphere
+    this.SpawnExplosionFx(hit.Point, GameTheme.Weapons.ImpactExplosionScale); // cannon: the missile explosion at half size, not a flash sphere
     this.FxBooms--; // a cannon impact is not a rocket hit; keep the counters honest
-    this.SpawnSparks(hit.Point, CannonSparkColor, CannonImpactSparkCount, CannonImpactSparkSpeed);
+    this.SpawnSparks(hit.Point, GameTheme.Weapons.CannonSparkColor, GameTheme.Weapons.CannonImpactSparkCount, GameTheme.Weapons.CannonImpactSparkSpeed);
     this.FxSparkBursts--; // cannon impact sparks are not a laser burst
-    this.SpawnBurst(hit.Point, FireParticleMat, CannonImpactBurstCount, CannonImpactBurstLife, CannonImpactBurstVelMin, CannonImpactBurstVelMax,
-      new Vector3(0f, CannonImpactBurstGravityY, 0f), CannonImpactBurstMeshRadius, CannonImpactBurstScaleMin, CannonImpactBurstScaleMax);
-    this.SpawnImpactLight(hit.Point, CannonLightColor, CannonImpactLightEnergy, CannonImpactLightRange, CannonImpactLightLife);
+    this.SpawnBurst(hit.Point, FireParticleMat, GameTheme.Weapons.CannonImpactBurstCount, GameTheme.Weapons.CannonImpactBurstLife,
+      GameTheme.Weapons.CannonImpactBurstVelMin, GameTheme.Weapons.CannonImpactBurstVelMax,
+      new Vector3(0f, GameTheme.Weapons.CannonImpactBurstGravityY, 0f), GameTheme.Weapons.CannonImpactBurstMeshRadius,
+        GameTheme.Weapons.CannonImpactBurstScaleMin, GameTheme.Weapons.CannonImpactBurstScaleMax);
+    this.SpawnImpactLight(hit.Point, GameTheme.Weapons.CannonLightColor, GameTheme.Weapons.CannonImpactLightEnergy,
+      GameTheme.Weapons.CannonImpactLightRange, GameTheme.Weapons.CannonImpactLightLife);
     if (hit.Target == Roles.Prop)
     {
       this.DamageProp(hit.Point);

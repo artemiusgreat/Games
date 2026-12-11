@@ -115,7 +115,7 @@ public partial class Titans
       this.LrmQueue.Add((shot.Delay, shot.Left, aimPoint, shot.Def, lockTarget, dmg));
     }
 
-    this.PlaySfx(this.SfxRocket, this.PodMuzzle(podL), RocketLaunchVolumeDb);
+    this.PlaySfx(this.SfxRocket, this.PodMuzzle(podL), GameTheme.Weapons.RocketLaunchVolumeDb);
     Dbg.Print($"WPN LRM salvo queued ({plan.Count} rockets, pods L={podL} R={podR})");
   }
 

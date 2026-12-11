@@ -26,35 +26,17 @@ namespace Titans;
 public partial class SniperScope : Control
 {
   // Reticle geometry.
-  private const float ReticleRadius = 150f;        // 300 px across, the radar plot's size
-  private const int ReticleQuadrants = 4;          // cardinal ticks + cross arms, one per quadrant
-  private const int ArcSegments = 128;             // circle smoothness for both rings and the backdrop cutout
-  private const float InnerRingScale = 0.70f;      // red ring radius, as a fraction of the reticle's
-  private const float TickInnerScale = 0.84f;      // ring ticks start this far out
-  private const float CrossArmOuterScale = 0.66f;  // cross arms end this far out
-  private const float CrossArmInner = 16f;         // cross arms start this far from the centre, px
 
   // Below this size the scope cannot draw (degenerate window guard).
-  private const float MinScopeSize = 10f;
 
   // Line widths and the centre dot.
-  private const float RingWidth = 2f;
-  private const float InnerRingWidth = 1.25f;
-  private const float TickWidth = 2.5f;
-  private const float CrossArmWidth = 1.25f;
-  private const float CentreDotRadius = 2.6f;
 
   // Colours (reticle lines softened, owner 2026-11-23).
-  private static readonly Color ReticleCyan = new(0.45f, 0.85f, 1f, 0.55f);
-  private static readonly Color InnerRingRed = new(1f, 0.38f, 0.28f, 0.40f);
-  private static readonly Color Backdrop = new(0.02f, 0.05f, 0.10f, 0.60f);
-  private static readonly Color CrossArmColour = new(0.92f, 0.96f, 1f, 0.38f);
-  private static readonly Color CentreDotColour = new(1f, 0.85f, 0.3f, 0.80f);
 
   // The keyhole backdrop's point buffer: screen corners,
   // the slit entry, the disc traced once, the slit entry
   // again. Refilled per draw; never reallocated.
-  private readonly Vector2[] BackdropPoints = new Vector2[4 + 1 + (ArcSegments + 1) + 1];
+  private readonly Vector2[] BackdropPoints = new Vector2[4 + 1 + (GameTheme.SniperScope.ArcSegments + 1) + 1];
 
   public override void _Process(double delta)
   {
@@ -72,14 +54,14 @@ public partial class SniperScope : Control
   public override void _Draw()
   {
     var size = this.Size;
-    if (size.X < MinScopeSize || size.Y < MinScopeSize)
+    if (size.X < GameTheme.SniperScope.MinScopeSize || size.Y < GameTheme.SniperScope.MinScopeSize)
     {
       return;
     }
 
     var c = size * 0.5f;
-    float r = ReticleRadius;
-    // Backdrop everywhere EXCEPT inside the reticle
+    float r = GameTheme.SniperScope.ReticleRadius;
+    // GameTheme.SniperScope.Backdrop everywhere EXCEPT inside the reticle
     // (owner, 2026-11-23): one keyhole polygon - the
     // screen rect traced clockwise, a slit in from the
     // left edge, the disc traced back the other way, and
@@ -94,30 +76,33 @@ public partial class SniperScope : Control
       this.BackdropPoints[n++] = new Vector2(size.X, size.Y);
       this.BackdropPoints[n++] = new Vector2(0f, size.Y);
       this.BackdropPoints[n++] = new Vector2(0f, c.Y);
-      for (int i = 0; i <= ArcSegments; i++)
+      for (int i = 0; i <= GameTheme.SniperScope.ArcSegments; i++)
       {
-        float a = Mathf.Pi - Mathf.Tau * (i / (float)ArcSegments);
+        float a = Mathf.Pi - Mathf.Tau * (i / (float)GameTheme.SniperScope.ArcSegments);
         this.BackdropPoints[n++] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
       }
       this.BackdropPoints[n] = new Vector2(0f, c.Y);
-      this.DrawColoredPolygon(this.BackdropPoints, Backdrop);
+      this.DrawColoredPolygon(this.BackdropPoints, GameTheme.SniperScope.Backdrop);
     }
     else
     {
       // Degenerate window (smaller than the reticle):
       // dim everything; the scope is unusable anyway.
-      this.DrawRect(new Rect2(Vector2.Zero, size), Backdrop);
+      this.DrawRect(new Rect2(Vector2.Zero, size), GameTheme.SniperScope.Backdrop);
     }
     // Round reticle, the radar's size: 300 px across.
-    this.DrawArc(c, r, 0f, Mathf.Tau, ArcSegments, ReticleCyan, RingWidth, true);
-    this.DrawArc(c, r * InnerRingScale, 0f, Mathf.Tau, ArcSegments, InnerRingRed, InnerRingWidth, true);
-    for (int i = 0; i < ReticleQuadrants; i++)
+    this.DrawArc(c, r, 0f, Mathf.Tau, GameTheme.SniperScope.ArcSegments, GameTheme.SniperScope.ReticleCyan, GameTheme.SniperScope.RingWidth, true);
+    this.DrawArc(c, r * GameTheme.SniperScope.InnerRingScale, 0f, Mathf.Tau, GameTheme.SniperScope.ArcSegments, GameTheme.SniperScope.InnerRingRed,
+      GameTheme.SniperScope.InnerRingWidth, true);
+    for (int i = 0; i < GameTheme.SniperScope.ReticleQuadrants; i++)
     {
       float a = i * Mathf.Pi / 2f;
       var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-      this.DrawLine(c + d * (r * TickInnerScale), c + d * r, ReticleCyan, TickWidth, true); // ring ticks
-      this.DrawLine(c + d * CrossArmInner, c + d * (r * CrossArmOuterScale), CrossArmColour, CrossArmWidth, true); // cross arms
+      this.DrawLine(c + d * (r * GameTheme.SniperScope.TickInnerScale), c + d * r, GameTheme.SniperScope.ReticleCyan, GameTheme.SniperScope.TickWidth,
+        true); // ring ticks
+      this.DrawLine(c + d * GameTheme.SniperScope.CrossArmInner, c + d * (r * GameTheme.SniperScope.CrossArmOuterScale),
+        GameTheme.SniperScope.CrossArmColour, GameTheme.SniperScope.CrossArmWidth, true); // cross arms
     }
-    this.DrawCircle(c, CentreDotRadius, CentreDotColour);
+    this.DrawCircle(c, GameTheme.SniperScope.CentreDotRadius, GameTheme.SniperScope.CentreDotColour);
   }
 }

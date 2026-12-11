@@ -60,9 +60,7 @@ public partial class Titans
   // times wider than the old core ray (owner, 2026-11-25:
   // named constants for the bare values; core removed
   // 2026-12-10, halo only).
-  private const float BeamGlowWidthScale = 5f;
   // Rocket-splash impact light intensity.
-  private const float SplashLightIntensity = 3f;
 
   // Muzzle hardpoint offsets (owner, 2026-11-25: named and
   // rounded like everything else). Elbow guns sit this far
@@ -90,18 +88,11 @@ public partial class Titans
   // as a wide ribbon, so the halo is a third as wide.
   // Alpha 0.3 -> 0.7, 2026-12-10 (owner: 'more noticeable'):
   // 0.5 showed no change in the long frame, 0.7 reads +12% peak.
-  private const float BeamWidth = 0.05f;
-  private const float BeamLife = 0.1f;
-  private const float BeamGlowAlpha = 0.7f;
-  private const float MuzzleFlashSize = 0.3f;
-  private const float CannonMuzzleFlashSize = 0.4f;
-  private const float MuzzleFlashLife = 0.1f;
   // A laser's hit thickness: the cast inflate and the
   // prop-damage attribution reach are the same number.
   private const float LaserHitThickness = 1f;
   // Volley guns converge: impact FX spawn once per point
   // cluster this wide, damage stays per gun.
-  private const float ImpactFxMergeRadius = 1f;
   // Below this aim distance the direction is meaningless;
   // the torso heading takes over.
   private const float MinAimDirLength = 0.5f;
@@ -124,11 +115,7 @@ public partial class Titans
   // is not a distinction anyone can see - it is just more
   // code), and the speed below which a spawn does not
   // bother orienting to its velocity.
-  private const float ProjectileScale = 1.5f;
-  private const float MinOrientSpeedSq = 0.01f;
   // Trail puffs: spawn spacing (squared) and life.
-  private const float PuffSpacingSq = 0.3f;
-  private const float PuffLife = 0.4f;
   // At or above this weapon weight a shell hit reports
   // the heavy "cannon" feedback kind, below it "mg".
   private const float HeavyKindWeight = 10f;
@@ -138,34 +125,10 @@ public partial class Titans
   // Cannon and laser impacts use the missile explosion
   // (SpawnExplosionFx) at half size: a full 3.4u burst on
   // every laser hit would overwhelm the fight.
-  private const float ImpactExplosionScale = 0.5f;
-  private const int LaserImpactSparkCount = 16;
-  private const float LaserImpactSparkSpeed = 6.0f;
-  private const float LaserImpactLightEnergy = 2.5f, LaserImpactLightRange = 10f, LaserImpactLightLife = 0.3f;
-  private const int LaserImpactBurstCount = 26;
-  private const float LaserImpactBurstLife = 0.6f, LaserImpactBurstVelMin = 6f, LaserImpactBurstVelMax = 11f;
-  private const float LaserImpactBurstGravityY = -12f, LaserImpactBurstMeshRadius = 0.1f;
-  private const float LaserImpactBurstScaleMin = 0.5f, LaserImpactBurstScaleMax = 1f;
-  private const float RocketImpactLightRange = 14f, RocketImpactLightLife = 0.5f;
-  private const int RocketImpactBurstCount = 54;
-  private const float RocketImpactBurstLife = 1f, RocketImpactBurstVelMin = 5f, RocketImpactBurstVelMax = 10f;
-  private const float RocketImpactBurstGravityY = -7f, RocketImpactBurstMeshRadius = 0.15f;
-  private const float RocketImpactBurstScaleMin = 0.8f, RocketImpactBurstScaleMax = 1.5f;
-  private const int CannonImpactSparkCount = 10;
-  private const float CannonImpactSparkSpeed = 5f;
-  private const float CannonImpactLightEnergy = 2.5f, CannonImpactLightRange = 11f, CannonImpactLightLife = 0.35f;
-  private const int CannonImpactBurstCount = 16;
-  private const float CannonImpactBurstLife = 0.7f, CannonImpactBurstVelMin = 4.5f, CannonImpactBurstVelMax = 8.5f;
-  private const float CannonImpactBurstGravityY = -9f, CannonImpactBurstMeshRadius = 0.15f;
-  private const float CannonImpactBurstScaleMin = 0.6f, CannonImpactBurstScaleMax = 1f;
-  private const float BreakFlashSize = 1f, BreakFlashLife = 0.15f;
-  private const float BreakHotFlashSize = 0.5f, BreakHotFlashLife = 0.1f;
   // Inaccuracy cone: below this |dir Y| the cone is built
   // around world up, above it around world right.
   private const float SpreadUpDotLimit = 0.9f;
   // Launch/death sound levels (PlaySfx volume offsets).
-  private const float RocketLaunchVolumeDb = -1f;
-  private const float ExplosionSoundVolumeDb = 3f;
 
   // Part consequences (owner's rules): one wrecked leg
   // limps with this lean; the head hit flickers the HUD
@@ -173,30 +136,12 @@ public partial class Titans
   // height at this pitch. The limp/crawl SPEED factors
   // themselves live in Titans.Core (LocomotionMachine) -
   // step 3, phase 2b.
-  private const float LimpRollAngle = 0.1f;
-  private const float HeadHitFlickerSeconds = 1.2f;
-  private const float ExplosionSoundHeight = 4f;
-  private const float ExplosionSoundPitch = 0.8f;
 
   // Weapon FX colours, created once and named for what
   // they paint (owner, 2026-11-25: a named colour reads
   // better than a bare Color at every Spawn call, whether
   // or not it allocates).
-  private static readonly Color LaserBeamColor = new(1f, 0.82f, 0.18f);
-  private static readonly Color PpcBeamColor = new(1f, 1f, 1f);
-  private static readonly Color LaserMuzzleColor = new(1f, 0.8f, 0.25f);
-  private static readonly Color LaserSparkColor = new(1f, 0.82f, 0.3f);
-  private static readonly Color PpcSparkColor = new(0.65f, 0.95f, 1f);
-  private static readonly Color LaserLightColor = new(1f, 0.78f, 0.3f);
-  private static readonly Color PpcLightColor = new(0.55f, 0.9f, 1f);
-  private static readonly Color CannonMuzzleColor = new(1f, 0.6f, 0.2f);
-  private static readonly Color RocketColor = new(1f, 0.55f, 0.2f);
-  private static readonly Color CannonSparkColor = new(1f, 0.8f, 0.5f);
-  private static readonly Color CannonLightColor = new(1f, 0.75f, 0.4f);
-  private static readonly Color BreakFlashColor = new(1f, 0.62f, 0.22f);
-  private static readonly Color BreakFlashHotColor = new(1f, 0.88f, 0.55f);
 
-  private const float BeamMinDrawLength = 0.1f; // a shorter beam is not drawn (see SpawnBeam)
 
   private void ApplyDamage(RiderWalker target, float dmg, HitModel.Result hit, string source, string kind = "",
       WeaponSlotType? wtype = null)
@@ -331,8 +276,8 @@ public partial class Titans
       return;
     }
 
-    this.SpawnFlash(center, BreakFlashColor, BreakFlashSize, BreakFlashLife);
-    this.SpawnFlash(center, BreakFlashHotColor, BreakHotFlashSize, BreakHotFlashLife);
+    this.SpawnFlash(center, GameTheme.Weapons.BreakFlashColor, GameTheme.Weapons.BreakFlashSize, GameTheme.Weapons.BreakFlashLife);
+    this.SpawnFlash(center, GameTheme.Weapons.BreakFlashHotColor, GameTheme.Weapons.BreakHotFlashSize, GameTheme.Weapons.BreakHotFlashLife);
     this.ApplyPartConsequences(parts, partId);
   }
 
@@ -351,7 +296,7 @@ public partial class Titans
     }
     else if (partId == PartId.Head && parts == this.PartsPlayer)
     {
-      this.HudFlickerT = HeadHitFlickerSeconds;
+      this.HudFlickerT = GameTheme.Weapons.HeadHitFlickerSeconds;
     }
 
     if (parts == this.PartsPlayer)
@@ -411,7 +356,7 @@ public partial class Titans
     }
     else if (legs == LegCondition.OneWrecked)
     {
-      w.LimpRoll = lDead ? LimpRollAngle : -LimpRollAngle;
+      w.LimpRoll = lDead ? GameTheme.Weapons.LimpRollAngle : -GameTheme.Weapons.LimpRollAngle;
       Dbg.Print($"BRK {(w == this.Player ? Roles.Player : Roles.Enemy)} leg wrecked -> LIMP (speedFactor 0.55)");
     }
     else
@@ -422,7 +367,8 @@ public partial class Titans
 
   private void Die(RiderWalker w)
   {
-    this.PlaySfx(this.SfxExplosion, w.RootPos + Vector3.Up * ExplosionSoundHeight, ExplosionSoundVolumeDb, ExplosionSoundPitch);
+    this.PlaySfx(this.SfxExplosion, w.RootPos + Vector3.Up * GameTheme.Weapons.ExplosionSoundHeight, GameTheme.Weapons.ExplosionSoundVolumeDb,
+      GameTheme.Weapons.ExplosionSoundPitch);
     w.Halted = true;
     w.SetDrive(w.LegsYaw, 0f);
     w.Host?.Machine.Fire(LocomotionTrigger.Die);

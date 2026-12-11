@@ -76,7 +76,7 @@ public partial class Titans
   private const float FlipbookTailSeconds = 0.1f;
   // Rocket-impact explosion bundle (SpawnExplosionFx).
   private const float ExplosionFireballSize = 3.4f, ExplosionFireballSeconds = 0.9f;
-  private const float ExplosionFullScale = 1f; // the missile/rocket explosion's own size; cannon/laser impacts pass ImpactExplosionScale
+  private const float ExplosionFullScale = 1f; // the missile/rocket explosion's own size; cannon/laser impacts pass GameTheme.Weapons.ImpactExplosionScale
   // The bundle sits this far toward the viewer from the hit
   // point (owner, 2026-12-10): the point is on the struck
   // surface and the rider capsule is inside the visual

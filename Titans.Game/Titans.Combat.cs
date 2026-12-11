@@ -212,7 +212,7 @@ public partial class Titans : Node3D
         if (mi.MaterialOverride is StandardMaterial3D sm)
         {
           var c = sm.AlbedoColor;
-          sm.AlbedoColor = new Color(c.R, c.G, c.B, PuffFadePeakAlpha * (life / PuffLife));
+          sm.AlbedoColor = new Color(c.R, c.G, c.B, PuffFadePeakAlpha * (life / GameTheme.Weapons.PuffLife));
         }
         this.Puffs[i] = (mi, life);
       }

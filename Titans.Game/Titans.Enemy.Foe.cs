@@ -273,7 +273,8 @@ public partial class Titans
     }
 
     this.PlaySfx(this.SfxCannon, muzzle, 0f, NpcCannonSfxRate);
-    this.SpawnFlash(muzzle, CannonMuzzleColor, NpcCannonFlashSize, NpcCannonFlashLife); // the player's cannon flash colour - same shot, same look
+    this.SpawnFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, NpcCannonFlashSize,
+      NpcCannonFlashLife); // the player's cannon flash colour - same shot, same look
     onFired?.Invoke();
     Dbg.Print($"WPN FOEFIRE {tag} dist={dist:F1} tof={tof:F2} targetVel={targetVel.Length():F1}");
   }

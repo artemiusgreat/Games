@@ -22,7 +22,7 @@ public partial class Titans
     // aborted the whole volley mid-loop (found by the
     // weapons suite's far-target step, 2026-11-27). The
     // impact FX still fire; only the beam quad is skipped.
-    if (a.DistanceSquaredTo(b) < BeamMinDrawLength * BeamMinDrawLength)
+    if (a.DistanceSquaredTo(b) < GameTheme.Weapons.BeamMinDrawLength * GameTheme.Weapons.BeamMinDrawLength)
     {
       return;
     }
@@ -31,7 +31,7 @@ public partial class Titans
     // Halo only (owner, 2026-12-10): the bright core ray
     // is gone - the beam is one soft glow with a radial
     // falloff, no solid centre line.
-    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, BeamGlowAlpha), width * BeamGlowWidthScale);
+    var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, GameTheme.Weapons.BeamGlowAlpha), width * GameTheme.Weapons.BeamGlowWidthScale);
     this.AddChild(beam);
     this.Fx.Add((beam, life, 0));
   }
@@ -91,7 +91,6 @@ public partial class Titans
     {
       aimPoint = this.Cam.GlobalPosition + this.AimDir * this.FarConverge;
     }
-
     bool anyPpc = false;
     foreach (var g in fired)
     {
@@ -113,11 +112,11 @@ public partial class Titans
       // the same beam in white.
       if (ppc)
       {
-        this.SpawnBeam(mz, beamEnd, PpcBeamColor, BeamWidth, BeamLife);
+        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.PpcBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife);
       }
       else
       {
-        this.SpawnBeam(mz, beamEnd, LaserBeamColor, BeamWidth, BeamLife);
+        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.LaserBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife);
       }
 
       if (i == 0)
@@ -125,7 +124,8 @@ public partial class Titans
         this.PlaySfx(ppc ? this.SfxPpc : this.SfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
       }
 
-      this.SpawnFlash(mz, ppc ? PpcBeamColor : LaserMuzzleColor, MuzzleFlashSize, MuzzleFlashLife);
+      this.SpawnFlash(mz, ppc ? GameTheme.Weapons.PpcBeamColor : GameTheme.Weapons.LaserMuzzleColor, GameTheme.Weapons.MuzzleFlashSize,
+        GameTheme.Weapons.MuzzleFlashLife);
       if (!hit.Hit)
       {
         continue;
@@ -141,18 +141,22 @@ public partial class Titans
       bool fresh = true;
       foreach (var pt in fxPoints)
       {
-        if (pt.DistanceTo(hit.Point) < ImpactFxMergeRadius) { fresh = false; break; }
+        if (pt.DistanceTo(hit.Point) < GameTheme.Weapons.ImpactFxMergeRadius) { fresh = false; break; }
       }
 
       if (fresh)
       {
         fxPoints.Add(hit.Point);
-        this.SpawnExplosionFx(hit.Point, ImpactExplosionScale); // laser: the missile explosion at half size, not a flash sphere
+        this.SpawnExplosionFx(hit.Point, GameTheme.Weapons.ImpactExplosionScale); // laser: the missile explosion at half size, not a flash sphere
         this.FxBooms--; // a laser impact is not a rocket hit; keep the counters honest
-        this.SpawnSparks(hit.Point, anyPpc ? PpcSparkColor : LaserSparkColor, LaserImpactSparkCount, LaserImpactSparkSpeed); // electric breaker spray
-        this.SpawnImpactLight(hit.Point, anyPpc ? PpcLightColor : LaserLightColor, LaserImpactLightEnergy, LaserImpactLightRange, LaserImpactLightLife);
-        this.SpawnBurst(hit.Point, SparkParticleMat, LaserImpactBurstCount, LaserImpactBurstLife, LaserImpactBurstVelMin, LaserImpactBurstVelMax,
-          new Vector3(0f, LaserImpactBurstGravityY, 0f), LaserImpactBurstMeshRadius, LaserImpactBurstScaleMin, LaserImpactBurstScaleMax);
+        this.SpawnSparks(hit.Point, anyPpc ? GameTheme.Weapons.PpcSparkColor : GameTheme.Weapons.LaserSparkColor, GameTheme.Weapons.LaserImpactSparkCount,
+          GameTheme.Weapons.LaserImpactSparkSpeed); // electric breaker spray
+        this.SpawnImpactLight(hit.Point, anyPpc ? GameTheme.Weapons.PpcLightColor : GameTheme.Weapons.LaserLightColor,
+          GameTheme.Weapons.LaserImpactLightEnergy, GameTheme.Weapons.LaserImpactLightRange, GameTheme.Weapons.LaserImpactLightLife);
+        this.SpawnBurst(hit.Point, SparkParticleMat, GameTheme.Weapons.LaserImpactBurstCount, GameTheme.Weapons.LaserImpactBurstLife,
+          GameTheme.Weapons.LaserImpactBurstVelMin, GameTheme.Weapons.LaserImpactBurstVelMax,
+          new Vector3(0f, GameTheme.Weapons.LaserImpactBurstGravityY, 0f), GameTheme.Weapons.LaserImpactBurstMeshRadius,
+            GameTheme.Weapons.LaserImpactBurstScaleMin, GameTheme.Weapons.LaserImpactBurstScaleMax);
       }
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       float dmg = CombatMath.ShotDamage(fired[i].Def.VolleyFamily, fired[i].Class, fired[i].Def.Cooldown, family);
@@ -246,7 +250,7 @@ public partial class Titans
       var shell = this.SpawnProjectile(muzzle, dir * spd, grav, dmg, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
-      this.SpawnFlash(muzzle, CannonMuzzleColor, CannonMuzzleFlashSize, MuzzleFlashLife);
+      this.SpawnFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, GameTheme.Weapons.CannonMuzzleFlashSize, GameTheme.Weapons.MuzzleFlashLife);
       Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
     }
     this.Player.Recoil(); // torso pullback on the volley (owner, 2026-12-10)
