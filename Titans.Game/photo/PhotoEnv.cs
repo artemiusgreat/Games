@@ -108,6 +108,12 @@ uniform sampler2D asph_arm : repeat_enable;
 uniform vec4 grass_tint : source_color = vec4(1.0);
 uniform float snow_mode = 0.0;
 uniform float lunar_detail = 0.0;
+// Snow/rock steep remap over the splat rock weight
+// (theme.ini [photo_env]; defaults mirror the file).
+uniform float snow_steep_lo = 0.52;
+uniform float snow_steep_hi = 1.00;
+uniform float snow_steep_pow = 1.8;
+uniform float snow_steep_ceil = 0.42;
 uniform vec4 dirt_tint : source_color = vec4(1.0);
 uniform vec4 rock_tint : source_color = vec4(1.0);
 uniform vec4 asph_tint : source_color = vec4(1.0);
@@ -222,7 +228,7 @@ void fragment() {
     // The rock albedo goes value-only under snow_mode, like
     // the snowfield itself; the relief and roughness maps
     // keep all the detail. (Both the splat rock weight and
-    // the slope mix drink from rkAlb, so this covers both.)
+    // the snow steep mix drink from rkAlb, so this covers both.)
     if (snow_mode > 0.5) rkAlb = vec3(dot(rkAlb, vec3(0.299, 0.587, 0.114)));
     vec3 rkNor = vec3(0.0);
     rkNor += tw.y * texture(rock_nor, uv1).rgb;
@@ -280,27 +286,24 @@ void fragment() {
     // its own fine-grained roughness, and full AO; the rock
     // weight keeps the stone's maps, so steeps stay exposed.
     if (snow_mode > 0.5) {
-        // The snow/rock split has ONE driver (owner,
-        // 2026-12-05 round 3: the sharp line survived the
-        // band widening): the splat's rock weight and the
-        // steep term both knifed at the sculpt's shoulder
-        // crease, where the normal jumps across one triangle
-        // row. The steep factor is computed FIRST, its
-        // threshold wandered by noise scaled WITH the slope
-        // (full strength on the faces, fading to nothing on
-        // flat ground), and the snow reach defers to it - so
-        // the boundary follows the noise, not the crease.
-        float slopeK = smoothstep(1.0, 0.62, wnorm.y);
-        // The fine octaves are sampled rotated and at
-        // incommensurate scales (round 4: the transition read
-        // as squares; round 11: the 50u main wander's contour
-        // reads straight at face scale, so the mid octave now
-        // carries real weight in a wider band, breaking the
-        // line at ~10u).
-        float snz = (vnoise(wpos.xz * 0.02) - 0.5) * 0.55
-                  + (vnoise(rot38(wpos.xz * 0.09)) - 0.5) * 0.38
-                  + (vnoise(rot38(wpos.xz * 0.131) + 7.3) - 0.5) * 0.16;
-        float steep = 1.0 - smoothstep(0.52, 0.97, wnorm.y + snz * slopeK);
+        // The snow/rock split is driven by the splat's
+        // rock weight (owner, 2026-12-11: preview approved,
+        // 'I don't see a disadvantage of the splat'). The
+        // old driver read the mesh normal, whose faceted
+        // rows drew the boundary as squares with sharp
+        // edges no noise wander could break; the splat
+        // dump proved the rock weight traces the ridges
+        // and gullies themselves, so the boundary follows
+        // the terrain. The weight saturates far earlier
+        // than the normal did, hence the recalibration:
+        // only the top of its range counts, shaped by the
+        // power, and the ceiling leaves even the steepest
+        // faces snow-dusted rather than bare. Preview
+        // snow coverage matched the old look close up
+        // (0.248 vs 0.243) and ran leaner in the vista
+        // (0.701 vs 0.757). Constants: theme.ini
+        // [photo_env] snow_steep_*.
+        float steep = snow_steep_ceil * pow(smoothstep(snow_steep_lo, snow_steep_hi, wr), snow_steep_pow);
         float ws = clamp(wg + wb, 0.0, 1.0);
         ws = max(ws, 1.0 - steep);
         float grain = fract(sin(dot(floor(wpos.xz * 9.0), vec2(127.1, 311.7))) * 43758.5453);
@@ -335,15 +338,10 @@ void fragment() {
         arm.r = mix(arm.r, 1.0, ws);
         // Stones show on the steeps (owner, 2026-11-23: he
         // asked for stone on the mountains and the snow had
-        // buried every face). The splat was painted from the
-        // old analytic valley, so on the hills mesh its rock
-        // weight is meaningless; slope is the truth - the
-        // steep factor computed at the top of this branch,
-        // noise-wandered so its line is not a clean contour.
-        // (Reversed-edge smoothstep was UB and returned 0 on
-        // real drivers - the mix NEVER fired and the owner
-        // saw no stones at all; written in the well-defined
-        // direction now, proven by the --stone-shot frame.)
+        // buried every face): the steep factor computed at
+        // the top of this branch from the splat rock
+        // weight lays the stone back over the snowfield,
+        // capped so the faces stay snow-dusted.
         alb = mix(alb, rock_tint.rgb * rkAlb, steep);
         // The mountains' relief (owner, 2026-12-05
         // round 5): the snowfield stays smooth, but the
@@ -433,6 +431,10 @@ void fragment() {
     m.SetShaderParameter("solid_zones", zones);
     m.SetShaderParameter("snow_mode", WorldConfig.SnowGround ? 1f : 0f);
     m.SetShaderParameter("lunar_detail", WorldConfig.LunarDay ? 1f : 0f);
+    m.SetShaderParameter("snow_steep_lo", GameTheme.PhotoEnv.SnowSteepLo);
+    m.SetShaderParameter("snow_steep_hi", GameTheme.PhotoEnv.SnowSteepHi);
+    m.SetShaderParameter("snow_steep_pow", GameTheme.PhotoEnv.SnowSteepPow);
+    m.SetShaderParameter("snow_steep_ceil", GameTheme.PhotoEnv.SnowSteepCeil);
     m.SetShaderParameter("grass_tint", gt);
     m.SetShaderParameter("dirt_tint", dt);
     m.SetShaderParameter("rock_tint", rt);

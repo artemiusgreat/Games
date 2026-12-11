@@ -23,6 +23,10 @@ public static partial class GameTheme
     public static Color SnowGroundTint => GameTheme.Config.GetValue("photo_env", "snow_ground_tint", new Color(1.35f, 1.45f, 1.75f)).AsColor();
     public static Color SnowRockTint => GameTheme.Config.GetValue("photo_env", "snow_rock_tint", new Color(0.88f, 0.89f, 0.94f)).AsColor();
     public static Color SnowAsphTint => GameTheme.Config.GetValue("photo_env", "snow_asph_tint", new Color(1.05f, 1.12f, 1.30f)).AsColor();
+    public static float SnowSteepLo => GameTheme.Config.GetValue("photo_env", "snow_steep_lo", 0.52f).AsSingle();
+    public static float SnowSteepHi => GameTheme.Config.GetValue("photo_env", "snow_steep_hi", 1.00f).AsSingle();
+    public static float SnowSteepPow => GameTheme.Config.GetValue("photo_env", "snow_steep_pow", 1.8f).AsSingle();
+    public static float SnowSteepCeil => GameTheme.Config.GetValue("photo_env", "snow_steep_ceil", 0.42f).AsSingle();
     public static Color DesertFogColor => GameTheme.Config.GetValue("photo_env", "desert_fog_color", new Color(0.80f, 0.70f, 0.53f)).AsColor();
     public static Color CityFogColor => GameTheme.Config.GetValue("photo_env", "city_fog_color", new Color(0.42f, 0.52f, 0.60f)).AsColor();
     public static Color ForestFogColor => GameTheme.Config.GetValue("photo_env", "forest_fog_color", new Color(0.55f, 0.65f, 0.78f)).AsColor();
