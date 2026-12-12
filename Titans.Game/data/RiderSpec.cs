@@ -15,9 +15,13 @@ public sealed class RiderSpec
   // Typed since the shields implementation (2026-12-07): the
   // shield matrix keys off it.
   public House House { get; set; }
-  // Shield capacity rides the class ladder (spec rev. 6
-  // section 2): 50 x (class + 2) off the tonnage class.
-  public float ShieldCapacity => CombatMath.ShieldCapacity(this.Class);
+  // The factory-fitted shield's class (owner,
+  // 2026-12-12): shields run the same 1..10 ladder as
+  // weapons and riders. A rider leaves the factory
+  // with a shield of its own class; capacity is
+  // 50 x (shield class + 2) (spec rev. 6 section 2).
+  public int ShieldClass => this.Class;
+  public float ShieldCapacity => CombatMath.ShieldCapacity(this.ShieldClass);
   public float Tonnage { get; set; }
   // Weight class for the lab label (owner, 2026-11-01):
   // Light under 40t, Medium under 60t, Heavy from 60t.

@@ -20,6 +20,38 @@ public class CombatMathTests
     Assert.Equal(10, CombatMath.ClassOf(100f)); // Hector, Demeter
   }
 
+  // Owner, 2026-12-12: weapons, shields and riders
+  // all run classes 1..10 - not 5. The rider ladder
+  // clamps at both ends; classes 1-2 (55t, 60t) wait
+  // for future light riders.
+  [Fact]
+  public void ClassLadderSpansOneToTen()
+  {
+    Assert.Equal(1, CombatMath.MinClass);
+    Assert.Equal(10, CombatMath.MaxClass);
+    Assert.Equal(1, CombatMath.ClassOf(55f));
+    Assert.Equal(2, CombatMath.ClassOf(60f));
+    Assert.Equal(10, CombatMath.ClassOf(100f));
+    Assert.Equal(1, CombatMath.ClassOf(40f));   // below the ladder clamps to 1
+    Assert.Equal(10, CombatMath.ClassOf(120f)); // above the ladder clamps to 10
+  }
+
+  // Shield capacity keys to the shield's own class,
+  // not the rider carrying it: the full 1..10 shield
+  // ladder is 150..600 in steps of 50.
+  [Fact]
+  public void ShieldCapacityKeysToTheShieldClass()
+  {
+    for (int c = CombatMath.MinClass; c <= CombatMath.MaxClass; c++)
+    {
+      Assert.Equal(50f * (c + 2), CombatMath.ShieldCapacity(c));
+    }
+
+    Assert.Equal(150f, CombatMath.ShieldCapacity(1));
+    Assert.Equal(350f, CombatMath.ShieldCapacity(5));  // Enyo's factory shield
+    Assert.Equal(600f, CombatMath.ShieldCapacity(10)); // Hector's factory shield
+  }
+
   [Fact]
   public void HullCapacityIsTheSpecLadder()
   {

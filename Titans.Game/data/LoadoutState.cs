@@ -35,6 +35,22 @@ public sealed class LoadoutState
   // rider's class, so factory fits are all own-class.
   public Dictionary<PartId, List<int>> ClassMap { get; }
 
+  // The fitted shield's class (owner, 2026-12-12):
+  // shields are classed 1..10 like weapons. The
+  // factory fit is the rider's own class; choosing a
+  // different shield arrives with trading (phase 3c),
+  // so until then this only ever holds the factory
+  // class. 0 means unset (a bare loadout) and reads
+  // as the rider's class.
+  public int ShieldClass { get; set; }
+
+  public int ShieldClassFor(RiderSpec spec) =>
+    this.ShieldClass >= CombatMath.MinClass && this.ShieldClass <= CombatMath.MaxClass
+      ? this.ShieldClass : spec.ShieldClass;
+
+  public float ShieldCapacityFor(RiderSpec spec) =>
+    CombatMath.ShieldCapacity(this.ShieldClassFor(spec));
+
   public LoadoutState()
   {
     this.Equipped = new();
@@ -281,6 +297,7 @@ public sealed class LoadoutState
   {
     var l = new LoadoutState();
     l.JumpJets = spec.JumpCapable;
+    l.ShieldClass = spec.ShieldClass;
     if (RiderSpecs.DefaultFits.TryGetValue(spec.Id, out var fit))
     {
       foreach (var (slot, weapons) in fit)

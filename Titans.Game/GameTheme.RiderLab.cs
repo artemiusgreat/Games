@@ -75,6 +75,8 @@ public static partial class GameTheme
     public static float ClassTabHeight => GameTheme.Config.GetValue("rider_lab", "class_tab_height", 28f).AsSingle();
     public static int ClassTabFontSize => GameTheme.Config.GetValue("rider_lab", "class_tab_font_size", 12).AsInt32();
     public static int ClassTabSeparation => GameTheme.Config.GetValue("rider_lab", "class_tab_separation", 4).AsInt32();
+    public static Color ClassUnavailableTint =>
+      GameTheme.Config.GetValue("rider_lab", "class_unavailable_tint", new Color(0.45f, 0.45f, 0.45f, 0.55f)).AsColor();
     public static int RowsSeparation => GameTheme.Config.GetValue("rider_lab", "rows_separation", 3).AsInt32();
     public static float GroupSpacerHeight => GameTheme.Config.GetValue("rider_lab", "group_spacer_height", 6f).AsSingle();
     public static int GroupHeadingFontSize => GameTheme.Config.GetValue("rider_lab", "group_heading_font_size", 12).AsInt32();

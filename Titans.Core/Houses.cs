@@ -14,8 +14,14 @@ public enum House { None, Harpies, Scorpions, Hounds, Shadows, Dragons }
 
 public static class CombatMath
 {
-  // Rider class ladder (spec section 4, RULED): class =
-  // (tonnage - 55) / 5 + 1, in 5-tonne steps.
+  // The class ladder (owner, 2026-12-12): weapons,
+  // shields and riders all run classes 1..10. Rider
+  // class (spec section 4, RULED) is
+  // (tonnage - 55) / 5 + 1, in 5-tonne steps; the
+  // current roster occupies 3..10, classes 1-2 are
+  // reserved for future light riders.
+  public const int MinClass = 1;
+  public const int MaxClass = 10;
   public const float ClassTonnageBase = 55f;
   public const float ClassTonnageStep = 5f;
   // Shield capacity (spec section 2, RULED): 50 x (class + 2),
@@ -83,10 +89,15 @@ public static class CombatMath
   public const float RegenDelaySeconds = 0f;
 
   public static int ClassOf(float tonnage) =>
-    Math.Max(1, (int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1);
+    Math.Clamp((int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1, MinClass, MaxClass);
 
-  public static float ShieldCapacity(int riderClass) =>
-    ShieldPerClassStep * (riderClass + PoolClassOffset);
+  // Capacity keys to the shield's own class (owner,
+  // 2026-12-12): a class-8 shield on a class-5 rider
+  // holds the class-8 pool. Factory fits carry a
+  // shield of the rider's class, so balance is
+  // unchanged until trading fits a different one.
+  public static float ShieldCapacity(int shieldClass) =>
+    ShieldPerClassStep * (shieldClass + PoolClassOffset);
 
   public static float HullCapacity(int riderClass) =>
     HullPerClassStep * (riderClass + PoolClassOffset);

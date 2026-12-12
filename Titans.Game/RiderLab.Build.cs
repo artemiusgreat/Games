@@ -81,7 +81,7 @@ public partial class RiderLab : Control
     return catBox;
   }
 
-  private void AddCatalogRow(VBoxContainer rowsBox, WeaponDef w, int weaponClass)
+  private void AddCatalogRow(VBoxContainer rowsBox, WeaponDef w, int weaponClass, bool available)
   {
       // Row = [draggable tile] + inert text (owner: drag and
       // click live on the square icon, not the text). Rows
@@ -90,8 +90,19 @@ public partial class RiderLab : Control
       hb.AddThemeConstantOverride("separation",
         GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
       var drag = new DragTile { Weapon = w.Id, WeaponClass = weaponClass, Lab = this };
-      drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
-      drag.MouseExited += () => drag.Modulate = Colors.White;
+      if (available)
+      {
+        drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
+        drag.MouseExited += () => drag.Modulate = Colors.White;
+      }
+      else
+      {
+        // Above the rider's class (carry gate): the row
+        // shows what exists but cannot be picked up -
+        // no drag, no click-select, greyed throughout.
+        drag.MouseFilter = MouseFilterEnum.Ignore;
+        hb.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
+      }
       var tileCtl = TileVisual(w, GameTheme.RiderLab.TileSize, drag);
       tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
       hb.AddChild(tileCtl);
@@ -116,7 +127,11 @@ public partial class RiderLab : Control
     // in one long list, each tab carries the catalog
     // at that tab's class, stats included. The rider's
     // own class opens first - the strongest fit it can
-    // carry.
+    // carry. The tabs span the full 1..10 ladder for
+    // every rider (owner, 2026-12-12): classes above
+    // the rider show greyed and refuse fitting - the
+    // carry gate (weapon class at most rider class)
+    // still decides what mounts.
     var pageBox = new VBoxContainer();
     pageBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.SidebarSeparation);
     pageBox.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -126,7 +141,7 @@ public partial class RiderLab : Control
     tabBar.AddThemeConstantOverride("separation", GameTheme.RiderLab.ClassTabSeparation);
     pageBox.AddChild(tabBar);
     var tabGroup = new ButtonGroup();
-    for (int weaponClass = 1; weaponClass <= this.Spec.Class; weaponClass++)
+    for (int weaponClass = CombatMath.MinClass; weaponClass <= CombatMath.MaxClass; weaponClass++)
     {
       int capturedClass = weaponClass;
       var tab = new Button
@@ -136,8 +151,14 @@ public partial class RiderLab : Control
         ButtonGroup = tabGroup,
         CustomMinimumSize = new Vector2(0f, GameTheme.RiderLab.ClassTabHeight),
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        TooltipText = $"Class {weaponClass} weapons"
+        TooltipText = weaponClass <= this.Spec.Class
+          ? $"Class {weaponClass} weapons"
+          : $"Class {weaponClass} weapons - above this rider's class {this.Spec.Class}, cannot be fitted"
       };
+      if (weaponClass > this.Spec.Class)
+      {
+        tab.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
+      }
       tab.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.ClassTabFontSize);
       tab.AddThemeColorOverride("font_pressed_color", GameTheme.RiderLab.AccentGold);
       tab.AddThemeColorOverride("font_hover_color", GameTheme.RiderLab.TextBright);
@@ -208,7 +229,7 @@ public partial class RiderLab : Control
         // The tab's class is the fitted class (owner,
         // 2026-12-12): mounting a PPC from the C5 tab on
         // a class-8 rider fits a class-5 PPC.
-        this.AddCatalogRow(rowsBox, w, weaponClass);
+        this.AddCatalogRow(rowsBox, w, weaponClass, weaponClass <= this.Spec.Class);
       }
     }
 
@@ -383,6 +404,7 @@ public partial class RiderLab : Control
     {
       $"Tonnage: {this.Spec.Tonnage:F0}t",
       $"Class: {this.Spec.Class}",
+      $"Shield: C{this.Loadout.ShieldClassFor(this.Spec)} - {this.Loadout.ShieldCapacityFor(this.Spec):F0} capacity",
       $"House: {this.Spec.House}"
     })
     {
