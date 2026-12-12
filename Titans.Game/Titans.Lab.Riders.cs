@@ -65,6 +65,7 @@ public partial class Titans
       FlipKneePole = spec.FlipKneePole,
       SagittalKneePole = spec.SagittalKneePole
     }, pos, yaw);
+    w.FootClamp = ClampFootTarget;
     host.InitShell(w);
     return w;
   }

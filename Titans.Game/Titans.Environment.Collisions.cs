@@ -202,16 +202,28 @@ public partial class Titans
     }
   }
 
-  // Foot-target clamp (owner, 2026-11-11: leg-collider
-  // option 1). The root resolves against the obstacle
-  // set in ResolveOne; a foot's step TARGET now clamps
-  // against the SAME set - the prop circles - with the
-  // same exemptions, judged at the foot's own level: a
-  // building whose roof the foot is stepping onto is not
-  // a wall to that foot, and stones never block. The pad
-  // is the foot's
-  // own clearance, much smaller than the body's: the
-  // foot plants right at the wall base.
+  // Foot-target clamp (owner, 2026-12-11: a leg stepping
+  // into a building's space). The walker's BeginStep has
+  // always offered this seam; nothing ever assigned it,
+  // so feet planted inside building boxes and past the
+  // map bound freely while the root stopped at the wall.
+  // A foot's landing point now resolves against the same
+  // solids as the root - the map's building push-out and
+  // the world bound - with the foot's own small pad
+  // instead of the body's radius, so the foot plants
+  // right at the wall base. Judged at the foot target's
+  // own height: a target above a roof (stepping onto a
+  // building in flight) is not pushed out.
+  private const float FootPadRadius = 0.5f;
+
+  private static Vector3 ClampFootTarget(Vector3 target)
+  {
+    var p = Maps.Active.PushOut(target, FootPadRadius);
+    float lim = WorldBound - FootPadRadius;
+    p.X = Mathf.Clamp(p.X, -lim, lim);
+    p.Z = Mathf.Clamp(p.Z, -lim, lim);
+    return p;
+  }
 
   private static void ResolveOne(RiderWalker w)
   {

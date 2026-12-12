@@ -107,8 +107,14 @@ public partial class RiderWalker : Node3D
   // swing paths are defined in this frame.
   private Basis YawBasis() => Basis.Identity.Rotated(Vector3.Up, this.LegsYaw + Mathf.Pi);
 
+  // Steps begun since build (harness telemetry: the
+  // pinned-gait verdict counts steps while pressed
+  // against an obstacle).
+  public int StepsTaken { get; private set; }
+
   private void BeginStep(Leg leg)
   {
+    this.StepsTaken++;
     var vel = HeadingVec(this.LegsYaw) * this.Speed;
     // Pendulum stride (owner, 2026-11-16): the plant point
     // is the home slot of the root predicted ahead so that,
@@ -457,6 +463,24 @@ public partial class RiderWalker : Node3D
     // of walking through them (owner, 2026-12-05). A
     // no-op on maps without solids.
     this.RootPos = Maps.Active.PushOut(this.RootPos, this.CollisionRadius);
+    // The world bound clamps HERE, inside the substep,
+    // like the building push-out (owner, 2026-12-11:
+    // legs still stepping at the end of the map). The
+    // bound used to clamp once per frame in
+    // ResolveCollisions, after the walker stepped: the
+    // cohesion window then kept one substep of net
+    // travel per frame (advance speed*dt, snap-back
+    // speed*(dt-h)), a net ratio of h/dt - above the
+    // pinned threshold at any normal frame rate, so
+    // Pinned never engaged at the map end and the legs
+    // marched. Clamped per substep, the advance cancels
+    // inside the measurement exactly as it does against
+    // a building face. ResolveCollisions keeps its
+    // clamp as a backstop for pushes between frames.
+    float bound = Maps.Active.WorldBound > 0f ? Maps.Active.WorldBound : WorldConfig.WorldBound;
+    float lim = bound - this.CollisionRadius;
+    this.RootPos = new Vector3(
+        Mathf.Clamp(this.RootPos.X, -lim, lim), this.RootPos.Y, Mathf.Clamp(this.RootPos.Z, -lim, lim));
 
   }
 
