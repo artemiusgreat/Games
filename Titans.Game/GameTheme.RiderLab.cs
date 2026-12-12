@@ -121,7 +121,7 @@ public static partial class GameTheme
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_connector_line_color", new Color(0.5f, 0.58f, 0.66f, 0.5f)).AsColor();
     public static Color PaperdollAreaAnchorDotColor =>
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_anchor_dot_color", new Color(0.95f, 0.8f, 0.45f, 0.9f)).AsColor();
-    public static float PaperdollAreaStackGap => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_stack_gap", 24f).AsSingle();
+    public static float PaperdollAreaStackGap => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_stack_gap", 40f).AsSingle();
     public static float PaperdollAreaStackGapSpread =>
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_stack_gap_spread", 24f).AsSingle();
     public static float PaperdollAreaMinLivePanelAreaHeight =>

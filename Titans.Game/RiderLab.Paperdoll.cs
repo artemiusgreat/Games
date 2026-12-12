@@ -31,6 +31,9 @@ public partial class RiderLab : Control
     // overlap sweep then grouped it with the WRONG side's
     // stack and dragged it down it - the right missile
     // panel ended up flipped under the energy panel).
+    private const int LeftSide = 0;
+    private const int RightSide = 1;
+    private const int CenterSide = 2;
     private readonly Dictionary<PartId, int> Side = new();
     private readonly Dictionary<PartId, float> AnchorY = new();
     // Viewport position of a slot's part on the rider (owner):
@@ -158,7 +161,21 @@ public partial class RiderLab : Control
       {
         if (this.Live.TryGetValue(id, out var an0))
         {
-          this.Side[id] = an0.X >= center.X ? 1 : 0;
+          // A dot on the body's centreline (chest, waist
+          // gun) belongs to neither side stack: its panel
+          // sits centred in the area (owner, 2026-12-12 -
+          // Enyo's middle Ballistic panel hung left of
+          // centre over the rider's leg because the chest
+          // dot fell a hair left of the body centre and
+          // joined the left stack).
+          if (Mathf.Abs(an0.X - center.X) <= GameTheme.RiderLab.PaperdollAreaNearCenterDistance)
+          {
+            this.Side[id] = CenterSide;
+          }
+          else
+          {
+            this.Side[id] = an0.X >= center.X ? RightSide : LeftSide;
+          }
           this.AnchorY[id] = an0.Y;
         }
       }
@@ -204,10 +221,26 @@ public partial class RiderLab : Control
         }
       }
 
+      this.PlacePanelsRadially(center);
+      this.StackPlacedPanels(panelH, stackGap);
+    }
+
+    private void PlacePanelsRadially(Vector2 center)
+    {
       foreach (var (id, panel) in this.Panels)
       {
         if (!this.Live.TryGetValue(id, out var an))
         {
+          continue;
+        }
+
+        if (this.Side.TryGetValue(id, out var panelSide) && panelSide == CenterSide)
+        {
+          // Provisional: StackPlacedPanels centres the
+          // centreline stack vertically as a whole.
+          panel.Position = new Vector2(
+              Mathf.Max(0f, (this.Size.X - panel.Size.X) * 0.5f),
+              Mathf.Clamp(an.Y - panel.Size.Y * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - panel.Size.Y)));
           continue;
         }
 
@@ -237,7 +270,6 @@ public partial class RiderLab : Control
         c.X = this.SpreadCenterX(c.X, panel, id);
         panel.Position = c - panel.Size * 0.5f;
       }
-      this.StackPlacedPanels(panelH, stackGap);
     }
 
     // Big-screen spread (owner, 2026-12-11): on a large
@@ -321,122 +353,6 @@ public partial class RiderLab : Control
       // already sits past the edge target back inward.
       float outward = side == 0 ? Mathf.Min(centerX, edge) : Mathf.Max(centerX, edge);
       return Mathf.Lerp(centerX, outward, t);
-    }
-
-    private void StackPlacedPanels(float panelH, float stackGap)
-    {
-      // Stacking (round 30): per dot-side, in
-      // dot-height order, the panels form one
-      // contiguous stack (gap from StackGapNow), anchored at
-      // the first dot's height and clamped to fit the
-      // area. Heights are fixed (above) and the
-      // stack's total fits by construction, so overlap
-      // is impossible at any window size - the sweeps
-      // this replaces could only separate panels when
-      // their content heights happened to fit, and
-      // Hector's five tall panels did not (owner's
-      // screenshot: the missile panel drawn over the
-      // energy panel's third row). X stays wherever
-      // the radial placement put it: panels keep
-      // hugging their own side of the silhouette;
-      // this step owns only Y.
-      var placed = new List<(PartId Id, Control Panel)>();
-      foreach (var (id, panel) in this.Panels)
-      {
-        if (this.Live.ContainsKey(id))
-        {
-          placed.Add((id, panel));
-        }
-      }
-
-      var yOf = new Dictionary<Control, float>();
-      foreach (var (pid, p) in placed)
-      {
-        yOf[p] = this.AnchorY.TryGetValue(pid, out var ay) ? ay : p.Position.Y + p.Size.Y * 0.5f;
-      }
-
-      var groups = new Dictionary<int, List<(PartId Id, Control Panel)>>();
-      foreach (var side in new[] { 0, 1 })
-      {
-        var group = new List<(PartId Id, Control Panel)>();
-        foreach (var (pid, p) in placed)
-        {
-          int fallbackSide = p.Position.X + p.Size.X * 0.5f < this.Size.X * 0.5f ? 0 : 1;
-          int panelSide = this.Side.TryGetValue(pid, out var sd) ? sd : fallbackSide;
-          if (panelSide == side)
-          {
-            group.Add((pid, p));
-          }
-        }
-
-        group.Sort((a, b) => yOf[a.Panel].CompareTo(yOf[b.Panel]));
-        groups[side] = group;
-        if (group.Count == 0)
-        {
-          continue;
-        }
-
-        float total = group.Count * panelH + (group.Count - 1) * stackGap;
-        float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
-        this.PlaceStack(group, panelH, startY, stackGap);
-      }
-      // Level-pair spread: at the same stack level the
-      // two sides' panels can still overlap in X when
-      // the area is narrower than the two panels side
-      // by side (215 + 215 in a 376px area) - the
-      // radial placement already gives the geometric
-      // minimum overlap, but the graze lands on the
-      // panels' content. Push the pair apart by the
-      // overlap, half each way; the panels may spill a
-      // little past the area's sides (it does not clip
-      // its children) rather than cover each other's
-      // text. Wide windows never trigger this (the
-      // pairs sit farther apart than their widths).
-      // Final pairwise separation (owner, 2026-11-18):
-      // the per-side stacks and the level-pair spread
-      // leave one case open - panels on OPPOSITE sides
-      // at DIFFERENT stack levels whose radial X put
-      // them on a collision course mid-frame (Hector's
-      // chest gun and chest energy panels, anchors a
-      // few cm apart on the model, overlapping as the
-      // rider orbits). A few relaxation passes over
-      // every live pair, pushing along the axis of
-      // least penetration, close that case without
-      // disturbing the stacks when nothing collides.
-      this.RelaxPanelOverlaps(placed);
-      if (groups.TryGetValue(0, out var gL) && groups.TryGetValue(1, out var gR))
-      {
-        int levels = Mathf.Min(gL.Count, gR.Count);
-        for (int i = 0; i < levels; i++)
-        {
-          var a = gL[i].Panel; var b = gR[i].Panel;
-          float aC = a.Position.X + a.Size.X * 0.5f;
-          float bC = b.Position.X + b.Size.X * 0.5f;
-          if (bC < aC)
-          {
-            (a, b) = (b, a);
-          }
-
-          float need = (a.Size.X + b.Size.X) * 0.5f + GameTheme.RiderLab.PaperdollAreaLevelPairGap; // + a clear 12px gap: merely touching reads as overlapping
-          float dist = (b.Position.X + b.Size.X * 0.5f) - (a.Position.X + a.Size.X * 0.5f);
-          if (dist >= need)
-          {
-            continue;
-          }
-
-          float push = (need - dist) * 0.5f;
-          a.Position = new Vector2(Mathf.Max(a.Position.X - push, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), a.Position.Y);
-          b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), b.Position.Y);
-        }
-      }
-      // The level-pair spread above moves panels in X
-      // considering only its own pair: a push can shove
-      // a panel into a third panel at another stack
-      // level (Hector's chest cluster, owner's
-      // screenshot 2026-12-07). The pairwise separation
-      // is documented as the final word, so it runs
-      // once more after the spread.
-      this.RelaxPanelOverlaps(placed);
     }
 
     public override void _Draw()
