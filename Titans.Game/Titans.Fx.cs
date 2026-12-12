@@ -35,7 +35,6 @@ public partial class Titans
                                                                               // 0.3 (rapid fire would shake the rider constantly).
                                                                               // Particle factory (MakeParticles): emission/damping and
                                                                               // the draw-mesh proportions shared by every burst.
-                                                                              // Spark spray (SpawnSparks): direction/speed/life jitter.
                                                                               // Burn emitter recipe (a wreck keeps burning).
                                                                               // Flipbook fireball: random start frame range and free tail.
                                                                               // Rocket-impact explosion bundle (SpawnExplosionFx).
@@ -121,12 +120,10 @@ public partial class Titans
     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
   };
 
-  private static readonly StandardMaterial3D SparkParticleMat = new StandardMaterial3D
-  {
-    AlbedoColor = GameTheme.Fx.SparkColor,
-    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-  };
-  private GpuParticles3D MakeParticles(Vector3 point, StandardMaterial3D mat, int amount,
+  // Fire particles only: the spark particle material and
+  // its sphere draw mesh went with the hit sparkles
+  // (owner, 2026-12-12).
+  private GpuParticles3D MakeParticles(Vector3 point, int amount,
       float lifetime, bool oneShot, float velMin, float velMax, Vector3 gravity,
       float meshRadius, float scaleMin, float scaleMax, float spread)
   {
@@ -144,45 +141,24 @@ public partial class Titans
       DampingMin = GameTheme.Fx.ParticleDampingMin,
       DampingMax = GameTheme.Fx.ParticleDampingMax,
     };
-    if (mat == FireParticleMat)
+    pm.ColorRamp = new GradientTexture1D
     {
-      pm.ColorRamp = new GradientTexture1D
+      Gradient = new Gradient
       {
-        Gradient = new Gradient
-        {
-          Offsets = FireRampOffsets,
-          Colors = FireRampColors
-        }
-      };
-      var sc = new Curve(); sc.AddPoint(new Vector2(0f, 0.5f)); sc.AddPoint(new Vector2(0.35f, 0.9f)); sc.AddPoint(new Vector2(1f, 1.12f));
-      pm.ScaleCurve = new CurveTexture { Curve = sc };
-    }
-    PrimitiveMesh mesh;
-    if (mat.BillboardMode == BaseMaterial3D.BillboardModeEnum.Particles)
+        Offsets = FireRampOffsets,
+        Colors = FireRampColors
+      }
+    };
+    var sc = new Curve(); sc.AddPoint(new Vector2(0f, 0.5f)); sc.AddPoint(new Vector2(0.35f, 0.9f)); sc.AddPoint(new Vector2(1f, 1.12f));
+    pm.ScaleCurve = new CurveTexture { Curve = sc };
+    // Flames stand taller than wide. Round 21 (owner):
+    // fire still read as bubbles - the particles are
+    // notably SMALLER now, bursts denser.
+    var mesh = new QuadMesh
     {
-      // Flames stand taller than wide; puffs stay square.
-      // Round 21 (owner): fire still read as bubbles - the
-      // particles are notably SMALLER now, bursts denser.
-      mesh = new QuadMesh
-      {
-        Size = mat == FireParticleMat
-                ? new Vector2(meshRadius * GameTheme.Fx.FlameQuadWidthScale, meshRadius * GameTheme.Fx.FlameQuadHeightScale)
-                : new Vector2(meshRadius * GameTheme.Fx.PuffQuadScale, meshRadius * GameTheme.Fx.PuffQuadScale)
-      };
-    }
-    else
-    {
-      mesh = new SphereMesh
-      {
-        Radius = meshRadius,
-        Height = meshRadius * 2f,
-        RadialSegments = GameTheme.Fx.SparkMeshSegments,
-        Rings =
-        GameTheme.Fx.SparkMeshRings
-      };
-    }
-
-    mesh.Material = mat;
+      Size = new Vector2(meshRadius * GameTheme.Fx.FlameQuadWidthScale, meshRadius * GameTheme.Fx.FlameQuadHeightScale)
+    };
+    mesh.Material = FireParticleMat;
     var p = new GpuParticles3D
     {
       Amount = amount,
@@ -201,12 +177,12 @@ public partial class Titans
     return p;
   }
 
-  // One-shot fire/smoke/spark burst at a point; freed after it ends.
-  private void SpawnBurst(Vector3 point, StandardMaterial3D mat, int amount, float lifetime,
+  // One-shot fire burst at a point; freed after it ends.
+  private void SpawnBurst(Vector3 point, int amount, float lifetime,
       float velMin, float velMax, Vector3 gravity, float meshRadius, float scaleMin, float scaleMax, float spread = -1f)
   {
     spread = spread >= 0f ? spread : GameTheme.Fx.DefaultBurstSpreadDeg;
-    var p = this.MakeParticles(point, mat, amount, lifetime, true, velMin, velMax, gravity, meshRadius, scaleMin, scaleMax, spread);
+    var p = this.MakeParticles(point, amount, lifetime, true, velMin, velMax, gravity, meshRadius, scaleMin, scaleMax, spread);
     this.TimedFx.Add((p, lifetime + GameTheme.Fx.BurstTailSeconds, false));
   }
 
@@ -218,7 +194,7 @@ public partial class Titans
   // reason; explosions keep fire and debris.)
   private void SpawnBurnEmitter(Vector3 point, float seconds)
   {
-    var fire = this.MakeParticles(point, FireParticleMat, GameTheme.Fx.BurnAmount, GameTheme.Fx.BurnLifetime, false, GameTheme.Fx.BurnVelMin,
+    var fire = this.MakeParticles(point, GameTheme.Fx.BurnAmount, GameTheme.Fx.BurnLifetime, false, GameTheme.Fx.BurnVelMin,
       GameTheme.Fx.BurnVelMax,
         new Vector3(0f, GameTheme.Fx.BurnRiseY, 0f), GameTheme.Fx.BurnMeshRadius, GameTheme.Fx.BurnScaleMin, GameTheme.Fx.BurnScaleMax,
           GameTheme.Fx.BurnSpread);

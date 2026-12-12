@@ -150,16 +150,13 @@ public partial class Titans
       if (fresh)
       {
         fxPoints.Add(hit.Point);
+        // Explosion only, no sparkles (owner, 2026-12-12:
+        // "I see sparkles everywhere - laser, cannon,
+        // missiles. Remove them, keep only explosion").
         this.SpawnExplosionFx(hit.Point, GameTheme.Weapons.ImpactExplosionScale); // laser: the missile explosion at half size, not a flash sphere
         this.FxBooms--; // a laser impact is not a rocket hit; keep the counters honest
-        this.SpawnSparks(hit.Point, anyPpc ? GameTheme.Weapons.PpcSparkColor : GameTheme.Weapons.LaserSparkColor, GameTheme.Weapons.LaserImpactSparkCount,
-          GameTheme.Weapons.LaserImpactSparkSpeed); // electric breaker spray
         this.SpawnImpactLight(hit.Point, anyPpc ? GameTheme.Weapons.PpcLightColor : GameTheme.Weapons.LaserLightColor,
           GameTheme.Weapons.LaserImpactLightEnergy, GameTheme.Weapons.LaserImpactLightRange, GameTheme.Weapons.LaserImpactLightLife);
-        this.SpawnBurst(hit.Point, SparkParticleMat, GameTheme.Weapons.LaserImpactBurstCount, GameTheme.Weapons.LaserImpactBurstLife,
-          GameTheme.Weapons.LaserImpactBurstVelMin, GameTheme.Weapons.LaserImpactBurstVelMax,
-          new Vector3(0f, GameTheme.Weapons.LaserImpactBurstGravityY, 0f), GameTheme.Weapons.LaserImpactBurstMeshRadius,
-            GameTheme.Weapons.LaserImpactBurstScaleMin, GameTheme.Weapons.LaserImpactBurstScaleMax);
       }
       Dbg.Print($"WPN LASER hit={hit.Target} t={hit.T:F1} zone={hit.Zone} part={hit.Part} point={hit.Point}");
       float dmg = CombatMath.ShotDamage(fired[i].Def.VolleyFamily, fired[i].Class, fired[i].Def.Cooldown, family);

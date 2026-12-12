@@ -98,9 +98,6 @@ public static partial class GameTheme
     public static Color TreeFlashColor => GameTheme.Config.GetValue("world", "tree_flash_color", new Color(1f, 0.5f, 0.16f)).AsColor();
     public static float TreeFlashRadius => GameTheme.Config.GetValue("world", "tree_flash_radius", 1.1f).AsSingle();
     public static float TreeFlashLife => GameTheme.Config.GetValue("world", "tree_flash_life", 0.24f).AsSingle();
-    public static Color TreeSparkColor => GameTheme.Config.GetValue("world", "tree_spark_color", new Color(1f, 0.6f, 0.22f)).AsColor();
-    public static int TreeSparkCount => GameTheme.Config.GetValue("world", "tree_spark_count", 9).AsInt32();
-    public static float TreeSparkSpeed => GameTheme.Config.GetValue("world", "tree_spark_speed", 4.4f).AsSingle();
     public static Color TreeLightColor => GameTheme.Config.GetValue("world", "tree_light_color", new Color(1f, 0.55f, 0.2f)).AsColor();
     public static float TreeLightEnergy => GameTheme.Config.GetValue("world", "tree_light_energy", 2.6f).AsSingle();
     public static float TreeLightRange => GameTheme.Config.GetValue("world", "tree_light_range", 11f).AsSingle();

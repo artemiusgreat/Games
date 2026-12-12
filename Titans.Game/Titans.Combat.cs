@@ -217,16 +217,6 @@ public partial class Titans : Node3D
         this.Puffs[i] = (mi, life);
       }
     }
-    for (int i = this.Sparks.Count - 1; i >= 0; i--)
-    {
-      var (mi, vel, life) = this.Sparks[i];
-      life -= dt;
-      if (life <= 0f) { mi.QueueFree(); this.Sparks.RemoveAt(i); continue; }
-      vel.Y -= GameTheme.Fx.SparkGravity * dt;
-      mi.GlobalPosition += vel * dt;
-      this.Sparks[i] = (mi, vel, life);
-    }
-
     for (int i = this.Fx.Count - 1; i >= 0; i--)
     {
       // Lifetime is in seconds, but an FX node must also survive at

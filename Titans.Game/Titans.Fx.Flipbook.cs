@@ -16,34 +16,10 @@ public partial class Titans
     this.Fx.Add((f, life, 0));
   }
 
-  // Electric spark burst - the laser's impact signature: a spray of
-  // bright cyan-white sparks with light gravity.
-  private void SpawnSparks(Vector3 point, Color col, int count, float speed)
-  {
-    this.FxSparkBursts++;
-    var mat = new StandardMaterial3D
-    {
-      AlbedoColor = col,
-      EmissionEnabled = true,
-      Emission = col,
-      EmissionEnergyMultiplier = GameTheme.Fx.SparkEmissionEnergy,
-      ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
-    };
-    for (int i = 0; i < count; i++)
-    {
-      var mi = new MeshInstance3D { Mesh = SparkMesh, MaterialOverride = mat };
-      this.AddChild(mi);
-      mi.GlobalPosition = point;
-      var dir = new Vector3(this.FxRng.RandfRange(-1f, 1f), this.FxRng.RandfRange(GameTheme.Fx.SparkDirYMin, 1f), this.FxRng.RandfRange(-1f, 1f)).Normalized();
-      this.Sparks.Add((mi, dir * speed * this.FxRng.RandfRange(GameTheme.Fx.SparkSpeedJitterMin, GameTheme.Fx.SparkSpeedJitterMax),
-        this.FxRng.RandfRange(GameTheme.Fx.SparkLifeMin, GameTheme.Fx.SparkLifeMax)));
-    }
-  }
-
   // Flipbook fireball (Freelancer-style prototype): one camera-facing
   // quad playing a pre-rendered 8x8 frame sheet (white-hot -> yellow
   // -> orange -> deep red -> smoke), layered over the existing
-  // flash/sparks/puffs. The sheet is baked by
+  // flash/puffs. The sheet is baked by
   // tools/make_explosion_flipbook.py; the frames carry the boiling
   // motion the static flame sprite cannot. Per instance: random
   // start frame, flip and scale, so repeats do not read as canned.
@@ -164,9 +140,13 @@ public partial class Titans
     // owner did not flag. The orange sparkles that used to
     // spray around the fireballs are gone too (owner,
     // 2026-12-11: "Remove sparkles, keep only explosion") -
-    // the bundle is fireballs only now. Spark sprays remain
-    // where they are a weapon's own hit signature (laser,
-    // cannon) and for trees and part breaks.
+    // the bundle is fireballs only now. The weapon-hit
+    // spark sprays and impact particle bursts that used
+    // to ride along at laser, cannon, missile and tree
+    // hits are gone too (owner, 2026-12-12: "I see
+    // sparkles everywhere - laser, cannon, missiles.
+    // When hitting enemies or terrain. Remove them,
+    // keep only explosion").
   }
 
   // A fire attempt on a weapon whose mounting part is destroyed:
@@ -197,8 +177,8 @@ public partial class Titans
   {
     // The reaction carries the weapon: jolt per kind. (The hit
     // flash that used to blink the struck rider is REMOVED -
-    // owner, 2026-11-19: keep only the explosion and the sparks
-    // at the hit point, no blinking or shining of the rider.)
+    // owner, 2026-11-19: keep only the explosion at the hit
+    // point, no blinking or shining of the rider.)
     float jolt = kind switch
     {
       HitKinds.Laser => GameTheme.Fx.JoltLaser,
@@ -248,7 +228,7 @@ public partial class Titans
     }
     bool onEnemy = target == this.Enemy;
     // No numeric damage display (owner, 2026-12-08): the
-    // hit sparkles and explosions carry the feedback.
+    // explosions carry the feedback (sparkles removed, 2026-12-12).
     if (onEnemy && source == Roles.Player)
     {
       this.Cross.Hitmark = 1f;
@@ -278,7 +258,7 @@ public partial class Titans
     this.SpawnExplosionFx(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight);
     this.SpawnFlipbookFireball(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight, GameTheme.Fx.DeathFireballSize, GameTheme.Fx.DeathFireballSeconds);
     this.FxBooms--; // the death bundle is not a rocket hit; keep counters honest
-    this.SpawnBurst(center, FireParticleMat, GameTheme.Fx.DeathBurstAmount, GameTheme.Fx.DeathBurstLife, GameTheme.Fx.DeathBurstVelMin,
+    this.SpawnBurst(center, GameTheme.Fx.DeathBurstAmount, GameTheme.Fx.DeathBurstLife, GameTheme.Fx.DeathBurstVelMin,
       GameTheme.Fx.DeathBurstVelMax, new Vector3(0f, GameTheme.Fx.DeathBurstGravityY, 0f),
       GameTheme.Fx.DeathBurstMeshRadius, GameTheme.Fx.DeathBurstScaleMin, GameTheme.Fx.DeathBurstScaleMax);
     this.SpawnBurnEmitter(w.RootPos + Vector3.Up * GameTheme.Fx.DeathBurnHeight, GameTheme.Fx.DeathBurnSeconds);

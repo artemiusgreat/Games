@@ -239,13 +239,10 @@ public partial class Titans
       // SpawnExplosionFx but missed this one at the same
       // point (SplashFlashColor, radius 1.5). The fireballs
       // carry the explosion on their own now, with the
-      // sparks, burst and light below.
+      // light below. No sparkle burst either (owner,
+      // 2026-12-12: keep only explosion).
       this.SpawnImpactLight(hit.Point, GameTheme.Weapons.RocketColor, GameTheme.Weapons.SplashLightIntensity, GameTheme.Weapons.RocketImpactLightRange,
         GameTheme.Weapons.RocketImpactLightLife);
-      this.SpawnBurst(hit.Point, FireParticleMat, GameTheme.Weapons.RocketImpactBurstCount, GameTheme.Weapons.RocketImpactBurstLife,
-        GameTheme.Weapons.RocketImpactBurstVelMin, GameTheme.Weapons.RocketImpactBurstVelMax,
-        new Vector3(0f, GameTheme.Weapons.RocketImpactBurstGravityY, 0f), GameTheme.Weapons.RocketImpactBurstMeshRadius,
-          GameTheme.Weapons.RocketImpactBurstScaleMin, GameTheme.Weapons.RocketImpactBurstScaleMax);
       this.ExplodeSplash(hit, p);
       if (hit.Target == Roles.Prop)
       {
@@ -254,14 +251,9 @@ public partial class Titans
 
       return;
     }
+    // Explosion only, no sparkles (owner, 2026-12-12).
     this.SpawnExplosionFx(hit.Point, GameTheme.Weapons.ImpactExplosionScale); // cannon: the missile explosion at half size, not a flash sphere
     this.FxBooms--; // a cannon impact is not a rocket hit; keep the counters honest
-    this.SpawnSparks(hit.Point, GameTheme.Weapons.CannonSparkColor, GameTheme.Weapons.CannonImpactSparkCount, GameTheme.Weapons.CannonImpactSparkSpeed);
-    this.FxSparkBursts--; // cannon impact sparks are not a laser burst
-    this.SpawnBurst(hit.Point, FireParticleMat, GameTheme.Weapons.CannonImpactBurstCount, GameTheme.Weapons.CannonImpactBurstLife,
-      GameTheme.Weapons.CannonImpactBurstVelMin, GameTheme.Weapons.CannonImpactBurstVelMax,
-      new Vector3(0f, GameTheme.Weapons.CannonImpactBurstGravityY, 0f), GameTheme.Weapons.CannonImpactBurstMeshRadius,
-        GameTheme.Weapons.CannonImpactBurstScaleMin, GameTheme.Weapons.CannonImpactBurstScaleMax);
     this.SpawnImpactLight(hit.Point, GameTheme.Weapons.CannonLightColor, GameTheme.Weapons.CannonImpactLightEnergy,
       GameTheme.Weapons.CannonImpactLightRange, GameTheme.Weapons.CannonImpactLightLife);
     if (hit.Target == Roles.Prop)

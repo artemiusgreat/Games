@@ -12,7 +12,6 @@ public static partial class GameTheme
   public static class Fx
   {
     public static Color FireColor => GameTheme.Config.GetValue("fx", "fire_color", new Color(1f, 1f, 1f, 0.95f)).AsColor();
-    public static Color SparkColor => GameTheme.Config.GetValue("fx", "spark_color", new Color(0.75f, 0.96f, 1f)).AsColor();
     public static Color FireballModulate => GameTheme.Config.GetValue("fx", "fireball_modulate", new Color(1.5f, 1.5f, 1.5f, 1f)).AsColor();
     public static Color DeathFlashColor => GameTheme.Config.GetValue("fx", "death_flash_color", new Color(1f, 0.72f, 0.3f)).AsColor();
     public static Color DeathCoreColor => GameTheme.Config.GetValue("fx", "death_core_color", new Color(1f, 0.95f, 0.72f)).AsColor();
@@ -29,13 +28,11 @@ public static partial class GameTheme
     public static float PlayerHitShakeMax => GameTheme.Config.GetValue("fx", "player_hit_shake_max", 0.5f).AsSingle();
     public static float DeathShake => GameTheme.Config.GetValue("fx", "death_shake", 1.0f).AsSingle();
     public static float DeathShakeRange => GameTheme.Config.GetValue("fx", "death_shake_range", 45f).AsSingle();
-    public static float SparkEmissionEnergy => GameTheme.Config.GetValue("fx", "spark_emission_energy", 2.2f).AsSingle();
     public static float BurnStopFadeSeconds => GameTheme.Config.GetValue("fx", "burn_stop_fade_seconds", 1.8f).AsSingle();
     public static float ParticleAabbHalf => GameTheme.Config.GetValue("fx", "particle_aabb_half", 45f).AsSingle();
     public static int FlipbookCell => GameTheme.Config.GetValue("fx", "flipbook_cell", 128).AsInt32();
     public static int FlipbookFrameCount => GameTheme.Config.GetValue("fx", "flipbook_frame_count", 64).AsInt32();
     public static int FlipbookColumns => GameTheme.Config.GetValue("fx", "flipbook_columns", 8).AsInt32();
-    public static float SparkGravity => GameTheme.Config.GetValue("fx", "spark_gravity", 3.4f).AsSingle();
     public static float PuffFadePeakAlpha => GameTheme.Config.GetValue("fx", "puff_fade_peak_alpha", 0.45f).AsSingle();
     public static float ParticleEmissionRadius => GameTheme.Config.GetValue("fx", "particle_emission_radius", 0.45f).AsSingle();
     public static float ParticleDampingMin => GameTheme.Config.GetValue("fx", "particle_damping_min", 0.4f).AsSingle();
@@ -45,14 +42,6 @@ public static partial class GameTheme
     public static float DefaultBurstSpreadDeg => GameTheme.Config.GetValue("fx", "default_burst_spread_deg", 180f).AsSingle();
     public static float FlameQuadWidthScale => GameTheme.Config.GetValue("fx", "flame_quad_width_scale", 1.05f).AsSingle();
     public static float FlameQuadHeightScale => GameTheme.Config.GetValue("fx", "flame_quad_height_scale", 1.9f).AsSingle();
-    public static float PuffQuadScale => GameTheme.Config.GetValue("fx", "puff_quad_scale", 1.7f).AsSingle();
-    public static int SparkMeshSegments => GameTheme.Config.GetValue("fx", "spark_mesh_segments", 6).AsInt32();
-    public static int SparkMeshRings => GameTheme.Config.GetValue("fx", "spark_mesh_rings", 4).AsInt32();
-    public static float SparkDirYMin => GameTheme.Config.GetValue("fx", "spark_dir_y_min", 0.1f).AsSingle();
-    public static float SparkSpeedJitterMin => GameTheme.Config.GetValue("fx", "spark_speed_jitter_min", 0.5f).AsSingle();
-    public static float SparkSpeedJitterMax => GameTheme.Config.GetValue("fx", "spark_speed_jitter_max", 1.15f).AsSingle();
-    public static float SparkLifeMin => GameTheme.Config.GetValue("fx", "spark_life_min", 0.3f).AsSingle();
-    public static float SparkLifeMax => GameTheme.Config.GetValue("fx", "spark_life_max", 0.55f).AsSingle();
     public static int BurnAmount => GameTheme.Config.GetValue("fx", "burn_amount", 26).AsInt32();
     public static float BurnLifetime => GameTheme.Config.GetValue("fx", "burn_lifetime", 0.9f).AsSingle();
     public static float BurnVelMin => GameTheme.Config.GetValue("fx", "burn_vel_min", 2.4f).AsSingle();

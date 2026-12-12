@@ -264,7 +264,7 @@ public partial class Titans
     // (see SyncLegConsequences), and then it stays down.
   }
 
-  // A part just broke off (fired from RiderParts.DamagePart): spark burst
+  // A part just broke off (fired from RiderParts.DamagePart): flash
   // at the separation point, HUD feed message, then the functional
   // consequences.
   private void OnPartBroken(RiderParts parts, PartId partId, Vector3 center)

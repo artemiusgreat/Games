@@ -98,7 +98,7 @@ public partial class Titans
     int splinters = this.EnvChunks.Count - this.WEnvChunks0;
     if (splinters < 5) { this.WFail($"tree threw only {splinters} splinters (want 5)"); return; }
     int tp = this.FxParticles - this.WEnvParticles0;
-    if (tp < 3) { this.WFail($"tree death spawned only {tp} particle systems (want fire burst + burning wreck)"); return; }
+    if (tp < 2) { this.WFail($"tree death spawned only {tp} particle systems (want fire burst + burning wreck)"); return; }
     Dbg.Print($"ENVTEST TREE-HIT PASS laser aimed at the visible crown (1.5u off-axis) converged on it and destroyed the tree in one hit, "
       + $"colliders removed at once, FX fired (+{splinters} splinters, {tp} particle systems)");
     this.WEnvStep = WeaponsEnvStep.TreeSmoke;
@@ -112,12 +112,7 @@ public partial class Titans
     {
       if (GodotObject.IsInstanceValid(this.WEnvT.Node)) { this.WFail("destroyed tree node still alive"); return; }
       Dbg.Print("ENVTEST TREE PASS destroyed on one hit, smoked out in ~1s, node freed");
-      Dbg.Print($"WPNTEST FX sparks={this.FxSparkBursts} booms={this.FxBooms}");
-      if (this.FxSparkBursts <= 0)
-      {
-        this.WFail("no laser spark bursts spawned");
-      }
-
+      Dbg.Print($"WPNTEST FX booms={this.FxBooms}");
       if (this.FxBooms <= 0)
       {
         this.WFail("no rocket explosions spawned");
@@ -128,7 +123,7 @@ public partial class Titans
         this.WFail("no particle systems spawned");
       }
 
-      Dbg.Print("WPNTEST FX PASS laser sparks and rocket explosions fired");
+      Dbg.Print("WPNTEST FX PASS rocket explosions fired (hit sparkles removed, owner 2026-12-12)");
       this.WEnvStep = WeaponsEnvStep.FarTargets; this.WPhaseT = 0f;
     }
   }

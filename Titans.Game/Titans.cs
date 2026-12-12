@@ -302,14 +302,13 @@ public partial class Titans : Node3D
   // short window; past 20% of the rider's tonnage it topples.
   private float CombatClock;
   private readonly List<(MeshInstance3D Mi, float Life)> Puffs = new();
-  // Per-weapon hit effects: spark bursts (laser), explosion bundles
-  // (rockets). (Cannon scorch decals removed 2026-11-19, owner: the
+  // Per-weapon hit effects: explosion bundles only (hit
+  // sparkles removed at the owner's word, 2026-12-12).
+  // (Cannon scorch decals removed 2026-11-19, owner: the
   // dark squares read fake; do not re-add.)
-  private readonly List<(MeshInstance3D Mi, Vector3 Vel, float Life)> Sparks = new();
-  private int FxSparkBursts, FxBooms;
+  private int FxBooms;
   private readonly RandomNumberGenerator FxRng = new() { Seed = 4242 };
   private bool Exploding; // true while a death explosion breaks every part at once
-  private static readonly BoxMesh SparkMesh = new() { Size = new Vector3(0.11f, 0.11f, 0.11f) };
   private readonly Dictionary<Projectile, Vector3> LastPuff = new();
   // ---------- weapons test ----------
   private bool WeaponsTest;

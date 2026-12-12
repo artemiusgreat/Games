@@ -86,18 +86,19 @@ public partial class Titans
     d.Timer = smokeLen;
     this.RemovePropColliders(d);
     var top = d.Center + Vector3.Up * d.Height * GameTheme.World.TreeBurstHeightFraction;
-    // Destruction FX (round 7): a fire flash, an ember burst and
-    // wooden splinters that scatter and settle - a hit tree goes
-    // out with a burst of sparks, then smokes out.
+    // Destruction FX (round 7): a fire flash, a fire burst and
+    // wooden splinters that scatter and settle, then the tree
+    // smokes out. No ember sparkles (owner, 2026-12-12:
+    // sparkles everywhere on hits - keep only explosion;
+    // the fire burst and burn below are the tree burning,
+    // not hit sparkles).
     this.EnvFxEvents++;
     this.SpawnFlash(top, GameTheme.World.TreeFlashColor, GameTheme.World.TreeFlashRadius, GameTheme.World.TreeFlashLife);
-    this.SpawnSparks(top, GameTheme.World.TreeSparkColor, GameTheme.World.TreeSparkCount, GameTheme.World.TreeSparkSpeed);
-    this.FxSparkBursts--; // tree embers are not a laser burst; keep the counters honest
     this.SpawnImpactLight(top, GameTheme.World.TreeLightColor, GameTheme.World.TreeLightEnergy, GameTheme.World.TreeLightRange, GameTheme.World.TreeLightLife);
     this.PlaySfx(this.SfxTree, d.Center, 0f);
     this.SpawnChunks(top, GameTheme.World.SplinterCount, GameTheme.World.SplinterSizeMin, GameTheme.World.SplinterSizeMax, SplinterMat,
       GameTheme.World.SplinterUpMin, GameTheme.World.SplinterUpMax);
-    this.SpawnBurst(top, FireParticleMat, GameTheme.World.TreeFireCount, GameTheme.World.TreeFireLifetime, GameTheme.World.TreeFireVelMin,
+    this.SpawnBurst(top, GameTheme.World.TreeFireCount, GameTheme.World.TreeFireLifetime, GameTheme.World.TreeFireVelMin,
       GameTheme.World.TreeFireVelMax, FireBurstGravity, GameTheme.World.TreeFireMeshRadius,
       GameTheme.World.TreeFireScaleMin, GameTheme.World.TreeFireScaleMax);
     this.SpawnBurnEmitter(d.Center + Vector3.Up * GameTheme.World.TreeBurnEmitterHeight, GameTheme.World.TreeBurnSeconds);
