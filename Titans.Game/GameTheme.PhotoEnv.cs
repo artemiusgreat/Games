@@ -27,6 +27,8 @@ public static partial class GameTheme
     public static float SnowSteepHi => GameTheme.Config.GetValue("photo_env", "snow_steep_hi", 1.00f).AsSingle();
     public static float SnowSteepPow => GameTheme.Config.GetValue("photo_env", "snow_steep_pow", 1.8f).AsSingle();
     public static float SnowSteepCeil => GameTheme.Config.GetValue("photo_env", "snow_steep_ceil", 0.42f).AsSingle();
+    public static float ApronFadeStart => GameTheme.Config.GetValue("photo_env", "apron_fade_start", 0.92f).AsSingle();
+    public static float ApronFadeEnd => GameTheme.Config.GetValue("photo_env", "apron_fade_end", 1.12f).AsSingle();
     public static Color DesertFogColor => GameTheme.Config.GetValue("photo_env", "desert_fog_color", new Color(0.80f, 0.70f, 0.53f)).AsColor();
     public static Color CityFogColor => GameTheme.Config.GetValue("photo_env", "city_fog_color", new Color(0.42f, 0.52f, 0.60f)).AsColor();
     public static Color ForestFogColor => GameTheme.Config.GetValue("photo_env", "forest_fog_color", new Color(0.55f, 0.65f, 0.78f)).AsColor();

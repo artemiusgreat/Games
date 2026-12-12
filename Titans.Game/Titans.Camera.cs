@@ -91,6 +91,11 @@ public partial class Titans
   private const float MissionVistaLookX = 0f, MissionVistaLookZ = 240f;
   private const float SlopeVistaCamX = 120f, SlopeVistaCamZ = -120f, SlopeVistaLookX = -40f, SlopeVistaLookZ = 40f;
   private const float SlopeCloseCamX = 58f, SlopeCloseCamZ = -14f, SlopeCloseLookX = 0f, SlopeCloseLookZ = 0f;
+  // Apron vista (owner, 2026-12-12): high inside the
+  // north rim looking outward across the backdrop
+  // apron - the tracks screenshot staged head-on.
+  private const float ApronCamX = 0f, ApronCamZ = -500f, ApronCamHeight = 70f;
+  private const float ApronLookX = 0f, ApronLookY = -3f, ApronLookZ = -950f;
   private static readonly Vector3 CanyonVistaLookPos = new(-268f, 26f, 155f);
   private static readonly Vector3 WpnBlockedCamPos = new(43f, 9.5f, 17f), WpnBlockedLookPos = new(22f, 5.5f, 3f);
   private const float DetailBuildingX = 22f, DetailBuildingZ = 8f;   // the (22,8) building
@@ -109,6 +114,7 @@ public partial class Titans
     public const string Chase = "chase";
     public const string SlopeVista = "slopeVista";
     public const string SlopeClose = "slopeClose";
+    public const string ApronVista = "apronVista";
     public const string Stride = "stride";
     public const string Main = "main";
     public const string Rider = "rider";

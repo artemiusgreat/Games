@@ -28,8 +28,10 @@ public static partial class PhotoEnv
                                                                              // snow, its horizon line drawn across the vista. The
                                                                              // terrain shader samples everything by world
                                                                              // position, so the apron continues the ground's own
-                                                                             // character past the rim - the splat clamps to the
-                                                                             // rim's weights, the detail tiles seamlessly by
+                                                                             // character past the rim - the splat recipe
+                                                                             // dissolves to plain ground past the rim (the
+                                                                             // clamped edge rows streaked as tracks, owner
+                                                                             // 2026-12-12), the detail tiles seamlessly by
                                                                              // world coordinates, and under snow the flat apron
                                                                              // is a snowfield, like the valley floor it extends.
     var apronMat = PhotoEnv.TerrainMaterial();

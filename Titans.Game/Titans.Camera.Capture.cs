@@ -96,6 +96,16 @@ public partial class Titans
       return true;
     }
 
+    else if (this.CamMode == CamMode.ApronVista)
+    {
+      // Outward across the backdrop apron (owner,
+      // 2026-12-12): clamped splat edge rows streaked
+      // here as long dark tracks.
+      this.Cam.GlobalPosition = new Vector3(ApronCamX, Main.HeightAt(ApronCamX, ApronCamZ) + ApronCamHeight, ApronCamZ);
+      this.Cam.LookAt(new Vector3(ApronLookX, ApronLookY, ApronLookZ), Vector3.Up);
+      return true;
+    }
+
     else if (this.CamMode == CamMode.Stone)
     {
       // The mountain-stone check (--stone-shot): the

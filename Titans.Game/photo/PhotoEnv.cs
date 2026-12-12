@@ -115,6 +115,11 @@ uniform float snow_steep_lo = 0.52;
 uniform float snow_steep_hi = 1.00;
 uniform float snow_steep_pow = 1.8;
 uniform float snow_steep_ceil = 0.42;
+// Apron fade (theme.ini [photo_env]): fractions of the
+// half world size where the splat recipe dissolves to
+// the plain ground channel past the rim.
+uniform float apron_fade_start = 0.92;
+uniform float apron_fade_end = 1.12;
 uniform vec4 dirt_tint : source_color = vec4(1.0);
 uniform vec4 rock_tint : source_color = vec4(1.0);
 uniform vec4 asph_tint : source_color = vec4(1.0);
@@ -166,6 +171,20 @@ void fragment() {
         }
     }
     sp = vec4(mix(sp.rgb, zrgb, zf), sp.a);
+    // Past the rim the splat clamps to its edge texels
+    // (repeat_disable), so a rock-heavy rim row streaks
+    // across the backdrop apron as long dark tracks
+    // (owner, 2026-12-12). Dissolve the recipe to the
+    // plain ground channel (grass - the snowfield under
+    // snow) as the ground leaves the world square: the
+    // walkable area keeps its exact splat, the apron
+    // becomes clean snowfield to the horizon. Detail
+    // textures keep tiling by world position, so the
+    // surface character continues; only the recipe
+    // stops streaking.
+    float rim = max(abs(wpos.x), abs(wpos.z)) / (WORLD_SIZE * 0.5);
+    float apron_k = smoothstep(apron_fade_start, apron_fade_end, rim);
+    sp = mix(sp, vec4(0.0, 1.0, 0.0, 0.0), apron_k);
     float tot = max(sp.r + sp.g + sp.b + sp.a, 0.001);
     float wr = sp.r / tot, wg = sp.g / tot, wb = sp.b / tot, wa = sp.a / tot;
     // Detail fades with distance: past ~150u the fine scale
@@ -444,6 +463,8 @@ void fragment() {
     m.SetShaderParameter("snow_steep_hi", GameTheme.PhotoEnv.SnowSteepHi);
     m.SetShaderParameter("snow_steep_pow", GameTheme.PhotoEnv.SnowSteepPow);
     m.SetShaderParameter("snow_steep_ceil", GameTheme.PhotoEnv.SnowSteepCeil);
+    m.SetShaderParameter("apron_fade_start", GameTheme.PhotoEnv.ApronFadeStart);
+    m.SetShaderParameter("apron_fade_end", GameTheme.PhotoEnv.ApronFadeEnd);
     m.SetShaderParameter("grass_tint", gt);
     m.SetShaderParameter("dirt_tint", dt);
     m.SetShaderParameter("rock_tint", rt);
