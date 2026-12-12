@@ -127,8 +127,7 @@ public partial class Titans
         this.PlaySfx(ppc ? this.SfxPpc : this.SfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
       }
 
-      this.SpawnFlash(mz, ppc ? GameTheme.Weapons.PpcBeamColor : GameTheme.Weapons.LaserMuzzleColor, GameTheme.Weapons.MuzzleFlashSize,
-        GameTheme.Weapons.MuzzleFlashLife);
+      this.SpawnMuzzleFlash(mz, ppc ? GameTheme.Weapons.PpcBeamColor : GameTheme.Weapons.LaserMuzzleColor, GameTheme.Weapons.MuzzleFlashSize);
       if (!hit.Hit)
       {
         continue;
@@ -250,7 +249,7 @@ public partial class Titans
       var shell = this.SpawnProjectile(muzzle, dir * spd, grav, dmg, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
-      this.SpawnFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, GameTheme.Weapons.CannonMuzzleFlashSize, GameTheme.Weapons.MuzzleFlashLife);
+      this.SpawnMuzzleFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, GameTheme.Weapons.CannonMuzzleFlashSize);
       Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
     }
     this.Player.Recoil(); // torso pullback on the volley (owner, 2026-12-10)

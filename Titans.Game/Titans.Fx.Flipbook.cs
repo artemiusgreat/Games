@@ -16,6 +16,27 @@ public partial class Titans
     this.Fx.Add((f, life, 0));
   }
 
+  // The player's own muzzle flash - suppressed in sniper
+  // mode (owner, 2026-12-12: "laser and PPC rays have
+  // visible starting point even though they shouldn't
+  // because weapon slots are outside the visible area").
+  // The flash is a solid unshaded sphere at the muzzle;
+  // in regular view it sits on the visible weapon, but
+  // the scope camera is close to the hidden rider, so
+  // the sphere looms as a floating disc at the beam's
+  // start. In sniper mode the beam simply enters the
+  // frame. NPC muzzle flashes keep using SpawnFlash -
+  // their weapons are in view.
+  private void SpawnMuzzleFlash(Vector3 point, Color col, float radius)
+  {
+    if (this.Sniper)
+    {
+      return;
+    }
+
+    this.SpawnFlash(point, col, radius, GameTheme.Weapons.MuzzleFlashLife);
+  }
+
   // Flipbook fireball (Freelancer-style prototype): one camera-facing
   // quad playing a pre-rendered 8x8 frame sheet (white-hot -> yellow
   // -> orange -> deep red -> smoke), layered over the existing
