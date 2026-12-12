@@ -4,7 +4,7 @@ namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no
 // textures), rebuilt to the owner's reference image
-// (2026-12-11): a small solid-white centre cross with a
+// (2026-12-11): a small solid-yellow centre cross with a
 // tiny box at the middle, four inner arcs centred on
 // the diagonals, a ring of radial tick marks, and two
 // outer bracket arcs left and right carrying scale
@@ -12,7 +12,7 @@ namespace Titans;
 // white tip. The surround lines are faint hairlines
 // over a faint, slightly wider dark border pass, so the
 // reticle reads on light snow and dark ground alike
-// without shouting; the cross is solid white with its
+// without shouting; the cross is solid yellow with its
 // dark border, everything around it is the same style
 // but semi-transparent cyan, and the ticks are sparse
 // and float clear of the lines they decorate. The

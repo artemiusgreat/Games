@@ -7,7 +7,7 @@ namespace Titans;
 // the centre reticle.
 public static partial class GameTheme
 {
-  // The centre reticle (owner, 2026-12-11): solid-white
+  // The centre reticle (owner, 2026-12-11): solid-yellow
   // centre cross with a tiny box, faint semi-transparent
   // cyan hairlines around it over a faint dark border so
   // it reads on light and dark ground, sparse ticks
@@ -15,7 +15,7 @@ public static partial class GameTheme
   // Same pattern as Radar/Hud.
   public static class Reticle
   {
-    public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(1f, 1f, 1f)).AsColor();
+    public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(1f, 0.85f, 0.2f)).AsColor();
     public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.35f)).AsColor();
     public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.35f)).AsColor();
     public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
