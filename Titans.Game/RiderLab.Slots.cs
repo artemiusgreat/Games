@@ -109,7 +109,7 @@ public partial class RiderLab : Control
     var catBox = this.BuildSidebarFrame(mid);
     this.BuildWeaponsPage(catBox);
     this.BuildEquipmentPage(catBox);
-    this.BuildPaperdollSection(mid);
+    this.BuildSlotSection(mid);
     this.BuildBottomBar(root);
   }
 

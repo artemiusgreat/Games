@@ -13,8 +13,8 @@ public sealed class SlotDef
   // waist cannons below the cannon housings' centre,
   // his missile rack is in his chest though the pod
   // part claims no mesh (its centre falls back to the
-  // root). The lab dot and the muzzle both read this,
-  // so they cannot disagree. Zero = the part centre.
+  // root). The muzzle reads this; lab slot panels
+  // are static UI (2026-12-12). Zero = part centre.
   public float AnchorUp { get; set; }
   public float AnchorSide { get; set; } // + = rider's right
   public float AnchorForward { get; set; }

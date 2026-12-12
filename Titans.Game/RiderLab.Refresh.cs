@@ -246,27 +246,45 @@ public partial class RiderLab : Control
     return grpBtn;
   }
 
-  // Dev measurement: panel centers vs live projected anchors,
-  // in viewport pixels - the slot-flip investigation record.
+  // Dev measurement: static slot panel rects in
+  // viewport pixels, each panel's fixed position, and
+  // the pairwise overlap count - the layout proof for
+  // captures (owner, 2026-12-12).
   public string DumpLayout()
   {
     var sb = new StringBuilder();
+    var areaPos = this.StaticSlots?.GetGlobalPosition() ?? Vector2.Zero;
+    var areaSize = this.StaticSlots?.Size ?? Vector2.Zero;
+    int overlaps = 0;
+    var rects = new List<Rect2>();
+    foreach (var (_, panel) in this.Slots)
+    {
+      rects.Add(panel.GetGlobalRect());
+    }
+    for (int i = 0; i < rects.Count; i++)
+    {
+      for (int j = i + 1; j < rects.Count; j++)
+      {
+        if (rects[i].Intersects(rects[j]))
+        {
+          overlaps++;
+        }
+      }
+    }
     sb.AppendLine(CultureInfo.InvariantCulture,
-      $"LABLAYOUT live={this.Paperdoll?.LiveCount} areaPos={this.Paperdoll?.GetGlobalPosition()}"
-        + $" areaSize={this.Paperdoll?.Size} catalogClass={this.SelectedCatalogClass}");
+      $"LABLAYOUT areaPos={areaPos} areaSize={areaSize} catalogClass={this.SelectedCatalogClass}"
+        + $" overlaps={overlaps} shield=C{this.Loadout.ShieldClassFor(this.Spec)}"
+        + $" shieldCapacity={this.Loadout.ShieldCapacityFor(this.Spec):F0}");
     foreach (var (id, panel) in this.Slots)
     {
       var rect = panel.GetGlobalRect();
       var c = rect.GetCenter();
-      var a = this.Paperdoll?.LiveAnchor(id);
-      var areaPos = this.Paperdoll?.GetGlobalPosition() ?? Vector2.Zero;
-      var areaSize = this.Paperdoll?.Size ?? Vector2.Zero;
       bool inside = rect.Position.X >= areaPos.X - 0.5f && rect.Position.Y >= areaPos.Y - 0.5f
         && rect.End.X <= areaPos.X + areaSize.X + 0.5f && rect.End.Y <= areaPos.Y + areaSize.Y + 0.5f;
       sb.AppendLine(CultureInfo.InvariantCulture,
-        $"LABLAYOUT {id} panel=({c.X:F0},{c.Y:F0}) size=({panel.Size.X:F0},{panel.Size.Y:F0}"
-          + $") rect=({rect.Position.X:F0},{rect.Position.Y:F0},{rect.Size.X:F0},{rect.Size.Y:F0}) inside={inside}"
-          + $" anchor={(a.HasValue ? $"({a.Value.X:F0},{a.Value.Y:F0})" : "none")}");
+        $"LABLAYOUT {id} position={this.StaticSlots?.PositionName(id)} panel=({c.X:F0},{c.Y:F0})"
+          + $" size=({panel.Size.X:F0},{panel.Size.Y:F0})"
+          + $" rect=({rect.Position.X:F0},{rect.Position.Y:F0},{rect.Size.X:F0},{rect.Size.Y:F0}) inside={inside}");
     }
     return sb.ToString();
   }
@@ -305,7 +323,7 @@ public partial class RiderLab : Control
       this.JetsLine.Text = jetsText;
     }
     this.RefreshSlotPanels();
-    this.Paperdoll?.Layout();
+    this.StaticSlots?.Layout();
     if (this.Tonnage != null)
     {
       this.Tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";

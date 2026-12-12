@@ -32,7 +32,7 @@ public partial class Titans
     // A slot with anchor data fires from its mount
     // point (Hector's waist cannons, handguns, chest
     // rack, under-chest PPC - owner, 2026-12-12), the
-    // same point the lab dot marks, pushed a touch
+    // pushed a touch
     // forward so the shot clears the mount.
     var slotDef = parts != null ? RiderSpecs.ById(parts.RiderId).Slot(slot) : null;
     if (slotDef != null && slotDef.HasAnchorOffset)

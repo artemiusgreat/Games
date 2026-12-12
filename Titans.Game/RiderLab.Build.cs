@@ -18,7 +18,7 @@ public partial class RiderLab : Control
     // -- Catalog (left) --
     // The catalog column is FIXED (400 since the rows went
     // two-line): left to content it creeps, the rows stretch
-    // to fill it, and the paperdoll's panels spill back over
+    // to fill it, and the slot panels spill back over
     // the rows' backdrops. Anything wider clips in the scroll
     // instead of widening the column. (A CustomMaximumSize
     // here collapsed the column entirely - measured.)
@@ -198,7 +198,7 @@ public partial class RiderLab : Control
     // Cannons, Missiles. The group heading replaces the type
     // named in every row - which also buys back the width
     // the mono font took: the widest row shrinks by the
-    // type segment, the paperdoll gets the room, and the
+    // type segment, the slot column gets the room, and the
     // slot backdrops stop spilling over the catalog's.
     var catalogGroups = new (string Title, WeaponSlotType Type)[]
     {
@@ -305,14 +305,16 @@ public partial class RiderLab : Control
 
   }
 
-  private void BuildPaperdollSection(HBoxContainer mid)
+  private void BuildSlotSection(HBoxContainer mid)
   {
-    // -- Hardpoints (right): MW4-style paperdoll over the rider --
-    var paperdoll = new PaperdollArea();
-    this.Paperdoll = paperdoll;
-    paperdoll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    paperdoll.SizeFlagsVertical = SizeFlags.ExpandFill;
-    mid.AddChild(paperdoll);
+    // -- Hardpoints (centre): static slot panels around
+    // the rider (owner, 2026-12-12) - shoulders, hands,
+    // chest, the same places for every rider.
+    var slotArea = new SlotArea();
+    this.StaticSlots = slotArea;
+    slotArea.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    slotArea.SizeFlagsVertical = SizeFlags.ExpandFill;
+    mid.AddChild(slotArea);
     foreach (var slot in this.Spec.Slots)
     {
       var panel = new SlotPanel
@@ -381,9 +383,9 @@ public partial class RiderLab : Control
         }
       };
       this.Slots[slot.Id] = panel;
-      paperdoll.AddPanel(slot.Id, panel);
+      slotArea.AddPanel(slot.Id, panel);
     }
-    paperdoll.Layout();
+    slotArea.Layout();
 
   }
 

@@ -11,8 +11,6 @@ public static partial class GameTheme
 {
   public static class TeamLab
   {
-    public static float LabAnchorSlack => GameTheme.Config.GetValue("team_lab", "lab_anchor_slack", 40f).AsSingle();
-    public static float PelvisHeightFraction => GameTheme.Config.GetValue("team_lab", "pelvis_height_fraction", 0.45f).AsSingle();
     public static float LabFloorSize => GameTheme.Config.GetValue("team_lab", "lab_floor_size", 160f).AsSingle();
     public static float LabPlateRoughness => GameTheme.Config.GetValue("team_lab", "lab_plate_roughness", 0.75f).AsSingle();
     public static float LabPlateMetallic => GameTheme.Config.GetValue("team_lab", "lab_plate_metallic", 0.15f).AsSingle();

@@ -242,11 +242,10 @@ public partial class Titans : Node3D
     }
     // The duel waits behind the RiderLab: a showroom view
     // (owner, MW4-style) - the rider stands front three-
-    // quarter in the paperdoll area, lit by a lab fill, so
-    // the slot panels sit ON the machine. A fixed angle
+    // quarter in the centre column, lit by a lab fill,
+    // behind the static slot panels. A fixed angle
     // replaces the orbit (the slow sway it once carried
-    // is gone, owner 2026-11-25): the paperdoll mapping
-    // only makes sense from the front.
+    // is gone, owner 2026-11-25).
     this.LabLight.Visible = true;
     if (this.Photo && this.CurrentWarmPose < WarmPose.Done)
     {

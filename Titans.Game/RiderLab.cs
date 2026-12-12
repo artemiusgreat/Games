@@ -49,14 +49,10 @@ public partial class RiderLab : Control
   private readonly Dictionary<PartId, SlotPanel> Slots = new();
   private WeaponId? SelectedWeapon; // click-to-assign path
   private int SelectedWeaponClass = 1; // the catalog entry's explicit class
-                                    // Live slot anchors (owner): viewport position of each
-                                    // hardpoint's part on the rider, projected from the 3D view
-                                    // every frame - the paperdoll dots track the real parts at
-                                    // any window size, instead of fixed fractions that drifted
-                                    // when the screen was resized.
-  public Func<PartId, Vector2?> AnchorProjector { get; set; }
-  public Func<Vector2?> CenterProjector { get; set; }
-  private PaperdollArea Paperdoll;
+  // The centre column's static slot panels (owner,
+  // 2026-12-12): five fixed positions, same for every
+  // rider - see RiderLab.SlotArea.cs.
+  private SlotArea StaticSlots;
 
   // Lab look and layout values live in theme.ini [rider_lab]
   // (owner, 2026-12-11); derived values stay in code.
@@ -72,17 +68,6 @@ public partial class RiderLab : Control
   // authored on the 48px tile, then squeezed into the top
   // band above the abbreviation strip.
   private const float RunSpeedMultiplier = 3f; // run speed as a multiple of walk speed (the status line's figure)
-
-  public override void _Process(double delta)
-  {
-    if (this.Paperdoll != null && this.AnchorProjector != null)
-    {
-      this.Paperdoll.Projector = this.AnchorProjector;
-      this.Paperdoll.CenterProj = this.CenterProjector;
-      this.Paperdoll.Layout();
-    }
-  }
-
 
   public void SelectWeapon(WeaponId id, int weaponClass)
   {

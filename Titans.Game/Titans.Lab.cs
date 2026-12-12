@@ -13,11 +13,6 @@ public partial class Titans
   // AddStoryMember's roster cap (gameplay, stays in code).
   private const int StoryRosterMaxMembers = 4;
 
-  // Viewport position of a slot's part on the player's rider -
-  // the lab's paperdoll dots are drawn there, so the mapping
-  // survives any window size or aspect (owner). Null when the
-  // chassis lacks the part or it is off-screen: the lab falls
-  // back to its fractional anchors then.
   // Lab stand factory: floor plate and sky dome.
   // Deck plate painting recipe (PlateTexture).
   // Lab dome gradient (SkyGradientTexture): the horizon band
@@ -31,60 +26,6 @@ public partial class Titans
         (0.62f, GameTheme.TeamLab.LabSkyHorizonBand),
         (1.00f, new Color(0.035f, 0.045f, 0.062f))
     };
-
-  private Vector2? ProjectSlotAnchor(PartId slotId)
-  {
-    if (this.PartsPlayer == null || this.Cam == null || !this.PartsPlayer.Has(slotId))
-    {
-      return null;
-    }
-
-    var slot = this.PlayerSpec.Slot(slotId);
-    var w = slot != null ? this.PartsPlayer.SlotAnchorWorld(slot) : this.PartsPlayer.PartCenterWorld(slotId);
-    if (this.Cam.IsPositionBehind(w))
-    {
-      return null;
-    }
-
-    var sp = this.Cam.UnprojectPosition(w);
-    var vp = this.GetViewport().GetVisibleRect().Size;
-    if (sp.X < -GameTheme.TeamLab.LabAnchorSlack || sp.Y < -GameTheme.TeamLab.LabAnchorSlack || sp.X > vp.X + GameTheme.TeamLab.LabAnchorSlack
-      || sp.Y > vp.Y + GameTheme.TeamLab.LabAnchorSlack)
-    {
-      return null;
-    }
-
-    return sp;
-  }
-
-  // Viewport position of the rider's pelvis - the paperdoll's
-  // radial center for panel placement. The slot anchors all
-  // sit in the upper body, so their own centroid rides too
-  // high and the panels bunch at the top; the pelvis is the
-  // body's real middle.
-  private Vector2? ProjectBodyCenter()
-  {
-    if (this.Player == null || this.Cam == null)
-    {
-      return null;
-    }
-
-    var w = this.Player.RootPos + Vector3.Up * (this.PlayerSpec.Height * GameTheme.TeamLab.PelvisHeightFraction);
-    if (this.Cam.IsPositionBehind(w))
-    {
-      return null;
-    }
-
-    var sp = this.Cam.UnprojectPosition(w);
-    var vp = this.GetViewport().GetVisibleRect().Size;
-    if (sp.X < -GameTheme.TeamLab.LabAnchorSlack || sp.Y < -GameTheme.TeamLab.LabAnchorSlack || sp.X > vp.X + GameTheme.TeamLab.LabAnchorSlack
-      || sp.Y > vp.Y + GameTheme.TeamLab.LabAnchorSlack)
-    {
-      return null;
-    }
-
-    return sp;
-  }
 
   // The lab's loading cover (owner): styled like the front
   // door's loading screen, it stays over the lab while the
@@ -113,9 +54,7 @@ public partial class Titans
       Spec = this.PlayerSpec,
       Loadout = this.Loadout,
       PlayerSpecId = this.PlayerSpec.Id,
-      EnemySpecId = this.EnemySpec.Id,
-      AnchorProjector = this.ProjectSlotAnchor,
-      CenterProjector = this.ProjectBodyCenter
+      EnemySpecId = this.EnemySpec.Id
     };
     // Story (owner, 2026-11-15): the lab no longer hosts
     // a team selector - the mission team is formed on the

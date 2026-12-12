@@ -260,8 +260,8 @@ public sealed partial class RiderParts
 
   // World-space mount point of a slot: the part centre
   // plus the slot's anchor offset in the torso frame
-  // (see SlotDef). The lab dot and every muzzle read
-  // this one point.
+  // (see SlotDef). Every muzzle reads this one point;
+  // lab panels are static UI and do not (2026-12-12).
   public Vector3 SlotAnchorWorld(SlotDef slot)
   {
     var center = this.PartCenterWorld(slot.Id);
