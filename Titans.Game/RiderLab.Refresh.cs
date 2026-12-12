@@ -36,9 +36,25 @@ public partial class RiderLab : Control
     }
   }
 
-  // Dev-flag support (--lab-tab=equip): open the sidebar
-  // on the Equipment page for captures.
+  // Dev-flag support (--lab-tab=equip): open the left
+  // column on the Equipment view for captures.
   public void OpenOnEquipmentTab() => this.ShowLabTab(LabTab.Equipment);
+
+  // Dev-flag support (--lab-tab=shields): open the
+  // left column on the Shields view for captures.
+  public void OpenOnShieldsTab() => this.ShowLabTab(LabTab.Shields);
+
+  // Dev-flag support (--lab-shield=<n>): fit that
+  // shield class before the capture, exercising the
+  // same path a Shields-view click takes.
+  public void FitShieldClass(int shieldClass)
+  {
+    if (shieldClass >= CombatMath.MinClass && shieldClass <= this.Spec.Class)
+    {
+      this.Loadout.ShieldClass = shieldClass;
+      this.Refresh();
+    }
+  }
 
   // Dev-flag support (--lab-class=<n>): open the weapon
   // catalog on one class tab for captures.
@@ -71,14 +87,20 @@ public partial class RiderLab : Control
     }
   }
 
-  // Sidebar pages (owner, 2026-11-14): Weapon / Equipment,
-  // switched by the slider at the sidebar's head.
+  // Left-column views (owner, 2026-12-12): Weapons /
+  // Shields / Equipment, switched by the slider at
+  // the column's head.
   private void ShowLabTab(LabTab tab)
   {
     this.Tab = tab;
     if (this.PageWeapons != null)
     {
       this.PageWeapons.Visible = tab == LabTab.Weapons;
+    }
+
+    if (this.PageShields != null)
+    {
+      this.PageShields.Visible = tab == LabTab.Shields;
     }
 
     if (this.PageEquipment != null)
@@ -88,7 +110,12 @@ public partial class RiderLab : Control
 
     if (this.TabName != null)
     {
-      this.TabName.Text = tab == LabTab.Weapons ? WeaponsTabName : EquipmentTabName;
+      this.TabName.Text = tab switch
+      {
+        LabTab.Shields => ShieldsTabName,
+        LabTab.Equipment => EquipmentTabName,
+        _ => WeaponsTabName,
+      };
     }
   }
 
@@ -323,6 +350,7 @@ public partial class RiderLab : Control
       this.JetsLine.Text = jetsText;
     }
     this.RefreshSlotPanels();
+    this.RefreshShieldRows();
     this.StaticSlots?.Layout();
     if (this.Tonnage != null)
     {

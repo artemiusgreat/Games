@@ -33,13 +33,16 @@ public partial class RiderLab : Control
 
   private Label Tonnage;
   private Label TabName;
-  // The sidebar's two tabs (owner, 2026-11-27: an enum and
-  // named labels, not a bool and string literals).
-  private enum LabTab { Weapons, Equipment }
-  private const string WeaponsTabName = "Weapon";
+  // The left column's three slide views (owner,
+  // 2026-12-12): available weapons, shields and
+  // equipment, cycled by the slider at its head.
+  private enum LabTab { Weapons, Shields, Equipment }
+  private const string WeaponsTabName = "Weapons";
+  private const string ShieldsTabName = "Shields";
   private const string EquipmentTabName = "Equipment";
   private LabTab Tab = LabTab.Weapons;
-  private Control PageWeapons, PageEquipment;
+  private Control PageWeapons, PageShields, PageEquipment;
+  private readonly Dictionary<int, Button> ShieldButtons = new();
   private readonly Dictionary<int, Control> WeaponClassPages = new();
   private readonly Dictionary<int, Button> WeaponClassButtons = new();
   private int SelectedCatalogClass = 1;

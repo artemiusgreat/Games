@@ -15,13 +15,14 @@ public partial class RiderLab : Control
 
   private VBoxContainer BuildSidebarFrame(HBoxContainer mid)
   {
-    // -- Catalog (left) --
-    // The catalog column is FIXED (400 since the rows went
-    // two-line): left to content it creeps, the rows stretch
-    // to fill it, and the slot panels spill back over
-    // the rows' backdrops. Anything wider clips in the scroll
-    // instead of widening the column. (A CustomMaximumSize
-    // here collapsed the column entirely - measured.)
+    // -- Available column (left) --
+    // The column is FIXED at the minimum its rows need
+    // (owner, 2026-12-12: side columns take minimum
+    // space, the centre rider column takes the rest):
+    // left to content it creeps and the rows stretch.
+    // Anything wider clips in the scroll instead of
+    // widening the column. (A CustomMaximumSize here
+    // collapsed the column entirely - measured.)
     // Sidebar (owner, 2026-11-14): the catalog column is a
     // semi-transparent panel with two tabs - Weapons (the
     // catalog below) and Equipment (jets, same row format).
@@ -56,11 +57,12 @@ public partial class RiderLab : Control
     catBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.SidebarSeparation);
     sidePanel.AddChild(catBox);
     // The page switch is a slider (owner, 2026-11-14):
-    // the front-end's selector row cycling Weapon /
-    // Equipment, the same control as the planet and
-    // rider selectors. Either arrow flips the page.
+    // the front-end's selector row cycling the left
+    // column's three views - Weapons, Shields,
+    // Equipment (owner, 2026-12-12) - the same control
+    // as the planet and rider selectors.
     var tabSlider = FlowUi.SelectorRow(out this.TabName, GameTheme.RiderLab.TabSelectorFontSize,
-      step => this.ShowLabTab(this.Tab == LabTab.Weapons ? LabTab.Equipment : LabTab.Weapons));
+      step => this.ShowLabTab((LabTab)(((int)this.Tab + step + 3) % 3)));
     // The page name reads in Open Sans (owner, 2026-11-15:
     // the same-day Cinzel pass reverted at his word), and
     // the slider's arrows take the bottom bar's 1px frame.
@@ -301,6 +303,14 @@ public partial class RiderLab : Control
     jtexts.AddChild(this.JetsLine);
     jhb.AddChild(jtexts);
     equipBox.AddChild(jhb);
+    // Honest empty state (owner, 2026-12-12): no
+    // consumable equipment exists yet - nanobots and
+    // batteries arrive with trading (phase 3c).
+    var equipNote = new Label { Text = "Nanobots and batteries arrive with trading." };
+    equipNote.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    equipNote.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    equipNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    equipBox.AddChild(equipNote);
     this.ShowLabTab(LabTab.Weapons);
 
   }

@@ -67,7 +67,9 @@ public partial class Titans : Node3D
   private OmniLight3D HeroLight; // soft shadowless pool over the player rider: it must stay readable in ANY shadow (owner, 2026-11-11)
   private bool Test;
   private bool LabShot; // dev flag: capture the live RiderLab to /tmp/lab_live.png and quit
-  private bool LabEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment tab
+  private bool LabEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment view
+  private bool LabShieldsTab; // dev flag: --lab-tab=shields opens the lab capture on the Shields view
+  private int LabShieldClass; // dev flag: --lab-shield=<n> fits that shield class before the lab capture (0 = factory)
   private int LabWeaponClass; // dev flag: --lab-class=<n> opens the lab capture on that weapon class tab (0 = rider's own)
   private bool HectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
   private bool MultiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture

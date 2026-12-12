@@ -74,36 +74,7 @@ public partial class Titans : Node3D
       this.TerrainTest = true;
     }
 
-    if (arg == "--lab-shot")
-    {
-      this.LabShot = true;
-    }
-
-    if (arg == "--stand-test")
-    {
-      this.StandTest = true;
-    }
-
-    if (arg == "--splat-dump")
-    {
-      this.SplatDump = true;
-    }
-
-    if (arg == "--slope-shot")
-    {
-      this.SlopeShot = true;
-    }
-
-    if (arg == "--lab-tab=equip")
-    {
-      this.LabEquipTab = true;
-    }
-
-    if (arg.StartsWith("--lab-class=", StringComparison.Ordinal)
-      && int.TryParse(arg.AsSpan("--lab-class=".Length), out int labClass))
-    {
-      this.LabWeaponClass = labClass;
-    }
+    this.ParseLabArg(arg);
 
     if (arg == "--photo")
     {
@@ -167,6 +138,54 @@ public partial class Titans : Node3D
   // a verdict must not need one long launch). Captures is not
   // selectable: its frames are queued by the walk/twist/stomp/
   // head-on phases themselves.
+  // Lab capture flags, split out of ParseTestArg
+  // (method-length cap).
+  private void ParseLabArg(string arg)
+  {
+    if (arg == "--lab-shot")
+    {
+      this.LabShot = true;
+    }
+
+    if (arg == "--stand-test")
+    {
+      this.StandTest = true;
+    }
+
+    if (arg == "--splat-dump")
+    {
+      this.SplatDump = true;
+    }
+
+    if (arg == "--slope-shot")
+    {
+      this.SlopeShot = true;
+    }
+
+    if (arg == "--lab-tab=equip")
+    {
+      this.LabEquipTab = true;
+    }
+
+    if (arg == "--lab-tab=shields")
+    {
+      this.LabShieldsTab = true;
+    }
+
+    if (arg.StartsWith("--lab-shield=", StringComparison.Ordinal)
+      && int.TryParse(arg.AsSpan("--lab-shield=".Length), out int labShield))
+    {
+      this.LabShieldClass = labShield;
+    }
+
+    if (arg.StartsWith("--lab-class=", StringComparison.Ordinal)
+      && int.TryParse(arg.AsSpan("--lab-class=".Length), out int labClass))
+    {
+      this.LabWeaponClass = labClass;
+    }
+
+  }
+
   private void ParseDuelTestArg(string arg)
   {
     if (arg == "--duel-test")
