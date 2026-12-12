@@ -173,7 +173,7 @@ public partial class RiderLab : Control
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
       int maxSide = this.MaxSideCount();
-      float stackGap = this.StackGapNow();
+      float stackGap = this.StackGapNow(maxSide);
       float avail = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight,
         (this.Size.Y - (maxSide - 1) * stackGap) / maxSide);
       int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight ? 2 : 1;
@@ -253,18 +253,34 @@ public partial class RiderLab : Control
       Mathf.Clamp((size - reference) / reference, 0f, 1f) * GameTheme.RiderLab.PaperdollAreaSpreadMax;
 
     // Vertical breathing room (owner, 2026-12-12): the
-    // stack gap itself grows with the spare height above
-    // the reference, the same scaling the horizontal
-    // spread uses, so tall areas get visibly more space
-    // between slot panels while at or below the reference
-    // height the gap is exactly the plain stack gap and
-    // small screens keep the old layout.
-    private float StackGapNow()
+    // plain stack gap is already wide enough to see on
+    // the owner's lab area, which sits well below the
+    // spread reference height, and it grows further with
+    // spare height above that reference. The desired gap
+    // is capped to the room actually available: first by
+    // the two-row panel height, so extra air never costs
+    // a visible weapon row, then by the minimum panel
+    // height on short areas, so the stack shrinks its
+    // gaps gracefully instead of running off the area.
+    private float StackGapNow(int maxSide)
     {
+      if (maxSide <= 1)
+      {
+        return 0f;
+      }
+
       float reference = GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight;
       float t = Mathf.Clamp((this.Size.Y - reference) / reference, 0f, 1f);
-      return GameTheme.RiderLab.PaperdollAreaStackGap
+      float desired = GameTheme.RiderLab.PaperdollAreaStackGap
         + GameTheme.RiderLab.PaperdollAreaStackGapSpread * t;
+      float twoRowFit = (this.Size.Y - maxSide * GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight) / (maxSide - 1);
+      if (twoRowFit >= 0f)
+      {
+        return Mathf.Min(desired, twoRowFit);
+      }
+
+      float minimumFit = (this.Size.Y - maxSide * GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight) / (maxSide - 1);
+      return Mathf.Clamp(desired, 0f, Mathf.Max(0f, minimumFit));
     }
 
     // One side's stack Y positions: the contiguous stack,
