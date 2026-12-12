@@ -97,7 +97,7 @@ public partial class RiderLab : Control
       hb.AddChild(tileCtl);
       var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
       texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
-      var nm = new Label { Text = $"{w.Name} · C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
+      var nm = new Label { Text = $"{w.Name} - C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
       nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
       nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
       texts.AddChild(nm);

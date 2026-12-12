@@ -90,8 +90,8 @@ public partial class RiderLab : Control
       Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. "
         + "A hardpoint fits as many weapons of its type as its tonnage allows. "
         + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
-        + "The list carries every weapon at each class up to the rider's - the entry you pick is the class fitted. "
-        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel); the C-button changes its class."
+        + "Each class tab carries every weapon at that class - drag from the tab whose class you want fitted. "
+        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel)."
     };
     sub.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;

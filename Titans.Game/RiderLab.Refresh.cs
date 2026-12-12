@@ -215,19 +215,19 @@ public partial class RiderLab : Control
       : $"{d.Weight:F0}t · dmg {shot:F0}{cdPart}{rangePart}";
   }
 
-  // Fitted rows drop the cooldown segment: with the two
-  // picker buttons on the row, the full line clipped
+  // Fitted rows drop the cooldown segment: with the
+  // group button on the row, the full line clipped
   // mid-token - the catalog keeps the complete line.
   private string Metrics(WeaponDef d, int atClass = 0, bool fitted = false) =>
     StatsLine(d, full: false, atClass > 0 ? atClass : this.Spec.Class, withCd: !fitted);
 
-  // The fitted row's two pickers: the G-button cycles the
-  // firing group 1..6 (owner: the duel fires a group as
-  // one volley); the C-button cycles the fitted class
-  // 1..the rider's class (owner's ruling, 2026-12-07) -
-  // the carry gate's ceiling. Damage follows the fitted
-  // class, so a cheaper class is a real trade, not a label.
-  private (Button Grp, Button Cls) AddFittedRowButtons(HBoxContainer rhb, PartId sid, int idx, int wcls)
+  // The fitted row's one picker: the G-button cycles
+  // the firing group 1..6 (owner: the duel fires a
+  // group as one volley). There is no class selector
+  // on the slot (owner, 2026-12-12): the class is
+  // chosen by dragging from that class's tab, and it
+  // reads as part of the weapon's name.
+  private Button AddFittedRowGroupButton(HBoxContainer rhb, PartId sid, int idx)
   {
     var grpBtn = new Button
     {
@@ -243,21 +243,7 @@ public partial class RiderLab : Control
       this.Refresh();
     };
     rhb.AddChild(grpBtn);
-    var clsBtn = new Button
-    {
-      Text = $"C{wcls}",
-      CustomMinimumSize = new Vector2(GameTheme.RiderLab.GroupButtonWidth, GameTheme.RiderLab.TileSize),
-      TooltipText = "Weapon class - click to change"
-    };
-    clsBtn.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
-    clsBtn.Pressed += () =>
-    {
-      int n = this.Loadout.ClassAt(sid, idx, this.Spec);
-      this.Loadout.SetClass(sid, idx, n % this.Spec.Class + 1, this.Spec);
-      this.Refresh();
-    };
-    rhb.AddChild(clsBtn);
-    return (grpBtn, clsBtn);
+    return grpBtn;
   }
 
   // Dev measurement: panel centers vs live projected anchors,
@@ -286,20 +272,21 @@ public partial class RiderLab : Control
   }
 
 
-  private void MeasureNeedWidth(SlotPanel panel, IReadOnlyList<WeaponId> ids)
+  private void MeasureNeedWidth(SlotPanel panel, PartId slotId, IReadOnlyList<WeaponId> ids)
   {
     var font = this.GetThemeDefaultFont();
     float textW = 0f;
-    foreach (var wid in ids)
+    for (int i = 0; i < ids.Count; i++)
     {
-      var d = WeaponCatalog.ById(wid);
+      var d = WeaponCatalog.ById(ids[i]);
       if (d == null)
       {
         continue;
       }
 
-      textW = Mathf.Max(textW, font.GetStringSize(d.Name, HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponNameFontSize).X);
-      textW = Mathf.Max(textW, font.GetStringSize(Metrics(d), HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponStatsFontSize).X);
+      int wcls = this.Loadout.ClassAt(slotId, i, this.Spec);
+      textW = Mathf.Max(textW, font.GetStringSize($"{d.Name} - C{wcls}", HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponNameFontSize).X);
+      textW = Mathf.Max(textW, font.GetStringSize(Metrics(d, wcls, fitted: true), HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponStatsFontSize).X);
     }
     panel.NeedW = ids.Count == 0 ? 0f : GameTheme.RiderLab.NeedWMargins + GameTheme.RiderLab.NeedWScrollbar + GameTheme.RiderLab.TileSize
       + GameTheme.RiderLab.FittedRowSeparation + textW + GameTheme.RiderLab.FittedRowSeparation
@@ -345,7 +332,7 @@ public partial class RiderLab : Control
       // size reports ~0, so measure the texts directly -
       // panel margins + scrollbar + tile + gap + the
       // longest name/metrics line.
-      this.MeasureNeedWidth(panel, ids);
+      this.MeasureNeedWidth(panel, id, ids);
       foreach (var child in panel.ListBox.GetChildren())
       {
         child.QueueFree();
@@ -385,7 +372,8 @@ public partial class RiderLab : Control
         // texts column collapsed to the name's width and
         // the metrics clipped at ~10 characters (measured).
         var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var nm = new Label { Text = def.Name };
+        int wcls = this.Loadout.ClassAt(sid, idx, this.Spec);
+        var nm = new Label { Text = $"{def.Name} - C{wcls}" };
         nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
         nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
         texts.AddChild(nm);
@@ -394,7 +382,6 @@ public partial class RiderLab : Control
         // minimum is what sizes the panel; if a panel is
         // ever capped narrower, ClipText shortens the line
         // instead of wrapping it onto extra lines.
-        int wcls = this.Loadout.ClassAt(sid, idx, this.Spec);
         var mt = new Label { Text = Metrics(def, wcls, fitted: true), ClipText = true };
         mt.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
         mt.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
@@ -404,14 +391,14 @@ public partial class RiderLab : Control
         // this weapon's group 1..6; the duel fires the
         // group as one volley and the dashboard lists
         // groups, not types.
-        var (grpBtn, clsBtn) = this.AddFittedRowButtons(rhb, sid, idx, wcls);
+        var grpBtn = this.AddFittedRowGroupButton(rhb, sid, idx);
         rowPanel.GuiInput += (InputEvent e) =>
         {
           if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
           {
-            if (grpBtn.GetGlobalRect().HasPoint(mb.GlobalPosition) || clsBtn.GetGlobalRect().HasPoint(mb.GlobalPosition))
+            if (grpBtn.GetGlobalRect().HasPoint(mb.GlobalPosition))
             {
-              return; // a picker's click is not a removal
+              return; // the group picker click is not a removal
             }
 
             UiSfx.Play();

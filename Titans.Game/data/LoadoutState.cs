@@ -91,27 +91,6 @@ public sealed class LoadoutState
     return spec.Class;
   }
 
-  public void SetClass(PartId slotId, int index, int weaponClass, RiderSpec spec)
-  {
-    var ids = this.WeaponsIn(slotId);
-    if (index < 0 || index >= ids.Count)
-    {
-      return;
-    }
-
-    if (!this.ClassMap.TryGetValue(slotId, out var c))
-    {
-      c = new List<int>();
-      for (int i = 0; i < ids.Count; i++)
-      {
-        c.Add(spec.Class);
-      }
-
-      this.ClassMap[slotId] = c;
-    }
-    c[index] = weaponClass < 1 ? 1 : weaponClass > spec.Class ? spec.Class : weaponClass;
-  }
-
   // Jump jets (thrusters) fitted. Only meaningful on a JumpCapable
   // chassis; the duel's effective rule is spec.JumpCapable && JumpJets.
   public bool JumpJets { get; set; }
