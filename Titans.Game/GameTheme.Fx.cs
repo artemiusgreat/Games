@@ -14,7 +14,6 @@ public static partial class GameTheme
     public static Color FireColor => GameTheme.Config.GetValue("fx", "fire_color", new Color(1f, 1f, 1f, 0.95f)).AsColor();
     public static Color SparkColor => GameTheme.Config.GetValue("fx", "spark_color", new Color(0.75f, 0.96f, 1f)).AsColor();
     public static Color FireballModulate => GameTheme.Config.GetValue("fx", "fireball_modulate", new Color(1.5f, 1.5f, 1.5f, 1f)).AsColor();
-    public static Color ExplosionSparkColor => GameTheme.Config.GetValue("fx", "explosion_spark_color", new Color(1f, 0.62f, 0.25f)).AsColor();
     public static Color DeathFlashColor => GameTheme.Config.GetValue("fx", "death_flash_color", new Color(1f, 0.72f, 0.3f)).AsColor();
     public static Color DeathCoreColor => GameTheme.Config.GetValue("fx", "death_core_color", new Color(1f, 0.95f, 0.72f)).AsColor();
     public static Color DeathLowColor => GameTheme.Config.GetValue("fx", "death_low_color", new Color(1f, 0.5f, 0.18f)).AsColor();
@@ -73,8 +72,6 @@ public static partial class GameTheme
     public static float ExplosionFireballOffset => GameTheme.Config.GetValue("fx", "explosion_fireball_offset", 0.8f).AsSingle();
     public static float ExplosionFireballExtraSizeMin => GameTheme.Config.GetValue("fx", "explosion_fireball_extra_size_min", 0.6f).AsSingle();
     public static float ExplosionFireballExtraSizeMax => GameTheme.Config.GetValue("fx", "explosion_fireball_extra_size_max", 0.75f).AsSingle();
-    public static int ExplosionSparkCount => GameTheme.Config.GetValue("fx", "explosion_spark_count", 5).AsInt32();
-    public static float ExplosionSparkSpeed => GameTheme.Config.GetValue("fx", "explosion_spark_speed", 3.8f).AsSingle();
     public static float HitSfxVolumeDb => GameTheme.Config.GetValue("fx", "hit_sfx_volume_db", -2f).AsSingle();
     public static float MinJoltPushSq => GameTheme.Config.GetValue("fx", "min_jolt_push_sq", 0.01f).AsSingle();
     public static float DeathFxHeight => GameTheme.Config.GetValue("fx", "death_fx_height", 6.5f).AsSingle();

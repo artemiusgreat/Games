@@ -102,8 +102,9 @@ public partial class Titans
     this.TimedFx.Add((s, seconds + GameTheme.Fx.FlipbookTailSeconds, false));
   }
 
-  // Explosion bundle: fireballs and sparks - the
-  // mini-explosion. Three overlapping fireballs (the main
+  // Explosion bundle: fireballs only - the
+  // mini-explosion (sparkles removed at the owner's
+  // word, 2026-12-11). Three overlapping fireballs (the main
   // one plus two smaller, offset) so the shape reads as one
   // irregular mass, not a single perfect disc (owner,
   // 2026-12-10). No distortion - every fireball keeps the
@@ -111,7 +112,7 @@ public partial class Titans
   // comes from the offsets and sizes only, never from
   // stretching (no ellipsoids). NO smoke puffs (owner's
   // standing rule, repeated 2026-11-20): the puffs read as
-  // bubbles; an explosion is fire, flash and sparks only.
+  // bubbles; an explosion is fire only.
   // Scale is the bundle's size relative to the missile
   // explosion (1.0): rockets and the death burst use full
   // size, cannon and laser impacts half size (owner,
@@ -152,17 +153,20 @@ public partial class Titans
     // The two flash spheres are gone (owner, 2026-12-10):
     // their opaque unshaded SphereMesh drew the sharp solid
     // circle in the missile explosion. The blurred circle is
-    // the flipbook fireballs below - they stay, with the
-    // sparks. A third flash sphere at the same point, in the
-    // rocket-impact branch of OnProjectileHit, was missed
-    // by that fix and drew the disc again - it is gone too
-    // (owner, 2026-12-10). The cannon and laser impact
-    // flash spheres are gone the same way (owner,
-    // 2026-12-10): both impacts use this bundle at half
-    // size instead. Flash spheres remain only for the death
-    // sequence, which the owner did not flag.
-    this.SpawnSparks(at, GameTheme.Fx.ExplosionSparkColor, GameTheme.Fx.ExplosionSparkCount, GameTheme.Fx.ExplosionSparkSpeed);
-    this.FxSparkBursts--; // explosion sparks are not a laser burst; keep the counters honest
+    // the flipbook fireballs above - they stay. A third
+    // flash sphere at the same point, in the rocket-impact
+    // branch of OnProjectileHit, was missed by that fix and
+    // drew the disc again - it is gone too (owner,
+    // 2026-12-10). The cannon and laser impact flash spheres
+    // are gone the same way (owner, 2026-12-10): both
+    // impacts use this bundle at half size instead. Flash
+    // spheres remain only for the death sequence, which the
+    // owner did not flag. The orange sparkles that used to
+    // spray around the fireballs are gone too (owner,
+    // 2026-12-11: "Remove sparkles, keep only explosion") -
+    // the bundle is fireballs only now. Spark sprays remain
+    // where they are a weapon's own hit signature (laser,
+    // cannon) and for trees and part breaks.
   }
 
   // A fire attempt on a weapon whose mounting part is destroyed:

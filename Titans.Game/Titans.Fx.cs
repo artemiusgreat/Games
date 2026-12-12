@@ -215,7 +215,7 @@ public partial class Titans
   // 2026-11-16: the smoke-puff emitter that rode along here
   // is REMOVED - the round sprites read as bubbles; fire
   // only. Smoke bursts are gone game-wide for the same
-  // reason; explosions keep fire, flash, sparks and debris.)
+  // reason; explosions keep fire and debris.)
   private void SpawnBurnEmitter(Vector3 point, float seconds)
   {
     var fire = this.MakeParticles(point, FireParticleMat, GameTheme.Fx.BurnAmount, GameTheme.Fx.BurnLifetime, false, GameTheme.Fx.BurnVelMin,
