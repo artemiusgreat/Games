@@ -61,7 +61,9 @@ public sealed partial class RiderParts
   private const float SlopeSampleStep = 2.0f;      // terrain-normal sampling distance for the slope conform
   private const float SlopeConformMinNormalY = 0.94f; // normals above this (~20 deg or gentler) keep the corner rest
   private const float ConformAxisEpsilon = 1e-8f;  // conform rotation-axis degeneracy guard
-  private const float ConformDropEpsilon = 0.001f; // re-seat drops at or below this are skipped
+  private const float SeatRayRise = 50f;           // debris seat: ground ray starts this far above each sampled vertex
+  private const float SeatRayLength = 200f;        // debris seat: ground ray reach below its start
+  private const int SeatVertexBudget = 2048;       // debris seat: sampled vertices per mesh surface
   private static StandardMaterial3D SocketMat;
 
   private static StandardMaterial3D SocketMaterial()

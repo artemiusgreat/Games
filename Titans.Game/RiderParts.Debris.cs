@@ -45,6 +45,17 @@ public sealed partial class RiderParts
   private void BreakPart(Part part, Vector3 center)
   {
     part.Destroyed = true;
+    if (part.Meshes.Count == 0)
+    {
+      // A part with no meshes of its own (its geometry
+      // rides another part's list) has nothing to detach:
+      // an empty container's AABB sits at the origin, so
+      // the debris step read it as buried and lifted it
+      // skyward a ground-height per substep (measured:
+      // a phantom PodL settled at y=380, 2026-12-11).
+      return;
+    }
+
     var container = new Node3D { Name = $"{this.RiderId}_Debris_{part.Id}" };
     this.Walker.GetParent().AddChild(container);
     container.GlobalTransform = new Transform3D(Basis.Identity, center);
@@ -156,6 +167,7 @@ public sealed partial class RiderParts
         else
         {
           ConformDebrisToSlope(d);
+          SeatDebrisOnGround(d);
           d.Settled = true;
           d.Vel = Vector3.Zero;
           d.AngSpeed = 0f;
@@ -369,24 +381,76 @@ public sealed partial class RiderParts
     var q = new Quaternion(axis.Normalized(), ang);
     var gt = d.Node.GlobalTransform;
     d.Node.GlobalTransform = new Transform3D(new Basis(q) * gt.Basis, low + q * (gt.Origin - low));
-    box = WorldAabb(d.Node);
-    float lift = 0f;
-    for (int i = 0; i < 8; i++)
+    // The vertex seat that follows puts the piece on the
+    // ground in its conformed orientation.
+  }
+
+  // Final rest seat (owner, 2026-12-11: remains of
+  // destroyed riders floating in the air). The fall's
+  // contact test reads ONE AABB corner - the (minX, minZ)
+  // bottom corner, whichever way the slope runs - so a
+  // piece whose sampled corner was uphill stopped with
+  // its body hanging metres over the downhill side
+  // (measured: lowest corner on its ground, ground under
+  // the piece centre 6-10u lower), and the AABB corner is
+  // empty space besides: the mesh inside never reached
+  // the ground at all. Seat by the mesh itself instead:
+  // shift the piece vertically until its most-penetrating
+  // sampled vertex just touches the ground under that
+  // vertex - no vertex buried, at least one in contact,
+  // following the slope at the piece's own position.
+  // Ground truth is the visible world mesh where the map
+  // has one (Babylon's BVH raycast), else the analytic
+  // heightfield the arena renders from.
+  private static void SeatDebrisOnGround(Debris d)
+  {
+    float shift = float.NegativeInfinity;
+    int budget = SeatVertexBudget;
+    foreach (var child in d.Node.GetChildren())
     {
-      var c = CornerOf(box, i);
-      lift = Mathf.Max(lift, Main.HeightAt(c.X, c.Z) - c.Y);
-    }
-    if (lift > 0f) { d.Node.GlobalPosition += Vector3.Up * lift; box = WorldAabb(d.Node); }
-    low = LowestCorner(box);
-    float drop = low.Y - Main.HeightAt(low.X, low.Z);
-    if (Mathf.Abs(drop) > ConformDropEpsilon)
-    {
-      d.Node.GlobalPosition -= Vector3.Up * drop;
+      if (child is not MeshInstance3D mi || mi.Mesh == null)
+      {
+        continue;
+      }
+
+      var gt = mi.GlobalTransform;
+      for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+      {
+        var verts = mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        int stride = Mathf.Max(1, verts.Length / budget);
+        for (int i = 0; i < verts.Length; i += stride)
+        {
+          var w = gt * verts[i];
+          shift = Mathf.Max(shift, GroundYAt(w.X, w.Z, w.Y + SeatRayRise) - w.Y);
+        }
+      }
     }
 
+    if (float.IsNegativeInfinity(shift))
+    {
+      return;
+    }
+
+    d.Node.GlobalPosition += Vector3.Up * shift;
     var fb = WorldAabb(d.Node);
     d.RestMinY = fb.Position.Y;
     d.RestGroundY = Main.HeightAt(fb.GetCenter().X, fb.GetCenter().Z);
+    Dbg.Print($"BRK DEBRIS seat {d.Part.Id} shift={shift:F2}u");
+  }
+
+  private static float GroundYAt(float x, float z, float fromY)
+  {
+    var ray = Maps.Active.WorldRaycast;
+    if (ray != null)
+    {
+      float t = ray(new Vector3(x, fromY, z), Vector3.Down, SeatRayLength);
+      if (t >= 0f)
+      {
+        return fromY - t;
+      }
+    }
+
+    return Main.HeightAt(x, z);
   }
 
   private static Aabb WorldAabb(Node node)
