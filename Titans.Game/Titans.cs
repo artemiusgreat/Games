@@ -68,6 +68,7 @@ public partial class Titans : Node3D
   private bool Test;
   private bool LabShot; // dev flag: capture the live RiderLab to /tmp/lab_live.png and quit
   private bool LabEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment tab
+  private int LabWeaponClass; // dev flag: --lab-class=<n> opens the lab capture on that weapon class tab (0 = rider's own)
   private bool HectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
   private bool MultiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture
   private bool HectorLab; // dev flag: open the lab on the Hector for the --lab-shot capture

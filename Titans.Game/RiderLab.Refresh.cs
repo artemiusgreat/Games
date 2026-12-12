@@ -40,6 +40,37 @@ public partial class RiderLab : Control
   // on the Equipment page for captures.
   public void OpenOnEquipmentTab() => this.ShowLabTab(LabTab.Equipment);
 
+  // Dev-flag support (--lab-class=<n>): open the weapon
+  // catalog on one class tab for captures.
+  public void OpenOnWeaponClass(int weaponClass)
+  {
+    this.ShowLabTab(LabTab.Weapons);
+    this.ShowWeaponClass(weaponClass);
+  }
+
+  // The class tabs (owner, 2026-12-12): one catalog
+  // page per class; switching tabs only changes which
+  // page shows - the fitted class travels with the
+  // row the player drags or clicks.
+  private void ShowWeaponClass(int weaponClass)
+  {
+    if (!this.WeaponClassPages.ContainsKey(weaponClass))
+    {
+      return;
+    }
+
+    this.SelectedCatalogClass = weaponClass;
+    foreach (var (cls, page) in this.WeaponClassPages)
+    {
+      page.Visible = cls == weaponClass;
+    }
+
+    foreach (var (cls, tab) in this.WeaponClassButtons)
+    {
+      tab.ButtonPressed = cls == weaponClass;
+    }
+  }
+
   // Sidebar pages (owner, 2026-11-14): Weapon / Equipment,
   // switched by the slider at the sidebar's head.
   private void ShowLabTab(LabTab tab)
@@ -235,7 +266,8 @@ public partial class RiderLab : Control
   {
     var sb = new StringBuilder();
     sb.AppendLine(CultureInfo.InvariantCulture,
-      $"LABLAYOUT live={this.Paperdoll?.LiveCount} areaPos={this.Paperdoll?.GetGlobalPosition()} areaSize={this.Paperdoll?.Size}");
+      $"LABLAYOUT live={this.Paperdoll?.LiveCount} areaPos={this.Paperdoll?.GetGlobalPosition()}"
+        + $" areaSize={this.Paperdoll?.Size} catalogClass={this.SelectedCatalogClass}");
     foreach (var (id, panel) in this.Slots)
     {
       var rect = panel.GetGlobalRect();

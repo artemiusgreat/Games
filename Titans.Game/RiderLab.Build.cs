@@ -111,12 +111,56 @@ public partial class RiderLab : Control
 
   private void BuildWeaponsPage(VBoxContainer catBox)
   {
-    // The catalog scrolls (owner): the full list outgrows the
-    // screen height once tiles made the rows taller.
+    // One tab per weapon class (owner, 2026-12-12):
+    // instead of every weapon repeated at every class
+    // in one long list, each tab carries the catalog
+    // at that tab's class, stats included. The rider's
+    // own class opens first - the strongest fit it can
+    // carry.
+    var pageBox = new VBoxContainer();
+    pageBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.SidebarSeparation);
+    pageBox.SizeFlagsVertical = SizeFlags.ExpandFill;
+    pageBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    catBox.AddChild(pageBox);
+    var tabBar = new HBoxContainer();
+    tabBar.AddThemeConstantOverride("separation", GameTheme.RiderLab.ClassTabSeparation);
+    pageBox.AddChild(tabBar);
+    var tabGroup = new ButtonGroup();
+    for (int weaponClass = 1; weaponClass <= this.Spec.Class; weaponClass++)
+    {
+      int capturedClass = weaponClass;
+      var tab = new Button
+      {
+        Text = $"C{weaponClass}",
+        ToggleMode = true,
+        ButtonGroup = tabGroup,
+        CustomMinimumSize = new Vector2(0f, GameTheme.RiderLab.ClassTabHeight),
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        TooltipText = $"Class {weaponClass} weapons"
+      };
+      tab.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.ClassTabFontSize);
+      tab.AddThemeColorOverride("font_pressed_color", GameTheme.RiderLab.AccentGold);
+      tab.AddThemeColorOverride("font_hover_color", GameTheme.RiderLab.TextBright);
+      LabBorder(tab);
+      tab.Pressed += () => this.ShowWeaponClass(capturedClass);
+      tabBar.AddChild(tab);
+      this.WeaponClassButtons[weaponClass] = tab;
+      var page = this.BuildWeaponClassPage(weaponClass);
+      pageBox.AddChild(page);
+      this.WeaponClassPages[weaponClass] = page;
+    }
+
+    this.PageWeapons = pageBox;
+    this.ShowWeaponClass(this.Spec.Class);
+  }
+
+  private ScrollContainer BuildWeaponClassPage(int weaponClass)
+  {
+    // The catalog scrolls (owner): the full list outgrows
+    // the screen height once tiles made the rows taller.
     var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
     scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
     scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    catBox.AddChild(scroll);
     var rowsBox = new VBoxContainer();
     rowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
     rowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -161,20 +205,14 @@ public partial class RiderLab : Control
           continue;
         }
 
-        // Every weapon at every explicit class the rider
-        // can carry (owner, 2026-12-12): mounting a PPC
-        // on a class-8 rider does not make it class 10 -
-        // the list entry's class is the fitted class.
-        // Strongest first; classes above the rider's are
-        // not offered (the carry gate).
-        for (int weaponClass = this.Spec.Class; weaponClass >= 1; weaponClass--)
-        {
-          this.AddCatalogRow(rowsBox, w, weaponClass);
-        }
+        // The tab's class is the fitted class (owner,
+        // 2026-12-12): mounting a PPC from the C5 tab on
+        // a class-8 rider fits a class-5 PPC.
+        this.AddCatalogRow(rowsBox, w, weaponClass);
       }
     }
 
-    this.PageWeapons = scroll;
+    return scroll;
   }
 
   private void BuildEquipmentPage(VBoxContainer catBox)

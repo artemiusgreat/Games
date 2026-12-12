@@ -99,6 +99,12 @@ public partial class Titans : Node3D
       this.LabEquipTab = true;
     }
 
+    if (arg.StartsWith("--lab-class=", StringComparison.Ordinal)
+      && int.TryParse(arg.AsSpan("--lab-class=".Length), out int labClass))
+    {
+      this.LabWeaponClass = labClass;
+    }
+
     if (arg == "--photo")
     {
       this.Photo = true;

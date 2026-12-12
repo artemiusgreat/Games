@@ -40,6 +40,9 @@ public partial class RiderLab : Control
   private const string EquipmentTabName = "Equipment";
   private LabTab Tab = LabTab.Weapons;
   private Control PageWeapons, PageEquipment;
+  private readonly Dictionary<int, Control> WeaponClassPages = new();
+  private readonly Dictionary<int, Button> WeaponClassButtons = new();
+  private int SelectedCatalogClass = 1;
   private Button JetsTileBtn;
   private Label JetsLine;
   private Label Speed;
