@@ -17,12 +17,12 @@ public static partial class GameTheme
   public static class Reticle
   {
     public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(0.2f, 0.7f, 1f)).AsColor();
-    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.8f)).AsColor();
-    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.8f)).AsColor();
+    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.5f)).AsColor();
+    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.5f)).AsColor();
     public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
     public static float LineWidth => GameTheme.Config.GetValue("reticle", "line_width", 1.5f).AsSingle();
-    public static float CentreWidth => GameTheme.Config.GetValue("reticle", "centre_width", 1.5f).AsSingle();
+    public static float CentreWidth => GameTheme.Config.GetValue("reticle", "centre_width", 1f).AsSingle();
     public static float BorderWidth => GameTheme.Config.GetValue("reticle", "border_width", 0.25f).AsSingle();
     public static float CentreHalf => GameTheme.Config.GetValue("reticle", "centre_half", 6f).AsSingle();
     public static float InnerArcRadius => GameTheme.Config.GetValue("reticle", "inner_arc_radius", 23f).AsSingle();
@@ -48,7 +48,7 @@ public static partial class GameTheme
     public static Color SniperSurround => GameTheme.Config.GetValue("reticle", "sniper_surround", new Color(0.2f, 0.7f, 1f, 0.6f)).AsColor();
     public static Color SniperTip => GameTheme.Config.GetValue("reticle", "sniper_tip", new Color(1f, 1f, 1f, 0.6f)).AsColor();
     public static float SniperLineWidth => GameTheme.Config.GetValue("reticle", "sniper_line_width", 0.5f).AsSingle();
-    public static float SniperCentreWidth => GameTheme.Config.GetValue("reticle", "sniper_centre_width", 1f).AsSingle();
+    public static float SniperCentreWidth => GameTheme.Config.GetValue("reticle", "sniper_centre_width", 0.6f).AsSingle();
     public static int SniperInnerArcPoints => GameTheme.Config.GetValue("reticle", "sniper_inner_arc_points", 24).AsInt32();
     public static int SniperBracketArcPoints => GameTheme.Config.GetValue("reticle", "sniper_bracket_arc_points", 32).AsInt32();
   }
