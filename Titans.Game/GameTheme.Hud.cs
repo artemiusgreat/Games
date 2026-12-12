@@ -224,7 +224,7 @@ public static partial class GameTheme
     public static float CornerFrameBracketLineWidth => GameTheme.Config.GetValue("hud", "corner_frame_bracket_line_width", 2f).AsSingle();
     public static float CornerFrameBracketInset => GameTheme.Config.GetValue("hud", "corner_frame_bracket_inset", 1f).AsSingle();
     public static float ReputationPanelMaxWidth => GameTheme.Config.GetValue("hud", "reputation_panel_max_width", 520f).AsSingle();
-    public static float ReputationPanelMaxHeight => GameTheme.Config.GetValue("hud", "reputation_panel_max_height", 560f).AsSingle();
+    public static float ReputationPanelMaxHeight => GameTheme.Config.GetValue("hud", "reputation_panel_max_height", 400f).AsSingle();
     public static float ReputationViewportMarginX => GameTheme.Config.GetValue("hud", "reputation_viewport_margin_x", 32f).AsSingle();
     public static float ReputationViewportMarginY => GameTheme.Config.GetValue("hud", "reputation_viewport_margin_y", 48f).AsSingle();
     public static float ReputationRootInitialHeight => GameTheme.Config.GetValue("hud", "reputation_root_initial_height", 420f).AsSingle();
@@ -243,5 +243,15 @@ public static partial class GameTheme
       GameTheme.Config.GetValue("hud", "reputation_row_separator_color", new Color(0.80f, 0.86f, 0.96f, 0.16f)).AsColor();
     public static Color ReputationPositiveColor => GameTheme.Config.GetValue("hud", "reputation_positive_color", new Color(0.55f, 0.85f, 0.55f)).AsColor();
     public static Color ReputationNegativeColor => GameTheme.Config.GetValue("hud", "reputation_negative_color", new Color(0.90f, 0.45f, 0.40f)).AsColor();
+    public static float ReputationValueWidth => GameTheme.Config.GetValue("hud", "reputation_value_width", 56f).AsSingle();
+    public static float ReputationBarWidth => GameTheme.Config.GetValue("hud", "reputation_bar_width", 220f).AsSingle();
+    public static float ReputationBarHeight => GameTheme.Config.GetValue("hud", "reputation_bar_height", 14f).AsSingle();
+    public static float ReputationBarFullScale => GameTheme.Config.GetValue("hud", "reputation_bar_full_scale", 100f).AsSingle();
+    public static int ReputationBarSegments => GameTheme.Config.GetValue("hud", "reputation_bar_segments", 20).AsInt32();
+    public static float ReputationBarSegmentGap => GameTheme.Config.GetValue("hud", "reputation_bar_segment_gap", 2f).AsSingle();
+    public static float ReputationBarCentreMarkerWidth =>
+      GameTheme.Config.GetValue("hud", "reputation_bar_centre_marker_width", 2f).AsSingle();
+    public static Color ReputationBarEmptyColor =>
+      GameTheme.Config.GetValue("hud", "reputation_bar_empty_color", new Color(0.80f, 0.86f, 0.96f, 0.16f)).AsColor();
   }
 }

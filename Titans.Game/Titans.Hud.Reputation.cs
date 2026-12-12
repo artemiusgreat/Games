@@ -5,12 +5,54 @@ namespace Titans;
 
 // Titans module: the reputation panel (owner, 2026-12-09;
 // phase 3a). F3 lists the player's standing with each
-// house - negative, positive, or neutral - and whether
-// that house's outposts will take him. Same popup
-// contract as the controls and team screens: F3 or Esc
-// closes it, the sim pauses behind it.
+// house: name, signed number, and a fixed-width segmented
+// bar either side of neutral (owner, 2026-12-11,
+// Freelancer-style - red negative, green positive, centre
+// zero). Same popup contract as the controls and team
+// screens: F3 or Esc closes it, the sim pauses behind it.
 public partial class Titans
 {
+
+
+  // The Freelancer-style standing bar (owner, 2026-12-11):
+  // a fixed width of segmented blocks, centre zero, red
+  // segments filling left for negative standing, green
+  // right for positive, clamped at the theme full scale.
+  // Zero standing shows the centre marker with no fill.
+  private sealed partial class StandingBar : Control
+  {
+    public long Standing;
+
+    public override void _Draw()
+    {
+      int segments = GameTheme.Hud.ReputationBarSegments;
+      int half = segments / 2;
+      float gap = GameTheme.Hud.ReputationBarSegmentGap;
+      float segW = (this.Size.X - (segments - 1) * gap) / segments;
+      float full = GameTheme.Hud.ReputationBarFullScale;
+      float frac = Mathf.Clamp(this.Standing / full, -1f, 1f);
+      int filled = Mathf.RoundToInt(Mathf.Abs(frac) * half);
+      for (int i = 0; i < segments; i++)
+      {
+        var col = GameTheme.Hud.ReputationBarEmptyColor;
+        if (frac > 0f && i >= half && i < half + filled)
+        {
+          col = GameTheme.Hud.ReputationPositiveColor;
+        }
+        else if (frac < 0f && i < half && i >= half - filled)
+        {
+          col = GameTheme.Hud.ReputationNegativeColor;
+        }
+
+        this.DrawRect(new Rect2(i * (segW + gap), 0f, segW, this.Size.Y), col);
+      }
+
+      // Centre zero marker over the segment boundary.
+      float cx = half * (segW + gap) - gap * 0.5f;
+      float mw = GameTheme.Hud.ReputationBarCentreMarkerWidth;
+      this.DrawRect(new Rect2(cx - mw * 0.5f, 0f, mw, this.Size.Y), GameTheme.Hud.PopupInk);
+    }
+  }
 
   private sealed partial class ReputationOverlay : Control
   {
@@ -66,16 +108,6 @@ public partial class Titans
       title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
       v.AddChild(title);
-
-      var sub = new Label
-      {
-        Text = "A house outpost refuses you while standing is negative. Rogue outposts take anyone. Press R to reset all standings to neutral.",
-        HorizontalAlignment = HorizontalAlignment.Center,
-        AutowrapMode = TextServer.AutowrapMode.WordSmart,
-      };
-      sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ReputationHouseFontSize);
-      sub.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
-      v.AddChild(sub);
 
       this.List = new VBoxContainer();
       this.List.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -145,7 +177,7 @@ public partial class Titans
 
     // One row per house, rebuilt on open so the numbers
     // are always current: the house name, the signed
-    // standing, and whether its outposts take the player.
+    // standing, and its segmented bar.
     private void Rebuild()
     {
       foreach (var child in this.List.GetChildren())
@@ -178,11 +210,16 @@ public partial class Titans
         name.AddThemeColorOverride("font_color", GameTheme.Hud.PopupInk);
         h.AddChild(name);
         string sign = standing > 0 ? "+" : "";
-        string state = welcome ? "WELCOME" : "REFUSED";
-        var value = new Label { Text = $"{sign}{standing}  {state}" };
+        var value = new Label { Text = $"{sign}{standing}" };
+        value.CustomMinimumSize = new Vector2(GameTheme.Hud.ReputationValueWidth, 0);
+        value.HorizontalAlignment = HorizontalAlignment.Right;
         value.AddThemeFontSizeOverride("font_size", GameTheme.Hud.ReputationStandingFontSize);
         value.AddThemeColorOverride("font_color", welcome ? GameTheme.Hud.ReputationPositiveColor : GameTheme.Hud.ReputationNegativeColor);
         h.AddChild(value);
+        var bar = new StandingBar { Standing = standing };
+        bar.CustomMinimumSize = new Vector2(GameTheme.Hud.ReputationBarWidth, GameTheme.Hud.ReputationBarHeight);
+        bar.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        h.AddChild(bar);
         this.List.AddChild(h);
       }
     }
