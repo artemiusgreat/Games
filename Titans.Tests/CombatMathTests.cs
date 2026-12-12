@@ -82,19 +82,19 @@ public class CombatMathTests
     Assert.Equal(5.714f, CombatMath.ShieldCapacity(10) / worstSalvo, 3);
   }
 
-  // Per-family steps (owner, 2026-12-11, raised twice
-  // the same day): lasers 10 x class, cannons 11 x
+  // Per-family steps (owner, 2026-12-11 and
+  // 2026-12-12): lasers 11 x class, cannons 12 x
   // class, the machine gun (not mentioned) stays at
   // 8 x class, missiles at the base 6 x class.
   [Fact]
   public void FamilyVolleyDamageSteps()
   {
-    Assert.Equal(10f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 1));
-    Assert.Equal(50f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 5));
-    Assert.Equal(100f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 10));
-    Assert.Equal(11f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 1));
-    Assert.Equal(55f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 5));
-    Assert.Equal(110f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 10));
+    Assert.Equal(11f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 1));
+    Assert.Equal(55f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 5));
+    Assert.Equal(110f, CombatMath.GroupVolleyDamage(DamageFamily.Laser, 10));
+    Assert.Equal(12f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 1));
+    Assert.Equal(60f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 5));
+    Assert.Equal(120f, CombatMath.GroupVolleyDamage(DamageFamily.Cannon, 10));
     Assert.Equal(8f, CombatMath.GroupVolleyDamage(DamageFamily.MachineGun, 1));
     Assert.Equal(80f, CombatMath.GroupVolleyDamage(DamageFamily.MachineGun, 10));
     Assert.Equal(6f, CombatMath.GroupVolleyDamage(DamageFamily.Missile, 1));
@@ -104,11 +104,11 @@ public class CombatMathTests
   // The owner's rule (2026-12-10) at the raised steps: a
   // same-class shield survives at least 5 direct hits of
   // a same-class weapon at every class. The heavy cannon
-  // is the hardest direct-fire hit (11 x 1.6 / 2 = 8.8 x
-  // class a shot), worst at class 10: 600 / 88 = 6.818
+  // is the hardest direct-fire hit (12 x 1.6 / 2 = 9.6 x
+  // class a shot), worst at class 10: 600 / 96 = 6.25
   // hits - under the ceiling (step 15 would hold exactly
   // 5). The hardest laser-family hit is the PPC
-  // (10 x 1.4 / 2 = 7 x class): 600 / 70 = 8.571 hits
+  // (11 x 1.4 / 2 = 7.7 x class): 600 / 77 = 7.792 hits
   // at class 10, ceiling step 17.
   [Fact]
   public void SameClassShieldHoldsFiveDirectFireHits()
@@ -128,25 +128,25 @@ public class CombatMathTests
     }
 
     float worstCannon = CombatMath.ShotDamage(DamageFamily.Cannon, 10, WeaponCatalog.HeavyCannon.Cooldown, 1);
-    Assert.Equal(6.818f, CombatMath.ShieldCapacity(10) / worstCannon, 3);
+    Assert.Equal(6.25f, CombatMath.ShieldCapacity(10) / worstCannon, 3);
     float worstLaser = CombatMath.ShotDamage(DamageFamily.Laser, 10, WeaponCatalog.Ppc.Cooldown, 1);
-    Assert.Equal(8.571f, CombatMath.ShieldCapacity(10) / worstLaser, 3);
+    Assert.Equal(7.792f, CombatMath.ShieldCapacity(10) / worstLaser, 3);
   }
 
   // The budget is a rate: sustained damage is half the
   // family step x class per second (missiles 3, lasers
-  // 5, cannons 5.5, machine gun 4), whatever the
+  // 5.5, cannons 6, machine gun 4), whatever the
   // cooldown mix, so a homogeneous volley of n identical
   // weapons totals the budget share its cycle spans.
   [Fact]
   public void ShotDamageSharesTheBudgetAcrossTheFamily()
   {
-    // Solo Large Laser, class 10: 100 x 0.45 / 2 = 22.5 a shot.
-    Assert.Equal(22.5f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 1));
+    // Solo Large Laser, class 10: 110 x 0.45 / 2 = 24.75 a shot.
+    Assert.Equal(24.75f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 1));
     // Four of them fitted: each beam carries a quarter.
-    Assert.Equal(5.625f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 4));
-    // Solo Heavy Cannon, class 10: 110 x 1.6 / 2 = 88 a shot.
-    Assert.Equal(88f, CombatMath.ShotDamage(DamageFamily.Cannon, 10, 1.6f, 1));
+    Assert.Equal(6.1875f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 4));
+    // Solo Heavy Cannon, class 10: 120 x 1.6 / 2 = 96 a shot.
+    Assert.Equal(96f, CombatMath.ShotDamage(DamageFamily.Cannon, 10, 1.6f, 1));
     // A class-5 machine gun alone: 40 x 0.12 / 2 = 2.4 a shot -
     // the stream still sums to the same 20 damage a second.
     Assert.Equal(2.4f, CombatMath.ShotDamage(DamageFamily.MachineGun, 5, 0.12f, 1), 3);
@@ -154,21 +154,21 @@ public class CombatMathTests
     // 60 x 3.5 / 2 = 105.
     Assert.Equal(105f, CombatMath.ShotDamage(DamageFamily.Missile, 10, 3.5f, 1));
     // Family size never divides by zero.
-    Assert.Equal(22.5f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 0));
+    Assert.Equal(24.75f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 0));
   }
 
   // Explicit fitted class (owner, 2026-12-12): a PPC
   // fitted at class 5 on a class-8 rider deals class-5
   // damage - the weapon's own class, never the rider's
-  // and never the maximum. Solo PPC: step 10 x class x
-  // cooldown 1.4 / cycle 2 = 7 x class a shot.
+  // and never the maximum. Solo PPC: step 11 x class x
+  // cooldown 1.4 / cycle 2 = 7.7 x class a shot.
   [Fact]
   public void FittedClassKeysTheDamageNotTheRiderClass()
   {
     var ppc = WeaponCatalog.Ppc;
-    Assert.Equal(35f, CombatMath.ShotDamage(ppc.VolleyFamily, 5, ppc.Cooldown, 1));
-    Assert.Equal(56f, CombatMath.ShotDamage(ppc.VolleyFamily, 8, ppc.Cooldown, 1));
-    Assert.Equal(70f, CombatMath.ShotDamage(ppc.VolleyFamily, 10, ppc.Cooldown, 1));
+    Assert.Equal(38.5f, CombatMath.ShotDamage(ppc.VolleyFamily, 5, ppc.Cooldown, 1));
+    Assert.Equal(61.6f, CombatMath.ShotDamage(ppc.VolleyFamily, 8, ppc.Cooldown, 1), 3);
+    Assert.Equal(77f, CombatMath.ShotDamage(ppc.VolleyFamily, 10, ppc.Cooldown, 1));
   }
 
   [Fact]

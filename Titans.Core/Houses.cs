@@ -41,29 +41,26 @@ public static class CombatMath
   // A weapon group's volley deals 6 x class in total - the
   // weapons in the group share the budget.
   public const float VolleyDamagePerClassStep = 6f;
-  // Per-family direct-fire steps (owner, 2026-12-11:
-  // "Increase damage for laser a little bit. Increase
-  // damage for cannons more than lasers.", then the
-  // same day "Increase damage for lasers and cannons a
-  // little bit"): the single 8 x class direct-fire step
-  // splits by damage family, then each named family
-  // rises one more round step. Lasers (the PPC rides
-  // along as the other energy beam) are 10 x class,
-  // cannons 11 x class; the machine gun was not
-  // mentioned and stays at 8 x class on its own step,
-  // missiles stay at the base 6 x class. The 5-hit
-  // rule still holds with room at every class: the
-  // hardest laser-family hit is the PPC at
-  // 10 x 1.4 / 2 = 7 x class a shot, so a same-class
-  // shield holds 600 / 70 = 8.57 hits at class 10 (the
-  // ceiling would be step 17); the hardest cannon hit
-  // is the heavy cannon at 11 x 1.6 / 2 = 8.8 x class
-  // a shot, 600 / 88 = 6.82 hits at class 10 (ceiling
-  // step 15, exactly 5 hits). Sustained damage is the
-  // step halved per class per second: lasers 5,
-  // cannons 5.5, machine gun 4, missiles 3.
-  public const float LaserVolleyStep = 10f;
-  public const float CannonVolleyStep = 11f;
+  // Per-family direct-fire steps (owner, 2026-12-11
+  // and again 2026-12-12 "Increase damage for lasers
+  // and cannons"): each named family rises one round
+  // step per ask. Lasers (the PPC rides along as the
+  // other energy beam) are 11 x class, cannons 12 x
+  // class; the machine gun was not mentioned and stays
+  // at 8 x class on its own step, missiles stay at
+  // the base 6 x class. The 5-hit rule still holds
+  // with room at every class: the hardest laser-family
+  // hit is the PPC at 11 x 1.4 / 2 = 7.7 x class a
+  // shot, so a same-class shield holds 600 / 77 =
+  // 7.79 hits at class 10 (the ceiling would be step
+  // 17); the hardest cannon hit is the heavy cannon
+  // at 12 x 1.6 / 2 = 9.6 x class a shot, 600 / 96 =
+  // 6.25 hits at class 10 (ceiling step 15, exactly
+  // 5 hits). Sustained damage is the step halved per
+  // class per second: lasers 5.5, cannons 6, machine
+  // gun 4, missiles 3.
+  public const float LaserVolleyStep = 11f;
+  public const float CannonVolleyStep = 12f;
   public const float MachineGunVolleyStep = 8f;
   // The spec's fight-length model fires one group volley
   // every 2 seconds (spec sections 1/2) - the reference
@@ -112,8 +109,8 @@ public static class CombatMath
   // One shot's damage (owner's ruling, 2026-12-07: every
   // fitted weapon carries its own class, at most its
   // rider's). The group's budget is a RATE - its step
-  // x class per VolleyCycleSeconds (6 missiles, 10
-  // lasers, 11 cannons, 8 machine gun) - so a shot
+  // x class per VolleyCycleSeconds (6 missiles, 11
+  // lasers, 12 cannons, 8 machine gun) - so a shot
   // carries the share its own cooldown spans, divided
   // across the fitted weapons of its firing family:
   // sustained damage is half the step x class per
