@@ -173,8 +173,9 @@ public partial class RiderLab : Control
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
       int maxSide = this.MaxSideCount();
+      float stackGap = this.StackGapNow();
       float avail = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight,
-        (this.Size.Y - (maxSide - 1) * GameTheme.RiderLab.PaperdollAreaStackGap) / maxSide);
+        (this.Size.Y - (maxSide - 1) * stackGap) / maxSide);
       int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight ? 2 : 1;
       float scrollH = rowsVisible * GameTheme.RiderLab.PaperdollAreaPaperdollRowPitch
         + (rowsVisible - 1) * GameTheme.RiderLab.PaperdollAreaPaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
@@ -236,7 +237,7 @@ public partial class RiderLab : Control
         c.X = this.SpreadCenterX(c.X, panel, id);
         panel.Position = c - panel.Size * 0.5f;
       }
-      this.StackPlacedPanels(panelH);
+      this.StackPlacedPanels(panelH, stackGap);
     }
 
     // Big-screen spread (owner, 2026-12-11): on a large
@@ -251,6 +252,21 @@ public partial class RiderLab : Control
     private static float SpreadFactor(float size, float reference) =>
       Mathf.Clamp((size - reference) / reference, 0f, 1f) * GameTheme.RiderLab.PaperdollAreaSpreadMax;
 
+    // Vertical breathing room (owner, 2026-12-12): the
+    // stack gap itself grows with the spare height above
+    // the reference, the same scaling the horizontal
+    // spread uses, so tall areas get visibly more space
+    // between slot panels while at or below the reference
+    // height the gap is exactly the plain stack gap and
+    // small screens keep the old layout.
+    private float StackGapNow()
+    {
+      float reference = GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight;
+      float t = Mathf.Clamp((this.Size.Y - reference) / reference, 0f, 1f);
+      return GameTheme.RiderLab.PaperdollAreaStackGap
+        + GameTheme.RiderLab.PaperdollAreaStackGapSpread * t;
+    }
+
     // One side's stack Y positions: the contiguous stack,
     // blended toward even vertical spacing on tall areas
     // (owner, 2026-12-11 - equal gaps top, between and
@@ -258,15 +274,15 @@ public partial class RiderLab : Control
     // panel-height apart, so the blend cannot overlap;
     // it only runs when the even gap is at least the
     // stack gap.
-    private void PlaceStack(List<(PartId Id, Control Panel)> group, float panelH, float startY)
+    private void PlaceStack(List<(PartId Id, Control Panel)> group, float panelH, float startY, float stackGap)
     {
       float evenGap = (this.Size.Y - group.Count * panelH) / (group.Count + 1);
-      float spreadY = evenGap >= GameTheme.RiderLab.PaperdollAreaStackGap
+      float spreadY = evenGap >= stackGap
         ? SpreadFactor(this.Size.Y, GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight) : 0f;
       for (int i = 0; i < group.Count; i++)
       {
         var pp = group[i].Panel;
-        float stackY = startY + i * (panelH + GameTheme.RiderLab.PaperdollAreaStackGap);
+        float stackY = startY + i * (panelH + stackGap);
         float evenY = evenGap + i * (panelH + evenGap);
         float y = Mathf.Clamp(Mathf.Lerp(stackY, evenY, spreadY), 0f, Mathf.Max(0f, this.Size.Y - panelH));
         pp.Position = new Vector2(pp.Position.X, y);
@@ -291,11 +307,11 @@ public partial class RiderLab : Control
       return Mathf.Lerp(centerX, outward, t);
     }
 
-    private void StackPlacedPanels(float panelH)
+    private void StackPlacedPanels(float panelH, float stackGap)
     {
       // Stacking (round 30): per dot-side, in
       // dot-height order, the panels form one
-      // contiguous stack with an 8px gap, anchored at
+      // contiguous stack (gap from StackGapNow), anchored at
       // the first dot's height and clamped to fit the
       // area. Heights are fixed (above) and the
       // stack's total fits by construction, so overlap
@@ -344,9 +360,9 @@ public partial class RiderLab : Control
           continue;
         }
 
-        float total = group.Count * panelH + (group.Count - 1) * GameTheme.RiderLab.PaperdollAreaStackGap;
+        float total = group.Count * panelH + (group.Count - 1) * stackGap;
         float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
-        this.PlaceStack(group, panelH, startY);
+        this.PlaceStack(group, panelH, startY, stackGap);
       }
       // Level-pair spread: at the same stack level the
       // two sides' panels can still overlap in X when
