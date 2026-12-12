@@ -8,8 +8,11 @@ namespace Titans;
 public static partial class GameTheme
 {
   // The centre reticle (owner, 2026-12-11; plain cross
-  // in the surround colour, 2026-12-12): solid cyan
-  // centre cross, semi-transparent cyan lines around it
+  // in the surround colour, 2026-12-12; regular mode
+  // more transparent the same day): the regular cross
+  // stays clearly visible at alpha 0.8 while its
+  // surroundings sit at 0.35; the sniper reticle keeps
+  // the solid centre and stronger border.
   // over a faint dark border so it reads on light and
   // dark ground, sparse ticks floating clear of the
   // lines they decorate.
@@ -17,8 +20,10 @@ public static partial class GameTheme
   public static class Reticle
   {
     public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(0.2f, 0.7f, 1f)).AsColor();
-    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.5f)).AsColor();
-    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.5f)).AsColor();
+    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.35f)).AsColor();
+    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.35f)).AsColor();
+    public static Color RegularCentre => GameTheme.Config.GetValue("reticle", "regular_centre", new Color(0.2f, 0.7f, 1f, 0.8f)).AsColor();
+    public static Color RegularBorder => GameTheme.Config.GetValue("reticle", "regular_border", new Color(0f, 0f, 0f, 0.2f)).AsColor();
     public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
     public static float LineWidth => GameTheme.Config.GetValue("reticle", "line_width", 1.5f).AsSingle();

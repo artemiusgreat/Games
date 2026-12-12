@@ -34,6 +34,7 @@ public static class ReticleDraw
   {
     Draw(canvas, c, 1f, GameTheme.Reticle.LineWidth, GameTheme.Reticle.CentreWidth,
       GameTheme.Reticle.Surround, GameTheme.Reticle.Tip,
+      GameTheme.Reticle.RegularCentre, GameTheme.Reticle.RegularBorder,
       GameTheme.Reticle.InnerArcPoints, GameTheme.Reticle.BracketArcPoints, true);
   }
 
@@ -42,21 +43,21 @@ public static class ReticleDraw
     Draw(canvas, c, scale, GameTheme.Reticle.SniperLineWidth * scale,
       GameTheme.Reticle.SniperCentreWidth * scale,
       GameTheme.Reticle.SniperSurround, GameTheme.Reticle.SniperTip,
+      GameTheme.Reticle.Centre, GameTheme.Reticle.Border,
       GameTheme.Reticle.SniperInnerArcPoints, GameTheme.Reticle.SniperBracketArcPoints, false);
   }
 
   private static void Draw(CanvasItem canvas, Vector2 c, float scale, float lineWidth,
-    float centreWidth, Color surround, Color tip, int innerArcPoints, int bracketArcPoints,
-    bool centreAntialiased)
+    float centreWidth, Color surround, Color tip, Color centre, Color border,
+    int innerArcPoints, int bracketArcPoints, bool centreAntialiased)
   {
-    var border = GameTheme.Reticle.Border;
     float borderExtra = 2f * GameTheme.Reticle.BorderWidth * scale;
     // Surround border pass at the line's own width: a
     // wider halo made the lines read thick and grey.
     DrawSurround(canvas, c, scale, border, border, lineWidth, innerArcPoints, bracketArcPoints);
     DrawSurround(canvas, c, scale, surround, tip, lineWidth, innerArcPoints, bracketArcPoints);
     DrawCentreCross(canvas, c, scale, border, centreWidth + borderExtra, true);
-    DrawCentreCross(canvas, c, scale, GameTheme.Reticle.Centre, centreWidth, centreAntialiased);
+    DrawCentreCross(canvas, c, scale, centre, centreWidth, centreAntialiased);
   }
 
   private static Vector2 Dir(float deg)
@@ -137,8 +138,8 @@ public static class ReticleDraw
   // line width: the border pass and the colour pass are
   // the same drawing, so the dark outline can never
   // drift from the lines it outlines. The centre cross
-  // is drawn separately: it is solid where the
-  // surroundings are semi-transparent.
+  // is drawn separately: it stays the strongest part
+  // where the surroundings are semi-transparent.
   private static void DrawSurround(CanvasItem canvas, Vector2 c, float scale, Color surroundColour,
     Color tipColour, float width, int innerArcPoints, int bracketArcPoints)
   {
