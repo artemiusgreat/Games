@@ -41,6 +41,18 @@ public partial class RiderLab : Control
   private const string ShieldsTabName = "Shields";
   private const string EquipmentTabName = "Equipment";
   private LabTab Tab = LabTab.Weapons;
+  // The right column's four slide views (owner,
+  // 2026-12-12): metrics, installed weapons, shield
+  // and equipment.
+  private enum InfoTab { Metrics, Installed, Shield, Equipment }
+  private const string MetricsTabName = "Metrics";
+  private const string InstalledTabName = "Installed weapons";
+  private const string ShieldTabName = "Shield";
+  private InfoTab Info = InfoTab.Metrics;
+  private Label InfoTabName;
+  private Control PageMetrics, PageInstalled, PageShieldInfo, PageEquipmentInfo;
+  private VBoxContainer InstalledBox;
+  private Label MetricsShield, ShieldInfo, EquipmentInfo;
   private Control PageWeapons, PageShields, PageEquipment;
   private readonly Dictionary<int, Button> ShieldButtons = new();
   private readonly Dictionary<int, Control> WeaponClassPages = new();

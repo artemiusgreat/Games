@@ -300,7 +300,8 @@ public partial class RiderLab : Control
     }
     sb.AppendLine(CultureInfo.InvariantCulture,
       $"LABLAYOUT areaPos={areaPos} areaSize={areaSize} catalogClass={this.SelectedCatalogClass}"
-        + $" overlaps={overlaps} shield=C{this.Loadout.ShieldClassFor(this.Spec)}"
+        + $" overlaps={overlaps} leftTab={this.Tab} rightTab={this.Info}"
+        + $" shield=C{this.Loadout.ShieldClassFor(this.Spec)}"
         + $" shieldCapacity={this.Loadout.ShieldCapacityFor(this.Spec):F0}");
     foreach (var (id, panel) in this.Slots)
     {
@@ -351,13 +352,43 @@ public partial class RiderLab : Control
     }
     this.RefreshSlotPanels();
     this.RefreshShieldRows();
+    this.RefreshInstalled();
     this.StaticSlots?.Layout();
     if (this.Tonnage != null)
     {
       this.Tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
     }
 
-    this.Speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
+    if (this.Speed != null)
+    {
+      this.Speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
+    }
+
+    int shieldClass = this.Loadout.ShieldClassFor(this.Spec);
+    float shieldCapacity = this.Loadout.ShieldCapacityFor(this.Spec);
+    if (this.MetricsShield != null)
+    {
+      this.MetricsShield.Text = $"Shield: C{shieldClass} - {shieldCapacity:F0} capacity";
+    }
+
+    if (this.ShieldInfo != null)
+    {
+      this.ShieldInfo.Text = $"Shield - C{shieldClass}\nCapacity: {shieldCapacity:F0}";
+    }
+
+    if (this.EquipmentInfo != null)
+    {
+      string thrusters = "Thrusters: not fitted";
+      if (!this.Spec.JumpCapable)
+      {
+        thrusters = "Thrusters: this chassis cannot fit them";
+      }
+      else if (this.Loadout.JumpJets)
+      {
+        thrusters = "Thrusters: fitted";
+      }
+      this.EquipmentInfo.Text = thrusters;
+    }
   }
 
   private void RefreshSlotPanels()

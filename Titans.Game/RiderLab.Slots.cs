@@ -87,11 +87,12 @@ public partial class RiderLab : Control
     root.AddChild(title);
     var sub = new Label
     {
-      Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. "
-        + "A hardpoint fits as many weapons of its type as its tonnage allows. "
-        + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
+      Text = "Drag a weapon's icon onto a slot - or click the icon, then click a slot. "
+        + "A slot fits as many weapons of its type as its tonnage allows. "
+        + "Click an occupied slot with nothing selected to remove its last weapon; right-click empties it. "
         + "Each class tab carries every weapon at that class - drag from the tab whose class you want fitted. "
-        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel)."
+        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel). "
+        + "Shields and equipment sit in the left column's other views; metrics and installed gear on the right."
     };
     sub.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -111,6 +112,7 @@ public partial class RiderLab : Control
     this.BuildShieldsPage(catBox);
     this.BuildEquipmentPage(catBox);
     this.BuildSlotSection(mid);
+    this.BuildRightColumn(mid);
     this.BuildBottomBar(root);
   }
 

@@ -172,6 +172,11 @@ public partial class Titans : Node3D
       this.LabShieldsTab = true;
     }
 
+    if (arg.StartsWith("--lab-right=", StringComparison.Ordinal))
+    {
+      this.LabRightTab = arg.Substring("--lab-right=".Length);
+    }
+
     if (arg.StartsWith("--lab-shield=", StringComparison.Ordinal)
       && int.TryParse(arg.AsSpan("--lab-shield=".Length), out int labShield))
     {

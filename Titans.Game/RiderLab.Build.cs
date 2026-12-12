@@ -401,38 +401,10 @@ public partial class RiderLab : Control
 
   private void BuildBottomBar(VBoxContainer root)
   {
-    // -- Bottom bar (owner, 2026-11-14): Weapons and Speed
-    // stacked on the left with no parenthetical; Strip all
-    // is removed; Deploy sits on the right with the rider
-    // selector just before it.
-    var statusBox = new VBoxContainer();
-    statusBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.StatusSeparation);
-    root.AddChild(statusBox);
-    // Identity under the list (owner, 2026-11-23):
-    // tonnage, class and house, moved out of the title.
-    // Stacked, one labeled field per line (owner's
-    // report: the three ran inline on one line).
-    foreach (var field in new[]
-    {
-      $"Tonnage: {this.Spec.Tonnage:F0}t",
-      $"Class: {this.Spec.Class}",
-      $"Shield: C{this.Loadout.ShieldClassFor(this.Spec)} - {this.Loadout.ShieldCapacityFor(this.Spec):F0} capacity",
-      $"House: {this.Spec.House}"
-    })
-    {
-      var ident = new Label { Text = field };
-      ident.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
-      ident.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-      statusBox.AddChild(ident);
-    }
-    this.Tonnage = new Label();
-    this.Tonnage.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
-    this.Tonnage.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-    statusBox.AddChild(this.Tonnage);
-    this.Speed = new Label();
-    this.Speed.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
-    this.Speed.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-    statusBox.AddChild(this.Speed);
+    // -- Bottom bar: Back on the left, Deploy on the
+    // right with the rider selector just before it.
+    // The metrics that stacked here live in the right
+    // column's Metrics view now (owner, 2026-12-12).
     // No feedback line (owner, 2026-12-12): the yellow
     // hardpoint message is not needed - a refused fit
     // simply does not happen.

@@ -70,6 +70,7 @@ public partial class Titans : Node3D
   private bool LabEquipTab; // dev flag: --lab-tab=equip opens the lab capture on the Equipment view
   private bool LabShieldsTab; // dev flag: --lab-tab=shields opens the lab capture on the Shields view
   private int LabShieldClass; // dev flag: --lab-shield=<n> fits that shield class before the lab capture (0 = factory)
+  private string LabRightTab; // dev flag: --lab-right=<view> opens the lab capture on that right-column view
   private int LabWeaponClass; // dev flag: --lab-class=<n> opens the lab capture on that weapon class tab (0 = rider's own)
   private bool HectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
   private bool MultiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture

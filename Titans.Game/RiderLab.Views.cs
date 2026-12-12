@@ -78,4 +78,227 @@ public partial class RiderLab : Control
         ? GameTheme.RiderLab.ClassUnavailableTint : Colors.White;
     }
   }
+
+  // The right column's four slide views (owner,
+  // 2026-12-12): metrics, installed weapons, the
+  // installed shield and installed equipment. Like
+  // the left column it takes the minimum width its
+  // text needs; the centre rider column takes the
+  // rest.
+  private void BuildRightColumn(HBoxContainer mid)
+  {
+    var panel = new PanelContainer
+    {
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.RightColumnWidth, GameTheme.RiderLab.SidebarMinHeight)
+    };
+    panel.SizeFlagsVertical = SizeFlags.ExpandFill;
+    var sb = new StyleBoxFlat
+    {
+      BgColor = GameTheme.RiderLab.SidebarBackground,
+      BorderColor = GameTheme.RiderLab.SteelBorder,
+      ContentMarginLeft = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginRight = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginTop = GameTheme.RiderLab.SidebarPadding,
+      ContentMarginBottom = GameTheme.RiderLab.SidebarPadding
+    };
+    sb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth);
+    sb.SetCornerRadiusAll(GameTheme.RiderLab.PanelCornerRadius);
+    panel.AddThemeStyleboxOverride("panel", sb);
+    var wrap = new MarginContainer();
+    wrap.SizeFlagsVertical = SizeFlags.ExpandFill;
+    wrap.AddThemeConstantOverride("margin_top", GameTheme.RiderLab.SidebarWrapMargin);
+    wrap.AddThemeConstantOverride("margin_bottom", GameTheme.RiderLab.SidebarWrapMargin);
+    mid.AddChild(wrap);
+    wrap.AddChild(panel);
+    var box = new VBoxContainer();
+    box.AddThemeConstantOverride("separation", GameTheme.RiderLab.SidebarSeparation);
+    panel.AddChild(box);
+    var slider = FlowUi.SelectorRow(out this.InfoTabName, GameTheme.RiderLab.TabSelectorFontSize,
+      step => this.ShowInfoTab((InfoTab)(((int)this.Info + step + 4) % 4)));
+    foreach (var ch in slider.GetChildren())
+    {
+      if (ch is Button ab)
+      {
+        LabBorder(ab);
+      }
+    }
+    this.InfoTabName.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    this.InfoTabName.HorizontalAlignment = HorizontalAlignment.Center;
+    box.AddChild(slider);
+    this.BuildMetricsPage(box);
+    this.BuildInstalledPage(box);
+    this.BuildShieldInfoPage(box);
+    this.BuildEquipmentInfoPage(box);
+    this.ShowInfoTab(InfoTab.Metrics);
+  }
+
+  private static Label InfoLabel(string text)
+  {
+    var label = new Label { Text = text };
+    label.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
+    label.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
+    label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    return label;
+  }
+
+  private static VBoxContainer InfoPage(VBoxContainer box)
+  {
+    var page = new VBoxContainer { Visible = false };
+    page.AddThemeConstantOverride("separation", GameTheme.RiderLab.StatusSeparation);
+    page.SizeFlagsVertical = SizeFlags.ExpandFill;
+    box.AddChild(page);
+    return page;
+  }
+
+  // Metrics: class, speed, house, tonnage and the
+  // live figures (weapons weight, shield) that used
+  // to stack in the bottom bar.
+  private void BuildMetricsPage(VBoxContainer box)
+  {
+    var page = InfoPage(box);
+    this.PageMetrics = page;
+    page.AddChild(InfoLabel($"Tonnage: {this.Spec.Tonnage:F0}t"));
+    page.AddChild(InfoLabel($"Class: {this.Spec.Class}"));
+    page.AddChild(InfoLabel($"House: {this.Spec.House}"));
+    this.Speed = InfoLabel("");
+    page.AddChild(this.Speed);
+    this.Tonnage = InfoLabel("");
+    page.AddChild(this.Tonnage);
+    this.MetricsShield = InfoLabel("");
+    page.AddChild(this.MetricsShield);
+  }
+
+  // Installed weapons: every fitted weapon with its
+  // slot, explicit class and firing group, rebuilt
+  // on each refresh.
+  private void BuildInstalledPage(VBoxContainer box)
+  {
+    var scroll = new ScrollContainer
+    {
+      HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+      Visible = false
+    };
+    scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+    scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    this.InstalledBox = new VBoxContainer();
+    this.InstalledBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.StatusSeparation);
+    this.InstalledBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    scroll.AddChild(this.InstalledBox);
+    box.AddChild(scroll);
+    this.PageInstalled = scroll;
+  }
+
+  private void RefreshInstalled()
+  {
+    if (this.InstalledBox == null)
+    {
+      return;
+    }
+
+    foreach (var child in this.InstalledBox.GetChildren())
+    {
+      child.QueueFree();
+    }
+
+    foreach (var slot in this.Spec.Slots)
+    {
+      var head = InfoLabel($"{slot.Display} - {slot.Type}");
+      head.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
+      this.InstalledBox.AddChild(head);
+      var ids = this.Loadout.WeaponsIn(slot.Id);
+      if (ids.Count == 0)
+      {
+        this.InstalledBox.AddChild(InfoLabel("- EMPTY -"));
+      }
+      for (int i = 0; i < ids.Count; i++)
+      {
+        var def = WeaponCatalog.ById(ids[i]);
+        if (def == null)
+        {
+          continue;
+        }
+
+        int wcls = this.Loadout.ClassAt(slot.Id, i, this.Spec);
+        this.InstalledBox.AddChild(InfoLabel(
+          $"{def.Name} - C{wcls} (G{this.Loadout.GroupAt(slot.Id, i)})"));
+      }
+    }
+  }
+
+  // The installed shield: its explicit class and
+  // capacity. Fitting happens in the left column's
+  // Shields view.
+  private void BuildShieldInfoPage(VBoxContainer box)
+  {
+    var page = InfoPage(box);
+    this.PageShieldInfo = page;
+    this.ShieldInfo = InfoLabel("");
+    page.AddChild(this.ShieldInfo);
+    var note = InfoLabel("Fit a shield from the Shields view on the left.");
+    note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    page.AddChild(note);
+  }
+
+  // Installed equipment: the thrusters today, the
+  // trading consumables later.
+  private void BuildEquipmentInfoPage(VBoxContainer box)
+  {
+    var page = InfoPage(box);
+    this.PageEquipmentInfo = page;
+    this.EquipmentInfo = InfoLabel("");
+    page.AddChild(this.EquipmentInfo);
+    var note = InfoLabel("Nanobots and batteries arrive with trading.");
+    note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    page.AddChild(note);
+  }
+
+  private void ShowInfoTab(InfoTab tab)
+  {
+    this.Info = tab;
+    if (this.PageMetrics != null)
+    {
+      this.PageMetrics.Visible = tab == InfoTab.Metrics;
+    }
+
+    if (this.PageInstalled != null)
+    {
+      this.PageInstalled.Visible = tab == InfoTab.Installed;
+    }
+
+    if (this.PageShieldInfo != null)
+    {
+      this.PageShieldInfo.Visible = tab == InfoTab.Shield;
+    }
+
+    if (this.PageEquipmentInfo != null)
+    {
+      this.PageEquipmentInfo.Visible = tab == InfoTab.Equipment;
+    }
+
+    if (this.InfoTabName != null)
+    {
+      this.InfoTabName.Text = tab switch
+      {
+        InfoTab.Installed => InstalledTabName,
+        InfoTab.Shield => ShieldTabName,
+        InfoTab.Equipment => EquipmentTabName,
+        _ => MetricsTabName,
+      };
+    }
+  }
+
+  // Dev-flag support (--lab-right=<view>): open the
+  // right column on one view for captures.
+  public void OpenOnInfoTab(string view)
+  {
+    this.ShowInfoTab(view switch
+    {
+      "installed" => InfoTab.Installed,
+      "shield" => InfoTab.Shield,
+      "equipment" => InfoTab.Equipment,
+      _ => InfoTab.Metrics,
+    });
+  }
 }
