@@ -43,12 +43,25 @@ public sealed class MeshRaycast
   }
 
   // Collects every MeshInstance3D surface under root
-  // (recursive), transformed to world space.
-  public static MeshRaycast Build(Node3D root)
+  // (recursive), transformed to world space. Main thread
+  // only: it reads Godot mesh arrays. Split from the BVH
+  // build below (owner, 2026-12-11: 'loading screen still
+  // hangs') so the staged world build can run the BVH -
+  // the expensive half, seconds over Babylon's 809k tris -
+  // on a background thread while the loading ripple keeps
+  // sweeping.
+  public static Vector3[] CollectTris(Node3D root)
   {
     var tris = new List<Vector3>();
     Collect(root, tris);
-    var arr = tris.ToArray();
+    return tris.ToArray();
+  }
+
+  // The BVH over collected triangles: plain arrays in,
+  // plain arrays out, no Godot API - safe on a background
+  // thread.
+  public static MeshRaycast BuildFromTris(Vector3[] arr)
+  {
     int triCount = arr.Length / 3;
     var order = new int[triCount];
     var cents = new Vector3[triCount];
@@ -63,6 +76,8 @@ public sealed class MeshRaycast
     Dbg.Print($"MESHRAY built: {triCount} tris, {nodes.Count} bvh nodes");
     return new MeshRaycast(arr, order, nodes.ToArray());
   }
+
+  public static MeshRaycast Build(Node3D root) => BuildFromTris(CollectTris(root));
 
   private static void Collect(Node node, List<Vector3> tris)
   {

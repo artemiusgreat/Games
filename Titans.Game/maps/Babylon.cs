@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -401,8 +402,9 @@ public sealed class BabylonMap : MapDef
   public override bool StreamsStatics => true;
   public override int WorldSize => 1280;
   public override float WorldBound => 570f;
-  public override void BuildDressing(Titans world) => world.BuildBabylonWorld();
-  public override void MusterGuards(Titans world) => world.MusterBabylonGuards();
+  public override Task BuildDressing(Titans world, Func<Task> nextFrame) => world.BuildBabylonWorld(nextFrame);
+  public override string[] PreloadScenes => new[] { Paths.BabylonHillsScene };
+  public override Task MusterGuards(Titans world, Func<Task> nextFrame) => world.MusterBabylonGuards(nextFrame);
   public override Func<Vector3, Vector3, float, float> WorldRaycast => this.Mesh == null ? null : this.Mesh.Ray;
   public override void SetWorldMesh(MeshRaycast mesh) => this.Mesh = mesh;
   public override Vector3 PushOut(Vector3 pos, float radius) => Babylon.PushOut(pos, radius);

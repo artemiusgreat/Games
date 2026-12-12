@@ -1,5 +1,7 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -16,10 +18,27 @@ namespace Titans;
 public static partial class PhotoEnv
 {
 
-  private static ImageTexture BuildSplat()
+  // The baked splat, cached per world generation (owner,
+  // 2026-12-11: 'loading screen still hangs'): the bake is
+  // a 1024x1024 per-pixel pass, and it used to run inside
+  // every TerrainMaterial() call - the Babylon dressing
+  // AND the backdrop apron each paid it in one synchronous
+  // block. Now it bakes once per world, on a background
+  // thread during the staged build, and every later
+  // material reuses it.
+  private const int SplatSize = 1024;
+  private static ImageTexture SplatCache;
+  private static int SplatCacheGeneration = -1;
+
+  // The splat weights as raw RGBA8 bytes: plain data in
+  // (heightfield grid, map distances, config flags),
+  // plain bytes out - no Godot API, safe on a background
+  // thread. The Image is created from the bytes on the
+  // main thread.
+  private static byte[] BakeSplatBytes()
   {
-    const int N = 1024;
-    var img = Image.CreateEmpty(N, N, false, Image.Format.Rgba8);
+    const int N = SplatSize;
+    var bytes = new byte[N * N * 4];
     for (int j = 0; j < N; j++)
     {
       for (int i = 0; i < N; i++)
@@ -104,17 +123,65 @@ public static partial class PhotoEnv
         // ground flows on the smooth patch field like
         // everywhere else; the buildings themselves
         // define the lanes.
-        img.SetPixel(i, j, new Color(
-            Mathf.Clamp(rock, 0f, 1f), grass,
-            Mathf.Clamp(dirt, 0f, 1f), road));
+        int o = (j * N + i) * 4;
+        bytes[o] = (byte)(Mathf.Clamp(rock, 0f, 1f) * 255f);
+        bytes[o + 1] = (byte)(Mathf.Clamp(grass, 0f, 1f) * 255f);
+        bytes[o + 2] = (byte)(Mathf.Clamp(dirt, 0f, 1f) * 255f);
+        bytes[o + 3] = (byte)(Mathf.Clamp(road, 0f, 1f) * 255f);
       }
     }
-    // Mipmaps (owner, 2026-11-13): without them the splat and
-    // the detail textures minify by picking single texels, so
-    // distant slopes render as per-pixel dither. The four
-    // scanned sets' .import files generate mipmaps too now.
+    return bytes;
+  }
+
+  // Bytes -> texture on the main thread. Mipmaps (owner,
+  // 2026-11-13): without them the splat and the detail
+  // textures minify by picking single texels, so distant
+  // slopes render as per-pixel dither. The four scanned
+  // sets' .import files generate mipmaps too now.
+  private static ImageTexture SplatFromBytes(byte[] bytes)
+  {
+    var img = Image.CreateFromData(SplatSize, SplatSize, false, Image.Format.Rgba8, bytes);
     img.GenerateMipmaps();
     return ImageTexture.CreateFromImage(img);
+  }
+
+  private static bool SplatCached =>
+      SplatCache != null && SplatCacheGeneration == WorldConfig.WorldGeneration;
+
+  // Synchronous splat for callers outside the staged
+  // build (the backdrop apron after the dressing, the
+  // harness dump): cache hit in the normal flow, a
+  // one-off bake otherwise.
+  private static ImageTexture BuildSplat()
+  {
+    if (!SplatCached)
+    {
+      SplatCache = SplatFromBytes(BakeSplatBytes());
+      SplatCacheGeneration = WorldConfig.WorldGeneration;
+    }
+    return SplatCache;
+  }
+
+  // The staged build's splat: the bake runs on a
+  // background thread while nextFrame keeps the loading
+  // ripple sweeping; the texture is created here, on the
+  // main thread, when the bytes land.
+  internal static async Task<ImageTexture> SplatAsync(Func<Task> nextFrame)
+  {
+    if (SplatCached)
+    {
+      return SplatCache;
+    }
+
+    var bake = Task.Run(BakeSplatBytes);
+    while (!bake.IsCompleted)
+    {
+      await nextFrame();
+    }
+
+    SplatCache = SplatFromBytes(await bake);
+    SplatCacheGeneration = WorldConfig.WorldGeneration;
+    return SplatCache;
   }
 
   // Harness hook (phase 18): the baked splat weights as

@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -372,7 +373,15 @@ void fragment() {
   // heightfield the game logic reads: rock takes steep faces and
   // high ground, dirt breaks the grass in noise patches, asphalt
   // follows the active map's RoadDistance exactly like the flat coloring did.
-  public static Material TerrainMaterial()
+  public static Material TerrainMaterial() => TerrainMaterialWithSplat(BuildSplat());
+
+  // The staged build's entry: the splat bake runs on a
+  // background thread (see SplatAsync) instead of freezing
+  // the loading ripple for the whole per-pixel pass.
+  public static async Task<Material> TerrainMaterialAsync(Func<Task> nextFrame) =>
+      TerrainMaterialWithSplat(await SplatAsync(nextFrame));
+
+  private static ShaderMaterial TerrainMaterialWithSplat(ImageTexture splat)
   {
     var sh = new Shader
     {
@@ -380,7 +389,7 @@ void fragment() {
         Main.TerrainSize.ToString("F1", CultureInfo.InvariantCulture))
     };
     var m = new ShaderMaterial { Shader = sh };
-    m.SetShaderParameter("splat", BuildSplat());
+    m.SetShaderParameter("splat", splat);
     // Biome tints over the scanned sets: sand over the dirt
     // and grass channels in the desert; moss-dimmed grass and
     // lighter concrete in the city; Forest stays neutral.

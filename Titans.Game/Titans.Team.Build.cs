@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -53,8 +54,11 @@ public partial class Titans
   // Build the NPC teammates from the roster: everyone except
   // the slot the player drives. They muster around the home
   // pad in a loose ring, facing the map centre like the
-  // leader.
-  private void BuildAllies()
+  // leader. nextFrame yields between riders during the
+  // staged world build (owner, 2026-12-11: the loading
+  // ripple must keep moving); the deploy rebuild passes
+  // null and runs straight through, as before.
+  private async Task BuildAllies(Func<Task> nextFrame)
   {
     // Guard records are not roster members: a deploy
     // rebuild of the player's team keeps them (they were
@@ -80,10 +84,19 @@ public partial class Titans
       float ang = (k + 1) * MusterRingStep;
       var pos = PadPos(pad) + new Vector3(Mathf.Sin(ang) * MusterRingRadius, 0f, Mathf.Cos(ang) * MusterRingRadius);
       pos.Y = Main.HeightAt(pos.X, pos.Z);
+      if (nextFrame != null)
+      {
+        await this.AwaitPreload(member.Spec.ModelPath);
+      }
+
       var a = this.MakeAlly(member, RoleForSlot(slot), slot, 0, pos, SpawnYaw(pad), $"Ally{slot}");
       this.Allies.Add(a);
       k++;
       Dbg.Print($"TEAM ally built: slot {slot} {a.Spec.Id} role={a.Role} ballistic={a.DefBallistic?.Id}");
+      if (nextFrame != null)
+      {
+        await nextFrame();
+      }
     }
     if (this.Allies.Count > 0)
     {
@@ -139,7 +152,7 @@ public partial class Titans
       a.Walker.FreeRider();
     }
 
-    this.BuildAllies();
+    _ = this.BuildAllies(null); // deploy: no staged yield, builds straight through
     this.RefreshHitCaps();
   }
 
@@ -158,11 +171,13 @@ public partial class Titans
   // guards patrol and never block completion.
   // The Babylon map's muster (called through
   // BabylonMap.MusterGuards; the harness gate sits at the
-  // call site in Titans.cs).
-  internal void MusterBabylonGuards()
+  // call site in Titans.cs). One guard per staged chunk
+  // (owner, 2026-12-11): eleven rider builds back to back
+  // froze the loading ripple for the whole muster.
+  internal async Task MusterBabylonGuards(Func<Task> nextFrame)
   {
     int n = 0;
-    void Muster(Babylon.Site site, int seed)
+    async Task Muster(Babylon.Site site, int seed)
     {
       var home = new Vector3(site.C.X, Main.HeightAt(site.C.X, site.C.Y), site.C.Y);
       var pool = site.House == House.None ? RiderSpecs.AvailableRiders : RiderSpecs.OfHouse(site.House);
@@ -173,6 +188,7 @@ public partial class Titans
         var pos = home + new Vector3(Mathf.Sin(ang) * site.R, 0f, Mathf.Cos(ang) * site.R);
         pos.Y = Main.HeightAt(pos.X, pos.Z);
         float yaw = Mathf.Atan2(site.C.X - pos.X, site.C.Y - pos.Z);
+        await this.AwaitPreload(spec.ModelPath);
         var a = this.MakeAlly(TeamRoster.Make(spec), $"{Roles.AllyPrefix}G{n}", 100 + n, 1, pos, yaw, $"Guard{n}");
         a.Guard = true;
         a.GuardHome = home;
@@ -180,13 +196,14 @@ public partial class Titans
         a.Objective = site.Objective;
         this.Allies.Add(a);
         n++;
+        await nextFrame();
       }
     }
     for (int s = 0; s < Babylon.Camps.Length; s++)
     {
       // The ring stands on the camp's ground radius: clear
       // of the building, on its pad ground.
-      Muster(Babylon.Camps[s], s * 3);
+      await Muster(Babylon.Camps[s], s * 3);
     }
 
     Dbg.Print($"BABYLON guards built: {n} defenders across {Babylon.Camps.Length} camps");
@@ -215,7 +232,7 @@ public partial class Titans
   // seats do not host becomes an NPC record on its team's
   // muster ring. Friendly records (team 0) take the leader's
   // orders; hostile records run the bracket brain (D3c).
-  private void BuildBracketNPCs()
+  private async Task BuildBracketNPCs(Func<Task> nextFrame)
   {
     if (!this.BracketActive)
     {
@@ -245,9 +262,11 @@ public partial class Titans
         var pos = anchor + new Vector3(Mathf.Sin(ang) * BracketRingRadius, 0f, Mathf.Cos(ang) * BracketRingRadius);
         pos.Y = Main.HeightAt(pos.X, pos.Z);
         float yaw = AnchorYaw(anchor);
+        await this.AwaitPreload(member.Spec.ModelPath);
         var a = this.MakeAlly(member, $"{Roles.AllyPrefix}{t * 10 + s}", s, t, pos, yaw, $"Npc{t}_{s}");
         this.Allies.Add(a);
         Dbg.Print($"BRACKET npc built: team {t + 1} slot {s} {a.Spec.Id} role={a.Role} ballistic={a.DefBallistic?.Id}");
+        await nextFrame();
       }
     }
   }

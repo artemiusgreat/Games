@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Threading.Tasks;
 
 namespace Titans.Definitions;
 
@@ -56,14 +57,28 @@ public abstract class MapDef
   // with its dressing and no generated terrain is built.
   public virtual int TerrainChunks => 1;
 
+  // Scene resources the staged build should start
+  // loading on Godot's loader thread the moment the
+  // loading cover goes up (owner, 2026-12-11), so the
+  // dressing chunk finds them ready instead of freezing
+  // the ripple on a synchronous load. Default: none.
+  public virtual string[] PreloadScenes => Array.Empty<string>();
+
   // World dressing the map builds for itself inside the
-  // Titans scene (default: none).
-  public virtual void BuildDressing(Titans world) { }
+  // Titans scene (default: none). Async with a frame
+  // yield (owner, 2026-12-11: 'loading screen still
+  // hangs'): a map whose dressing loads heavy resources
+  // or computes over its geometry spreads that work
+  // across frames - threaded loads, background compute -
+  // so the loading ripple keeps sweeping instead of
+  // freezing on one synchronous block.
+  public virtual Task BuildDressing(Titans world, Func<Task> nextFrame) => Task.CompletedTask;
 
   // The map's guard muster, if it fields any (default:
   // none). Called for every world; the harness gate sits
-  // at the call site.
-  public virtual void MusterGuards(Titans world) { }
+  // at the call site. Async for the same reason: each
+  // guard is a full rider build.
+  public virtual Task MusterGuards(Titans world, Func<Task> nextFrame) => Task.CompletedTask;
 
   // Whether the world's statics register for sector
   // streaming at lab entry.

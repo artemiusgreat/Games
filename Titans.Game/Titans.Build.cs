@@ -45,6 +45,90 @@ public partial class Titans : Node3D
   // abruptly at a cascade boundary.
   private const float SunShadowBlur = 2.5f;
 
+  // The loading cover over the staged build: the shared
+  // loading background and art, ripple bar included.
+  private void ShowBuildCover()
+  {
+    this.BuildCover = new CanvasLayer { Layer = BuildCoverLayer };
+    var buildBg = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
+    buildBg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    this.BuildCover.AddChild(buildBg);
+    this.BuildCover.AddChild(FlowUi.MakeLoadingArt());
+    this.AddChild(this.BuildCover);
+  }
+
+  // Threaded preloads for the staged build (owner,
+  // 2026-12-11): the map's dressing scene and every
+  // chassis this match will build start loading on
+  // Godot's loader thread the moment the cover goes up,
+  // overlapping the sky/terrain chunks instead of
+  // freezing the ripple inside each rider build (a
+  // first-build chassis FBX load measured as most of
+  // that rider's chunk). AwaitPreload claims each one
+  // into the resource cache before its build step.
+  private void StartPreloads()
+  {
+    var paths = new HashSet<string>(Maps.Active.PreloadScenes)
+    {
+      this.PlayerSpec.ModelPath,
+      this.EnemySpec.ModelPath,
+    };
+    if (WorldConfig.IsMission)
+    {
+      // Camp guards muster from the house rosters and a
+      // rogue camp from the whole roster: every chassis
+      // can take the field.
+      foreach (var spec in RiderSpecs.AvailableRiders)
+      {
+        paths.Add(spec.ModelPath);
+      }
+    }
+    else
+    {
+      paths.Add(FfaPartner(this.EnemySpec).ModelPath);
+      foreach (var team in TeamRoster.Tourney)
+      {
+        foreach (var member in team)
+        {
+          paths.Add(member.Spec.ModelPath);
+        }
+      }
+    }
+    foreach (var path in paths)
+    {
+      ResourceLoader.LoadThreadedRequest(path);
+    }
+
+    Dbg.Print($"LOADSTEP preloads started: {paths.Count} scenes");
+  }
+
+  // Wait (yielding frames) for a preloaded scene to land
+  // in the resource cache, so the synchronous GD.Load in
+  // the build step that follows returns at once. A path
+  // that was never preloaded, or whose load failed,
+  // returns immediately - the build step's own load then
+  // behaves exactly as it did before preloads existed.
+  private async Task AwaitPreload(string path)
+  {
+    var progress = new Godot.Collections.Array();
+    while (true)
+    {
+      var st = ResourceLoader.LoadThreadedGetStatus(path, progress);
+      if (st == ResourceLoader.ThreadLoadStatus.Loaded)
+      {
+        ResourceLoader.LoadThreadedGet(path); // claim into the cache
+        return;
+      }
+
+      if (st != ResourceLoader.ThreadLoadStatus.InProgress)
+      {
+        return;
+      }
+
+      await this.BuildFrame();
+    }
+  }
+
   private async Task BuildSkyAndTerrain()
   {
     if (this.PhotoMode)
@@ -142,22 +226,19 @@ public partial class Titans : Node3D
     // not visible on load, line is not moving'): the duel
     // scene used to build everything in one synchronous
     // _Ready, so the loading cover's last frame froze for
-    // the whole load. The cover goes up first and the
-    // world builds in chunks between frames - the ripple
-    // keeps sweeping while terrain, dressing and riders
-    // stream in. _Process and _Input stay gated on Built
-    // until the last chunk lands.
-    this.BuildCover = new CanvasLayer { Layer = BuildCoverLayer };
-    var buildBg = new ColorRect { Color = GameTheme.FlowUi.LoadingBg };
-    buildBg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-    this.BuildCover.AddChild(buildBg);
-    this.BuildCover.AddChild(FlowUi.MakeLoadingArt());
-    this.AddChild(this.BuildCover);
+    // the whole load. The cover goes up first (in _Ready)
+    // and the world builds in chunks between frames - the
+    // ripple keeps sweeping while terrain, dressing and
+    // riders stream in. _Process and _Input stay gated on
+    // Built until the last chunk lands.
     await this.BuildFrame();
+    this.LoadMark("sky+env");
 
     var terrainMi = this.BuildTerrainMesh();
+    this.LoadMark("terrain-mesh");
     await this.BuildFrame(); // staged build: mesh in, skin next
     this.SkinTerrain(terrainMi);
+    this.LoadMark("terrain-skin");
     await this.BuildFrame(); // staged build: ground done, dressing next
                              // Round-1 ARENA trees at fixed spots around the origin.
                              // Arena only: in a 1900u mission world the origin is
@@ -179,7 +260,7 @@ public partial class Titans : Node3D
     }
     if (WorldConfig.IsMission)
     {
-      Maps.Active.BuildDressing(this);
+      await Maps.Active.BuildDressing(this, this.BuildFrame);
     }
 
     // The world-mesh raycast the map's dressing built
@@ -187,8 +268,9 @@ public partial class Titans : Node3D
     // while set, the hit model tests shots against the
     // map's actual geometry instead of the heightfield.
     this.Hit.WorldRay = Maps.Active.WorldRaycast;
+    this.LoadMark("map-dressing");
     await this.BuildFrame(); // staged build: built ground in, nature next
-    this.ScatterNature();
+    await this.ScatterNature(this.BuildFrame);
     if (this.Photo)
     {
       var propPts = new List<(Vector2 P, float R)>();
@@ -200,19 +282,30 @@ public partial class Titans : Node3D
       if (WorldConfig.Biome == WorldConfig.BiomeKind.Forest)
       {
         PhotoEnv.AddGrassField(this.Map, propPts); // the scanned grass is lush green - forest only
+        await this.BuildFrame(); // staged build: grass in, backdrop next
       }
 
       PhotoEnv.AddBackdrop(this.Map);
     }
 
+    this.LoadMark("nature+photo");
     await this.BuildFrame(); // staged build: dressing done, riders next
 
     // Spawns: the three pads (owner: a bigger map, a hill in
     // the middle, no sightlines at load). Test choreographies
-    // teleport to their own marks immediately after.
+    // teleport to their own marks immediately after. One
+    // rider per chunk (owner, 2026-12-11): a rider build
+    // loads its chassis FBX and carves its parts, and two
+    // back to back froze the ripple for the pair.
     var padP = Main.SpawnPads[0];
     var padE = Main.SpawnPads[1];
+    await this.AwaitPreload(this.PlayerSpec.ModelPath);
     this.Player = this.BuildRider(this.PlayerSpec, "Player", PadPos(padP), SpawnYaw(padP));
+    this.PartsPlayer = new RiderParts(this.Player, this.PlayerSpec.Id);
+    this.Player.RefreshMaterials();
+    this.LoadMark("player");
+    await this.BuildFrame(); // staged build: player in, enemy next
+    await this.AwaitPreload(this.EnemySpec.ModelPath);
     this.Enemy = this.BuildRider(this.EnemySpec, "Enemy", PadPos(padE), SpawnYaw(padE));
     // Shields start full wherever the seats are built
     // (2026-12-07): the field defaults are 0, so a seat
@@ -230,16 +323,16 @@ public partial class Titans : Node3D
     // Breakable-parts registries (may split the merged Torso meshes);
     // refresh walker materials afterwards so hit flashes cover the
     // replacement pieces too.
-    this.PartsPlayer = new RiderParts(this.Player, this.PlayerSpec.Id);
     this.PartsEnemy = new RiderParts(this.Enemy, this.EnemySpec.Id);
-    this.Player.RefreshMaterials();
     this.Enemy.RefreshMaterials();
+    this.LoadMark("enemy");
     await this.BuildFrame(); // staged build: player + enemy in, foe next
     bool foeSkipped = !this.PrecisionTest && !this.LrmProbe && !this.BoneProbe && !this.PpcProbe && !this.DebrisProbe
       && !this.GuardProbe && !this.FfProbe && !this.SfxProbe && !this.TargetProbe && !this.FeedProbe && !this.AmbientProbe
       && !this.BeamShot && !this.ControlsShot && !this.BindingsProbe && !this.StoneShot && !this.ViewShot && !this.BrakeTest;
     if ((foeSkipped || this.FfaTest) && (!this.BracketActive || this.FoeMember != null))
     {
+      await this.AwaitPreload((this.FoeMember?.Spec ?? FfaPartner(this.EnemySpec)).ModelPath);
       this.BuildFoe();
     }
 
@@ -257,15 +350,24 @@ public partial class Titans : Node3D
     await this.BuildFrame(); // staged build: seats done, teammates and the HUD next
   }
 
-  private void BuildHudAndKickoff()
+  // The last staged chunk, itself staged (owner,
+  // 2026-12-11): allies, guards, bracket NPCs, HUD and
+  // lab used to build in one synchronous block after the
+  // riders - the guards alone are eleven rider builds.
+  // Each step yields a frame so the ripple keeps moving
+  // to the end of the load.
+  private async Task BuildHudAndKickoff()
   {
-    this.BuildAllies();
+    await this.BuildAllies(this.BuildFrame);
+    this.LoadMark("allies");
     if (!this.AnyHarness || this.GuardProbe)
     {
-      Maps.Active.MusterGuards(this); // the guard probe musters them on purpose
+      await Maps.Active.MusterGuards(this, this.BuildFrame); // the guard probe musters them on purpose
     }
 
-    this.BuildBracketNPCs();
+    this.LoadMark("guards");
+    await this.BuildBracketNPCs(this.BuildFrame);
+    this.LoadMark("bracket-npcs");
     this.RefreshHitCaps();
     // the HUD may have latched a pick during the staged build, before the guards mustered and the riders were placed - the first live frame re-picks the
     // nearest (2026-11-23)
@@ -305,7 +407,10 @@ public partial class Titans : Node3D
     }
 
     this.BuildHud(layer);
+    this.LoadMark("hud");
+    await this.BuildFrame(); // staged build: HUD in, loadout and lab next
     this.ApplyLoadout();
+    this.LoadMark("loadout");
     bool noTestMode = !this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest && !this.GaitShot
       && !this.FfaTest && !this.LrmProbe && !this.BoneProbe && !this.PpcProbe && !this.DebrisProbe && !this.GuardProbe && !this.FfProbe
       && !this.SfxProbe && !this.TargetProbe && !this.FeedProbe && !this.AmbientProbe && !this.BeamShot && !this.ControlsShot
@@ -322,6 +427,8 @@ public partial class Titans : Node3D
       this.SetHudPanelsVisible(false);
       this.Radar.Visible = false;
       this.OpenLab();
+      this.LoadMark("lab-open");
+      await this.BuildFrame(); // staged build: lab in, sfx next
     }
 
     this.LastPlayerPos = this.Player.RootPos;
@@ -331,6 +438,7 @@ public partial class Titans : Node3D
     }
 
     this.InitSfx();
+    this.LoadMark("sfx");
     this.Built = true;
     this.BuildCover.QueueFree();
     this.BuildCover = null;

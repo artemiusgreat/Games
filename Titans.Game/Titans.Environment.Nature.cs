@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Titans.Definitions;
 
 namespace Titans;
@@ -11,7 +12,14 @@ namespace Titans;
 public partial class Titans
 {
 
-  private void ScatterNatureMission()
+  // Trees planted between staged-build yields (owner,
+  // 2026-12-11: the scatter froze the loading ripple for
+  // its whole pass). A detailed tree is dozens of branch
+  // and leaf nodes; a small batch per frame keeps each
+  // chunk short while the cover animates.
+  private const int ScatterYieldEveryTrees = 8;
+
+  private async Task ScatterNatureMission(Func<Task> nextFrame)
   {
     var rng = new Random(ScatterSeed);
     var zones = new List<(Vector2 C, float R, int Trees)>();
@@ -59,6 +67,10 @@ public partial class Titans
 
         this.AddTreeV(new Vector3(p.X, 0f, p.Y), rng.Next(3), sc, (float)rng.NextDouble());
         trees++;
+        if (trees % ScatterYieldEveryTrees == 0)
+        {
+          await nextFrame();
+        }
       }
     }
   }
@@ -323,9 +335,9 @@ public partial class Titans
   // duel/weapons/breakable lanes and every spawn/teleport pad
   // stay clear, props keep spacing, trees stay off steep/high
   // ground.
-  private void ScatterNature()
+  private async Task ScatterNature(Func<Task> nextFrame)
   {
-    if (WorldConfig.IsMission) { this.ScatterNatureMission(); return; }
+    if (WorldConfig.IsMission) { await this.ScatterNatureMission(nextFrame); return; }
     var rng = new Random(ScatterSeed);
     var treeMul = WorldConfig.Biome switch
     {
@@ -362,6 +374,10 @@ public partial class Titans
 
       this.AddTreeV(new Vector3(p.X, 0f, p.Y), rng.Next(3), sc, (float)rng.NextDouble());
       trees++;
+      if (trees % ScatterYieldEveryTrees == 0)
+      {
+        await nextFrame();
+      }
     }
     Dbg.Print($"DUEL scatter trees+={trees}");
   }

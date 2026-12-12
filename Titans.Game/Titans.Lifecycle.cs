@@ -37,12 +37,40 @@ public partial class Titans : Node3D
     await this.ToSignal(this.GetTree(), SceneTree.SignalName.ProcessFrame);
   }
 
+  // Load-step clock (owner, 2026-12-11: 'loading screen
+  // still hangs for couple of seconds'): each staged-build
+  // chunk marks its end here, so a verbose boot log shows
+  // exactly which chunk blocks the ripple and for how
+  // long. Dbg-gated like every diagnostic.
+  private ulong LoadMarkT;
+
+  private void LoadMark(string step)
+  {
+    ulong now = Time.GetTicksMsec();
+    Dbg.Print($"LOADSTEP {step} +{now - this.LoadMarkT}ms t={now} frame={Engine.GetProcessFrames()}");
+    this.LoadMarkT = now;
+  }
+
   public override async void _Ready()
   {
+    this.LoadMarkT = Time.GetTicksMsec();
     this.ParseArgsAndSelectScenario();
+    this.LoadMark("args");
+    // The cover goes up before any world work (owner,
+    // 2026-12-11: 'loading screen still hangs'): sky, env
+    // and the heightfield used to build ahead of it, so
+    // the flow overlay's last frame sat frozen through
+    // that chunk. Now the ripple paints first and every
+    // chunk after it yields between frames.
+    this.ShowBuildCover();
+    this.StartPreloads();
+    await this.BuildFrame();
     await this.BuildSkyAndTerrain();
+    this.LoadMark("sky+terrain");
     await this.BuildDressingAndRiders();
-    this.BuildHudAndKickoff();
+    this.LoadMark("dressing+riders");
+    await this.BuildHudAndKickoff();
+    this.LoadMark("hud+kickoff");
   }
 
 
