@@ -147,5 +147,12 @@ public static partial class GameTheme
     public static float PaperdollAreaConnectorLineWidth => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_connector_line_width", 2f).AsSingle();
     public static float PaperdollAreaAnchorDotRadius => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_anchor_dot_radius", 3.5f).AsSingle();
     public static float PaperdollAreaRectEdgeEpsilon => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_rect_edge_epsilon", 0.001f).AsSingle();
+    public static float PaperdollAreaSpreadReferenceWidth =>
+      GameTheme.Config.GetValue("rider_lab", "paperdoll_area_spread_reference_width", 800f).AsSingle();
+    public static float PaperdollAreaSpreadReferenceHeight =>
+      GameTheme.Config.GetValue("rider_lab", "paperdoll_area_spread_reference_height", 700f).AsSingle();
+    public static float PaperdollAreaSpreadMax => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_spread_max", 0.5f).AsSingle();
+    public static float PaperdollAreaSpreadEdgeMargin =>
+      GameTheme.Config.GetValue("rider_lab", "paperdoll_area_spread_edge_margin", 8f).AsSingle();
   }
 }

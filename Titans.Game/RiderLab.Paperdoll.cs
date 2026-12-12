@@ -233,9 +233,62 @@ public partial class RiderLab : Control
         c = new Vector2(
             Mathf.Clamp(c.X, panel.Size.X * 0.5f, Mathf.Max(panel.Size.X * 0.5f, this.Size.X - panel.Size.X * 0.5f)),
             Mathf.Clamp(c.Y, panel.Size.Y * 0.5f, Mathf.Max(panel.Size.Y * 0.5f, this.Size.Y - panel.Size.Y * 0.5f)));
+        c.X = this.SpreadCenterX(c.X, panel, id);
         panel.Position = c - panel.Size * 0.5f;
       }
       this.StackPlacedPanels(panelH);
+    }
+
+    // Big-screen spread (owner, 2026-12-11): on a large
+    // display the silhouette-hugging panels cluster at
+    // screen centre with empty space around. Above the
+    // reference area size each panel eases outward
+    // toward its side's edge (and, in the stack step,
+    // toward even vertical spacing) by a factor that
+    // grows with the spare room, capped by spread_max.
+    // At or below the reference size the factor is 0
+    // and the layout is exactly the old one.
+    private static float SpreadFactor(float size, float reference) =>
+      Mathf.Clamp((size - reference) / reference, 0f, 1f) * GameTheme.RiderLab.PaperdollAreaSpreadMax;
+
+    // One side's stack Y positions: the contiguous stack,
+    // blended toward even vertical spacing on tall areas
+    // (owner, 2026-12-11 - equal gaps top, between and
+    // bottom). Both layouts keep panels a full
+    // panel-height apart, so the blend cannot overlap;
+    // it only runs when the even gap is at least the
+    // stack gap.
+    private void PlaceStack(List<(PartId Id, Control Panel)> group, float panelH, float startY)
+    {
+      float evenGap = (this.Size.Y - group.Count * panelH) / (group.Count + 1);
+      float spreadY = evenGap >= GameTheme.RiderLab.PaperdollAreaStackGap
+        ? SpreadFactor(this.Size.Y, GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight) : 0f;
+      for (int i = 0; i < group.Count; i++)
+      {
+        var pp = group[i].Panel;
+        float stackY = startY + i * (panelH + GameTheme.RiderLab.PaperdollAreaStackGap);
+        float evenY = evenGap + i * (panelH + evenGap);
+        float y = Mathf.Clamp(Mathf.Lerp(stackY, evenY, spreadY), 0f, Mathf.Max(0f, this.Size.Y - panelH));
+        pp.Position = new Vector2(pp.Position.X, y);
+      }
+    }
+
+    private float SpreadCenterX(float centerX, Control panel, PartId id)
+    {
+      float t = SpreadFactor(this.Size.X, GameTheme.RiderLab.PaperdollAreaSpreadReferenceWidth);
+      if (t <= 0f || !this.Side.TryGetValue(id, out var side))
+      {
+        return centerX;
+      }
+
+      float half = panel.Size.X * 0.5f;
+      float edge = side == 0
+        ? half + GameTheme.RiderLab.PaperdollAreaSpreadEdgeMargin
+        : this.Size.X - half - GameTheme.RiderLab.PaperdollAreaSpreadEdgeMargin;
+      // Only ever move outward, never pull a panel that
+      // already sits past the edge target back inward.
+      float outward = side == 0 ? Mathf.Min(centerX, edge) : Mathf.Max(centerX, edge);
+      return Mathf.Lerp(centerX, outward, t);
     }
 
     private void StackPlacedPanels(float panelH)
@@ -293,11 +346,7 @@ public partial class RiderLab : Control
 
         float total = group.Count * panelH + (group.Count - 1) * GameTheme.RiderLab.PaperdollAreaStackGap;
         float startY = Mathf.Clamp(yOf[group[0].Panel] - panelH * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
-        for (int i = 0; i < group.Count; i++)
-        {
-          var pp = group[i].Panel;
-          pp.Position = new Vector2(pp.Position.X, startY + i * (panelH + GameTheme.RiderLab.PaperdollAreaStackGap));
-        }
+        this.PlaceStack(group, panelH, startY);
       }
       // Level-pair spread: at the same stack level the
       // two sides' panels can still overlap in X when
