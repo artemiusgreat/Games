@@ -22,9 +22,6 @@ public partial class RiderLab : Control
     public ScrollContainer Scroll;
     public Control Tile;
     public float NeedW; // content width the fitted rows need at full length (set by Refresh; the inner scroll hides it from GetCombinedMinimumSize)
-                        // The drag payload is the weapon id's enum name (a
-                        // Godot Variant string) - parsed back at this boundary,
-                        // the one place the string form survives.
     // Payload: "WeaponId:class" - the catalog entry's
     // explicit class travels with the drag.
     private static (WeaponDef Weapon, int WeaponClass) DropWeapon(Variant data)
