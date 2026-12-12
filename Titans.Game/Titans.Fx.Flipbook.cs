@@ -279,10 +279,11 @@ public partial class Titans
     this.SpawnExplosionFx(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight);
     this.SpawnFlipbookFireball(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight, GameTheme.Fx.DeathFireballSize, GameTheme.Fx.DeathFireballSeconds);
     this.FxBooms--; // the death bundle is not a rocket hit; keep counters honest
-    this.SpawnBurst(center, GameTheme.Fx.DeathBurstAmount, GameTheme.Fx.DeathBurstLife, GameTheme.Fx.DeathBurstVelMin,
-      GameTheme.Fx.DeathBurstVelMax, new Vector3(0f, GameTheme.Fx.DeathBurstGravityY, 0f),
-      GameTheme.Fx.DeathBurstMeshRadius, GameTheme.Fx.DeathBurstScaleMin, GameTheme.Fx.DeathBurstScaleMax);
-    this.SpawnBurnEmitter(w.RootPos + Vector3.Up * GameTheme.Fx.DeathBurnHeight, GameTheme.Fx.DeathBurnSeconds);
+    // No death-burst or burning-wreck sparkle particles
+    // (owner, 2026-12-12: destroyed riders still sparkled
+    // after the hit-sparkle removal). The explosion
+    // fireballs and flash sequence above carry the death;
+    // the wreck itself stays darkened debris.
     this.Exploding = true;
     parts.ExplodeAll();
     this.Exploding = false;

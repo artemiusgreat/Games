@@ -13,8 +13,8 @@ public partial class Titans
   // The mesh-box puffs and short flashes did not read at cockpit
   // range - the owner reported seeing no fire, explosion or smoke
   // twice. These are real particle systems: one-shot bursts for
-  // impacts and explosions, and burning emitters that keep a wreck
-  // smoking for seconds. Verified by captured frames at burst
+  // impacts and explosions, and burning emitters for trees.
+  // Verified by captured frames at burst
   // peak this time, not by counters alone.
   private int FxParticles;
 
@@ -60,8 +60,8 @@ public partial class Titans
                                                                               // read as one irregular mass. Uniform scale only - no
                                                                               // stretching, no ellipsoids.
                                                                               // Hit sound level and the jolt direction guard.
-                                                                              // Death bundle (OnDeath): flash sequence heights/sizes,
-                                                                              // the big fireball, the fire burst and the burn time.
+                                                                              // Death bundle (OnDeath): flash sequence heights/sizes
+                                                                              // and the big fireball. No sparkle particles.
 
   private readonly List<(Node3D Node, float Ttl, bool StopFirst)> TimedFx = new();
   // Round 20 (owner: the fire looked like "a couple of yellow
@@ -186,7 +186,7 @@ public partial class Titans
     this.TimedFx.Add((p, lifetime + GameTheme.Fx.BurstTailSeconds, false));
   }
 
-  // A wreck keeps burning: fire licking up for the given
+  // A tree keeps burning: fire licking up for the given
   // seconds, then the emitter stops and is freed. (Owner,
   // 2026-11-16: the smoke-puff emitter that rode along here
   // is REMOVED - the round sprites read as bubbles; fire
