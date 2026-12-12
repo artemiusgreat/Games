@@ -131,6 +131,12 @@ public partial class Titans
     // whose pod_L is folded into the shoulder mesh, salvoed
     // into the slope at its own feet). The torso-bone
     // fallback below is the sane shoulder spot for such pods.
+    var podSlot = this.PlayerSpec.Slot(id);
+    if (this.PartsPlayer != null && podSlot != null && podSlot.HasAnchorOffset)
+    {
+      return this.PartsPlayer.SlotAnchorWorld(podSlot) + Vector3.Up * PodMuzzleLift;
+    }
+
     if (this.PartsPlayer != null && this.PartsPlayer.PartHasVolumes(id))
     {
       return this.PartsPlayer.PartCenterWorld(id) + Vector3.Up * PodMuzzleLift;

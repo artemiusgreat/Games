@@ -27,8 +27,20 @@ public partial class Titans
   // Where a fitted weapon fires from, by hardpoint: the waist
   // gun slot shoots from the waist gun, a chest mount from the
   // upper torso, arm slots from their elbows.
-  private static Vector3 MuzzleFor(RiderWalker w, PartId slot)
+  private static Vector3 MuzzleFor(RiderWalker w, RiderParts parts, PartId slot)
   {
+    // A slot with anchor data fires from its mount
+    // point (Hector's waist cannons, handguns, chest
+    // rack, under-chest PPC - owner, 2026-12-12), the
+    // same point the lab dot marks, pushed a touch
+    // forward so the shot clears the mount.
+    var slotDef = parts != null ? RiderSpecs.ById(parts.RiderId).Slot(slot) : null;
+    if (slotDef != null && slotDef.HasAnchorOffset)
+    {
+      return parts.SlotAnchorWorld(slotDef)
+        + RiderWalker.HeadingVec(w.TorsoYawWorld) * AnchorMuzzleForward;
+    }
+
     if (slot == PartId.Gun)
     {
       return TorsoGunMuzzle(w);
@@ -54,7 +66,7 @@ public partial class Titans
     return torso + right * GunMuzzleRight + fwd * GunMuzzleForward + Vector3.Up * GunMuzzleUp;
   }
 
-  private Vector3 EnemyMuzzle() => MuzzleFor(this.Enemy, this.EnemyBallisticSlot ?? PartId.ArmR);
+  private Vector3 EnemyMuzzle() => MuzzleFor(this.Enemy, this.PartsEnemy, this.EnemyBallisticSlot ?? PartId.ArmR);
 
   // Beam glow pass: the beam is one soft halo this many
   // times wider than the old core ray (owner, 2026-11-25:
@@ -71,6 +83,7 @@ public partial class Titans
   // torso (a volume-backed pod fires from its real centre,
   // lifted a touch).
   private const float ElbowMuzzleForward = 3f;
+  private const float AnchorMuzzleForward = 1.5f;
   private const float TorsoMuzzleUp = 2f;
   private const float TorsoMuzzleForward = 1.5f;
   private const float GunMuzzleRight = 1.5f;

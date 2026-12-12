@@ -165,13 +165,25 @@ public static partial class RiderSpecs
     // with everything on one arm, losing the arm disarms the
     // rider. Five mounts: both arms, the waist gun, a chest
     // mount, and the SRM rack. Caps sum to the 100t budget.
+    // Mount positions (owner, 2026-12-12): the two
+    // ballistic cannons are the guns around his waist,
+    // the handguns are the energy weapons, missiles
+    // come out of his chest, and the PPC is the hole
+    // under the chest. Anchor offsets put each mount
+    // on that place; the part centres alone sat at the
+    // shoulders / chest / feet.
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 18f },
-            new SlotDef { Id = PartId.Gun, Display = "WAIST GUN", Type = WeaponSlotType.Ballistic, MaxWeight = 30f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 14f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f },
-            new SlotDef { Id = PartId.PodL, Display = "SRM RACK", Type = WeaponSlotType.Missile, MaxWeight = 28f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT HANDGUN",
+              Type = WeaponSlotType.Energy, MaxWeight = 18f, AnchorUp = -4.5f, AnchorSide = -2f, AnchorForward = 1f },
+            new SlotDef { Id = PartId.Gun, Display = "WAIST CANNONS",
+              Type = WeaponSlotType.Ballistic, MaxWeight = 30f, AnchorUp = -5f, AnchorSide = 1f, AnchorForward = 1f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT HANDGUN",
+              Type = WeaponSlotType.Energy, MaxWeight = 14f, AnchorUp = -4.5f, AnchorSide = 2f, AnchorForward = 1f },
+            new SlotDef { Id = PartId.Torso, Display = "UNDER CHEST",
+              Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorUp = -2f, AnchorSide = 1f, AnchorForward = 1f },
+            new SlotDef { Id = PartId.PodL, Display = "CHEST RACK",
+              Type = WeaponSlotType.Missile, MaxWeight = 28f, AnchorUp = 10f, AnchorSide = 1.5f, AnchorForward = 1f },
         }
   };
 

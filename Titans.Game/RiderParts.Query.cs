@@ -258,6 +258,23 @@ public sealed partial class RiderParts
     return n > 0 ? sum / n : this.Walker.RootPos;
   }
 
+  // World-space mount point of a slot: the part centre
+  // plus the slot's anchor offset in the torso frame
+  // (see SlotDef). The lab dot and every muzzle read
+  // this one point.
+  public Vector3 SlotAnchorWorld(SlotDef slot)
+  {
+    var center = this.PartCenterWorld(slot.Id);
+    if (!slot.HasAnchorOffset)
+    {
+      return center;
+    }
+
+    var fwd = RiderWalker.HeadingVec(this.Walker.TorsoYawWorld);
+    var right = new Vector3(-fwd.Z, 0f, fwd.X);
+    return center + Vector3.Up * slot.AnchorUp + right * slot.AnchorSide + fwd * slot.AnchorForward;
+  }
+
   // ---------- damage / break-off / debris ----------
 
 

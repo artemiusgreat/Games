@@ -18,7 +18,7 @@ public partial class RiderLab : Control
 
     private int MaxSideCount()
     {
-      int l = 0, r = 0, c = 0;
+      int l = 0, r = 0;
       foreach (var (id, _) in this.Panels)
       {
         if (this.Live.ContainsKey(id))
@@ -32,14 +32,13 @@ public partial class RiderLab : Control
           {
             r++;
           }
-          else
-          {
-            c++;
-          }
         }
       }
 
-      int maxSide = Mathf.Max(1, Mathf.Max(c, Mathf.Max(l, r)));
+      // The centre stack spills past a short area by
+      // design, so it does not shrink every panel to
+      // one row: panel height follows the side stacks.
+      int maxSide = Mathf.Max(1, Mathf.Max(l, r));
       return maxSide;
     }
 
@@ -135,7 +134,11 @@ public partial class RiderLab : Control
       // a lone middle panel (Enyo's Ballistic) sits
       // dead centre and several (Hector's chest
       // cluster) straddle it evenly.
-      float centerStartY = Mathf.Clamp((this.Size.Y - total) * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
+      // Unclamped: a centre stack taller than the short
+      // area (Hector's three chest mounts) straddles it,
+      // spilling into the window's spare height rather
+      // than piling at its top.
+      float centerStartY = (this.Size.Y - total) * 0.5f;
       for (int i = 0; i < group.Count; i++)
       {
         var pp = group[i].Panel;

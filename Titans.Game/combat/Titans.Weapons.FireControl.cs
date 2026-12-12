@@ -114,7 +114,7 @@ public partial class Titans
     return n;
   }
 
-  private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this.Player, slot);
+  private Vector3 MuzzleForSlot(PartId slot) => MuzzleFor(this.Player, this.PartsPlayer, slot);
 
   // When the selected weapon is destroyed, fall to the next live one.
   private void AutoSwitchWeapon()

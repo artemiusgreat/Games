@@ -190,10 +190,21 @@ public partial class RiderLab : Control
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
       int maxSide = this.MaxSideCount();
-      float stackGap = this.StackGapNow(maxSide);
+      int centerCount = 0;
+      foreach (var side in this.Side.Values)
+      {
+        if (side == CenterSide)
+        {
+          centerCount++;
+        }
+      }
+
+      // The gap serves the tallest stack, centre included;
+      // panel height (below) follows the side stacks only.
+      float stackGap = this.StackGapNow(Mathf.Max(maxSide, centerCount));
       float avail = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight,
         (this.Size.Y - (maxSide - 1) * stackGap) / maxSide);
-      int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight ? 2 : 1;
+      int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight ? 2 : 1;
       float scrollH = rowsVisible * GameTheme.RiderLab.PaperdollAreaPaperdollRowPitch
         + (rowsVisible - 1) * GameTheme.RiderLab.PaperdollAreaPaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
       float panelH = rowsVisible == 2 ? GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight : Mathf.Min(GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight, avail);

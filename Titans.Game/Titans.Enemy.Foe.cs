@@ -256,7 +256,7 @@ public partial class Titans
       return; // the mount is gone with its part
     }
 
-    var muzzle = MuzzleFor(w, slot ?? PartId.ArmR);
+    var muzzle = MuzzleFor(w, parts, slot ?? PartId.ArmR);
     var tp = target.RootPos + Vector3.Up * GunneryAimHeight;
     float dist = muzzle.DistanceTo(tp);
     if (dist > (def?.Range ?? NpcGunneryFallbackRange))

@@ -39,7 +39,8 @@ public partial class Titans
       return null;
     }
 
-    var w = this.PartsPlayer.PartCenterWorld(slotId);
+    var slot = this.PlayerSpec.Slot(slotId);
+    var w = slot != null ? this.PartsPlayer.SlotAnchorWorld(slot) : this.PartsPlayer.PartCenterWorld(slotId);
     if (this.Cam.IsPositionBehind(w))
     {
       return null;
