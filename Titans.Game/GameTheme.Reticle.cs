@@ -16,8 +16,8 @@ public static partial class GameTheme
   public static class Reticle
   {
     public static Color Centre => GameTheme.Config.GetValue("reticle", "centre", new Color(1f, 0.85f, 0.2f)).AsColor();
-    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.35f)).AsColor();
-    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.35f)).AsColor();
+    public static Color Surround => GameTheme.Config.GetValue("reticle", "surround", new Color(0.2f, 0.7f, 1f, 0.6f)).AsColor();
+    public static Color Tip => GameTheme.Config.GetValue("reticle", "tip", new Color(1f, 1f, 1f, 0.6f)).AsColor();
     public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
     public static float LineWidth => GameTheme.Config.GetValue("reticle", "line_width", 0.5f).AsSingle();

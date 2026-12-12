@@ -6,17 +6,22 @@ namespace Titans;
 // reference frame): while the sniper view is engaged, a
 // semi-transparent backdrop dims the screen OUTSIDE a round
 // reticle the size of the radar plot (300 px across) in the
-// HUD's chrome colours, with cardinal ticks, a fine centre
-// cross and a centre dot. Inside the reticle the view stays
-// completely clear. Pure HUD - the aim stays the camera's
-// axis exactly as before.
+// HUD's chrome colours. Inside the reticle the view stays
+// completely clear. The reticle itself is the regular
+// crosshair's drawing scaled up (owner, 2026-12-11: the
+// sniper reticle should look similar to the regular one,
+// with ticks) - yellow centre cross and box, inner diagonal
+// arcs, tick ring, outer brackets with scale ticks - drawn
+// by the shared ReticleDraw so the two never drift apart.
+// What stays scope-only is the framing: the dimmed backdrop
+// and the outer circle that bounds the clear disc. The old
+// red inner ring, cardinal ticks, plain cross arms and
+// centre dot are gone. Pure HUD - the aim stays the
+// camera's axis exactly as before.
 //
-// Look-and-feel lives in the constants and static colours
-// below (owner, 2026-11-25): every value that shapes the
-// scope is named once, here, instead of being hardcoded
-// inside the draw calls. The colours are static readonly -
-// built once at type load, never per draw. The backdrop is
-// ONE keyhole polygon (the screen rect with the reticle
+// Look-and-feel lives in theme.ini [sniper_scope] via
+// GameTheme.SniperScope (owner, 2026-12-11). The backdrop
+// is ONE keyhole polygon (the screen rect with the reticle
 // disc cut out, traced along a slit), refilled into a
 // reusable buffer per draw, so _Draw allocates nothing -
 // and a single fill cannot seam: the earlier slabs-plus-
@@ -90,19 +95,11 @@ public partial class SniperScope : Control
       // dim everything; the scope is unusable anyway.
       this.DrawRect(new Rect2(Vector2.Zero, size), GameTheme.SniperScope.Backdrop);
     }
-    // Round reticle, the radar's size: 300 px across.
+    // The scope circle bounding the clear disc, then the
+    // regular reticle's drawing scaled to fill it: at
+    // scale 2.5 the bracket ticks end at 122.5 px, clear
+    // inside the 150 px circle.
     this.DrawArc(c, r, 0f, Mathf.Tau, GameTheme.SniperScope.ArcSegments, GameTheme.SniperScope.ReticleCyan, GameTheme.SniperScope.RingWidth, true);
-    this.DrawArc(c, r * GameTheme.SniperScope.InnerRingScale, 0f, Mathf.Tau, GameTheme.SniperScope.ArcSegments, GameTheme.SniperScope.InnerRingRed,
-      GameTheme.SniperScope.InnerRingWidth, true);
-    for (int i = 0; i < GameTheme.SniperScope.ReticleQuadrants; i++)
-    {
-      float a = i * Mathf.Pi / 2f;
-      var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-      this.DrawLine(c + d * (r * GameTheme.SniperScope.TickInnerScale), c + d * r, GameTheme.SniperScope.ReticleCyan, GameTheme.SniperScope.TickWidth,
-        true); // ring ticks
-      this.DrawLine(c + d * GameTheme.SniperScope.CrossArmInner, c + d * (r * GameTheme.SniperScope.CrossArmOuterScale),
-        GameTheme.SniperScope.CrossArmColour, GameTheme.SniperScope.CrossArmWidth, true); // cross arms
-    }
-    this.DrawCircle(c, GameTheme.SniperScope.CentreDotRadius, GameTheme.SniperScope.CentreDotColour);
+    ReticleDraw.Draw(this, c, GameTheme.SniperScope.ReticleScale);
   }
 }
