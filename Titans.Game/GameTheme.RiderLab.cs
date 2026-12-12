@@ -124,16 +124,16 @@ public static partial class GameTheme
     public static float PaperdollAreaStackGap => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_stack_gap", 40f).AsSingle();
     public static float PaperdollAreaStackGapSpread =>
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_stack_gap_spread", 24f).AsSingle();
+    public static float PaperdollAreaMinStackGap =>
+      GameTheme.Config.GetValue("rider_lab", "paperdoll_area_min_stack_gap", 12f).AsSingle();
     public static float PaperdollAreaMinLivePanelAreaHeight =>
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_min_live_panel_area_height", 60f).AsSingle();
-    public static float PaperdollAreaTwoRowPanelHeight => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_two_row_panel_height", 141f).AsSingle();
+    public static float PaperdollAreaTwoRowPanelHeight => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_two_row_panel_height", 142f).AsSingle();
     public static float PaperdollAreaOneRowPanelHeight => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_one_row_panel_height", 89f).AsSingle();
     public static float PaperdollAreaPaperdollRowPitch => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_paperdoll_row_pitch", 48f).AsSingle();
     public static float PaperdollAreaPaperdollRowGap => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_paperdoll_row_gap", 4f).AsSingle();
     public static float PaperdollAreaMinScrollHeight => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_min_scroll_height", 20f).AsSingle();
-    public static float PaperdollAreaOneRowPanelOverhead => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_one_row_panel_overhead", 41f).AsSingle();
-    public static float PaperdollAreaMinPanelWidth => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_min_panel_width", 200f).AsSingle();
-    public static float PaperdollAreaPanelWidthMargin => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_panel_width_margin", 6f).AsSingle();
+    public static float PaperdollAreaOneRowPanelOverhead => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_one_row_panel_overhead", 42f).AsSingle();
     public static float PaperdollAreaNearCenterDistance => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_near_center_distance", 40f).AsSingle();
     public static float PaperdollAreaPanelOutwardClearance => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_panel_outward_clearance", 14f).AsSingle();
     public static float PaperdollAreaDirectionComponentEpsilon =>
@@ -142,8 +142,6 @@ public static partial class GameTheme
       GameTheme.Config.GetValue("rider_lab", "paperdoll_area_fallback_direction_length_squared", 0.001f).AsSingle();
     public static int PaperdollAreaSeparationPasses => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_separation_passes", 8).AsInt32();
     public static float PaperdollAreaPairSeparationPadding => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_pair_separation_padding", 6f).AsSingle();
-    public static float PaperdollAreaHorizontalOvershoot => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_horizontal_overshoot", 60f).AsSingle();
-    public static float PaperdollAreaVerticalOvershoot => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_vertical_overshoot", 20f).AsSingle();
     public static float PaperdollAreaLevelPairGap => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_level_pair_gap", 12f).AsSingle();
     public static float PaperdollAreaDrawMinWidth => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_draw_min_width", 10f).AsSingle();
     public static float PaperdollAreaConnectorLineWidth => GameTheme.Config.GetValue("rider_lab", "paperdoll_area_connector_line_width", 2f).AsSingle();

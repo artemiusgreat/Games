@@ -36,6 +36,7 @@ public partial class RiderLab : Control
     private const int CenterSide = 2;
     private readonly Dictionary<PartId, int> Side = new();
     private readonly Dictionary<PartId, float> AnchorY = new();
+    private float CenterPanelWidth;
     // Viewport position of a slot's part on the rider (owner):
     // set by the duel; null entries fall back to the fractions.
     public Func<PartId, Vector2?> Projector;
@@ -182,42 +183,45 @@ public partial class RiderLab : Control
       // Fixed panel height (owner, round 30): every
       // live panel gets the SAME height - the header
       // plus a scroll viewport of two weapon rows,
-      // dropping to one row when a side's stack would
-      // not otherwise fit the area. Width still pins
-      // to content (unpinned Sizes drift well past
+      // dropping toward one row when the tallest stack
+      // would not otherwise fit the area. Width still
+      // pins to content (unpinned Sizes drift well past
       // their minimums - 227-321px tall against
       // 133-180 minimums measured in round 28 - and
       // the packing math goes phantom). Layout runs
       // every frame, so the pin holds.
-      int maxSide = this.MaxSideCount();
-      int centerCount = 0;
+      //
+      // Fit comes first (owner, 2026-12-12): the centre
+      // stack counts toward the tallest stack, and the
+      // side columns are kept clear of it below, so no
+      // panel spills over the description text or past
+      // the area's bottom. The generous gap is kept
+      // where the area allows it; panel height gives
+      // way before the gap drops under its minimum.
+      int leftCount = 0, rightCount = 0, centerCount = 0;
       foreach (var side in this.Side.Values)
       {
-        if (side == CenterSide)
-        {
-          centerCount++;
-        }
+        if (side == LeftSide) { leftCount++; }
+        else if (side == RightSide) { rightCount++; }
+        else { centerCount++; }
       }
 
-      // The gap serves the tallest stack, centre included;
-      // panel height (below) follows the side stacks only.
-      float stackGap = this.StackGapNow(Mathf.Max(maxSide, centerCount));
-      float avail = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight,
-        (this.Size.Y - (maxSide - 1) * stackGap) / maxSide);
-      int rowsVisible = avail >= GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight ? 2 : 1;
-      float scrollH = rowsVisible * GameTheme.RiderLab.PaperdollAreaPaperdollRowPitch
-        + (rowsVisible - 1) * GameTheme.RiderLab.PaperdollAreaPaperdollRowGap; // a fitted row = the 40px tile + the row panel's margins
-      float panelH = rowsVisible == 2 ? GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight : Mathf.Min(GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight, avail);
-      if (rowsVisible == 1 && panelH < GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight)
+      int tallest = Mathf.Max(1, Mathf.Max(centerCount, Mathf.Max(leftCount, rightCount)));
+      float panelH = this.FitPanelHeight(tallest, out float stackGap);
+      float scrollH = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinScrollHeight,
+        panelH - GameTheme.RiderLab.PaperdollAreaOneRowPanelOverhead);
+      if (panelH >= GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight)
       {
-        scrollH = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinScrollHeight, panelH - GameTheme.RiderLab.PaperdollAreaOneRowPanelOverhead);
+        scrollH = 2f * GameTheme.RiderLab.PaperdollAreaPaperdollRowPitch
+          + GameTheme.RiderLab.PaperdollAreaPaperdollRowGap;
       }
 
+      this.CenterPanelWidth = 0f;
       foreach (var (id, panel) in this.Panels)
       {
         if (this.Live.ContainsKey(id))
         {
-          float capW = Mathf.Max(GameTheme.RiderLab.PaperdollAreaMinPanelWidth, this.Size.X * 0.5f - GameTheme.RiderLab.PaperdollAreaPanelWidthMargin);
+          float capW = this.PanelWidthCap(leftCount, rightCount, centerCount);
           float needW = panel.GetCombinedMinimumSize().X;
           if (panel is SlotPanel spn)
           {
@@ -225,6 +229,11 @@ public partial class RiderLab : Control
           }
 
           panel.Size = new Vector2(Mathf.Min(needW, capW), panelH);
+          if (this.Side[id] == CenterSide)
+          {
+            this.CenterPanelWidth = Mathf.Max(this.CenterPanelWidth, panel.Size.X);
+          }
+
           if (panel is SlotPanel sp && sp.Scroll != null)
           {
             sp.Scroll.CustomMinimumSize = new Vector2(0f, scrollH);
@@ -280,6 +289,7 @@ public partial class RiderLab : Control
             Mathf.Clamp(c.Y, panel.Size.Y * 0.5f, Mathf.Max(panel.Size.Y * 0.5f, this.Size.Y - panel.Size.Y * 0.5f)));
         c.X = this.SpreadCenterX(c.X, panel, id);
         panel.Position = c - panel.Size * 0.5f;
+        panel.Position = new Vector2(this.ClampPanelX(panel, id), panel.Position.Y);
       }
     }
 
@@ -294,37 +304,6 @@ public partial class RiderLab : Control
     // and the layout is exactly the old one.
     private static float SpreadFactor(float size, float reference) =>
       Mathf.Clamp((size - reference) / reference, 0f, 1f) * GameTheme.RiderLab.PaperdollAreaSpreadMax;
-
-    // Vertical breathing room (owner, 2026-12-12): the
-    // plain stack gap is already wide enough to see on
-    // the owner's lab area, which sits well below the
-    // spread reference height, and it grows further with
-    // spare height above that reference. The desired gap
-    // is capped to the room actually available: first by
-    // the two-row panel height, so extra air never costs
-    // a visible weapon row, then by the minimum panel
-    // height on short areas, so the stack shrinks its
-    // gaps gracefully instead of running off the area.
-    private float StackGapNow(int maxSide)
-    {
-      if (maxSide <= 1)
-      {
-        return 0f;
-      }
-
-      float reference = GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight;
-      float t = Mathf.Clamp((this.Size.Y - reference) / reference, 0f, 1f);
-      float desired = GameTheme.RiderLab.PaperdollAreaStackGap
-        + GameTheme.RiderLab.PaperdollAreaStackGapSpread * t;
-      float twoRowFit = (this.Size.Y - maxSide * GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight) / (maxSide - 1);
-      if (twoRowFit >= 0f)
-      {
-        return Mathf.Min(desired, twoRowFit);
-      }
-
-      float minimumFit = (this.Size.Y - maxSide * GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight) / (maxSide - 1);
-      return Mathf.Clamp(desired, 0f, Mathf.Max(0f, minimumFit));
-    }
 
     // One side's stack Y positions: the contiguous stack,
     // blended toward even vertical spacing on tall areas

@@ -16,30 +16,126 @@ public partial class RiderLab : Control
   private sealed partial class PaperdollArea : Control
   {
 
-    private int MaxSideCount()
+    // Vertical breathing room, fit first (owner,
+    // 2026-12-12): the desired gap is wide enough to
+    // see on the owner's short lab area and grows with
+    // spare height above the spread reference. Panel
+    // height shrinks from two rows toward one before
+    // the gap gives up its minimum, and the tallest
+    // stack - centre included - always fits the area
+    // height exactly or better.
+    private float FitPanelHeight(int tallest, out float stackGap)
     {
-      int l = 0, r = 0;
-      foreach (var (id, _) in this.Panels)
+      float twoRow = GameTheme.RiderLab.PaperdollAreaTwoRowPanelHeight;
+      if (tallest <= 1)
       {
-        if (this.Live.ContainsKey(id))
-        {
-          int sd = this.Side.TryGetValue(id, out var side) ? side : LeftSide;
-          if (sd == LeftSide)
-          {
-            l++;
-          }
-          else if (sd == RightSide)
-          {
-            r++;
-          }
-        }
+        stackGap = 0f;
+        return Mathf.Min(twoRow, this.Size.Y);
       }
 
-      // The centre stack spills past a short area by
-      // design, so it does not shrink every panel to
-      // one row: panel height follows the side stacks.
-      int maxSide = Mathf.Max(1, Mathf.Max(l, r));
-      return maxSide;
+      float reference = GameTheme.RiderLab.PaperdollAreaSpreadReferenceHeight;
+      float t = Mathf.Clamp((this.Size.Y - reference) / reference, 0f, 1f);
+      float desiredGap = GameTheme.RiderLab.PaperdollAreaStackGap
+        + GameTheme.RiderLab.PaperdollAreaStackGapSpread * t;
+      float panelH = (this.Size.Y - (tallest - 1) * desiredGap) / tallest;
+      if (panelH >= GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight)
+      {
+        stackGap = desiredGap;
+        return Mathf.Min(twoRow, panelH);
+      }
+
+      float oneRow = GameTheme.RiderLab.PaperdollAreaOneRowPanelHeight;
+      float gapFit = (this.Size.Y - tallest * oneRow) / (tallest - 1);
+      float minGap = GameTheme.RiderLab.PaperdollAreaMinStackGap;
+      if (gapFit >= minGap)
+      {
+        stackGap = Mathf.Min(desiredGap, gapFit);
+        return oneRow;
+      }
+
+      stackGap = minGap;
+      panelH = (this.Size.Y - (tallest - 1) * stackGap) / tallest;
+      float minPanel = GameTheme.RiderLab.PaperdollAreaMinLivePanelAreaHeight;
+      if (panelH >= minPanel)
+      {
+        return panelH;
+      }
+
+      panelH = minPanel;
+      stackGap = Mathf.Clamp((this.Size.Y - tallest * panelH) / (tallest - 1), 0f, minGap);
+      if (tallest * panelH + (tallest - 1) * stackGap > this.Size.Y)
+      {
+        stackGap = 0f;
+        panelH = this.Size.Y / tallest;
+      }
+
+      return panelH;
+    }
+
+    // Column widths (owner, 2026-12-12): with a centre
+    // stack present the three columns share the area
+    // without overlapping, so side panels can sit
+    // beside the centred panels instead of spilling
+    // above and below them. Without a centre stack the
+    // two side columns split the area.
+    private float PanelWidthCap(int leftCount, int rightCount, int centerCount)
+    {
+      float gap = GameTheme.RiderLab.PaperdollAreaLevelPairGap;
+      float cap;
+      if (centerCount > 0 && (leftCount > 0 || rightCount > 0))
+      {
+        cap = (this.Size.X - 2f * gap) / 3f;
+      }
+      else if (centerCount > 0)
+      {
+        cap = this.Size.X;
+      }
+      else
+      {
+        cap = (this.Size.X - gap) * 0.5f;
+      }
+
+      return Mathf.Max(0f, cap);
+    }
+
+    // A panel's X stays in its own column: centre
+    // panels on the area midline, side panels clear of
+    // the centre column (or of the midline when there
+    // is no centre stack), everything inside the area.
+    private float ClampPanelX(Control panel, PartId id)
+    {
+      float gap = GameTheme.RiderLab.PaperdollAreaLevelPairGap;
+      int side = this.Side.TryGetValue(id, out var sd) ? sd : LeftSide;
+      float lo = 0f;
+      float hi = Mathf.Max(0f, this.Size.X - panel.Size.X);
+      if (side == CenterSide)
+      {
+        return Mathf.Clamp((this.Size.X - panel.Size.X) * 0.5f, lo, hi);
+      }
+
+      if (this.CenterPanelWidth > 0f)
+      {
+        float centerLeft = (this.Size.X - this.CenterPanelWidth) * 0.5f;
+        float centerRight = centerLeft + this.CenterPanelWidth;
+        if (side == LeftSide)
+        {
+          hi = Mathf.Min(hi, centerLeft - gap - panel.Size.X);
+        }
+        else
+        {
+          lo = Mathf.Max(lo, centerRight + gap);
+        }
+      }
+      else if (side == LeftSide)
+      {
+        hi = Mathf.Min(hi, this.Size.X * 0.5f - gap * 0.5f - panel.Size.X);
+      }
+      else
+      {
+        lo = Mathf.Max(lo, this.Size.X * 0.5f + gap * 0.5f);
+      }
+
+      return Mathf.Clamp(panel.Position.X, lo, Mathf.Max(lo, hi));
     }
 
     private void RelaxPanelOverlaps(List<(PartId Id, Control Panel)> placed)
@@ -88,15 +184,13 @@ public partial class RiderLab : Control
               float bPush = ox * bShare;
               if (a.Position.X + a.Size.X * 0.5f <= b.Position.X + b.Size.X * 0.5f)
               {
-                a.Position = new Vector2(Mathf.Max(a.Position.X - aPush, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), a.Position.Y);
-                b.Position = new Vector2(Mathf.Min(b.Position.X + bPush, this.Size.X - b.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot),
-                  b.Position.Y);
+                a.Position = new Vector2(a.Position.X - aPush, a.Position.Y);
+                b.Position = new Vector2(b.Position.X + bPush, b.Position.Y);
               }
               else
               {
-                a.Position = new Vector2(Mathf.Min(a.Position.X + aPush, this.Size.X - a.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot),
-                  a.Position.Y);
-                b.Position = new Vector2(Mathf.Max(b.Position.X - bPush, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), b.Position.Y);
+                a.Position = new Vector2(a.Position.X + aPush, a.Position.Y);
+                b.Position = new Vector2(b.Position.X - bPush, b.Position.Y);
               }
             }
             else
@@ -105,17 +199,17 @@ public partial class RiderLab : Control
               float bPush = oy * bShare;
               if (a.Position.Y + a.Size.Y * 0.5f <= b.Position.Y + b.Size.Y * 0.5f)
               {
-                a.Position = new Vector2(a.Position.X, Mathf.Max(a.Position.Y - aPush, -GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Min(b.Position.Y + bPush, this.Size.Y - b.Size.Y
-                  + GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
+                a.Position = new Vector2(a.Position.X, Mathf.Max(a.Position.Y - aPush, 0f));
+                b.Position = new Vector2(b.Position.X, Mathf.Min(b.Position.Y + bPush, Mathf.Max(0f, this.Size.Y - b.Size.Y)));
               }
               else
               {
-                a.Position = new Vector2(a.Position.X, Mathf.Min(a.Position.Y + aPush, this.Size.Y - a.Size.Y
-                  + GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
-                b.Position = new Vector2(b.Position.X, Mathf.Max(b.Position.Y - bPush, -GameTheme.RiderLab.PaperdollAreaVerticalOvershoot));
+                a.Position = new Vector2(a.Position.X, Mathf.Min(a.Position.Y + aPush, Mathf.Max(0f, this.Size.Y - a.Size.Y)));
+                b.Position = new Vector2(b.Position.X, Mathf.Max(b.Position.Y - bPush, 0f));
               }
             }
+            a.Position = new Vector2(this.ClampPanelX(a, placed[i].Id), a.Position.Y);
+            b.Position = new Vector2(this.ClampPanelX(b, placed[j].Id), b.Position.Y);
           }
         }
 
@@ -134,11 +228,11 @@ public partial class RiderLab : Control
       // a lone middle panel (Enyo's Ballistic) sits
       // dead centre and several (Hector's chest
       // cluster) straddle it evenly.
-      // Unclamped: a centre stack taller than the short
-      // area (Hector's three chest mounts) straddles it,
-      // spilling into the window's spare height rather
-      // than piling at its top.
-      float centerStartY = (this.Size.Y - total) * 0.5f;
+      // The sizing step fits the tallest stack to the
+      // area, so centring never spills (owner,
+      // 2026-12-12: Hector's three chest mounts ran
+      // over the description text and past the bottom).
+      float centerStartY = Mathf.Clamp((this.Size.Y - total) * 0.5f, 0f, Mathf.Max(0f, this.Size.Y - total));
       for (int i = 0; i < group.Count; i++)
       {
         var pp = group[i].Panel;
@@ -150,62 +244,11 @@ public partial class RiderLab : Control
 
     }
 
-    // Side panels whose X range reaches under the
-    // centred stack cannot share its row band (Enyo:
-    // the missile panels covered the centred Ballistic
-    // panel's header). Those sides split around it:
-    // panels anchored above the centre stack's top
-    // stack upward from its top, the rest downward
-    // from its bottom, each a full stack gap clear.
-    // The rows spill past the short area's top/bottom
-    // into the window's spare height - the area does
-    // not clip, and the alternative is overlap.
-    private bool TryPlaceSideAroundCenter(
-      List<(PartId Id, Control Panel)> group, Dictionary<Control, float> yOf,
-      float panelH, float centerTop, float centerBottom)
-    {
-      float centerLeft = (this.Size.X - group[0].Panel.Size.X) * 0.5f;
-      bool overlaps = false;
-      foreach (var (_, panel) in group)
-      {
-        float left = panel.Position.X;
-        float right = panel.Position.X + panel.Size.X;
-        float cRight = this.Size.X - centerLeft;
-        if (left < cRight && right > this.Size.X - cRight)
-        {
-          overlaps = true;
-        }
-      }
-
-      if (!overlaps)
-      {
-        return false;
-      }
-
-      float gap = GameTheme.RiderLab.PaperdollAreaStackGap;
-      int split = 0;
-      while (split < group.Count && yOf[group[split].Panel] <= centerTop)
-      {
-        split++;
-      }
-
-      for (int i = 0; i < group.Count; i++)
-      {
-        var panel = group[i].Panel;
-        float y = i < split
-          ? centerTop - gap - (split - i) * panelH - (split - i - 1) * gap
-          : centerBottom + gap + (i - split) * (panelH + gap);
-        panel.Position = new Vector2(panel.Position.X, y);
-      }
-
-      return true;
-    }
-
     private void StackPlacedPanels(float panelH, float stackGap)
     {
       // Stacking (round 30): per dot-side, in dot-height
       // order, panels form one contiguous stack (gap from
-      // StackGapNow) anchored at the first dot's height.
+      // FitPanelHeight) anchored at the first dot's height.
       // X stays where radial placement put it; this step
       // owns only Y. Centreline panels form their own
       // centred stack (PlaceCenterStack).
@@ -225,9 +268,6 @@ public partial class RiderLab : Control
       }
 
       var groups = new Dictionary<int, List<(PartId Id, Control Panel)>>();
-      float centerTop = 0f;
-      float centerBottom = 0f;
-      bool hasCenter = false;
       foreach (var side in new[] { CenterSide, LeftSide, RightSide })
       {
         var group = new List<(PartId Id, Control Panel)>();
@@ -252,14 +292,6 @@ public partial class RiderLab : Control
         if (side == CenterSide)
         {
           this.PlaceCenterStack(group, panelH, stackGap, total);
-          centerTop = group[0].Panel.Position.Y;
-          centerBottom = group[group.Count - 1].Panel.Position.Y + panelH;
-          hasCenter = true;
-          continue;
-        }
-
-        if (hasCenter && this.TryPlaceSideAroundCenter(group, yOf, panelH, centerTop, centerBottom))
-        {
           continue;
         }
 
@@ -268,8 +300,7 @@ public partial class RiderLab : Control
       }
       // Level-pair spread: same-level side panels can
       // overlap in X in a narrow area; push the pair
-      // apart half each way (spilling past the area's
-      // sides beats covering each other's text).
+      // apart half each way, inside their columns.
       // Final pairwise separation (owner, 2026-11-18):
       // the per-side stacks and the level-pair spread
       // leave one case open - panels on OPPOSITE sides
@@ -287,11 +318,13 @@ public partial class RiderLab : Control
         int levels = Mathf.Min(gL.Count, gR.Count);
         for (int i = 0; i < levels; i++)
         {
-          var a = gL[i].Panel; var b = gR[i].Panel;
+          var left = gL[i]; var right = gR[i];
+          var a = left.Panel; var b = right.Panel;
           float aC = a.Position.X + a.Size.X * 0.5f;
           float bC = b.Position.X + b.Size.X * 0.5f;
           if (bC < aC)
           {
+            (left, right) = (right, left);
             (a, b) = (b, a);
           }
 
@@ -303,8 +336,10 @@ public partial class RiderLab : Control
           }
 
           float push = (need - dist) * 0.5f;
-          a.Position = new Vector2(Mathf.Max(a.Position.X - push, -GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), a.Position.Y);
-          b.Position = new Vector2(Mathf.Min(b.Position.X + push, this.Size.X - b.Size.X + GameTheme.RiderLab.PaperdollAreaHorizontalOvershoot), b.Position.Y);
+          a.Position = new Vector2(a.Position.X - push, a.Position.Y);
+          b.Position = new Vector2(b.Position.X + push, b.Position.Y);
+          a.Position = new Vector2(this.ClampPanelX(a, left.Id), a.Position.Y);
+          b.Position = new Vector2(this.ClampPanelX(b, right.Id), b.Position.Y);
         }
       }
       // The level-pair spread above moves panels in X
