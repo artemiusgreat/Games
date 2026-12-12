@@ -45,6 +45,7 @@ public partial class RiderLab : Control
   private Label Speed;
   private readonly Dictionary<PartId, SlotPanel> Slots = new();
   private WeaponId? SelectedWeapon; // click-to-assign path
+  private int SelectedWeaponClass = 1; // the catalog entry's explicit class
                                     // Live slot anchors (owner): viewport position of each
                                     // hardpoint's part on the rider, projected from the 3D view
                                     // every frame - the paperdoll dots track the real parts at
@@ -80,9 +81,10 @@ public partial class RiderLab : Control
   }
 
 
-  public void SelectWeapon(WeaponId id)
+  public void SelectWeapon(WeaponId id, int weaponClass)
   {
     this.SelectedWeapon = id;
+    this.SelectedWeaponClass = weaponClass;
   }
 
   // Short tile text per weapon.

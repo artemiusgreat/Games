@@ -25,19 +25,30 @@ public partial class RiderLab : Control
                         // The drag payload is the weapon id's enum name (a
                         // Godot Variant string) - parsed back at this boundary,
                         // the one place the string form survives.
-    private static WeaponDef DropWeapon(Variant data) =>
-        Enum.TryParse<WeaponId>(data.AsString(), out var id) ? WeaponCatalog.ById(id) : null;
+    // Payload: "WeaponId:class" - the catalog entry's
+    // explicit class travels with the drag.
+    private static (WeaponDef Weapon, int WeaponClass) DropWeapon(Variant data)
+    {
+      var parts = data.AsString().Split(':');
+      if (parts.Length != 2 || !Enum.TryParse<WeaponId>(parts[0], out var id)
+        || !int.TryParse(parts[1], out int weaponClass))
+      {
+        return (null, 1);
+      }
+
+      return (WeaponCatalog.ById(id), weaponClass);
+    }
 
     public override bool _CanDropData(Vector2 atPosition, Variant data)
     {
-      var w = DropWeapon(data);
-      var err = this.Lab.Loadout.Check(this.Lab.Spec, this.SlotId, w);
+      var (w, weaponClass) = DropWeapon(data);
+      var err = this.Lab.Loadout.Check(this.Lab.Spec, this.SlotId, w, weaponClass);
       return err == null;
     }
     public override void _DropData(Vector2 atPosition, Variant data)
     {
-      var w = DropWeapon(data);
-      this.Lab.Loadout.TryAssign(this.Lab.Spec, this.SlotId, w);
+      var (w, weaponClass) = DropWeapon(data);
+      this.Lab.Loadout.TryAssign(this.Lab.Spec, this.SlotId, w, weaponClass);
       this.Lab.Refresh();
     }
   }
@@ -82,7 +93,8 @@ public partial class RiderLab : Control
       Text = "Drag a weapon's icon onto a hardpoint - or click the icon, then click a hardpoint. "
         + "A hardpoint fits as many weapons of its type as its tonnage allows. "
         + "Click an occupied hardpoint with nothing selected to remove its last weapon; right-click empties it. "
-        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel); the C-button sets its class (never above the rider's)."
+        + "The list carries every weapon at each class up to the rider's - the entry you pick is the class fitted. "
+        + "The G-button on a fitted weapon sets its firing group (keys 1-6 in the duel); the C-button changes its class."
     };
     sub.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -113,6 +125,7 @@ public partial class RiderLab : Control
   private sealed partial class DragTile : Control
   {
     public WeaponId Weapon;
+    public int WeaponClass = 1;
     public RiderLab Lab;
     public override Variant _GetDragData(Vector2 atPosition)
     {
@@ -128,17 +141,17 @@ public partial class RiderLab : Control
       };
       sb.SetCornerRadiusAll(GameTheme.RiderLab.DragPreviewCornerRadius);
       preview.AddThemeStyleboxOverride("panel", sb);
-      var pl = new Label { Text = Abbrev(w) };
+      var pl = new Label { Text = $"{Abbrev(w)} C{this.WeaponClass}" };
       pl.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.DragPreviewFontSize);
       pl.AddThemeColorOverride("font_color", GameTheme.RiderLab.DragPreviewText);
       preview.AddChild(pl);
       this.SetDragPreview(preview);
-      return this.Weapon.ToString();
+      return $"{this.Weapon}:{this.WeaponClass}";
     }
     public override void _GuiInput(InputEvent e)
     {
       if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-      { UiSfx.Play(); this.Lab?.SelectWeapon(this.Weapon); }
+      { UiSfx.Play(); this.Lab?.SelectWeapon(this.Weapon, this.WeaponClass); }
     }
   }
 

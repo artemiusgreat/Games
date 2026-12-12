@@ -157,6 +157,20 @@ public class CombatMathTests
     Assert.Equal(22.5f, CombatMath.ShotDamage(DamageFamily.Laser, 10, 0.45f, 0));
   }
 
+  // Explicit fitted class (owner, 2026-12-12): a PPC
+  // fitted at class 5 on a class-8 rider deals class-5
+  // damage - the weapon's own class, never the rider's
+  // and never the maximum. Solo PPC: step 10 x class x
+  // cooldown 1.4 / cycle 2 = 7 x class a shot.
+  [Fact]
+  public void FittedClassKeysTheDamageNotTheRiderClass()
+  {
+    var ppc = WeaponCatalog.Ppc;
+    Assert.Equal(35f, CombatMath.ShotDamage(ppc.VolleyFamily, 5, ppc.Cooldown, 1));
+    Assert.Equal(56f, CombatMath.ShotDamage(ppc.VolleyFamily, 8, ppc.Cooldown, 1));
+    Assert.Equal(70f, CombatMath.ShotDamage(ppc.VolleyFamily, 10, ppc.Cooldown, 1));
+  }
+
   [Fact]
   public void ShieldCapacityIsHalfTheHullLine()
   {

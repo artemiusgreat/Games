@@ -81,6 +81,34 @@ public partial class RiderLab : Control
     return catBox;
   }
 
+  private void AddCatalogRow(VBoxContainer rowsBox, WeaponDef w, int weaponClass)
+  {
+      // Row = [draggable tile] + inert text (owner: drag and
+      // click live on the square icon, not the text). Rows
+      // carry no boxes and no separators (owner, 2026-11-14).
+      var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
+      hb.AddThemeConstantOverride("separation",
+        GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
+      var drag = new DragTile { Weapon = w.Id, WeaponClass = weaponClass, Lab = this };
+      drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
+      drag.MouseExited += () => drag.Modulate = Colors.White;
+      var tileCtl = TileVisual(w, GameTheme.RiderLab.TileSize, drag);
+      tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
+      hb.AddChild(tileCtl);
+      var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+      texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
+      var nm = new Label { Text = $"{w.Name} · C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
+      nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+      nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
+      texts.AddChild(nm);
+      var st = new Label { Text = StatsLine(w, full: true, weaponClass), MouseFilter = MouseFilterEnum.Ignore };
+      st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+      st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+      texts.AddChild(st);
+      hb.AddChild(texts);
+      rowsBox.AddChild(hb);
+  }
+
   private void BuildWeaponsPage(VBoxContainer catBox)
   {
     // The catalog scrolls (owner): the full list outgrows the
@@ -132,30 +160,17 @@ public partial class RiderLab : Control
         {
           continue;
         }
-        // Row = [draggable tile] + inert text (owner: drag and
-        // click live on the square icon, not the text). Rows
-        // carry no boxes and no separators (owner, 2026-11-14).
-        var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
-        hb.AddThemeConstantOverride("separation",
-          GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
-        var drag = new DragTile { Weapon = w.Id, Lab = this };
-        drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
-        drag.MouseExited += () => drag.Modulate = Colors.White;
-        var tileCtl = TileVisual(w, GameTheme.RiderLab.TileSize, drag);
-        tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
-        hb.AddChild(tileCtl);
-        var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
-        var nm = new Label { Text = w.Name, MouseFilter = MouseFilterEnum.Ignore };
-        nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-        nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-        texts.AddChild(nm);
-        var st = new Label { Text = StatsLine(w, full: true, this.Spec.Class), MouseFilter = MouseFilterEnum.Ignore };
-        st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-        st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-        texts.AddChild(st);
-        hb.AddChild(texts);
-        rowsBox.AddChild(hb);
+
+        // Every weapon at every explicit class the rider
+        // can carry (owner, 2026-12-12): mounting a PPC
+        // on a class-8 rider does not make it class 10 -
+        // the list entry's class is the fitted class.
+        // Strongest first; classes above the rider's are
+        // not offered (the carry gate).
+        for (int weaponClass = this.Spec.Class; weaponClass >= 1; weaponClass--)
+        {
+          this.AddCatalogRow(rowsBox, w, weaponClass);
+        }
       }
     }
 
@@ -286,7 +301,7 @@ public partial class RiderLab : Control
         {
           UiSfx.Play();
           var w = WeaponCatalog.ById(this.SelectedWeapon.Value);
-          this.Loadout.TryAssign(this.Spec, capturedSlot.Id, w);
+          this.Loadout.TryAssign(this.Spec, capturedSlot.Id, w, this.SelectedWeaponClass);
           this.Refresh();
         }
         else if (e is InputEventMouseButton mb3 && mb3.Pressed && mb3.ButtonIndex == MouseButton.Left
