@@ -10,7 +10,7 @@ namespace Titans;
 // completely clear. The reticle itself is the regular
 // crosshair's drawing scaled up (owner, 2026-12-11: the
 // sniper reticle should look similar to the regular one,
-// with ticks) - yellow centre cross and box, inner diagonal
+// with ticks) - plain cyan centre cross, inner diagonal
 // arcs, tick ring, outer brackets with scale ticks - drawn
 // by the shared ReticleDraw so the two never drift apart.
 // What stays scope-only is the framing: the dimmed backdrop

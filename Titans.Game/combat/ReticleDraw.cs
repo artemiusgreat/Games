@@ -46,23 +46,18 @@ public static class ReticleDraw
     return new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
   }
 
+  // A plain cross, no box on top of it (owner,
+  // 2026-12-12). The colour pass is not antialiased:
+  // its arms are axis-aligned, and a 1 px antialiased
+  // line never reaches solid colour at the centre
+  // pixel. The border pass is antialiased so its extra
+  // quarter pixel each side stays a faint shadow, not
+  // a slab.
   private static void DrawCentreCross(CanvasItem canvas, Vector2 c, float scale, Color colour, float width, bool antialiased)
   {
     float half = GameTheme.Reticle.CentreHalf * scale;
-    float box = GameTheme.Reticle.CentreBoxHalf * scale;
     canvas.DrawLine(c + new Vector2(-half, 0f), c + new Vector2(half, 0f), colour, width, antialiased);
     canvas.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), colour, width, antialiased);
-    // Tiny box at the exact centre, drawn as four sides
-    // so its border pass behaves like every other line.
-    // The colour pass is not antialiased: its arms are
-    // axis-aligned, and a 1 px antialiased line never
-    // reaches solid colour at the centre pixel. The
-    // border pass is antialiased so its extra quarter
-    // pixel each side stays a faint shadow, not a slab.
-    canvas.DrawLine(c + new Vector2(-box, -box), c + new Vector2(box, -box), colour, width, antialiased);
-    canvas.DrawLine(c + new Vector2(box, -box), c + new Vector2(box, box), colour, width, antialiased);
-    canvas.DrawLine(c + new Vector2(box, box), c + new Vector2(-box, box), colour, width, antialiased);
-    canvas.DrawLine(c + new Vector2(-box, box), c + new Vector2(-box, -box), colour, width, antialiased);
   }
 
   private static void DrawInnerArcs(CanvasItem canvas, Vector2 c, float scale, Color colour, float width)
@@ -123,8 +118,8 @@ public static class ReticleDraw
   // line width: the border pass and the colour pass are
   // the same drawing, so the dark outline can never
   // drift from the lines it outlines. The centre cross
-  // is drawn separately: it is wider and solid where
-  // the surroundings are hairline and faint.
+  // is drawn separately: it is solid where the
+  // surroundings are semi-transparent.
   private static void DrawSurround(CanvasItem canvas, Vector2 c, float scale, Color surroundColour, Color tipColour, float width)
   {
     DrawInnerArcs(canvas, c, scale, surroundColour, width);

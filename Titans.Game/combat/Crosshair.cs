@@ -4,22 +4,22 @@ namespace Titans;
 
 // Center-screen reticle for the duel scene (drawn, no
 // textures), rebuilt to the owner's reference image
-// (2026-12-11): a small solid-yellow centre cross with a
-// tiny box at the middle, four inner arcs centred on
-// the diagonals, a ring of radial tick marks, and two
-// outer bracket arcs left and right carrying scale
-// ticks and a horizontal line pointing inward with a
-// white tip. The surround lines are hairlines over a
-// faint, slightly wider dark border pass, so the
+// (2026-12-11): a small plain centre cross, four inner
+// arcs centred on the diagonals, a ring of radial tick
+// marks, and two outer bracket arcs left and right
+// carrying scale ticks and a horizontal line pointing
+// inward with a white tip. The surround lines are 1 px
+// over a same-width faint dark border pass, so the
 // reticle reads on light snow and dark ground alike
-// without shouting; the cross is solid yellow with its
-// dark border, everything around it is the same style
-// but semi-transparent cyan (alpha raised 0.35 -> 0.6
-// at the owner's word, 2026-12-11: more noticeable,
-// less transparent - the hairline width and the sparse
-// detached ticks stay), and the ticks float clear of
-// the lines they decorate. The whole reticle is 100 px
-// wide, less than a rider. The drawing itself lives in
+// without shouting; the cross is solid cyan - the same
+// colour as the lines around it (owner, 2026-12-12: no
+// box on top of it, no separate yellow) - with its dark
+// border, everything around it is the same style but
+// semi-transparent (alpha 0.6; the sub-pixel hairline
+// width beaded into dots and went back to a solid 1 px,
+// 2026-12-12), and the ticks float clear of the lines
+// they decorate. The whole reticle is 100 px wide, less
+// than a rider. The drawing itself lives in
 // ReticleDraw, shared with the sniper scope so the two
 // reticles match; this control owns placement and the
 // hitmarker X, which flashes on a registered hit. The
