@@ -12,7 +12,9 @@ namespace Titans;
 // sniper reticle should look similar to the regular one,
 // with ticks) - plain cyan centre cross, inner diagonal
 // arcs, tick ring, outer brackets with scale ticks - drawn
-// by the shared ReticleDraw so the two never drift apart.
+// by the shared ReticleDraw. Its finer stroke and
+// opacity stay at the values the owner approved for
+// sniper mode when regular mode thickened (2026-12-12).
 // What stays scope-only is the framing: the dimmed backdrop
 // and the outer circle that bounds the clear disc. The old
 // red inner ring, cardinal ticks, plain cross arms and
@@ -100,6 +102,6 @@ public partial class SniperScope : Control
     // scale 2.5 the bracket ticks end at 122.5 px, clear
     // inside the 150 px circle.
     this.DrawArc(c, r, 0f, Mathf.Tau, GameTheme.SniperScope.ArcSegments, GameTheme.SniperScope.ReticleCyan, GameTheme.SniperScope.RingWidth, true);
-    ReticleDraw.Draw(this, c, GameTheme.SniperScope.ReticleScale);
+    ReticleDraw.DrawSniper(this, c, GameTheme.SniperScope.ReticleScale);
   }
 }

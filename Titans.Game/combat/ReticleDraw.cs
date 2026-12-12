@@ -8,9 +8,13 @@ namespace Titans;
 // drawing at a scale factor, so the two can never drift
 // apart: the crosshair draws it at scale 1, the scope at
 // GameTheme.SniperScope.ReticleScale inside its circle.
-// Geometry and colours come from GameTheme.Reticle
-// (theme.ini [reticle]); the scale multiplies every
-// radius, length and stroke width.
+// Geometry comes from GameTheme.Reticle (theme.ini
+// [reticle]); the scale multiplies every radius and
+// length. Stroke width, opacity and arc smoothness are
+// per-mode theme values: regular mode runs thicker and
+// more opaque for smooth 1x lines, while sniper mode
+// keeps the finer rendering the owner already approved
+// (2026-12-12).
 public static class ReticleDraw
 {
   // The inner arcs centre on the diagonals, one per
@@ -26,18 +30,33 @@ public static class ReticleDraw
   // surround colour pass, centre cross border, centre
   // cross. The hitmarker stays with the crosshair - it
   // is hit feedback, not part of the reticle's look.
-  public static void Draw(CanvasItem canvas, Vector2 c, float scale)
+  public static void DrawRegular(CanvasItem canvas, Vector2 c)
   {
-    float lineWidth = GameTheme.Reticle.LineWidth * scale;
-    float centreWidth = GameTheme.Reticle.CentreWidth * scale;
+    Draw(canvas, c, 1f, GameTheme.Reticle.LineWidth, GameTheme.Reticle.CentreWidth,
+      GameTheme.Reticle.Surround, GameTheme.Reticle.Tip,
+      GameTheme.Reticle.InnerArcPoints, GameTheme.Reticle.BracketArcPoints, true);
+  }
+
+  public static void DrawSniper(CanvasItem canvas, Vector2 c, float scale)
+  {
+    Draw(canvas, c, scale, GameTheme.Reticle.SniperLineWidth * scale,
+      GameTheme.Reticle.SniperCentreWidth * scale,
+      GameTheme.Reticle.SniperSurround, GameTheme.Reticle.SniperTip,
+      GameTheme.Reticle.SniperInnerArcPoints, GameTheme.Reticle.SniperBracketArcPoints, false);
+  }
+
+  private static void Draw(CanvasItem canvas, Vector2 c, float scale, float lineWidth,
+    float centreWidth, Color surround, Color tip, int innerArcPoints, int bracketArcPoints,
+    bool centreAntialiased)
+  {
     var border = GameTheme.Reticle.Border;
     float borderExtra = 2f * GameTheme.Reticle.BorderWidth * scale;
     // Surround border pass at the line's own width: a
-    // wider halo made the hairlines read thick and grey.
-    DrawSurround(canvas, c, scale, border, border, lineWidth);
-    DrawSurround(canvas, c, scale, GameTheme.Reticle.Surround, GameTheme.Reticle.Tip, lineWidth);
+    // wider halo made the lines read thick and grey.
+    DrawSurround(canvas, c, scale, border, border, lineWidth, innerArcPoints, bracketArcPoints);
+    DrawSurround(canvas, c, scale, surround, tip, lineWidth, innerArcPoints, bracketArcPoints);
     DrawCentreCross(canvas, c, scale, border, centreWidth + borderExtra, true);
-    DrawCentreCross(canvas, c, scale, GameTheme.Reticle.Centre, centreWidth, false);
+    DrawCentreCross(canvas, c, scale, GameTheme.Reticle.Centre, centreWidth, centreAntialiased);
   }
 
   private static Vector2 Dir(float deg)
@@ -47,12 +66,12 @@ public static class ReticleDraw
   }
 
   // A plain cross, no box on top of it (owner,
-  // 2026-12-12). The colour pass is not antialiased:
-  // its arms are axis-aligned, and a 1 px antialiased
-  // line never reaches solid colour at the centre
-  // pixel. The border pass is antialiased so its extra
-  // quarter pixel each side stays a faint shadow, not
-  // a slab.
+  // 2026-12-12). Regular mode antialiases the thicker
+  // colour pass so its edges stay smooth at 1x; sniper
+  // mode keeps the earlier non-antialiased pass at its
+  // larger scale. The border pass is antialiased so its
+  // extra quarter pixel each side stays a faint shadow,
+  // not a slab.
   private static void DrawCentreCross(CanvasItem canvas, Vector2 c, float scale, Color colour, float width, bool antialiased)
   {
     float half = GameTheme.Reticle.CentreHalf * scale;
@@ -60,7 +79,7 @@ public static class ReticleDraw
     canvas.DrawLine(c + new Vector2(0f, -half), c + new Vector2(0f, half), colour, width, antialiased);
   }
 
-  private static void DrawInnerArcs(CanvasItem canvas, Vector2 c, float scale, Color colour, float width)
+  private static void DrawInnerArcs(CanvasItem canvas, Vector2 c, float scale, Color colour, float width, int points)
   {
     float radius = GameTheme.Reticle.InnerArcRadius * scale;
     float halfSpan = GameTheme.Reticle.InnerArcSpanDeg * 0.5f;
@@ -68,7 +87,7 @@ public static class ReticleDraw
     {
       float mid = DiagonalDeg + i * QuadrantDeg;
       canvas.DrawArc(c, radius, Mathf.DegToRad(mid - halfSpan), Mathf.DegToRad(mid + halfSpan),
-        GameTheme.Reticle.InnerArcPoints, colour, width, true);
+        points, colour, width, true);
     }
   }
 
@@ -85,12 +104,12 @@ public static class ReticleDraw
     }
   }
 
-  private static void DrawBracket(CanvasItem canvas, Vector2 c, float scale, float midDeg, Color colour, Color tipColour, float width)
+  private static void DrawBracket(CanvasItem canvas, Vector2 c, float scale, float midDeg, Color colour, Color tipColour, float width, int points)
   {
     float radius = GameTheme.Reticle.BracketRadius * scale;
     float halfSpan = GameTheme.Reticle.BracketHalfSpanDeg;
     canvas.DrawArc(c, radius, Mathf.DegToRad(midDeg - halfSpan), Mathf.DegToRad(midDeg + halfSpan),
-      GameTheme.Reticle.BracketArcPoints, colour, width, true);
+      points, colour, width, true);
     // Scale ticks along the bracket, pointing outward
     // and floating clear of the arc by the tick gap.
     float tickGap = GameTheme.Reticle.BracketTickGap * scale;
@@ -120,11 +139,12 @@ public static class ReticleDraw
   // drift from the lines it outlines. The centre cross
   // is drawn separately: it is solid where the
   // surroundings are semi-transparent.
-  private static void DrawSurround(CanvasItem canvas, Vector2 c, float scale, Color surroundColour, Color tipColour, float width)
+  private static void DrawSurround(CanvasItem canvas, Vector2 c, float scale, Color surroundColour,
+    Color tipColour, float width, int innerArcPoints, int bracketArcPoints)
   {
-    DrawInnerArcs(canvas, c, scale, surroundColour, width);
+    DrawInnerArcs(canvas, c, scale, surroundColour, width, innerArcPoints);
     DrawTickRing(canvas, c, scale, surroundColour, width);
-    DrawBracket(canvas, c, scale, BracketRightDeg, surroundColour, tipColour, width);
-    DrawBracket(canvas, c, scale, BracketLeftDeg, surroundColour, tipColour, width);
+    DrawBracket(canvas, c, scale, BracketRightDeg, surroundColour, tipColour, width, bracketArcPoints);
+    DrawBracket(canvas, c, scale, BracketLeftDeg, surroundColour, tipColour, width, bracketArcPoints);
   }
 }

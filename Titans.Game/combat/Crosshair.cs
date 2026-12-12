@@ -8,16 +8,17 @@ namespace Titans;
 // arcs centred on the diagonals, a ring of radial tick
 // marks, and two outer bracket arcs left and right
 // carrying scale ticks and a horizontal line pointing
-// inward with a white tip. The surround lines are 1 px
-// over a same-width faint dark border pass, so the
+// inward with a white tip. The surround lines are
+// 1.5 px over a same-width faint dark border pass, so the
 // reticle reads on light snow and dark ground alike
 // without shouting; the cross is solid cyan - the same
 // colour as the lines around it (owner, 2026-12-12: no
 // box on top of it, no separate yellow) - with its dark
 // border, everything around it is the same style but
-// semi-transparent (alpha 0.6; the sub-pixel hairline
-// width beaded into dots and went back to a solid 1 px,
-// 2026-12-12), and the ticks float clear of the lines
+// semi-transparent (alpha 0.8; thinner, fainter lines
+// beaded and then read rough at 1x, so regular mode
+// thickened and grew more opaque, 2026-12-12), and the
+// ticks float clear of the lines
 // they decorate. The whole reticle is 100 px wide, less
 // than a rider. The drawing itself lives in
 // ReticleDraw, shared with the sniper scope so the two
@@ -94,7 +95,7 @@ public partial class Crosshair : Control
   {
     var c = this.ReticlePos.X > UnsetCutoff ? this.ReticlePos : this.GetViewportRect().Size * 0.5f;
     this.LastCentre = c;
-    ReticleDraw.Draw(this, c, 1f);
+    ReticleDraw.DrawRegular(this, c);
     if (this.Hitmark > 0f)
     {
       this.DrawHitmark(c);
