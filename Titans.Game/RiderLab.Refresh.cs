@@ -247,13 +247,6 @@ public partial class RiderLab : Control
     return sb.ToString();
   }
 
-  public void SetHint(string text)
-  {
-    if (this.Hint != null)
-    {
-      this.Hint.Text = text;
-    }
-  }
 
   private void MeasureNeedWidth(SlotPanel panel, IReadOnlyList<WeaponId> ids)
   {
@@ -384,10 +377,7 @@ public partial class RiderLab : Control
             }
 
             UiSfx.Play();
-            if (this.Loadout.RemoveAt(sid, idx, out var rid))
-            {
-              this.SetHint($"{WeaponCatalog.ById(rid.Value)?.Name} removed from the {this.Spec.Slot(sid)?.Display}.");
-            }
+            this.Loadout.RemoveAt(sid, idx, out _);
 
             this.Refresh();
           }

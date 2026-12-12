@@ -32,14 +32,12 @@ public partial class RiderLab : Control
     {
       var w = DropWeapon(data);
       var err = this.Lab.Loadout.Check(this.Lab.Spec, this.SlotId, w);
-      this.Lab.SetHint(err ?? $"{w.Name} fits the {this.Lab.Spec.Slot(this.SlotId).Display}.");
       return err == null;
     }
     public override void _DropData(Vector2 atPosition, Variant data)
     {
       var w = DropWeapon(data);
-      var err = this.Lab.Loadout.TryAssign(this.Lab.Spec, this.SlotId, w);
-      this.Lab.SetHint(err ?? $"{w.Name} installed in the {this.Lab.Spec.Slot(this.SlotId).Display}.");
+      this.Lab.Loadout.TryAssign(this.Lab.Spec, this.SlotId, w);
       this.Lab.Refresh();
     }
   }

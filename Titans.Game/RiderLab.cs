@@ -31,7 +31,6 @@ public partial class RiderLab : Control
   }
   public Action OnSelectionChanged { get; set; }
 
-  private Label Hint;
   private Label Tonnage;
   private Label TabName;
   // The sidebar's two tabs (owner, 2026-11-27: an enum and
@@ -84,8 +83,6 @@ public partial class RiderLab : Control
   public void SelectWeapon(WeaponId id)
   {
     this.SelectedWeapon = id;
-    var w = WeaponCatalog.ById(id);
-    this.SetHint($"{w.Name} selected - click a hardpoint to install it, or drag its icon.");
   }
 
   // Short tile text per weapon.

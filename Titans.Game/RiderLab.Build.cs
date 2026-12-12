@@ -212,7 +212,6 @@ public partial class RiderLab : Control
     this.JetsTileBtn.Pressed += () =>
         {
           this.Loadout.JumpJets = !this.Loadout.JumpJets;
-          this.SetHint(this.Loadout.JumpJets ? "Thrusters fitted - hold Space in the duel to fly." : "Thrusters removed - this rider stays grounded.");
           this.Refresh();
         };
     jhb.AddChild(this.JetsTileBtn);
@@ -287,8 +286,7 @@ public partial class RiderLab : Control
         {
           UiSfx.Play();
           var w = WeaponCatalog.ById(this.SelectedWeapon.Value);
-          var err = this.Loadout.TryAssign(this.Spec, capturedSlot.Id, w);
-          this.SetHint(err ?? $"{w.Name} installed in the {capturedSlot.Display}.");
+          this.Loadout.TryAssign(this.Spec, capturedSlot.Id, w);
           this.Refresh();
         }
         else if (e is InputEventMouseButton mb3 && mb3.Pressed && mb3.ButtonIndex == MouseButton.Left
@@ -298,17 +296,13 @@ public partial class RiderLab : Control
           // hardpoint with no weapon selected removes the
           // last one fitted (right-click empties the slot).
           UiSfx.Play();
-          if (this.Loadout.RemoveLast(capturedSlot.Id, out var rid))
-          {
-            this.SetHint($"{WeaponCatalog.ById(rid.Value)?.Name} removed from the {capturedSlot.Display}.");
-          }
+          this.Loadout.RemoveLast(capturedSlot.Id, out _);
 
           this.Refresh();
         }
         else if (e is InputEventMouseButton mb2 && mb2.Pressed && mb2.ButtonIndex == MouseButton.Right)
         {
           this.Loadout.Clear(capturedSlot.Id);
-          this.SetHint($"{capturedSlot.Display} emptied.");
           this.Refresh();
         }
       };
@@ -335,7 +329,7 @@ public partial class RiderLab : Control
     foreach (var field in new[]
     {
       $"Tonnage: {this.Spec.Tonnage:F0}t",
-      $"Class: {this.Spec.ClassLabel}",
+      $"Class: {this.Spec.Class}",
       $"House: {this.Spec.House}"
     })
     {
@@ -352,11 +346,9 @@ public partial class RiderLab : Control
     this.Speed.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
     this.Speed.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
     statusBox.AddChild(this.Speed);
-    // No standing instruction text (owner): the line starts
-    // empty - it only speaks as action feedback via SetHint.
-    this.Hint = new Label();
-    this.Hint.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
-    root.AddChild(this.Hint);
+    // No feedback line (owner, 2026-12-12): the yellow
+    // hardpoint message is not needed - a refused fit
+    // simply does not happen.
     var btnRow = new HBoxContainer();
     btnRow.AddThemeConstantOverride("separation", GameTheme.RiderLab.ButtonRowSeparation);
     root.AddChild(btnRow);
