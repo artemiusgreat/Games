@@ -131,6 +131,6 @@ public static partial class GameTheme
     public static float SlotPanelTwoRowHeight => GameTheme.Config.GetValue("rider_lab", "slot_panel_two_row_height", 142f).AsSingle();
     public static float SlotRowPitch => GameTheme.Config.GetValue("rider_lab", "slot_row_pitch", 48f).AsSingle();
     public static float SlotMinScrollHeight => GameTheme.Config.GetValue("rider_lab", "slot_min_scroll_height", 20f).AsSingle();
-    public static float SlotPanelOverhead => GameTheme.Config.GetValue("rider_lab", "slot_panel_overhead", 42f).AsSingle();
+    public static float SlotPanelOverhead => GameTheme.Config.GetValue("rider_lab", "slot_panel_overhead", 44f).AsSingle();
   }
 }

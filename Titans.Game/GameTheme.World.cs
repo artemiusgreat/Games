@@ -17,7 +17,7 @@ public static partial class GameTheme
     public static float LabCamViewAngle => GameTheme.Config.GetValue("world", "lab_cam_view_angle", 2.72f).AsSingle();
     public static float LabCamDistance => GameTheme.Config.GetValue("world", "lab_cam_distance", 17.5f).AsSingle();
     public static float LabCamHeight => GameTheme.Config.GetValue("world", "lab_cam_height", 3.4f).AsSingle();
-    public static float LabCamPanAngle => GameTheme.Config.GetValue("world", "lab_cam_pan_angle", 0.46f).AsSingle();
+    public static float LabCamPanAngle => GameTheme.Config.GetValue("world", "lab_cam_pan_angle", 0.32f).AsSingle();
     public static Color SunColor => GameTheme.Config.GetValue("world", "sun_color", new Color(1f, 0.955f, 0.885f)).AsColor();
     public static Color LabFillColor => GameTheme.Config.GetValue("world", "lab_fill_color", new Color(0.9f, 0.95f, 1f)).AsColor();
     public static Color HeroFillColor => GameTheme.Config.GetValue("world", "hero_fill_color", new Color(0.85f, 0.92f, 1f)).AsColor();

@@ -120,18 +120,22 @@ public partial class RiderLab : Control
         }
         float panelW = Mathf.Min(Mathf.Max(needW, GameTheme.RiderLab.SlotPanelMinWidth), capW);
         panel.Size = new Vector2(panelW, panelH);
+        // Position from the panel's actual size: its
+        // content minimum can hold it a pixel taller
+        // than assigned, and the hand row must still
+        // land inside the column.
         var pos = this.Positions[id];
         float x = pos switch
         {
           SlotPosition.LeftShoulder or SlotPosition.LeftHand => 0f,
-          SlotPosition.RightShoulder or SlotPosition.RightHand => this.Size.X - panelW,
-          _ => (this.Size.X - panelW) * 0.5f,
+          SlotPosition.RightShoulder or SlotPosition.RightHand => this.Size.X - panel.Size.X,
+          _ => (this.Size.X - panel.Size.X) * 0.5f,
         };
         float y = pos switch
         {
           SlotPosition.LeftShoulder or SlotPosition.RightShoulder => 0f,
-          SlotPosition.LeftHand or SlotPosition.RightHand => this.Size.Y - panelH,
-          _ => (this.Size.Y - panelH) * 0.5f,
+          SlotPosition.LeftHand or SlotPosition.RightHand => this.Size.Y - panel.Size.Y,
+          _ => (this.Size.Y - panel.Size.Y) * 0.5f,
         };
         panel.Position = new Vector2(x, y);
       }
