@@ -94,8 +94,6 @@ public static partial class GameTheme
     public static float ThrustLabelWidth => GameTheme.Config.GetValue("hud", "thrust_label_width", 136f).AsSingle();
     public static float CdBarMinWidth => GameTheme.Config.GetValue("hud", "cd_bar_min_width", 100f).AsSingle();
     public static float CdBarHeight => GameTheme.Config.GetValue("hud", "cd_bar_height", 13f).AsSingle();
-    public static float TriMarkWidth => GameTheme.Config.GetValue("hud", "tri_mark_width", 16f).AsSingle();
-    public static float TriMarkHeight => GameTheme.Config.GetValue("hud", "tri_mark_height", 13f).AsSingle();
     public static int WeaponRowSeparation => GameTheme.Config.GetValue("hud", "weapon_row_separation", 6).AsInt32();
     public static float GroupCellWidth => GameTheme.Config.GetValue("hud", "group_cell_width", 20f).AsSingle();
     public static float WeaponNameWidth => GameTheme.Config.GetValue("hud", "weapon_name_width", 112f).AsSingle();

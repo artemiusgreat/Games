@@ -9,27 +9,6 @@ namespace Titans;
 public partial class Titans
 {
 
-  private sealed partial class TriMark : Control
-  {
-    public bool On;
-    public override void _Draw()
-    {
-      if (!this.On)
-      {
-        return;
-      }
-
-      var c = this.Size / 2f;
-      // Points LEFT, at the bar it marks (owner).
-      this.DrawColoredPolygon(new[]
-            {
-                new Vector2(c.X + 4f, c.Y - 5f),
-                new Vector2(c.X + 4f, c.Y + 5f),
-                new Vector2(c.X - 5f, c.Y)
-            }, GameTheme.Hud.MarkerText);
-    }
-  }
-
   // HUD panel chrome in the owner's example style (2026-11-22):
   // deep-navy glass, clipped top-left and bottom-right corners,
   // and a glowing accent frame (cyan; red for the target panel).

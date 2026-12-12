@@ -129,10 +129,6 @@ public partial class Titans
   // FitCornerPanels: the status/feed stack under the
   // weapons panel.
 
-  // The active-weapon marker: a triangle drawn centered in
-  // its own rect (which is the cooldown bar's exact box), so
-  // its center is the bar's center by construction.
-
   private void BuildRadar(CanvasLayer layer)
   {
     this.PanelRadar = new ChromePanel { Accent = GameTheme.Hud.HudCyan };
@@ -231,9 +227,9 @@ public partial class Titans
     }
 
 
-    // -- Center: weapons. The selected row is marked with a pointer
-    // and bright text (set in UpdateHud); the hint line teaches the
-    // switching scheme in-game.
+    // -- Center: weapons. The selected group reads yellow
+    // (set in UpdateHud); no selection arrow (owner,
+    // 2026-12-11).
   }
 
   private void BuildWeaponRows()
@@ -243,14 +239,14 @@ public partial class Titans
     this.PanelWeapons.AddChild(midBox);
     midBox.AddChild(PanelHeader("WEAPONS", IconKind.Weapons, GameTheme.Hud.HudCyan));
     midBox.AddChild(PanelDivider(GameTheme.Hud.HudCyan));
-    (Label, ProgressBar, TriMark) CdRow(string name)
+    (Label, ProgressBar) CdRow(string name)
     {
       var row = new HBoxContainer();
       row.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
       var lab = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
       lab.Text = name;
       lab.CustomMinimumSize = new Vector2(GameTheme.Hud.ThrustLabelWidth, 0);
-      // THRUST row: sized so its bar starts on the weapon bars' line (112 name + digit cell)
+      // THRUST row: sized so its bar starts on the weapon bars' line (name + digit cell)
       lab.ClipText = true;
       lab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       row.AddChild(lab);
@@ -262,47 +258,35 @@ public partial class Titans
       // per-row drift from longer weapon names).
       bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       row.AddChild(bar);
-      // The active-weapon triangle sits at the END of the
-      // bar (owner) - a fixed slot after the bar, so rows
-      // never shift when the selection moves. It is a DRAWN
-      // polygon, not a font glyph: the glyph's ink sat
-      // ~1.5px below the bar's center inside its line box
-      // however the label was aligned (measured), while the
-      // drawn triangle centers on the bar's own box exactly.
-      var mark = new TriMark();
-      mark.CustomMinimumSize = new Vector2(GameTheme.Hud.TriMarkWidth, GameTheme.Hud.TriMarkHeight);
-      mark.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      row.AddChild(mark);
       midBox.AddChild(row);
-      return (lab, bar, mark);
+      return (lab, bar);
     }
     // One row per fitted WEAPON (owner, MW4-style): the
-    // group number cell, the weapon's name, and its own
-    // cooldown bar. Rows are pooled; UpdateHud fills them
-    // in group order.
+    // weapon's name, the group number cell after it
+    // (owner, 2026-12-11), and its own cooldown bar. No
+    // selection arrow: the active group's yellow label
+    // is the marker (owner, 2026-12-11). Rows are
+    // pooled; UpdateHud fills them in group order.
     for (int wi = 0; wi < GameTheme.World.MaxWeaponRows; wi++)
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
-      var gcell = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
-      gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
-      gcell.HorizontalAlignment = HorizontalAlignment.Center;
-      wrow.AddChild(gcell);
       var wlab = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
       wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, 0); // tight to the longest name (owner: less space before the bar)
       wlab.ClipText = true;
       wlab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       wrow.AddChild(wlab);
+      var gcell = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
+      gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
+      gcell.HorizontalAlignment = HorizontalAlignment.Center;
+      wrow.AddChild(gcell);
       var wbar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CdBarHeight));
       wbar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wbar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       wrow.AddChild(wbar);
-      var wmark = new TriMark { CustomMinimumSize = new Vector2(GameTheme.Hud.TriMarkWidth, GameTheme.Hud.TriMarkHeight) };
-      wmark.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      wrow.AddChild(wmark);
       midBox.AddChild(wrow);
       this.WpnGroupCells[wi] = gcell; this.WpnLabels[wi] = wlab;
-      this.WpnBars[wi] = wbar; this.WpnMarks[wi] = wmark; this.WpnRows[wi] = wrow;
+      this.WpnBars[wi] = wbar; this.WpnRows[wi] = wrow;
     }
     var rowThr = CdRow("Thrusters");
     this.LblThr = rowThr.Item1; this.CdBarThr = rowThr.Item2;

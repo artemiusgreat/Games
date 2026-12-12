@@ -232,12 +232,12 @@ public partial class Titans
 
   private void UpdateWeaponRowsHud()
   {
-    // Per-weapon rows (owner, MW4-style): group number,
-    // name, and the weapon's OWN cooldown bar; a destroyed
-    // mount's weapons read red and empty. The selection
-    // triangle rides the selected group's first live row.
+    // Per-weapon rows (owner, MW4-style): name, group
+    // number, and the weapon's OWN cooldown bar; a
+    // destroyed mount's weapons read red and empty. The
+    // active group reads yellow - no selection arrow
+    // (owner, 2026-12-11).
     int wi = 0;
-    bool markPlaced = false;
     for (int gi = 0; gi < this.Groups.Count && wi < GameTheme.World.MaxWeaponRows; gi++)
     {
       var grp = this.Groups[gi];
@@ -260,13 +260,6 @@ public partial class Titans
         if (sel && !dead)
         {
           this.WpnLabels[wi].AddThemeColorOverride("font_color", GameTheme.Hud.MarkerText);
-        }
-
-        bool mark = sel && !markPlaced;
-        if (this.WpnMarks[wi].On != mark) { this.WpnMarks[wi].On = mark; this.WpnMarks[wi].QueueRedraw(); }
-        if (mark)
-        {
-          markPlaced = true;
         }
 
         wi++;

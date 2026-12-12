@@ -371,7 +371,6 @@ public partial class Titans : Node3D
   private readonly ProgressBar[] WpnBars = new ProgressBar[GameTheme.World.MaxWeaponRows];
   private readonly Label[] WpnLabels = new Label[GameTheme.World.MaxWeaponRows];
   private readonly Label[] WpnGroupCells = new Label[GameTheme.World.MaxWeaponRows];
-  private readonly TriMark[] WpnMarks = new TriMark[GameTheme.World.MaxWeaponRows];
   private readonly Control[] WpnRows = new Control[GameTheme.World.MaxWeaponRows];
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
