@@ -9,11 +9,10 @@ namespace Titans;
 public partial class Titans
 {
 
-  // HUD panel chrome in the owner's example style (2026-11-22):
-  // deep-navy glass, clipped top-left and bottom-right corners,
-  // and a glowing accent frame (cyan; red for the target panel).
-  // The panel's own stylebox is transparent - this _Draw paints
-  // the whole frame under the content.
+  // HUD panel chrome: deep-navy glass with a faint accent
+  // hairline (cyan; red for the target panel). The panel's
+  // own stylebox is transparent - this _Draw paints the fill
+  // and border under the content.
   private sealed partial class ChromePanel : PanelContainer
   {
     public Color Accent = GameTheme.Hud.HudCyan;
@@ -29,31 +28,14 @@ public partial class Titans
 
     public override void _Draw()
     {
-      // Exit-popup chrome (owner, 2026-11-24: 'style all
-      // 4 corner info sections the same way as exit
-      // confirmation popup') - the rounded accent frame
-      // is retired. The panel is the popup's own square
-      // semi-transparent fill, and the white corner
-      // brackets replicate CornerFrame exactly: same
-      // colour and weight, arms 17 long, standing 6px
-      // proud of the panel's corners (the popup's frame
-      // sits 7 out with its lines 1 in).
+      // Corner-section chrome: a square semi-transparent
+      // fill with a faint accent hairline. No white corner
+      // brackets (owner, 2026-12-13).
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PopupPanel);
       // Barely-there hairline border (owner, 2026-11-24):
       // the panel's accent at low alpha, 1px.
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, GameTheme.Hud.PanelAccentBorderAlpha), false,
         GameTheme.Hud.ChromePanelPanelBorderWidth);
-      var col = GameTheme.Hud.CornerBracket;
-      float o = GameTheme.Hud.ChromePanelBracketOutset, L = GameTheme.Hud.ChromePanelBracketArm, w = GameTheme.Hud.ChromePanelBracketWidth;
-      var s = this.Size;
-      this.DrawLine(new Vector2(-o, -o + L), new Vector2(-o, -o), col, w);
-      this.DrawLine(new Vector2(-o, -o), new Vector2(-o + L, -o), col, w);
-      this.DrawLine(new Vector2(s.X + o - L, -o), new Vector2(s.X + o, -o), col, w);
-      this.DrawLine(new Vector2(s.X + o, -o), new Vector2(s.X + o, -o + L), col, w);
-      this.DrawLine(new Vector2(s.X + o, s.Y + o - L), new Vector2(s.X + o, s.Y + o), col, w);
-      this.DrawLine(new Vector2(s.X + o, s.Y + o), new Vector2(s.X + o - L, s.Y + o), col, w);
-      this.DrawLine(new Vector2(-o + L, s.Y + o), new Vector2(-o, s.Y + o), col, w);
-      this.DrawLine(new Vector2(-o, s.Y + o - L), new Vector2(-o, s.Y + o), col, w);
     }
   }
 

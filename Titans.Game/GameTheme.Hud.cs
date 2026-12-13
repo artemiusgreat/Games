@@ -185,9 +185,6 @@ public static partial class GameTheme
     public static Color ControlsRowSeparatorColor =>
       GameTheme.Config.GetValue("hud", "controls_row_separator_color", new Color(0.80f, 0.86f, 0.96f, 0.16f)).AsColor();
     public static float ControlsRowSeparatorHeight => GameTheme.Config.GetValue("hud", "controls_row_separator_height", 1f).AsSingle();
-    public static float ChromePanelBracketOutset => GameTheme.Config.GetValue("hud", "chrome_panel_bracket_outset", 6f).AsSingle();
-    public static float ChromePanelBracketArm => GameTheme.Config.GetValue("hud", "chrome_panel_bracket_arm", 17f).AsSingle();
-    public static float ChromePanelBracketWidth => GameTheme.Config.GetValue("hud", "chrome_panel_bracket_width", 2f).AsSingle();
     public static float ChromePanelPanelBorderWidth => GameTheme.Config.GetValue("hud", "chrome_panel_panel_border_width", 1f).AsSingle();
     public static Color TargetFrameFrameColor => GameTheme.Config.GetValue("hud", "target_frame_frame_color", new Color(1f, 0.30f, 0.22f, 0.95f)).AsColor();
     public static Color TargetFrameNeutralFrameColor =>
