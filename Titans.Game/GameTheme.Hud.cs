@@ -92,6 +92,7 @@ public static partial class GameTheme
     public static float CdBarMinWidth => GameTheme.Config.GetValue("hud", "cd_bar_min_width", 100f).AsSingle();
     public static float CdBarHeight => GameTheme.Config.GetValue("hud", "cd_bar_height", 13f).AsSingle();
     public static int WeaponRowSeparation => GameTheme.Config.GetValue("hud", "weapon_row_separation", 6).AsInt32();
+    public static int WeaponCooldownRowSeparation => GameTheme.Config.GetValue("hud", "weapon_cooldown_row_separation", -2).AsInt32();
     public static float GroupCellWidth => GameTheme.Config.GetValue("hud", "group_cell_width", 20f).AsSingle();
     public static float WeaponNameWidth => GameTheme.Config.GetValue("hud", "weapon_name_width", 112f).AsSingle();
     public static int ReadoutFontSize => GameTheme.Config.GetValue("hud", "readout_font_size", 13).AsInt32();

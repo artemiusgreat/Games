@@ -276,7 +276,10 @@ public partial class Titans
   private void BuildWeaponRows()
   {
     var midBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
-    midBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
+    // Weapons rows pack tighter than the other info
+    // sections (owner, 2026-12-13), so they carry their
+    // own separation instead of the shared panel value.
+    midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
     this.PanelWeapons.AddChild(midBox);
     (Label, ProgressBar) CdRow(string name)
     {
