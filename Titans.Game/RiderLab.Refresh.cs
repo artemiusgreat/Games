@@ -345,9 +345,9 @@ public partial class RiderLab : Control
     {
       this.JetsTileBtn.Disabled = !this.Spec.JumpCapable;
       this.JetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : GameTheme.RiderLab.JetsDisabledTint;
-      var jetsText = "Not fitted";
-      if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot fit thrusters"; }
-      else if (this.Loadout.JumpJets) { jetsText = "Fitted - hold Space in the duel to fly"; }
+      var jetsText = "None";
+      if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot mount thrusters"; }
+      else if (this.Loadout.JumpJets) { jetsText = "Hold Space in the duel to fly"; }
       this.JetsLine.Text = jetsText;
     }
     this.RefreshSlotPanels();
@@ -378,14 +378,14 @@ public partial class RiderLab : Control
 
     if (this.EquipmentInfo != null)
     {
-      string thrusters = "Thrusters: not fitted";
+      string thrusters = "Thrusters: none";
       if (!this.Spec.JumpCapable)
       {
-        thrusters = "Thrusters: this chassis cannot fit them";
+        thrusters = "Thrusters: this chassis cannot mount them";
       }
       else if (this.Loadout.JumpJets)
       {
-        thrusters = "Thrusters: fitted";
+        thrusters = "Thrusters: mounted";
       }
       this.EquipmentInfo.Text = thrusters;
     }

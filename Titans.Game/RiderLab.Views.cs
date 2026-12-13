@@ -44,8 +44,8 @@ public partial class RiderLab : Control
         CustomMinimumSize = new Vector2(0f, GameTheme.RiderLab.CatalogRowHeight),
         Alignment = HorizontalAlignment.Left,
         TooltipText = shieldClass <= this.Spec.Class
-          ? $"Fit the class {shieldClass} shield"
-          : $"Class {shieldClass} shield - above this rider's class {this.Spec.Class}, cannot be fitted",
+          ? $"Mount the class {shieldClass} shield"
+          : $"Class {shieldClass} shield - above this rider's class {this.Spec.Class}, cannot mount",
       };
       row.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
       row.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
@@ -63,16 +63,13 @@ public partial class RiderLab : Control
   }
 
   // Shield rows read their state fresh on every
-  // refresh: capacity at the row's class, the fitted
-  // marker on the installed class, greyed above the
-  // rider's class.
+  // refresh: capacity at the row's class, greyed
+  // above the rider's class.
   private void RefreshShieldRows()
   {
-    int fitted = this.Loadout.ShieldClassFor(this.Spec);
     foreach (var (shieldClass, row) in this.ShieldButtons)
     {
-      row.Text = $"Shield - C{shieldClass} · {CombatMath.ShieldCapacity(shieldClass):F0} capacity"
-        + (shieldClass == fitted ? " - fitted" : "");
+      row.Text = $"Shield - C{shieldClass} · {CombatMath.ShieldCapacity(shieldClass):F0} capacity";
       row.Disabled = shieldClass > this.Spec.Class;
       row.Modulate = shieldClass > this.Spec.Class
         ? GameTheme.RiderLab.ClassUnavailableTint : Colors.White;
@@ -261,7 +258,7 @@ public partial class RiderLab : Control
     this.PageShieldInfo = page;
     this.ShieldInfo = InfoLabel("");
     page.AddChild(this.ShieldInfo);
-    var note = InfoLabel("Fit a shield from the Shields view on the left.");
+    var note = InfoLabel("Mount a shield from the Shields view on the left.");
     note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
     note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     page.AddChild(note);

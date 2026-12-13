@@ -182,7 +182,7 @@ public partial class RiderLab : Control
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
         TooltipText = weaponClass <= this.Spec.Class
           ? $"Class {weaponClass} weapons"
-          : $"Class {weaponClass} weapons - above this rider's class {this.Spec.Class}, cannot be fitted"
+          : $"Class {weaponClass} weapons - above this rider's class {this.Spec.Class}, cannot mount"
       };
       if (weaponClass > this.Spec.Class)
       {
@@ -285,7 +285,7 @@ public partial class RiderLab : Control
     // mouse, so the press lands on the button.
     this.JetsTileBtn = new Button { CustomMinimumSize = new Vector2(GameTheme.RiderLab.TileSize, GameTheme.RiderLab.TileSize) };
     this.JetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-    this.JetsTileBtn.TooltipText = "Fit or remove the thrusters";
+    this.JetsTileBtn.TooltipText = "Mount or remove the thrusters";
     foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
     {
       this.JetsTileBtn.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
