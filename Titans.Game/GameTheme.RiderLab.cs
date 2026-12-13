@@ -103,6 +103,7 @@ public static partial class GameTheme
     public static int SlotPanelMarginVertical => GameTheme.Config.GetValue("rider_lab", "slot_panel_margin_vertical", 10).AsInt32();
     public static int SlotListSeparation => GameTheme.Config.GetValue("rider_lab", "slot_list_separation", 4).AsInt32();
     public static int StatusSeparation => GameTheme.Config.GetValue("rider_lab", "status_separation", 2).AsInt32();
+    public static int MetricsRowSeparation => GameTheme.Config.GetValue("rider_lab", "metrics_row_separation", 6).AsInt32();
     public static int StatusFontSize => GameTheme.Config.GetValue("rider_lab", "status_font_size", 15).AsInt32();
     public static int ButtonRowSeparation => GameTheme.Config.GetValue("rider_lab", "button_row_separation", 12).AsInt32();
     public static int DeployFontSize => GameTheme.Config.GetValue("rider_lab", "deploy_font_size", 18).AsInt32();

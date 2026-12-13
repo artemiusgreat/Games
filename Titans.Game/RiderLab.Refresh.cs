@@ -57,8 +57,7 @@ public partial class RiderLab : Control
   }
 
   // Dev-flag support (--lab-thruster=<n>): mount that
-  // thruster class before the capture, exercising the
-  // same path an Equipment-view click takes.
+  // thruster class before the capture (the click path).
   public void FitThrusterClass(int thrusterClass)
   {
     if (this.Spec.JumpCapable && thrusterClass >= CombatMath.MinClass && thrusterClass <= this.Spec.Class)
@@ -365,20 +364,28 @@ public partial class RiderLab : Control
     this.StaticSlots?.Layout();
     if (this.Tonnage != null)
     {
-      this.Tonnage.Text = $"Weapons: {this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
+      this.Tonnage.Text = $"{this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
     }
 
     if (this.Speed != null)
     {
-      this.Speed.Text = $"Speed: {Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
+      this.Speed.Text = $"{Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
     }
 
     int shieldClass = this.Loadout.ShieldClassFor(this.Spec);
     float shieldCapacity = this.Loadout.ShieldCapacityFor(this.Spec);
     if (this.MetricsShield != null)
     {
-      this.MetricsShield.Text = $"Shield: C{shieldClass} - {shieldCapacity:F0} capacity"
+      this.MetricsShield.Text = $"C{shieldClass} - {shieldCapacity:F0} capacity"
         + $" · {CombatMath.ShieldWeight(shieldClass):F0}t";
+    }
+
+    if (this.MetricsThrusters != null)
+    {
+      string thrusters = "none";
+      if (!this.Spec.JumpCapable) { thrusters = "cannot mount"; }
+      else if (this.Loadout.JumpJets) { thrusters = $"C{this.Loadout.ThrusterClassFor(this.Spec)}"; }
+      this.MetricsThrusters.Text = thrusters;
     }
 
     this.RefreshShieldInfo();

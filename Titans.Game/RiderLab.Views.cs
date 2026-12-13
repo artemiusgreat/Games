@@ -157,17 +157,43 @@ public partial class RiderLab : Control
   // to stack in the bottom bar.
   private void BuildMetricsPage(VBoxContainer box)
   {
+    // A two-column table (owner, 2026-12-12): labels
+    // right-aligned, values left-aligned, row and
+    // column spacing matching the other views.
     var page = InfoPage(box);
     this.PageMetrics = page;
-    page.AddChild(InfoLabel($"Tonnage: {this.Spec.Tonnage:F0}t"));
-    page.AddChild(InfoLabel($"Class: {this.Spec.Class}"));
-    page.AddChild(InfoLabel($"House: {this.Spec.House}"));
+    var grid = new GridContainer { Columns = 2 };
+    grid.AddThemeConstantOverride("h_separation", GameTheme.RiderLab.CatalogRowSeparation);
+    grid.AddThemeConstantOverride("v_separation", GameTheme.RiderLab.MetricsRowSeparation);
+    page.AddChild(grid);
+    MetricRow(grid, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"));
+    MetricRow(grid, "Class", InfoLabel($"{this.Spec.Class}"));
+    MetricRow(grid, "House", InfoLabel($"{this.Spec.House}"));
     this.Speed = InfoLabel("");
-    page.AddChild(this.Speed);
+    MetricRow(grid, "Speed", this.Speed);
     this.Tonnage = InfoLabel("");
-    page.AddChild(this.Tonnage);
+    MetricRow(grid, "Weapons", this.Tonnage);
     this.MetricsShield = InfoLabel("");
-    page.AddChild(this.MetricsShield);
+    MetricRow(grid, "Shield", this.MetricsShield);
+    this.MetricsThrusters = InfoLabel("");
+    MetricRow(grid, "Thrusters", this.MetricsThrusters);
+  }
+
+  private static void MetricRow(GridContainer grid, string label, Label value)
+  {
+    var name = new Label
+    {
+      Text = label,
+      HorizontalAlignment = HorizontalAlignment.Right
+    };
+    name.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
+    name.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    grid.AddChild(name);
+    // The value column takes the spare width: with
+    // autowrap on, its minimum is one character and
+    // the label column would swallow the table.
+    value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    grid.AddChild(value);
   }
 
   // Installed weapons, styled like the catalog on the
