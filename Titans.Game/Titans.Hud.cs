@@ -143,10 +143,6 @@ public partial class Titans
     };
     this.PanelRadar.AddThemeStyleboxOverride("panel", rsb);
     layer.AddChild(this.PanelRadar);
-    var radarBox = new VBoxContainer();
-    radarBox.AddThemeConstantOverride("separation", GameTheme.Hud.RadarBoxSeparation);
-    this.PanelRadar.AddChild(radarBox);
-    radarBox.AddChild(PanelHeader("", IconKind.Radar, GameTheme.Hud.HudCyan)); // owner, 2026-11-27: no RADAR label - the icon alone heads the panel
     this.Radar = new RadarView
     {
       Player = this.Player,
@@ -155,7 +151,7 @@ public partial class Titans
       Range = WorldConfig.IsMission ? RadarMissionRange : RadarArenaRange
     };
     this.Radar.MouseFilter = Control.MouseFilterEnum.Ignore;
-    radarBox.AddChild(this.Radar);
+    this.PanelRadar.AddChild(this.Radar);
     // No outer corner-bracket frame around the radar
     // (owner, 2026-11-11 round 4: 'remove one external
     // border around radar') - the panel's own border is
@@ -175,8 +171,6 @@ public partial class Titans
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelHealth.AddChild(leftBox);
-    leftBox.AddChild(PanelHeader("STATUS", IconKind.Status, GameTheme.Hud.HudCyan));
-    leftBox.AddChild(PanelDivider(GameTheme.Hud.HudCyan));
     this.LblPlayerHp = MakeLabel(GameTheme.Hud.MainHealthFontSize, GameTheme.Hud.HealthText);
     leftBox.AddChild(this.LblPlayerHp);
     this.BarPlayer = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
@@ -237,8 +231,6 @@ public partial class Titans
     var midBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     midBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelWeapons.AddChild(midBox);
-    midBox.AddChild(PanelHeader("WEAPONS", IconKind.Weapons, GameTheme.Hud.HudCyan));
-    midBox.AddChild(PanelDivider(GameTheme.Hud.HudCyan));
     (Label, ProgressBar) CdRow(string name)
     {
       var row = new HBoxContainer();
@@ -300,8 +292,6 @@ public partial class Titans
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     rightBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelTarget.AddChild(rightBox);
-    rightBox.AddChild(PanelHeader("TARGET", IconKind.Target, GameTheme.Hud.HudRed));
-    rightBox.AddChild(PanelDivider(GameTheme.Hud.HudRed));
     this.LblEnemyHp = MakeLabel(GameTheme.Hud.MainHealthFontSize, GameTheme.Hud.EnemyText);
     rightBox.AddChild(this.LblEnemyHp);
     this.BarEnemy = MakeBar(GameTheme.Hud.EnemyBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));

@@ -18,7 +18,6 @@ public static partial class GameTheme
     public static Color LabelShadow => GameTheme.Config.GetValue("hud", "label_shadow", new Color(0f, 0f, 0f, 0.9f)).AsColor();
     public static Color PanelFillTransparent => GameTheme.Config.GetValue("hud", "panel_fill_transparent", new Color(0, 0, 0, 0)).AsColor();
     public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(0.98f, 0.88f, 0.62f)).AsColor();
-    public static Color HeaderText => GameTheme.Config.GetValue("hud", "header_text", new Color(0.90f, 0.96f, 1.0f)).AsColor();
     public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(0.85f, 0.95f, 0.85f)).AsColor();
     public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(0.3f, 0.85f, 0.32f)).AsColor();
     public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.45f, 0.7f, 1f)).AsColor();
@@ -50,7 +49,6 @@ public static partial class GameTheme
     public static float PanelContentMarginY => GameTheme.Config.GetValue("hud", "panel_content_margin_y", 12f).AsSingle();
     public static float PanelScreenMarginX => GameTheme.Config.GetValue("hud", "panel_screen_margin_x", 16f).AsSingle();
     public static float PanelScreenMarginY => GameTheme.Config.GetValue("hud", "panel_screen_margin_y", 14f).AsSingle();
-    public static float DividerAccentAlpha => GameTheme.Config.GetValue("hud", "divider_accent_alpha", 0.35f).AsSingle();
     public static float PanelAccentBorderAlpha => GameTheme.Config.GetValue("hud", "panel_accent_border_alpha", 0.18f).AsSingle();
     public static float FeedLifetimeSeconds => GameTheme.Config.GetValue("hud", "feed_lifetime_seconds", 6f).AsSingle();
     public static int FeedLabelLeft => GameTheme.Config.GetValue("hud", "feed_label_left", 18).AsInt32();
@@ -71,12 +69,6 @@ public static partial class GameTheme
     public static int MaxTeamHpRows => GameTheme.Config.GetValue("hud", "max_team_hp_rows", 3).AsInt32();
     public static int FeedFontSize => GameTheme.Config.GetValue("hud", "feed_font_size", 15).AsInt32();
     public static int WeaponStatusFontSize => GameTheme.Config.GetValue("hud", "weapon_status_font_size", 12).AsInt32();
-    public static int RadarBoxSeparation => GameTheme.Config.GetValue("hud", "radar_box_separation", 8).AsInt32();
-    public static int PanelHeaderSeparation => GameTheme.Config.GetValue("hud", "panel_header_separation", 8).AsInt32();
-    public static float HeaderIconSize => GameTheme.Config.GetValue("hud", "header_icon_size", 20f).AsSingle();
-    public static int HeaderFontSize => GameTheme.Config.GetValue("hud", "header_font_size", 15).AsInt32();
-    public static int PanelDividerMargin => GameTheme.Config.GetValue("hud", "panel_divider_margin", 5).AsInt32();
-    public static float DividerHeight => GameTheme.Config.GetValue("hud", "divider_height", 1f).AsSingle();
     public static int PanelColumnSeparation => GameTheme.Config.GetValue("hud", "panel_column_separation", 4).AsInt32();
     public static int MainHealthFontSize => GameTheme.Config.GetValue("hud", "main_health_font_size", 16).AsInt32();
     public static float MainBarHeight => GameTheme.Config.GetValue("hud", "main_bar_height", 20f).AsSingle();
@@ -197,23 +189,6 @@ public static partial class GameTheme
     public static float ChromePanelBracketArm => GameTheme.Config.GetValue("hud", "chrome_panel_bracket_arm", 17f).AsSingle();
     public static float ChromePanelBracketWidth => GameTheme.Config.GetValue("hud", "chrome_panel_bracket_width", 2f).AsSingle();
     public static float ChromePanelPanelBorderWidth => GameTheme.Config.GetValue("hud", "chrome_panel_panel_border_width", 1f).AsSingle();
-    public static float IconMarkGlyphLineSpacing => GameTheme.Config.GetValue("hud", "icon_mark_glyph_line_spacing", 3f).AsSingle();
-    public static float IconMarkCheckTipRise => GameTheme.Config.GetValue("hud", "icon_mark_check_tip_rise", 3f).AsSingle();
-    public static float IconMarkGlyphLineWidth => GameTheme.Config.GetValue("hud", "icon_mark_glyph_line_width", 1.6f).AsSingle();
-    public static float IconMarkGlyphHalfWidth => GameTheme.Config.GetValue("hud", "icon_mark_glyph_half_width", 4.2f).AsSingle();
-    public static float IconMarkWeaponsGlyphLineWidth => GameTheme.Config.GetValue("hud", "icon_mark_weapons_glyph_line_width", 1.7f).AsSingle();
-    public static float IconMarkCheckGlyphLineWidth => GameTheme.Config.GetValue("hud", "icon_mark_check_glyph_line_width", 1.9f).AsSingle();
-    public static float IconMarkRadarGlyphRingRadius => GameTheme.Config.GetValue("hud", "icon_mark_radar_glyph_ring_radius", 5.5f).AsSingle();
-    public static float IconMarkRadarGlyphDotRadius => GameTheme.Config.GetValue("hud", "icon_mark_radar_glyph_dot_radius", 1.1f).AsSingle();
-    public static float IconMarkRadarGlyphBlipOffset => GameTheme.Config.GetValue("hud", "icon_mark_radar_glyph_blip_offset", 3f).AsSingle();
-    public static float IconMarkRadarGlyphBlipRadius => GameTheme.Config.GetValue("hud", "icon_mark_radar_glyph_blip_radius", 1.3f).AsSingle();
-    public static float IconMarkCheckGlyphLeftX => GameTheme.Config.GetValue("hud", "icon_mark_check_glyph_left_x", -4f).AsSingle();
-    public static float IconMarkCheckGlyphLeftY => GameTheme.Config.GetValue("hud", "icon_mark_check_glyph_left_y", 0.2f).AsSingle();
-    public static float IconMarkCheckGlyphMidX => GameTheme.Config.GetValue("hud", "icon_mark_check_glyph_mid_x", -1.3f).AsSingle();
-    public static float IconMarkCheckGlyphMidY => GameTheme.Config.GetValue("hud", "icon_mark_check_glyph_mid_y", 3f).AsSingle();
-    public static float IconMarkTargetGlyphRingRadius => GameTheme.Config.GetValue("hud", "icon_mark_target_glyph_ring_radius", 2.8f).AsSingle();
-    public static float IconMarkTargetGlyphDotRadius => GameTheme.Config.GetValue("hud", "icon_mark_target_glyph_dot_radius", 1.1f).AsSingle();
-    public static float IconMarkTargetGlyphTickReach => GameTheme.Config.GetValue("hud", "icon_mark_target_glyph_tick_reach", 6.2f).AsSingle();
     public static Color TargetFrameFrameColor => GameTheme.Config.GetValue("hud", "target_frame_frame_color", new Color(1f, 0.30f, 0.22f, 0.95f)).AsColor();
     public static Color TargetFrameNeutralFrameColor =>
       GameTheme.Config.GetValue("hud", "target_frame_neutral_frame_color", new Color(Colors.White, 0.95f)).AsColor();

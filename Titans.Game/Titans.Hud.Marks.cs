@@ -40,8 +40,7 @@ public partial class Titans
       // sits 7 out with its lines 1 in).
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PopupPanel);
       // Barely-there hairline border (owner, 2026-11-24):
-      // the header separator's own recipe - the panel's
-      // accent at 0.35 alpha, 1px (see PanelDivider).
+      // the panel's accent at low alpha, 1px.
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, GameTheme.Hud.PanelAccentBorderAlpha), false,
         GameTheme.Hud.ChromePanelPanelBorderWidth);
       var col = GameTheme.Hud.CornerBracket;
@@ -55,79 +54,6 @@ public partial class Titans
       this.DrawLine(new Vector2(s.X + o, s.Y + o), new Vector2(s.X + o - L, s.Y + o), col, w);
       this.DrawLine(new Vector2(-o + L, s.Y + o), new Vector2(-o, s.Y + o), col, w);
       this.DrawLine(new Vector2(-o, s.Y + o - L), new Vector2(-o, s.Y + o), col, w);
-    }
-  }
-
-  // Small line icons for the panel headers: uniform round
-  // badges of one size (owner, 2026-11-23), glyphs inside:
-  // 0 weapons (lines), 1 radar (fan + sweep), 2 status
-  // (check), 3 target (reticle).
-  // HUD panel header icons (owner, 2026-11-27: an enum, not
-  // magic numbers at the PanelHeader call sites).
-  public enum IconKind { Weapons, Radar, Status, Target }
-
-  private sealed partial class IconMark : Control
-  {
-    // Glyph metrics (owner, 2026-11-25: named constants).
-
-    public IconKind Kind;
-    public Color Accent = GameTheme.Hud.HudCyan;
-
-    public override void _Draw()
-    {
-      var c = this.Size / 2f;
-      var col = this.Accent;
-      // Uniform round badges (owner, 2026-11-23: 'use
-      // round icons of the same size for all 4 corner
-      // sections... I would prefer icons to be more
-      // alike' - the elongated shield is gone). Every
-      // kind wears the same ring at the same radius; the
-      // glyph inside stays within the same inner zone.
-      float badge = Mathf.Min(this.Size.X, this.Size.Y) * 0.5f - 1f;
-      this.DrawArc(c, badge, 0, Mathf.Tau, 32, col, GameTheme.Hud.IconMarkGlyphLineWidth, true);
-      switch (this.Kind)
-      {
-        case IconKind.Weapons: // three plain lines
-          for (int i = 0; i < 3; i++)
-          {
-            float y = c.Y + (i - 1) * GameTheme.Hud.IconMarkGlyphLineSpacing;
-            this.DrawLine(new Vector2(c.X - GameTheme.Hud.IconMarkGlyphHalfWidth, y), new Vector2(c.X + GameTheme.Hud.IconMarkGlyphHalfWidth, y), col,
-              GameTheme.Hud.IconMarkWeaponsGlyphLineWidth, true);
-          }
-          break;
-        case IconKind.Radar: // radar (owner, 2026-11-27: the old fan +
-                             // sweep sat in the middle and left the badge
-                             // empty - a miniature scope instead: an inner
-                             // ring and a cross spanning it fill the badge
-                             // evenly, with a centre dot and one blip).
-          this.DrawArc(c, GameTheme.Hud.IconMarkRadarGlyphRingRadius, 0, Mathf.Tau, 24, col, GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(-GameTheme.Hud.IconMarkRadarGlyphRingRadius, 0), c + new Vector2(GameTheme.Hud.IconMarkRadarGlyphRingRadius, 0),
-            col, GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(0, -GameTheme.Hud.IconMarkRadarGlyphRingRadius), c + new Vector2(0, GameTheme.Hud.IconMarkRadarGlyphRingRadius),
-            col, GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawCircle(c, GameTheme.Hud.IconMarkRadarGlyphDotRadius, col);
-          this.DrawCircle(c + new Vector2(GameTheme.Hud.IconMarkRadarGlyphBlipOffset, -GameTheme.Hud.IconMarkRadarGlyphBlipOffset),
-            GameTheme.Hud.IconMarkRadarGlyphBlipRadius, col);
-          break;
-        case IconKind.Status: // a check (the shield is retired)
-          this.DrawLine(c + new Vector2(GameTheme.Hud.IconMarkCheckGlyphLeftX, GameTheme.Hud.IconMarkCheckGlyphLeftY), c
-            + new Vector2(GameTheme.Hud.IconMarkCheckGlyphMidX, GameTheme.Hud.IconMarkCheckGlyphMidY), col, GameTheme.Hud.IconMarkCheckGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(GameTheme.Hud.IconMarkCheckGlyphMidX, GameTheme.Hud.IconMarkCheckGlyphMidY), c
-            + new Vector2(GameTheme.Hud.IconMarkGlyphHalfWidth, -GameTheme.Hud.IconMarkCheckTipRise), col, GameTheme.Hud.IconMarkCheckGlyphLineWidth, true);
-          break;
-        default: // target: inner ring, dot, four ticks
-          this.DrawArc(c, GameTheme.Hud.IconMarkTargetGlyphRingRadius, 0, Mathf.Tau, 20, col, GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawCircle(c, GameTheme.Hud.IconMarkTargetGlyphDotRadius, col);
-          this.DrawLine(c + new Vector2(-GameTheme.Hud.IconMarkTargetGlyphTickReach, 0), c + new Vector2(-GameTheme.Hud.IconMarkGlyphHalfWidth, 0), col,
-            GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(GameTheme.Hud.IconMarkGlyphHalfWidth, 0), c + new Vector2(GameTheme.Hud.IconMarkTargetGlyphTickReach, 0), col,
-            GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(0, -GameTheme.Hud.IconMarkTargetGlyphTickReach), c + new Vector2(0, -GameTheme.Hud.IconMarkGlyphHalfWidth), col,
-            GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          this.DrawLine(c + new Vector2(0, GameTheme.Hud.IconMarkGlyphHalfWidth), c + new Vector2(0, GameTheme.Hud.IconMarkTargetGlyphTickReach), col,
-            GameTheme.Hud.IconMarkGlyphLineWidth, true);
-          break;
-      }
     }
   }
 
@@ -209,39 +135,4 @@ public partial class Titans
 
 
 
-  // Panel header in the owner's example style: a line-icon
-  // badge, the panel name in pale caps, and a hairline in
-  // the panel's accent under it.
-  private static HBoxContainer PanelHeader(string t, IconKind icon, Color accent)
-  {
-    var h = new HBoxContainer();
-    h.AddThemeConstantOverride("separation", GameTheme.Hud.PanelHeaderSeparation);
-    h.AddChild(new IconMark
-    {
-      Kind = icon,
-      Accent = accent,
-      CustomMinimumSize = new Vector2(GameTheme.Hud.HeaderIconSize, GameTheme.Hud.HeaderIconSize),
-      SizeFlagsVertical = Control.SizeFlags.ShrinkCenter
-    });
-    if (t.Length > 0) // an empty title means icon only (the radar panel, owner, 2026-11-27)
-    {
-      var l = MakeLabel(GameTheme.Hud.HeaderFontSize, GameTheme.Hud.HeaderText);
-      l.Text = t;
-      l.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      h.AddChild(l);
-    }
-    return h;
-  }
-
-  private static MarginContainer PanelDivider(Color accent)
-  {
-    // Extra air above and below the hairline (owner,
-    // 2026-11-22): the title row and the body should
-    // not crowd the separator.
-    var m = new MarginContainer();
-    m.AddThemeConstantOverride("margin_top", GameTheme.Hud.PanelDividerMargin);
-    m.AddThemeConstantOverride("margin_bottom", GameTheme.Hud.PanelDividerMargin);
-    m.AddChild(new ColorRect { Color = new Color(accent, GameTheme.Hud.DividerAccentAlpha), CustomMinimumSize = new Vector2(0, GameTheme.Hud.DividerHeight) });
-    return m;
-  }
 }
