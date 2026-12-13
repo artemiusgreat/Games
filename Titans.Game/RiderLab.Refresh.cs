@@ -412,15 +412,21 @@ public partial class RiderLab : Control
         // the metrics clipped at ~10 characters (measured).
         var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         int wcls = this.Loadout.ClassAt(sid, idx, this.Spec);
-        var nm = new Label { Text = $"{def.Name} - C{wcls}" };
+        // ClipText on the name too: MeasureNeedWidth
+        // gives the panel its full unclipped width when
+        // the centre column can afford it, while a
+        // narrow column's cap can still win on small
+        // screens instead of the row minimum pushing
+        // the panel over a side column.
+        var nm = new Label { Text = $"{def.Name} - C{wcls}", ClipText = true };
         nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
         nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
         texts.AddChild(nm);
         // No wrap (owner): a fitted weapon is exactly two
-        // lines - name, metrics. The label's full-width
-        // minimum is what sizes the panel; if a panel is
-        // ever capped narrower, ClipText shortens the line
-        // instead of wrapping it onto extra lines.
+        // lines - name, metrics. MeasureNeedWidth sizes
+        // the panel for the full lines; if a panel is
+        // capped narrower on a small screen, ClipText
+        // shortens a line instead of wrapping it.
         var mt = new Label { Text = Metrics(def, wcls, fitted: true), ClipText = true };
         mt.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
         mt.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);

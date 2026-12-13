@@ -97,7 +97,13 @@ public static partial class GameTheme
     public static int GroupButtonFontSize => GameTheme.Config.GetValue("rider_lab", "group_button_font_size", 12).AsInt32();
     public static int TileFrameFontSize => GameTheme.Config.GetValue("rider_lab", "tile_frame_font_size", 12).AsInt32();
     public static int SlotHeadFontSize => GameTheme.Config.GetValue("rider_lab", "slot_head_font_size", 13).AsInt32();
-    public static float SlotPanelMinWidth => GameTheme.Config.GetValue("rider_lab", "slot_panel_min_width", 215f).AsSingle();
+    // The old 215px floor still carried the removed
+    // 38px group button plus its 7px separation; the
+    // selector now lives in Installed weapons, so the
+    // centre panels give that width back (owner,
+    // 2026-12-12). Longer fitted rows can still widen a
+    // panel through their measured content width.
+    public static float SlotPanelMinWidth => GameTheme.Config.GetValue("rider_lab", "slot_panel_min_width", 170f).AsSingle();
     public static float SlotPanelMinHeight => GameTheme.Config.GetValue("rider_lab", "slot_panel_min_height", 64f).AsSingle();
     public static int SlotPanelMarginSide => GameTheme.Config.GetValue("rider_lab", "slot_panel_margin_side", 12).AsInt32();
     public static int SlotPanelMarginVertical => GameTheme.Config.GetValue("rider_lab", "slot_panel_margin_vertical", 10).AsInt32();

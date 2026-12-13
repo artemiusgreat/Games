@@ -129,6 +129,13 @@ public partial class RiderLab : Control
           }
         }
         float panelW = Mathf.Min(Mathf.Max(needW, GameTheme.RiderLab.SlotPanelMinWidth), capW);
+        // The 170px floor must not itself defeat the
+        // narrow-column cap: on a very small screen the
+        // panel may shrink below the floor so all five
+        // slots stay inside the centre column.
+        panel.CustomMinimumSize = new Vector2(
+          Mathf.Min(GameTheme.RiderLab.SlotPanelMinWidth, capW),
+          GameTheme.RiderLab.SlotPanelMinHeight);
         panel.Size = new Vector2(panelW, panelH);
         // Measure the actual size: content minimum can
         // hold a panel a pixel taller than assigned, and

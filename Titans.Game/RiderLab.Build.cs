@@ -305,7 +305,11 @@ public partial class RiderLab : Control
       panel.AddThemeStyleboxOverride("panel", sb);
       var vb = new VBoxContainer();
       panel.AddChild(vb);
-      var head = new Label { Text = $"{TypeLabel(slot.Type)} · max {slot.MaxWeight:F0}t" }; // slot names removed (owner): type + capacity only
+      // ClipText lets a narrow centre column cap the
+      // panel instead of the title forcing it over the
+      // side columns; measured row need sizes it wider
+      // whenever the column has room.
+      var head = new Label { Text = $"{TypeLabel(slot.Type)} · max {slot.MaxWeight:F0}t", ClipText = true }; // slot names removed (owner): type + capacity only
       panel.HeadLabel = head;
       head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.SlotHeadFontSize); // smaller head: the panel's width is no longer forced by its title
       head.AddThemeColorOverride("font_color", GameTheme.RiderLab.SlotHeadText);
