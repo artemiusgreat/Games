@@ -45,9 +45,9 @@ public partial class RiderLab : Control
   }
 
   // Shield rows rebuilt on every refresh, like the
-  // Installed view: the mounted class reads gold,
-  // classes above the rider grey out and their tile
-  // refuses the click.
+  // Installed view: no mounted highlight (the right
+  // column shows the installed shield), classes above
+  // the rider grey out and their tile refuses the click.
   private void RefreshShieldRows()
   {
     if (this.ShieldRowsBox == null)
@@ -60,7 +60,6 @@ public partial class RiderLab : Control
       child.QueueFree();
     }
 
-    int mounted = this.Loadout.ShieldClassFor(this.Spec);
     for (int shieldClass = CombatMath.MinClass; shieldClass <= CombatMath.MaxClass; shieldClass++)
     {
       int capturedClass = shieldClass;
@@ -79,7 +78,7 @@ public partial class RiderLab : Control
         };
       }
       var row = CatalogRow(tile, $"Shield - C{shieldClass}", ShieldStats(shieldClass),
-        groupText: null, nameGold: shieldClass == mounted);
+        groupText: null);
       if (!available)
       {
         row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
@@ -97,9 +96,9 @@ public partial class RiderLab : Control
     + $" · recharge {CombatMath.ThrusterRechargeSeconds(thrusterClass):0.0}s";
 
   // Equipment view rows rebuilt on every refresh:
-  // the toggle row (mounted set, gold while on)
-  // and the class list - mounted class gold,
-  // classes above the rider greyed, everything
+  // the toggle row for the mounted set and the class
+  // list, with no mounted highlight - classes above
+  // the rider greyed, everything
   // greyed on a chassis that cannot mount
   // thrusters. Clicking a class mounts it and
   // switches the thrusters on.
@@ -146,7 +145,7 @@ public partial class RiderLab : Control
       };
     }
     var toggleRow = CatalogRow(toggleTile, $"Thrusters - C{mounted}", toggleLine,
-      groupText: null, nameGold: on);
+      groupText: null);
     if (!this.Spec.JumpCapable)
     {
       toggleRow.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
@@ -178,7 +177,7 @@ public partial class RiderLab : Control
         };
       }
       var row = CatalogRow(tile, $"Thrusters - C{thrusterClass}", ThrusterStats(thrusterClass),
-        groupText: null, nameGold: on && thrusterClass == mounted);
+        groupText: null);
       if (!available)
       {
         row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;

@@ -117,7 +117,7 @@ public partial class RiderLab : Control
   // shown at the row's right edge - the third column
   // reads like the first (owner, 2026-12-12).
   private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, string groupText) =>
-    CatalogRow(tile, $"{w.Name} - C{weaponClass}", StatsLine(w, full: true, weaponClass), groupText, nameGold: false);
+    CatalogRow(tile, $"{w.Name} - C{weaponClass}", StatsLine(w, full: true, weaponClass), groupText);
 
   private void BuildWeaponsPage(VBoxContainer catBox)
   {

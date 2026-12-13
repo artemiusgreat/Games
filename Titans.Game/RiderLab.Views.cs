@@ -13,10 +13,9 @@ public partial class RiderLab : Control
 {
   // The shared catalog row (owner, 2026-12-12): weapons,
   // shields and thrusters all read the same - icon tile,
-  // name with its class, metrics line. The installed
-  // shield / thruster class carries a gold name instead
-  // of a text marker.
-  private static HBoxContainer CatalogRow(Control tile, string name, string stats, string groupText, bool nameGold)
+  // name with its class, metrics line. Mounted gear is
+  // not highlighted here; the right column shows it.
+  private static HBoxContainer CatalogRow(Control tile, string name, string stats, string groupText)
   {
     var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
     hb.AddThemeConstantOverride("separation",
@@ -32,7 +31,7 @@ public partial class RiderLab : Control
     texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
     var nm = new Label { Text = name, MouseFilter = MouseFilterEnum.Ignore };
     nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-    nm.AddThemeColorOverride("font_color", nameGold ? GameTheme.RiderLab.AccentGold : GameTheme.RiderLab.TextPrimary);
+    nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
     texts.AddChild(nm);
     var st = new Label { Text = stats, MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
     st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
@@ -319,7 +318,7 @@ public partial class RiderLab : Control
     var tile = TileVisual(ShieldIcon(), "SH", GameTheme.RiderLab.TileSize);
     tile.MouseFilter = MouseFilterEnum.Ignore;
     this.ShieldInfoBox.AddChild(CatalogRow(tile, $"Shield - C{shieldClass}",
-      ShieldStats(shieldClass), groupText: null, nameGold: false));
+      ShieldStats(shieldClass), groupText: null));
   }
 
   // Installed equipment: the thrusters today, the
@@ -364,7 +363,7 @@ public partial class RiderLab : Control
     var tile = TileVisual(ThrustersIcon(), "TH", GameTheme.RiderLab.TileSize);
     tile.MouseFilter = MouseFilterEnum.Ignore;
     this.EquipmentInfoBox.AddChild(CatalogRow(tile, $"Thrusters - C{thrusterClass}",
-      ThrusterStats(thrusterClass), groupText: null, nameGold: false));
+      ThrusterStats(thrusterClass), groupText: null));
   }
 
   private void ShowInfoTab(InfoTab tab)
