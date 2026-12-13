@@ -85,15 +85,11 @@ public partial class RiderLab : Control
     title.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.TitleFontSize);
     title.AddThemeColorOverride("font_color", GameTheme.RiderLab.TitleText);
     root.AddChild(title);
-    var sub = new Label
-    {
-      Text = "Drag a weapon's icon onto a slot - or click the icon, then click a slot. "
-        + "A slot fits as many weapons of its type as its tonnage allows. "
-        + "Click an occupied slot with nothing selected to remove its last weapon; right-click empties it. "
-        + "Each class tab carries every weapon at that class - drag from the tab of the class you want. "
-        + "The G-button on a weapon sets its firing group (keys 1-6 in the duel). "
-        + "Shields and equipment sit in the left column's other views; metrics and installed gear on the right."
-    };
+    // The selected rider's story replaces the old
+    // instruction paragraph (owner, 2026-12-12); the
+    // lab rebuilds on rider cycling, so the text
+    // follows the selection.
+    var sub = new Label { Text = RiderSpecs.StoryFor(this.Spec.Id) };
     sub.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextSubtle);
     sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     root.AddChild(sub);
