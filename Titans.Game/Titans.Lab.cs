@@ -92,6 +92,11 @@ public partial class Titans
         this.LabLight.Visible = false;
       }
 
+      if (this.LabKeyLight != null)
+      {
+        this.LabKeyLight.Visible = false;
+      }
+
       this.SetHudPanelsVisible(true);
       this.Radar.Visible = true;
       Input.MouseMode = Input.MouseModeEnum.Captured;

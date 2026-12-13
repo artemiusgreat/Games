@@ -107,6 +107,15 @@ public static partial class GameTheme
     public static float MetricsLabelWidth => GameTheme.Config.GetValue("rider_lab", "metrics_label_width", 90f).AsSingle();
     public static Color MetricsSeparatorColor =>
       GameTheme.Config.GetValue("rider_lab", "metrics_separator_color", new Color(0.62f, 0.68f, 0.75f, 0.28f)).AsColor();
+    // Second lab-only light (owner, 2026-12-12): a warm
+    // key from the screen-left/front so dark-painted
+    // riders read against the showroom backdrop. Yaw and
+    // pitch are offsets from the lab camera's basis.
+    public static Color LabKeyLightColor =>
+      GameTheme.Config.GetValue("rider_lab", "lab_key_light_color", new Color(1f, 0.95f, 0.88f)).AsColor();
+    public static float LabKeyLightEnergy => GameTheme.Config.GetValue("rider_lab", "lab_key_light_energy", 0.65f).AsSingle();
+    public static float LabKeyLightYaw => GameTheme.Config.GetValue("rider_lab", "lab_key_light_yaw", 0.6f).AsSingle();
+    public static float LabKeyLightPitch => GameTheme.Config.GetValue("rider_lab", "lab_key_light_pitch", -0.35f).AsSingle();
     public static int StatusFontSize => GameTheme.Config.GetValue("rider_lab", "status_font_size", 15).AsInt32();
     public static int ButtonRowSeparation => GameTheme.Config.GetValue("rider_lab", "button_row_separation", 12).AsInt32();
     public static int DeployFontSize => GameTheme.Config.GetValue("rider_lab", "deploy_font_size", 18).AsInt32();

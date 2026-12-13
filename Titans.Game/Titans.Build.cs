@@ -129,6 +129,29 @@ public partial class Titans : Node3D
     }
   }
 
+  // The lab's two shadowless lights: the frontal fill
+  // and the warm key (owner, 2026-12-12). Both stay
+  // hidden outside the lab.
+  private void BuildLabLights()
+  {
+    this.LabLight = new DirectionalLight3D
+    {
+      LightEnergy = GameTheme.World.LabFillEnergy,
+      LightColor = GameTheme.World.LabFillColor,
+      ShadowEnabled = false,
+      Visible = false
+    };
+    this.AddChild(this.LabLight);
+    this.LabKeyLight = new DirectionalLight3D
+    {
+      LightEnergy = GameTheme.RiderLab.LabKeyLightEnergy,
+      LightColor = GameTheme.RiderLab.LabKeyLightColor,
+      ShadowEnabled = false,
+      Visible = false
+    };
+    this.AddChild(this.LabKeyLight);
+  }
+
   private async Task BuildSkyAndTerrain()
   {
     if (this.PhotoMode)
@@ -158,14 +181,7 @@ public partial class Titans : Node3D
     sun.DirectionalShadowMaxDistance = GameTheme.World.SunShadowMaxDistance;
     sun.DirectionalShadowBlendSplits = true;
     this.AddChild(sun);
-    this.LabLight = new DirectionalLight3D
-    {
-      LightEnergy = GameTheme.World.LabFillEnergy,
-      LightColor = GameTheme.World.LabFillColor,
-      ShadowEnabled = false,
-      Visible = false
-    };
-    this.AddChild(this.LabLight);
+    this.BuildLabLights();
     this.HeroLight = new OmniLight3D
     {
       // Gentler fill (owner round 6): at 0.55 the

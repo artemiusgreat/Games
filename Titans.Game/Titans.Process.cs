@@ -259,12 +259,37 @@ public partial class Titans : Node3D
     {
       this.ProcessLabOpen(delta);
     }
-    else if (!Mathf.IsZeroApprox(this.Player.DisplayYawOffset))
+    else
     {
-      // Any non-deploy lab exit also restores the
-      // mission facing; the offset is lab-only.
-      this.Player.SetDisplayYawOffset(0f);
+      if (this.LabKeyLight != null)
+      {
+        this.LabKeyLight.Visible = false;
+      }
+
+      if (!Mathf.IsZeroApprox(this.Player.DisplayYawOffset))
+      {
+        // Any non-deploy lab exit also restores the
+        // mission facing; the offset is lab-only.
+        this.Player.SetDisplayYawOffset(0f);
+      }
     }
+  }
+
+  // The second lab-only light (owner, 2026-12-12): a
+  // warm key offset from the camera basis toward the
+  // screen-left/front, so dark-painted riders read in
+  // the showroom. Mission lighting never sees it.
+  private void UpdateLabKeyLight()
+  {
+    if (this.LabKeyLight == null)
+    {
+      return;
+    }
+
+    this.LabKeyLight.Visible = true;
+    this.LabKeyLight.GlobalBasis = new Basis(Vector3.Up, GameTheme.RiderLab.LabKeyLightYaw)
+      * this.Cam.GlobalBasis
+      * Basis.Identity.Rotated(Vector3.Right, GameTheme.RiderLab.LabKeyLightPitch);
   }
 
   private void ProcessLabOpen(double delta)
@@ -310,6 +335,7 @@ public partial class Titans : Node3D
       var wc = this.Player.RootPos + Vector3.Up * GameTheme.World.LabCamCenterHeight;
       this.ProcessLabWarmPose(wc);
       this.LabLight.GlobalRotation = this.Cam.GlobalRotation;
+      this.UpdateLabKeyLight();
       if (!this.WarmFx && this.CurrentWarmPose >= WarmPose.Ground)
       {
         this.WarmFx = true;
@@ -383,6 +409,7 @@ public partial class Titans : Node3D
       this.LabDeck.Rotation = new Vector3(0f, Mathf.Atan2(-r.Z, r.X), 0f);
     }
     this.LabLight.GlobalRotation = this.Cam.GlobalRotation;
+    this.UpdateLabKeyLight();
   }
 
 
