@@ -69,6 +69,11 @@ public partial class RiderLab : Control
   // rider - see RiderLab.SlotArea.cs.
   private SlotArea StaticSlots;
 
+  // The centre column's screen rect: the showroom
+  // camera pans so the rider stands at its centre at
+  // any window width (owner, 2026-12-12).
+  public Rect2 CentreColumnRect => this.StaticSlots?.GetGlobalRect() ?? new Rect2();
+
   // Lab look and layout values live in theme.ini [rider_lab]
   // (owner, 2026-12-11); derived values stay in code.
   private static int IconLastPixel => GameTheme.RiderLab.IconSize - 1;

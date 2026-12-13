@@ -215,6 +215,16 @@ public partial class Titans : Node3D
       }
 
       Dbg.Print(this.Lab.DumpLayout());
+      // Dev measurement: where the rider's centre lands
+      // on screen against the centre column's centre -
+      // the centring proof for captures (owner,
+      // 2026-12-12).
+      float labK = this.PlayerSpec.Height / ReferenceChassisHeight;
+      var riderCentre = this.Player.RootPos + Vector3.Up * (GameTheme.World.LabCamCenterHeight * labK);
+      var riderScreen = this.Cam.UnprojectPosition(riderCentre);
+      Dbg.Print($"LABLAYOUT riderScreenX={riderScreen.X:F0}"
+        + $" columnCentreX={this.Lab.CentreColumnRect.GetCenter().X:F0}"
+        + $" viewport={this.GetViewport().GetVisibleRect().Size}");
     }
 
     if (this.LabShot && Time.GetTicksMsec() > 20000 && this.LabShotFrames > 50)
@@ -323,10 +333,27 @@ public partial class Titans : Node3D
     // here rolled the pitched camera - its right vector
     // left the horizontal plane, so the whole stand read
     // rotated on screen. A world yaw keeps the right
-    // vector exactly level, and the pan still shifts the
-    // rider right, centered under its slot panels (owner,
-    // adjusted twice at his word).
-    var camBasis = new Basis(Vector3.Up, GameTheme.World.LabCamPanAngle) * this.Cam.GlobalBasis;
+    // vector exactly level.
+    // The pan angle is computed, not fixed (owner,
+    // 2026-12-12: rider not centred): the three-column
+    // lab's centre column sits right of screen centre by
+    // an amount that changes with window width, and a
+    // fixed angle also shifts further as the aspect
+    // narrows, so the old constant left the rider well
+    // right of the column on a wide window. Solve for
+    // the yaw that projects the rider onto the centre
+    // column's centre: tan(pan) = ndcX * tan(hfov/2),
+    // with hfov from the vertical fov and the aspect.
+    float pan = GameTheme.World.LabCamPanTrim;
+    var viewport = this.GetViewport().GetVisibleRect().Size;
+    var column = this.Lab?.CentreColumnRect ?? new Rect2();
+    if (column.Size.X > 0f && viewport.X > 0f && viewport.Y > 0f)
+    {
+      float ndcX = column.GetCenter().X / viewport.X * 2f - 1f;
+      float tanHalfHfov = Mathf.Tan(Mathf.DegToRad(this.Cam.Fov) * 0.5f) * viewport.X / viewport.Y;
+      pan += Mathf.Atan(ndcX * tanHalfHfov);
+    }
+    var camBasis = new Basis(Vector3.Up, pan) * this.Cam.GlobalBasis;
     this.Cam.GlobalBasis = camBasis;
     // Deck alignment (owner, 2026-11-25): the lab stand's
     // plate grid keeps its local X parallel to the camera's
