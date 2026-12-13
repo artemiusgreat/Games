@@ -168,9 +168,13 @@ public partial class RiderLab : Control
     page.AddChild(this.MetricsShield);
   }
 
-  // Installed weapons: every fitted weapon with its
-  // slot, explicit class and firing group, rebuilt
-  // on each refresh.
+  // Installed weapons, styled like the catalog on the
+  // left (owner, 2026-12-12): a gold subheader per
+  // slot in normal case, the same spacing and margins
+  // as Lasers / Cannons / Missiles, and one catalog row
+  // per fitted weapon - icon, name with its class,
+  // full metrics - with the firing group at the row's
+  // right edge. Rebuilt on each refresh.
   private void BuildInstalledPage(VBoxContainer box)
   {
     var scroll = new ScrollContainer
@@ -181,9 +185,15 @@ public partial class RiderLab : Control
     scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
     scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     this.InstalledBox = new VBoxContainer();
-    this.InstalledBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.StatusSeparation);
+    this.InstalledBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
     this.InstalledBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    scroll.AddChild(this.InstalledBox);
+    var rowsMargin = new MarginContainer();
+    rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    // Air between the rows and the scrollbar, as in
+    // the catalog (owner, 2026-11-14).
+    rowsMargin.AddThemeConstantOverride("margin_right", GameTheme.RiderLab.SidebarPadding);
+    rowsMargin.AddChild(this.InstalledBox);
+    scroll.AddChild(rowsMargin);
     box.AddChild(scroll);
     this.PageInstalled = scroll;
   }
@@ -200,15 +210,31 @@ public partial class RiderLab : Control
       child.QueueFree();
     }
 
+    bool firstSlot = true;
     foreach (var slot in this.Spec.Slots)
     {
-      var head = InfoLabel($"{slot.Display} - {slot.Type}");
+      if (!firstSlot)
+      {
+        this.InstalledBox.AddChild(new Control { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.GroupSpacerHeight) });
+      }
+
+      firstSlot = false;
+      var head = new Label { Text = NameCase(slot.Display) };
+      head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupHeadingFontSize);
       head.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
       this.InstalledBox.AddChild(head);
       var ids = this.Loadout.WeaponsIn(slot.Id);
       if (ids.Count == 0)
       {
-        this.InstalledBox.AddChild(InfoLabel("- EMPTY -"));
+        var empty = new Label
+        {
+          Text = "- EMPTY -",
+          CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight),
+          VerticalAlignment = VerticalAlignment.Center
+        };
+        empty.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.EmptySlotFontSize);
+        empty.AddThemeColorOverride("font_color", GameTheme.RiderLab.EmptySlotText);
+        this.InstalledBox.AddChild(empty);
       }
       for (int i = 0; i < ids.Count; i++)
       {
@@ -219,8 +245,9 @@ public partial class RiderLab : Control
         }
 
         int wcls = this.Loadout.ClassAt(slot.Id, i, this.Spec);
-        this.InstalledBox.AddChild(InfoLabel(
-          $"{def.Name} - C{wcls} (G{this.Loadout.GroupAt(slot.Id, i)})"));
+        var tile = TileVisual(def, GameTheme.RiderLab.TileSize);
+        tile.MouseFilter = MouseFilterEnum.Ignore;
+        this.InstalledBox.AddChild(WeaponRow(def, wcls, tile, $"G{this.Loadout.GroupAt(slot.Id, i)}"));
       }
     }
   }

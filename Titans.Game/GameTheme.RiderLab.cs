@@ -68,7 +68,7 @@ public static partial class GameTheme
     public static int MidSeparation => GameTheme.Config.GetValue("rider_lab", "mid_separation", 28).AsInt32();
     public static float SidebarWidth => GameTheme.Config.GetValue("rider_lab", "sidebar_width", 340f).AsSingle();
     public static float SidebarMinHeight => GameTheme.Config.GetValue("rider_lab", "sidebar_min_height", 280f).AsSingle();
-    public static float RightColumnWidth => GameTheme.Config.GetValue("rider_lab", "right_column_width", 300f).AsSingle();
+    public static float RightColumnWidth => GameTheme.Config.GetValue("rider_lab", "right_column_width", 320f).AsSingle();
     public static int SidebarPadding => GameTheme.Config.GetValue("rider_lab", "sidebar_padding", 10).AsInt32();
     public static int SidebarWrapMargin => GameTheme.Config.GetValue("rider_lab", "sidebar_wrap_margin", 16).AsInt32();
     public static int SidebarSeparation => GameTheme.Config.GetValue("rider_lab", "sidebar_separation", 8).AsInt32();

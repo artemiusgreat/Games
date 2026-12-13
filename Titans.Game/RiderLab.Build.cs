@@ -85,41 +85,68 @@ public partial class RiderLab : Control
 
   private void AddCatalogRow(VBoxContainer rowsBox, WeaponDef w, int weaponClass, bool available)
   {
-      // Row = [draggable tile] + inert text (owner: drag and
-      // click live on the square icon, not the text). Rows
-      // carry no boxes and no separators (owner, 2026-11-14).
-      var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
-      hb.AddThemeConstantOverride("separation",
-        GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
-      var drag = new DragTile { Weapon = w.Id, WeaponClass = weaponClass, Lab = this };
-      if (available)
-      {
-        drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
-        drag.MouseExited += () => drag.Modulate = Colors.White;
-      }
-      else
-      {
-        // Above the rider's class (carry gate): the row
-        // shows what exists but cannot be picked up -
-        // no drag, no click-select, greyed throughout.
-        drag.MouseFilter = MouseFilterEnum.Ignore;
-        hb.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
-      }
-      var tileCtl = TileVisual(w, GameTheme.RiderLab.TileSize, drag);
-      tileCtl.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
-      hb.AddChild(tileCtl);
-      var texts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-      texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
-      var nm = new Label { Text = $"{w.Name} - C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
-      nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-      nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-      texts.AddChild(nm);
-      var st = new Label { Text = StatsLine(w, full: true, weaponClass), MouseFilter = MouseFilterEnum.Ignore };
-      st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-      st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-      texts.AddChild(st);
-      hb.AddChild(texts);
-      rowsBox.AddChild(hb);
+    // Drag and click live on the square icon, not the
+    // text (owner). Rows carry no boxes and no
+    // separators (owner, 2026-11-14).
+    var drag = new DragTile { Weapon = w.Id, WeaponClass = weaponClass, Lab = this };
+    if (available)
+    {
+      drag.MouseEntered += () => drag.Modulate = GameTheme.RiderLab.HoverBrighten;
+      drag.MouseExited += () => drag.Modulate = Colors.White;
+    }
+    else
+    {
+      // Above the rider's class (carry gate): the row
+      // shows what exists but cannot be picked up -
+      // no drag, no click-select, greyed throughout.
+      drag.MouseFilter = MouseFilterEnum.Ignore;
+    }
+    var hb = WeaponRow(w, weaponClass, TileVisual(w, GameTheme.RiderLab.TileSize, drag), null);
+    if (!available)
+    {
+      hb.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
+    }
+    rowsBox.AddChild(hb);
+  }
+
+  // One weapon row in the catalog's visual language:
+  // icon tile, name with its explicit class, full
+  // metrics line (tonnage, damage, cooldown, range).
+  // The catalog passes a draggable tile; the Installed
+  // view passes a plain tile plus the firing group,
+  // shown at the row's right edge - the third column
+  // reads like the first (owner, 2026-12-12).
+  private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, string groupText)
+  {
+    var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
+    hb.AddThemeConstantOverride("separation",
+      GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
+    tile.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
+    hb.AddChild(tile);
+    var texts = new VBoxContainer
+    {
+      MouseFilter = MouseFilterEnum.Ignore,
+      SizeFlagsVertical = SizeFlags.ShrinkCenter,
+      SizeFlagsHorizontal = SizeFlags.ExpandFill
+    };
+    texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
+    var nm = new Label { Text = $"{w.Name} - C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
+    nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+    nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
+    texts.AddChild(nm);
+    var st = new Label { Text = StatsLine(w, full: true, weaponClass), MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
+    st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    texts.AddChild(st);
+    hb.AddChild(texts);
+    if (groupText != null)
+    {
+      var grp = new Label { Text = groupText, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
+      grp.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
+      grp.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
+      hb.AddChild(grp);
+    }
+    return hb;
   }
 
   private void BuildWeaponsPage(VBoxContainer catBox)
