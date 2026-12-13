@@ -152,8 +152,8 @@ public partial class StoryTeamScreen : Control
       var row = new HBoxContainer();
       row.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
       card.AddChild(row);
-      // One line per rider: name, tonnage and class all
-      // live inside the selector - '< Name - 75T - Heavy >'.
+      // One line per rider: name and class all
+      // live inside the selector - '< Name - Class 5 >'.
       var slider = FlowUi.SelectorRow(out var rname, GameTheme.FlowUi.RiderSelectorFontSize, step =>
       {
         int cur = Array.FindIndex(RiderSpecs.AvailableRiders, s => s.Id == member.Spec.Id);
@@ -162,7 +162,7 @@ public partial class StoryTeamScreen : Control
       });
       slider.SizeFlagsHorizontal = SizeFlags.ExpandFill;
       slider.CustomMinimumSize = new Vector2(sliderMin, 0f);
-      rname.Text = $"{FlowUi.NameCase(member.Spec.Name)} - {member.Spec.Tonnage:F0}T - {FlowUi.NameCase(member.Spec.ClassLabel)}"
+      rname.Text = $"{FlowUi.NameCase(member.Spec.Name)} - Class {member.Spec.Class}"
           + (activeSeat ? " - Active" : "");
       row.AddChild(slider);
       // Half-width slider (owner, 2026-11-15): an equal

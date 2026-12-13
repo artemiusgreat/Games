@@ -23,9 +23,6 @@ public sealed class RiderSpec
   public int ShieldClass => this.Class;
   public float ShieldCapacity => CombatMath.ShieldCapacity(this.ShieldClass);
   public float Tonnage { get; set; }
-  // Weight class for the lab label (owner, 2026-11-01):
-  // Light under 40t, Medium under 60t, Heavy from 60t.
-  public string ClassLabel => this.Tonnage < 40f ? "LIGHT" : this.Tonnage < 60f ? "MEDIUM" : "HEAVY";
   public bool JumpCapable { get; set; } // chassis can mount jump jets (thrusters)
   // The factory thrusters' class (owner,
   // 2026-12-12): thrusters run the 1..10 ladder
@@ -57,7 +54,7 @@ public sealed class RiderSpec
                                        // Weight-class speed (owner, 2026-11-06): a MEDIUM rider moves at
                                        // the chassis' defined speed, a LIGHT rider faster, a HEAVY rider
                                        // slower. MaxSpeed is the effective walk speed every movement
-                                       // reader uses; class thresholds match ClassLabel.
+                                       // reader uses; class thresholds match the weight bands above.
   public float ClassSpeedFactor => this.Tonnage < 40f ? 1.30f : this.Tonnage < 60f ? 1.00f : 0.75f;
   public float MaxSpeed => this.BaseSpeed * this.ClassSpeedFactor;
   public bool FlipKneePole { get; set; } // plantigrade: knees bend forward

@@ -17,7 +17,7 @@ public static partial class FlowUi
     float w = 0f;
     foreach (var s in RiderSpecs.AvailableRiders)
     {
-      var t = $"{NameCase(s.Name)} - {s.Tonnage:F0}T - {NameCase(s.ClassLabel)} - Active";
+      var t = $"{NameCase(s.Name)} - Class {s.Class} - Active";
       w = Mathf.Max(w, font.GetStringSize(t, HorizontalAlignment.Left, -1f, GameTheme.FlowUi.RiderSelectorFontSize).X);
     }
     return w + GameTheme.FlowUi.RiderSliderExtraWidth;
