@@ -103,9 +103,9 @@ public partial class RiderWalker : Node3D
   private Leg Other(Leg leg) => leg == this.LegL ? this.LegR : this.LegL;
 
   // The walker's yaw (facing) frame: origin at the root, axes
-  // from the legs yaw alone (no terrain tilt). Home slots and
+  // from the displayed legs yaw alone (no terrain tilt). Home slots and
   // swing paths are defined in this frame.
-  private Basis YawBasis() => Basis.Identity.Rotated(Vector3.Up, this.LegsYaw + Mathf.Pi);
+  private Basis YawBasis() => Basis.Identity.Rotated(Vector3.Up, this.DisplayYaw + Mathf.Pi);
 
   // Steps begun since build (harness telemetry: the
   // pinned-gait verdict counts steps while pressed
@@ -172,7 +172,7 @@ public partial class RiderWalker : Node3D
     leg.StepFromLocal = inv * (leg.StepFrom - this.RootPos);
     leg.StepToLocal = inv * (leg.StepTo - this.RootPos);
     leg.StepBasisFrom = leg.CurBasisW;
-    leg.StepBasisTo = FootBasisAt(leg.StepTo, this.LegsYaw);
+    leg.StepBasisTo = FootBasisAt(leg.StepTo, this.DisplayYaw);
     leg.StepT = 0f;
     leg.Planted = false;
   }
@@ -224,7 +224,7 @@ public partial class RiderWalker : Node3D
     {
       leg.StepT = -1f;
       leg.Planted = true;
-      leg.StepBasisTo = FootBasisAt(leg.StepTo, this.LegsYaw); // refresh: the yaw may have turned during the step
+      leg.StepBasisTo = FootBasisAt(leg.StepTo, this.DisplayYaw); // refresh: the yaw may have turned during the step
       leg.SoleTarget = leg.StepTo;
       leg.PlantBasisW = leg.StepBasisTo;
       leg.CurBasisW = leg.StepBasisTo;
@@ -333,7 +333,7 @@ public partial class RiderWalker : Node3D
         var hipW = this.SkelGlobal * leg.Hrest;
         float drop = (leg.L1 + leg.L2) * st + leg.AnkleAboveSoleW + HangDropExtra;
         leg.SoleTarget = new Vector3(hipW.X, hipW.Y - drop, hipW.Z);
-        leg.PlantBasisW = FlatFootBasis(this.LegsYaw);
+        leg.PlantBasisW = FlatFootBasis(this.DisplayYaw);
         leg.CurBasisW = leg.PlantBasisW;
       }
     }

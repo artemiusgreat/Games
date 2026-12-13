@@ -177,6 +177,29 @@ public partial class RiderWalker : Node3D
     this.TargetSpeed = targetSpeed;
   }
 
+  // Display-only yaw added to the rendered rider (the
+  // lab showroom turns the model to face the screen
+  // without changing its gameplay heading, the camera,
+  // the deck or the slot panels).
+  public float DisplayYawOffset { get; private set; }
+  public float DisplayYaw => this.LegsYaw + this.DisplayYawOffset;
+
+  public void SetDisplayYawOffset(float offset)
+  {
+    if (Mathf.IsEqualApprox(this.DisplayYawOffset, offset))
+    {
+      return;
+    }
+
+    this.DisplayYawOffset = offset;
+    if (this.Built)
+    {
+      // Replant the feet in the displayed facing so the
+      // whole model turns, not just the torso.
+      this.Teleport(this.RootPos, this.LegsYaw);
+    }
+  }
+
   // Hard placement for test choreography: feet re-plant at home slots.
   public void Teleport(Vector3 pos, float legsYaw)
   {
@@ -199,6 +222,7 @@ public partial class RiderWalker : Node3D
 
     this.LegsYaw = legsYaw;
     this.PrevYaw = legsYaw;
+    this.RootBasis = Basis.Identity.Rotated(Vector3.Up, this.DisplayYaw + Mathf.Pi);
     this.Speed = 0f;
     this.JumpH = 0f; this.JumpVel = 0f; this.ThrustHeld = false; this.Thrusting = false; this.FreezeLegs = false;
     this.TargetSpeed = 0f;
@@ -214,7 +238,7 @@ public partial class RiderWalker : Node3D
       leg.Planted = true;
       var home = this.HomeSlot(leg, pos);
       leg.SoleTarget = new Vector3(home.X, GroundHere(home.X, home.Z), home.Z);
-      leg.PlantBasisW = FootBasisAt(leg.SoleTarget, legsYaw);
+      leg.PlantBasisW = FootBasisAt(leg.SoleTarget, this.DisplayYaw);
       leg.CurBasisW = leg.PlantBasisW;
       leg.HasPrev = false;
     }

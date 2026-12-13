@@ -227,9 +227,14 @@ public partial class Titans : Node3D
       float labK = this.PlayerSpec.Height / ReferenceChassisHeight;
       var riderCentre = this.Player.RootPos + Vector3.Up * (GameTheme.World.LabCamCenterHeight * labK);
       var riderScreen = this.Cam.UnprojectPosition(riderCentre);
+      var toCam = this.Cam.GlobalPosition - this.Player.RootPos;
+      toCam.Y = 0f;
+      float facingDeg = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(
+        RiderWalker.HeadingVec(this.Player.DisplayYaw).Dot(toCam.Normalized()), -1f, 1f)));
       Dbg.Print($"LABLAYOUT riderScreenX={riderScreen.X:F0}"
         + $" columnCentreX={this.Lab.CentreColumnRect.GetCenter().X:F0}"
-        + $" viewport={this.GetViewport().GetVisibleRect().Size}");
+        + $" facingDeg={facingDeg:F1} displayYawOffsetDeg={Mathf.RadToDeg(this.Player.DisplayYawOffset):F1}"
+        + $" legsYaw={this.Player.LegsYaw:F2} viewport={this.GetViewport().GetVisibleRect().Size}");
     }
 
     if (this.LabShot && Time.GetTicksMsec() > 20000 && this.LabShotFrames > 50)
@@ -253,6 +258,12 @@ public partial class Titans : Node3D
     if (this.LabOpen)
     {
       this.ProcessLabOpen(delta);
+    }
+    else if (!Mathf.IsZeroApprox(this.Player.DisplayYawOffset))
+    {
+      // Any non-deploy lab exit also restores the
+      // mission facing; the offset is lab-only.
+      this.Player.SetDisplayYawOffset(0f);
     }
   }
 
