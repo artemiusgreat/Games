@@ -28,10 +28,11 @@ public partial class Titans
 
     public override void _Draw()
     {
-      // Corner-section chrome: a square semi-transparent
-      // fill with a faint accent hairline. No white corner
-      // brackets (owner, 2026-12-13).
-      this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PopupPanel);
+      // Text-section chrome: a dark semi-transparent fill
+      // at MW5-dashboard transparency, with a faint accent
+      // hairline. No white corner brackets (owner,
+      // 2026-12-13).
+      this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PanelFill);
       // Barely-there hairline border (owner, 2026-11-24):
       // the panel's accent at low alpha, 1px.
       this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, GameTheme.Hud.PanelAccentBorderAlpha), false,
