@@ -212,16 +212,25 @@ public partial class Titans
         continue;
       }
 
-      var (tlab, tbar, tbox) = this.TeamHpRows[ti++];
+      var (tlab, tbar, tshield, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH C{a.Spec.ShieldClass}";
       SetHudLabelColor(tlab,
           a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
-      tbar.Value = a.Spec.MaxHp > 0f ? (a.Hp + a.Shield) / (a.Spec.MaxHp + a.Spec.ShieldCapacity) : 0f;
+      // Hull and shield read as two thin lines (owner,
+      // 2026-12-13); a destroyed member empties both.
+      tbar.Value = !a.Dead && a.Spec.MaxHp > 0f ? a.Hp / a.Spec.MaxHp : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {
         tfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.HealthFill;
+      }
+
+      tshield.Value = !a.Dead && a.Spec.ShieldCapacity > 0f ? a.Shield / a.Spec.ShieldCapacity : 0f;
+      var sfill = tshield.GetThemeStylebox("fill") as StyleBoxFlat;
+      if (sfill != null)
+      {
+        sfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.ShieldFill;
       }
     }
     for (; ti < this.TeamHpRows.Length; ti++)

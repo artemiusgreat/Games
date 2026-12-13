@@ -83,11 +83,12 @@ public partial class Titans
   // marker went in round 2, 'remove Home base indicator'
   // in round 3 - the projected base labels are gone).
 
-  // Team HP rows inside the health panel (owner, 2026-11-14):
-  // one compact name + bar block per NPC teammate, stacked
+  // Team rows inside the health panel (owner, 2026-11-14):
+  // one compact name + hull/shield bars block per NPC
+  // teammate (both bars thin, owner 2026-12-13), stacked
   // under the player's own block in the same idiom.
-  private readonly (Label Lab, ProgressBar Bar, VBoxContainer Box)[] TeamHpRows =
-      new (Label, ProgressBar, VBoxContainer)[GameTheme.Hud.MaxTeamHpRows];
+  private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, VBoxContainer Box)[] TeamHpRows =
+      new (Label, ProgressBar, ProgressBar, VBoxContainer)[GameTheme.Hud.MaxTeamHpRows];
 
   private void BuildHud(CanvasLayer layer)
   {
@@ -259,9 +260,11 @@ public partial class Titans
       tbox.AddChild(tlab);
       var tbar = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
       tbox.AddChild(tbar);
+      var tshield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
+      tbox.AddChild(tshield);
       tbox.Visible = false;
       leftBox.AddChild(tbox);
-      this.TeamHpRows[i] = (tlab, tbar, tbox);
+      this.TeamHpRows[i] = (tlab, tbar, tshield, tbox);
     }
 
 
