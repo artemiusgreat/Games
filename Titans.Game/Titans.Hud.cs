@@ -10,6 +10,15 @@ public partial class Titans
 {
   private static FontFile HudFont; // IBM Plex Mono Medium, loaded once
 
+  // Stacked-shadow blur recipe: one hard-edged Godot label
+  // shadow cannot blur, so layers expand by this step while
+  // their alpha decays outward. The innermost layer takes
+  // this share of the theme strength; overlapping layers
+  // build the dark core and fade to a soft edge.
+  private const int LabelShadowLayerStep = 2;
+  private const float LabelShadowInnerAlphaShare = 0.34f;
+  private const float LabelShadowAlphaDecay = 0.82f;
+
   private static Label MakeLabel(int fontSize, Color col)
   {
     var l = new Label { Text = "" };
@@ -18,25 +27,56 @@ public partial class Titans
     // (the game-wide font change, 2026-11-13 - it succeeds
     // Plex Mono Medium in this role).
     HudFont ??= GD.Load<FontFile>(Paths.OpenSansSemiBold);
+    var settings = new LabelSettings
+    {
+      FontSize = fontSize,
+      FontColor = col,
+      OutlineSize = 0,
+    };
     if (HudFont != null)
     {
-      l.AddThemeFontOverride("font", HudFont);
+      settings.Font = HudFont;
     }
 
-    l.AddThemeFontSizeOverride("font_size", fontSize);
-    l.AddThemeColorOverride("font_color", col);
-    // Dashboard text carries a thin outline on all sides
-    // of each letter, plus a soft blurred shadow halo
-    // spreading outside the text (owner, 2026-12-13:
-    // panels fully transparent, text must contrast on its
-    // own; the shadow blurs, it is not a crisp edge).
-    l.AddThemeColorOverride("font_outline_color", GameTheme.Hud.LabelOutline);
-    l.AddThemeConstantOverride("outline_size", GameTheme.Hud.LabelOutlineSize);
-    l.AddThemeColorOverride("font_shadow_color", GameTheme.Hud.LabelShadowColor);
-    l.AddThemeConstantOverride("shadow_offset_x", 0);
-    l.AddThemeConstantOverride("shadow_offset_y", 0);
-    l.AddThemeConstantOverride("shadow_outline_size", GameTheme.Hud.LabelShadowBlur);
+    // Dashboard text has no crisp outline. A stack of
+    // zero-offset shadows, each wider and fainter than the
+    // last, makes the soft dark cloud the owner asked for
+    // (2026-12-13: blurry shadow, no solid edge; panels are
+    // fully transparent, so text must contrast on its own).
+    // LabelSettings is required for stacked shadows and
+    // takes priority over theme properties, so font, size
+    // and colour live here; SetHudLabelColor recolours.
+    var shadow = GameTheme.Hud.LabelShadowColor;
+    float layerAlpha = shadow.A * LabelShadowInnerAlphaShare;
+    int spread = Mathf.Max(LabelShadowLayerStep, GameTheme.Hud.LabelShadowBlur);
+    settings.ShadowColor = new Color(shadow.R, shadow.G, shadow.B, layerAlpha);
+    settings.ShadowOffset = Vector2.Zero;
+    settings.ShadowSize = LabelShadowLayerStep;
+    int layer = 0;
+    for (int size = LabelShadowLayerStep * 2; size <= spread; size += LabelShadowLayerStep)
+    {
+      layerAlpha *= LabelShadowAlphaDecay;
+      settings.AddStackedShadow();
+      settings.SetStackedShadowColor(layer, new Color(shadow.R, shadow.G, shadow.B, layerAlpha));
+      settings.SetStackedShadowOffset(layer, Vector2.Zero);
+      settings.SetStackedShadowOutlineSize(layer, size);
+      layer++;
+    }
+
+    l.LabelSettings = settings;
     return l;
+  }
+
+  private static void SetHudLabelColor(Label label, Color color)
+  {
+    if (label.LabelSettings != null)
+    {
+      label.LabelSettings.FontColor = color;
+    }
+    else
+    {
+      label.AddThemeColorOverride("font_color", color);
+    }
   }
 
   // No base markers at all (owner, 2026-11-11: the enemy

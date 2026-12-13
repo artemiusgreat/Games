@@ -88,7 +88,7 @@ public partial class Titans
         fg.BgColor = GameTheme.Hud.CdNormal;
       }
     }
-    lab.AddThemeColorOverride("font_color", destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.CdLabelNormal);
+    SetHudLabelColor(lab, destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.CdLabelNormal);
   }
 
   // Live play only (called from the live tail of the frame

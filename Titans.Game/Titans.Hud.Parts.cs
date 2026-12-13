@@ -41,7 +41,7 @@ public partial class Titans
           tfg.BgColor = torsoColor;
         }
 
-        cell.Lab.AddThemeColorOverride("font_color",
+        SetHudLabelColor(cell.Lab,
                   this.HpPlayer <= 0f ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.PartText);
         continue;
       }
@@ -64,7 +64,7 @@ public partial class Titans
         fg.BgColor = fillColor;
       }
 
-      cell.Lab.AddThemeColorOverride("font_color",
+      SetHudLabelColor(cell.Lab,
                 part.Destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.PartText);
     }
   }

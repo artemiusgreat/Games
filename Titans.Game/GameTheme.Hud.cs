@@ -15,9 +15,8 @@ public static partial class GameTheme
   {
     public static Color HudCyan => GameTheme.Config.GetValue("hud", "hud_cyan", new Color(0.30f, 0.80f, 0.95f)).AsColor();
     public static Color HudRed => GameTheme.Config.GetValue("hud", "hud_red", new Color(1.0f, 0.35f, 0.22f)).AsColor();
-    public static Color LabelOutline => GameTheme.Config.GetValue("hud", "label_outline", new Color(0f, 0f, 0f, 1f)).AsColor();
     public static Color LabelShadowColor => GameTheme.Config.GetValue("hud", "label_shadow_color", new Color(0f, 0f, 0f, 0.65f)).AsColor();
-    public static int LabelShadowBlur => GameTheme.Config.GetValue("hud", "label_shadow_blur", 12).AsInt32();
+    public static int LabelShadowBlur => GameTheme.Config.GetValue("hud", "label_shadow_blur", 24).AsInt32();
     public static Color BarTrack => GameTheme.Config.GetValue("hud", "bar_track", new Color(0.03f, 0.05f, 0.08f, 0.9f)).AsColor();
     public static Color BarBorder => GameTheme.Config.GetValue("hud", "bar_border", new Color(0f, 0f, 0f, 0.5f)).AsColor();
     public static int BarBorderWidth => GameTheme.Config.GetValue("hud", "bar_border_width", 1).AsInt32();
@@ -71,7 +70,6 @@ public static partial class GameTheme
     public static float HudFlickerAlpha => GameTheme.Config.GetValue("hud", "hud_flicker_alpha", 0.15f).AsSingle();
     public static float DroopDurationSeconds => GameTheme.Config.GetValue("hud", "droop_duration_seconds", 1.5f).AsSingle();
     public static float DroopScale => GameTheme.Config.GetValue("hud", "droop_scale", 0.5f).AsSingle();
-    public static int LabelOutlineSize => GameTheme.Config.GetValue("hud", "label_outline_size", 2).AsInt32();
     public static int MaxTeamHpRows => GameTheme.Config.GetValue("hud", "max_team_hp_rows", 3).AsInt32();
     public static int FeedFontSize => GameTheme.Config.GetValue("hud", "feed_font_size", 15).AsInt32();
     public static int WeaponStatusFontSize => GameTheme.Config.GetValue("hud", "weapon_status_font_size", 12).AsInt32();

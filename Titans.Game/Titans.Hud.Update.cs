@@ -215,7 +215,7 @@ public partial class Titans
       var (tlab, tbar, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH C{a.Spec.ShieldClass}";
-      tlab.AddThemeColorOverride("font_color",
+      SetHudLabelColor(tlab,
           a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
       tbar.Value = a.Spec.MaxHp > 0f ? (a.Hp + a.Shield) / (a.Spec.MaxHp + a.Spec.ShieldCapacity) : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
@@ -252,14 +252,14 @@ public partial class Titans
         bool sel = this.WeaponSel == gi;
         this.WpnRows[wi].Visible = true;
         this.WpnGroupCells[wi].Text = grp.Num.ToString(CultureInfo.InvariantCulture);
-        this.WpnGroupCells[wi].AddThemeColorOverride("font_color",
+        SetHudLabelColor(this.WpnGroupCells[wi],
                     sel ? GameTheme.Hud.SelectedText : GameTheme.Hud.GroupText);
         this.WpnLabels[wi].Text = gun.Def.Name;
         float wfrac = gun.Def.Cooldown > 0f ? 1f - gun.Component.CooldownRemaining / gun.Def.Cooldown : 1f;
         this.UpdateCdRow(this.WpnBars[wi], this.WpnLabels[wi], wfrac, dead, grp.DenyT);
         if (sel && !dead)
         {
-          this.WpnLabels[wi].AddThemeColorOverride("font_color", GameTheme.Hud.MarkerText);
+          SetHudLabelColor(this.WpnLabels[wi], GameTheme.Hud.MarkerText);
         }
 
         wi++;
@@ -293,7 +293,7 @@ public partial class Titans
           tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.CdNormal;
         }
 
-        this.LblThr.AddThemeColorOverride("font_color", GameTheme.Hud.CdLabelNormal);
+        SetHudLabelColor(this.LblThr, GameTheme.Hud.CdLabelNormal);
         this.LblThr.Text = "Thrusters";
       }
     }
