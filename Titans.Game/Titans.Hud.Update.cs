@@ -235,8 +235,8 @@ public partial class Titans
     // Per-weapon rows (owner, MW4-style): name, group
     // number, and the weapon's OWN cooldown bar; a
     // destroyed mount's weapons read red and empty. The
-    // active group reads yellow - no selection arrow
-    // (owner, 2026-12-11).
+    // active group reads dark orange against the light
+    // yellow text - no selection arrow (owner, 2026-12-13).
     int wi = 0;
     for (int gi = 0; gi < this.Groups.Count && wi < GameTheme.World.MaxWeaponRows; gi++)
     {
