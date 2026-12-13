@@ -151,9 +151,9 @@ public partial class RiderLab : Control
     return page;
   }
 
-  // Metrics: class, speed, house, tonnage and the
-  // live figures (weapons weight, shield) that used
-  // to stack in the bottom bar.
+  // Metrics: class first (owner, 2026-12-12), then
+  // tonnage, house, speed and weapons weight. Shield
+  // and thrusters live on their own tabs, not here.
   private void BuildMetricsPage(VBoxContainer box)
   {
     // A two-column table (owner, 2026-12-12): labels
@@ -161,17 +161,13 @@ public partial class RiderLab : Control
     // semi-transparent separator between rows.
     var page = InfoPage(box);
     this.PageMetrics = page;
-    MetricRow(page, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"), separator: false);
-    MetricRow(page, "Class", InfoLabel($"{this.Spec.Class}"), separator: true);
+    MetricRow(page, "Class", InfoLabel($"{this.Spec.Class}"), separator: false);
+    MetricRow(page, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"), separator: true);
     MetricRow(page, "House", InfoLabel($"{this.Spec.House}"), separator: true);
     this.Speed = InfoLabel("");
     MetricRow(page, "Speed", this.Speed, separator: true);
     this.Tonnage = InfoLabel("");
     MetricRow(page, "Weapons", this.Tonnage, separator: true);
-    this.MetricsShield = InfoLabel("");
-    MetricRow(page, "Shield", this.MetricsShield, separator: true);
-    this.MetricsThrusters = InfoLabel("");
-    MetricRow(page, "Thrusters", this.MetricsThrusters, separator: true);
   }
 
   private static void MetricRow(VBoxContainer page, string label, Label value, bool separator)

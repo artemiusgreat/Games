@@ -52,8 +52,6 @@ public partial class RiderLab : Control
   private Label InfoTabName;
   private Control PageMetrics, PageInstalled, PageShieldInfo, PageEquipmentInfo;
   private VBoxContainer InstalledBox;
-  private Label MetricsShield;
-  private Label MetricsThrusters;
   private VBoxContainer ShieldInfoBox;
   private VBoxContainer EquipmentInfoBox;
   private Control PageWeapons, PageShields, PageEquipment;

@@ -372,22 +372,6 @@ public partial class RiderLab : Control
       this.Speed.Text = $"{Units.Kmh(this.Spec.MaxSpeed)} walk / {Units.Kmh(this.Spec.MaxSpeed * RunSpeedMultiplier)} run";
     }
 
-    int shieldClass = this.Loadout.ShieldClassFor(this.Spec);
-    float shieldCapacity = this.Loadout.ShieldCapacityFor(this.Spec);
-    if (this.MetricsShield != null)
-    {
-      this.MetricsShield.Text = $"C{shieldClass} - {shieldCapacity:F0} capacity"
-        + $" · {CombatMath.ShieldWeight(shieldClass):F0}t";
-    }
-
-    if (this.MetricsThrusters != null)
-    {
-      string thrusters = "none";
-      if (!this.Spec.JumpCapable) { thrusters = "cannot mount"; }
-      else if (this.Loadout.JumpJets) { thrusters = $"C{this.Loadout.ThrusterClassFor(this.Spec)}"; }
-      this.MetricsThrusters.Text = thrusters;
-    }
-
     this.RefreshShieldInfo();
     this.RefreshEquipmentInfo();
   }
