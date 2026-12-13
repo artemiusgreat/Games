@@ -80,8 +80,5 @@ public static partial class GameTheme
     public static float CardinalLabelBoxWidth => GameTheme.Config.GetValue("radar", "cardinal_label_box_width", 12f).AsSingle();
     public static float OuterRingGap => GameTheme.Config.GetValue("radar", "outer_ring_gap", 6f).AsSingle();
     public static float OuterRingAlpha => GameTheme.Config.GetValue("radar", "outer_ring_alpha", 0.30f).AsSingle();
-    public static float CornerBracketInset => GameTheme.Config.GetValue("radar", "corner_bracket_inset", 5f).AsSingle();
-    public static float CornerBracketLength => GameTheme.Config.GetValue("radar", "corner_bracket_length", 12f).AsSingle();
-    public static float CornerBracketAlpha => GameTheme.Config.GetValue("radar", "corner_bracket_alpha", 0.45f).AsSingle();
   }
 }

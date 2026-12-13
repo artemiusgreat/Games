@@ -3,11 +3,9 @@ using System.Collections.Generic;
 
 namespace Titans;
 
-// Cockpit radar (owner): a SQUARE, semi-transparent panel in
-// the top-right corner carrying a CIRCULAR scope - the
-// square stays (it matches the dashboard), the plot inside
-// is round (owner, 2026-11-11: 'the inner part needs to be
-// a circle'). HEADING-UP (owner, 2026-11-11): the plot
+// Cockpit radar (owner): a CIRCULAR scope in the
+// top-right corner, with nothing drawn outside its
+// external circle (owner, 2026-12-13). HEADING-UP (owner, 2026-11-11): the plot
 // rotates with the rider's legs, so a contact dead ahead
 // sits at the top centre and the rim ticks read as relative
 // bearing; the cardinal letters (N, E, S, W) travel around
@@ -217,10 +215,11 @@ public partial class RadarView : Control
   {
     var ink = GameTheme.Radar.ScopeInk;
     float W = this.Size.X, H = this.Size.Y;
-    var border = new Rect2(1f, 1f, W - 2f, H - 2f);
-    this.DrawRect(border, GameTheme.Radar.Panel);
     var c = this.Size * 0.5f;
     float half = Mathf.Min(W, H) * 0.5f - GameTheme.Radar.ScopeInset; // scope radius in px
+    // The disc fill stops at the external circle; the
+    // square corners of the control stay transparent.
+    this.DrawCircle(c, half + GameTheme.Radar.OuterRingGap, GameTheme.Radar.Panel);
     float px = half / this.Range;                  // pixels per world unit
 
     // Heightmap underlay: a fan over the scope disc; the
@@ -266,7 +265,7 @@ public partial class RadarView : Control
     // Bearing ticks around the rim every 10 degrees,
     // pointing inward; major at 30.
     this.DrawBearingTicks(c, half, ink);
-    this.DrawPanelDressing(c, half, ink);
+    this.DrawOuterRing(c, half, ink);
     // Cardinal markers just inside the rim (letters, not
     // numbers), riding to wherever each world side falls
     // under the current heading (owner, 2026-11-27: N, E,
@@ -348,27 +347,13 @@ public partial class RadarView : Control
     }
   }
 
-  // Panel dressing (owner, 2026-11-30): the decorative
-  // outer ring around the scope, bridged to the rim by
-  // the major bearing ticks, and the corner brackets
-  // that frame the square panel.
-  private void DrawPanelDressing(Vector2 c, float half, Color ink)
+  // The decorative external ring around the scope,
+  // bridged to the rim by the major bearing ticks. It
+  // is the radar's outer boundary: nothing draws beyond
+  // it (owner, 2026-12-13).
+  private void DrawOuterRing(Vector2 c, float half, Color ink)
   {
-    float W = this.Size.X, H = this.Size.Y;
     this.DrawArc(c, half + GameTheme.Radar.OuterRingGap, 0f, Mathf.Tau, GameTheme.Radar.RingSegments, new Color(ink, GameTheme.Radar.OuterRingAlpha), 1f);
-    // Corner brackets on the square panel (owner,
-    // 2026-11-30): the corners carry hardware marks so
-    // the panel reads as an instrument frame, not a void.
-    var bracketCol = new Color(ink, GameTheme.Radar.CornerBracketAlpha);
-    float bi = GameTheme.Radar.CornerBracketInset, bl = GameTheme.Radar.CornerBracketLength;
-    this.DrawLine(new Vector2(bi, bi + bl), new Vector2(bi, bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(bi, bi), new Vector2(bi + bl, bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(W - bi - bl, bi), new Vector2(W - bi, bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(W - bi, bi), new Vector2(W - bi, bi + bl), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(bi, H - bi - bl), new Vector2(bi, H - bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(bi, H - bi), new Vector2(bi + bl, H - bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(W - bi - bl, H - bi), new Vector2(W - bi, H - bi), bracketCol, 1.5f);
-    this.DrawLine(new Vector2(W - bi, H - bi - bl), new Vector2(W - bi, H - bi), bracketCol, 1.5f);
   }
 
   private void DrawHeightmapUnderlay(Vector2 c, float half)

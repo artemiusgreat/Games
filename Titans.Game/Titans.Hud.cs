@@ -90,10 +90,10 @@ public partial class Titans
     this.LblWeaponStatus.OffsetRight = GameTheme.Hud.FeedLabelRight; this.LblWeaponStatus.OffsetBottom = GameTheme.Hud.FeedLabelBottom;
     layer.AddChild(this.LblWeaponStatus);
 
-    // Radar, top-right (owner): a SQUARE semi-transparent
-    // panel the same width as the range/speed block below
-    // it, with the exit popup's white corner brackets. The
-    // scope stays circular and north-up inside it.
+    // Radar, top-right (owner): only the circular scope
+    // shows - no square panel around it. The invisible
+    // container keeps the scope's established size and
+    // screen position.
     this.BuildRadar(layer);
     this.BuildHealthPanel();
     this.BuildWeaponRows();
@@ -131,7 +131,7 @@ public partial class Titans
 
   private void BuildRadar(CanvasLayer layer)
   {
-    this.PanelRadar = new ChromePanel { Accent = GameTheme.Hud.HudCyan };
+    this.PanelRadar = new PanelContainer();
     this.PanelRadar.SetAnchorsPreset(Control.LayoutPreset.TopRight);
     var rsb = new StyleBoxFlat
     {
@@ -152,10 +152,8 @@ public partial class Titans
     };
     this.Radar.MouseFilter = Control.MouseFilterEnum.Ignore;
     this.PanelRadar.AddChild(this.Radar);
-    // No outer corner-bracket frame around the radar
-    // (owner, 2026-11-11 round 4: 'remove one external
-    // border around radar') - the panel's own border is
-    // the only frame now.
+    // Nothing is drawn outside the scope's external
+    // circle (owner, 2026-12-13).
     this.CurrentTargetFrame = new TargetFrame { MouseFilter = Control.MouseFilterEnum.Ignore };
     this.CurrentTargetFrame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
     layer.AddChild(this.CurrentTargetFrame);
