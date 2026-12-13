@@ -16,6 +16,8 @@ public static partial class GameTheme
     public static Color HudCyan => GameTheme.Config.GetValue("hud", "hud_cyan", new Color(0.30f, 0.80f, 0.95f)).AsColor();
     public static Color HudRed => GameTheme.Config.GetValue("hud", "hud_red", new Color(1.0f, 0.35f, 0.22f)).AsColor();
     public static Color LabelOutline => GameTheme.Config.GetValue("hud", "label_outline", new Color(0f, 0f, 0f, 1f)).AsColor();
+    public static Color LabelShadowColor => GameTheme.Config.GetValue("hud", "label_shadow_color", new Color(0f, 0f, 0f, 0.65f)).AsColor();
+    public static int LabelShadowBlur => GameTheme.Config.GetValue("hud", "label_shadow_blur", 12).AsInt32();
     public static Color BarTrack => GameTheme.Config.GetValue("hud", "bar_track", new Color(0.03f, 0.05f, 0.08f, 0.9f)).AsColor();
     public static Color BarBorder => GameTheme.Config.GetValue("hud", "bar_border", new Color(0f, 0f, 0f, 0.5f)).AsColor();
     public static int BarBorderWidth => GameTheme.Config.GetValue("hud", "bar_border_width", 1).AsInt32();
