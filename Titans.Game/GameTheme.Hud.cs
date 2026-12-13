@@ -30,7 +30,7 @@ public static partial class GameTheme
     public static Color PartFill => GameTheme.Config.GetValue("hud", "part_fill", new Color(0.45f, 0.75f, 0.5f)).AsColor();
     public static Color GroupText => GameTheme.Config.GetValue("hud", "group_text", new Color(1f, 0.95f, 0.7f)).AsColor();
     public static Color EnemyText => GameTheme.Config.GetValue("hud", "enemy_text", new Color(1f, 0.95f, 0.7f)).AsColor();
-    public static Color ReadoutText => GameTheme.Config.GetValue("hud", "readout_text", new Color(1f, 0.95f, 0.7f)).AsColor();
+    public static Color ReadoutText => GameTheme.Config.GetValue("hud", "readout_text", new Color(1f, 1f, 1f)).AsColor();
     public static Color MarkerText => GameTheme.Config.GetValue("hud", "marker_text", new Color(0.85f, 0.45f, 0.1f)).AsColor();
     public static Color SelectedText => GameTheme.Config.GetValue("hud", "selected_text", new Color(0.85f, 0.45f, 0.1f)).AsColor();
     public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.65f, 0.35f, 1f)).AsColor();
