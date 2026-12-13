@@ -290,11 +290,6 @@ public partial class RiderLab : Control
     this.ShieldInfoBox = new VBoxContainer();
     this.ShieldInfoBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
     page.AddChild(this.ShieldInfoBox);
-    var note = InfoLabel("Mount a shield from the Shields view on the left. "
-      + "Shield tonnage is not counted against the chassis.");
-    note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-    note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    page.AddChild(note);
   }
 
   // The mounted shield as a catalog row (owner,
@@ -327,12 +322,6 @@ public partial class RiderLab : Control
     this.EquipmentInfoBox = new VBoxContainer();
     this.EquipmentInfoBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
     page.AddChild(this.EquipmentInfoBox);
-    var note = InfoLabel("Mount thrusters from the Equipment view on the left. "
-      + "Thruster tonnage is not counted against the chassis. "
-      + "Nanobots and batteries arrive with trading.");
-    note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-    note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    page.AddChild(note);
   }
 
   // The mounted thrusters as a catalog row (owner,

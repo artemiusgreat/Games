@@ -268,14 +268,6 @@ public partial class RiderLab : Control
     rowsMargin.AddChild(this.ThrusterRowsBox);
     scroll.AddChild(rowsMargin);
     equipBox.AddChild(scroll);
-    // Honest empty state (owner, 2026-12-12): no
-    // consumable equipment exists yet - nanobots and
-    // batteries arrive with trading (phase 3c).
-    var equipNote = new Label { Text = "Nanobots and batteries arrive with trading." };
-    equipNote.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-    equipNote.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    equipNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-    equipBox.AddChild(equipNote);
     this.RefreshThrusterRows();
     this.ShowLabTab(LabTab.Weapons);
   }
