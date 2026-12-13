@@ -83,14 +83,22 @@ public partial class RiderLab : Control
 
     public override void _Ready() { this.Resized += this.Layout; }
 
-    // Three static rows - shoulders, chest, hands -
-    // spread over the column height. Panel height
+    // Checkerboard formation (owner, 2026-12-12): the
+    // five panels hug the rider - two at the top around
+    // the shoulders, one in the middle around the chest,
+    // two below the arms around the legs - instead of
+    // spreading to the centre column's edges. The
+    // formation is centred on the column (where the
+    // rider stands) and capped: side panels keep their
+    // inner edges a fixed gap apart across the centre,
+    // rows a capped pitch from the middle row, so the
+    // panels stay put relative to the rider however
+    // wide the window gets. On a narrow column the gap
+    // and pitch shrink to fit, as before. Panel height
     // fits the three rows with the row gap to spare
     // (two fitted rows where the height allows, the
-    // list scrolling inside), panel width fits the
-    // two side columns; the chest panel centres.
-    // Rows never share vertical space, so panels
-    // cannot overlap at any size.
+    // list scrolling inside); rows never share vertical
+    // space, so panels cannot overlap at any size.
     public void Layout()
     {
       if (this.Size.X <= 0f || this.Size.Y <= 0f)
@@ -107,6 +115,8 @@ public partial class RiderLab : Control
         : Mathf.Max(GameTheme.RiderLab.SlotMinScrollHeight,
             panelH - GameTheme.RiderLab.SlotPanelOverhead);
       float capW = Mathf.Max(0f, (this.Size.X - GameTheme.RiderLab.SlotColumnGap) * 0.5f);
+      float maxSideW = 0f;
+      float maxH = 0f;
       foreach (var (id, panel) in this.Panels)
       {
         float needW = panel.GetCombinedMinimumSize().X;
@@ -120,24 +130,36 @@ public partial class RiderLab : Control
         }
         float panelW = Mathf.Min(Mathf.Max(needW, GameTheme.RiderLab.SlotPanelMinWidth), capW);
         panel.Size = new Vector2(panelW, panelH);
-        // Position from the panel's actual size: its
-        // content minimum can hold it a pixel taller
-        // than assigned, and the hand row must still
-        // land inside the column.
+        // Measure the actual size: content minimum can
+        // hold a panel a pixel taller than assigned, and
+        // the formation must still land inside the column.
+        if (this.Positions[id] != SlotPosition.Chest)
+        {
+          maxSideW = Mathf.Max(maxSideW, panel.Size.X);
+        }
+        maxH = Mathf.Max(maxH, panel.Size.Y);
+      }
+      float centreX = this.Size.X * 0.5f;
+      float centreY = this.Size.Y * 0.5f;
+      float gap = Mathf.Clamp(GameTheme.RiderLab.SlotCentreGap,
+        GameTheme.RiderLab.SlotColumnGap, Mathf.Max(GameTheme.RiderLab.SlotColumnGap, this.Size.X - 2f * maxSideW));
+      float pitch = Mathf.Min((this.Size.Y - maxH) * 0.5f, GameTheme.RiderLab.SlotRowPitchMax);
+      foreach (var (id, panel) in this.Panels)
+      {
         var pos = this.Positions[id];
         float x = pos switch
         {
-          SlotPosition.LeftShoulder or SlotPosition.LeftHand => 0f,
-          SlotPosition.RightShoulder or SlotPosition.RightHand => this.Size.X - panel.Size.X,
-          _ => (this.Size.X - panel.Size.X) * 0.5f,
+          SlotPosition.LeftShoulder or SlotPosition.LeftHand => centreX - gap * 0.5f - panel.Size.X,
+          SlotPosition.RightShoulder or SlotPosition.RightHand => centreX + gap * 0.5f,
+          _ => centreX - panel.Size.X * 0.5f,
         };
-        float y = pos switch
+        float rowCentreY = pos switch
         {
-          SlotPosition.LeftShoulder or SlotPosition.RightShoulder => 0f,
-          SlotPosition.LeftHand or SlotPosition.RightHand => this.Size.Y - panel.Size.Y,
-          _ => (this.Size.Y - panel.Size.Y) * 0.5f,
+          SlotPosition.LeftShoulder or SlotPosition.RightShoulder => centreY - pitch,
+          SlotPosition.LeftHand or SlotPosition.RightHand => centreY + pitch,
+          _ => centreY,
         };
-        panel.Position = new Vector2(x, y);
+        panel.Position = new Vector2(x, rowCentreY - panel.Size.Y * 0.5f);
       }
     }
   }

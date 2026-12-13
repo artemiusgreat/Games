@@ -128,6 +128,12 @@ public static partial class GameTheme
     // and the panel height that shows two fitted rows.
     public static float SlotColumnGap => GameTheme.Config.GetValue("rider_lab", "slot_column_gap", 12f).AsSingle();
     public static float SlotRowGap => GameTheme.Config.GetValue("rider_lab", "slot_row_gap", 16f).AsSingle();
+    // Checkerboard formation (owner, 2026-12-12): the
+    // side panels' inner-edge gap across the centre and
+    // the row pitch cap from the middle row - the panels
+    // hug the rider at any window width.
+    public static float SlotCentreGap => GameTheme.Config.GetValue("rider_lab", "slot_centre_gap", 220f).AsSingle();
+    public static float SlotRowPitchMax => GameTheme.Config.GetValue("rider_lab", "slot_row_pitch_max", 230f).AsSingle();
     public static float SlotPanelTwoRowHeight => GameTheme.Config.GetValue("rider_lab", "slot_panel_two_row_height", 142f).AsSingle();
     public static float SlotRowPitch => GameTheme.Config.GetValue("rider_lab", "slot_row_pitch", 48f).AsSingle();
     public static float SlotMinScrollHeight => GameTheme.Config.GetValue("rider_lab", "slot_min_scroll_height", 20f).AsSingle();
