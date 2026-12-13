@@ -158,42 +158,51 @@ public partial class RiderLab : Control
   private void BuildMetricsPage(VBoxContainer box)
   {
     // A two-column table (owner, 2026-12-12): labels
-    // right-aligned, values left-aligned, row and
-    // column spacing matching the other views.
+    // right-aligned, values left-aligned, with a
+    // semi-transparent separator between rows.
     var page = InfoPage(box);
     this.PageMetrics = page;
-    var grid = new GridContainer { Columns = 2 };
-    grid.AddThemeConstantOverride("h_separation", GameTheme.RiderLab.CatalogRowSeparation);
-    grid.AddThemeConstantOverride("v_separation", GameTheme.RiderLab.MetricsRowSeparation);
-    page.AddChild(grid);
-    MetricRow(grid, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"));
-    MetricRow(grid, "Class", InfoLabel($"{this.Spec.Class}"));
-    MetricRow(grid, "House", InfoLabel($"{this.Spec.House}"));
+    MetricRow(page, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"), separator: false);
+    MetricRow(page, "Class", InfoLabel($"{this.Spec.Class}"), separator: true);
+    MetricRow(page, "House", InfoLabel($"{this.Spec.House}"), separator: true);
     this.Speed = InfoLabel("");
-    MetricRow(grid, "Speed", this.Speed);
+    MetricRow(page, "Speed", this.Speed, separator: true);
     this.Tonnage = InfoLabel("");
-    MetricRow(grid, "Weapons", this.Tonnage);
+    MetricRow(page, "Weapons", this.Tonnage, separator: true);
     this.MetricsShield = InfoLabel("");
-    MetricRow(grid, "Shield", this.MetricsShield);
+    MetricRow(page, "Shield", this.MetricsShield, separator: true);
     this.MetricsThrusters = InfoLabel("");
-    MetricRow(grid, "Thrusters", this.MetricsThrusters);
+    MetricRow(page, "Thrusters", this.MetricsThrusters, separator: true);
   }
 
-  private static void MetricRow(GridContainer grid, string label, Label value)
+  private static void MetricRow(VBoxContainer page, string label, Label value, bool separator)
   {
+    if (separator)
+    {
+      var line = new HSeparator();
+      line.AddThemeStyleboxOverride("separator", new StyleBoxLine
+      {
+        Color = GameTheme.RiderLab.MetricsSeparatorColor,
+        Thickness = GameTheme.RiderLab.ThinBorderWidth
+      });
+      line.AddThemeConstantOverride("separation", GameTheme.RiderLab.MetricsRowSeparation);
+      page.AddChild(line);
+    }
+
+    var row = new HBoxContainer();
+    row.AddThemeConstantOverride("separation", GameTheme.RiderLab.CatalogRowSeparation);
     var name = new Label
     {
       Text = label,
-      HorizontalAlignment = HorizontalAlignment.Right
+      HorizontalAlignment = HorizontalAlignment.Right,
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.MetricsLabelWidth, 0f)
     };
     name.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.StatusFontSize);
     name.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    grid.AddChild(name);
-    // The value column takes the spare width: with
-    // autowrap on, its minimum is one character and
-    // the label column would swallow the table.
+    row.AddChild(name);
     value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    grid.AddChild(value);
+    row.AddChild(value);
+    page.AddChild(row);
   }
 
   // Installed weapons, styled like the catalog on the

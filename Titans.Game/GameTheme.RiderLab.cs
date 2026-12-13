@@ -104,6 +104,9 @@ public static partial class GameTheme
     public static int SlotListSeparation => GameTheme.Config.GetValue("rider_lab", "slot_list_separation", 4).AsInt32();
     public static int StatusSeparation => GameTheme.Config.GetValue("rider_lab", "status_separation", 2).AsInt32();
     public static int MetricsRowSeparation => GameTheme.Config.GetValue("rider_lab", "metrics_row_separation", 6).AsInt32();
+    public static float MetricsLabelWidth => GameTheme.Config.GetValue("rider_lab", "metrics_label_width", 90f).AsSingle();
+    public static Color MetricsSeparatorColor =>
+      GameTheme.Config.GetValue("rider_lab", "metrics_separator_color", new Color(0.62f, 0.68f, 0.75f, 0.28f)).AsColor();
     public static int StatusFontSize => GameTheme.Config.GetValue("rider_lab", "status_font_size", 15).AsInt32();
     public static int ButtonRowSeparation => GameTheme.Config.GetValue("rider_lab", "button_row_separation", 12).AsInt32();
     public static int DeployFontSize => GameTheme.Config.GetValue("rider_lab", "deploy_font_size", 18).AsInt32();
