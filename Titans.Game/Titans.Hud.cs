@@ -219,7 +219,7 @@ public partial class Titans
     leftBox.AddChild(this.LblPlayerHp);
     this.BarPlayer = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
     leftBox.AddChild(this.BarPlayer);
-    this.BarPlayerShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
+    this.BarPlayerShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
     leftBox.AddChild(this.BarPlayerShield);
     var grid = new GridContainer { Columns = GameTheme.Hud.PartGridColumns };
     grid.AddThemeConstantOverride("h_separation", GameTheme.Hud.PartGridHSeparation);
@@ -340,7 +340,7 @@ public partial class Titans
     rightBox.AddChild(this.LblEnemyHp);
     this.BarEnemy = MakeBar(GameTheme.Hud.EnemyBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
     rightBox.AddChild(this.BarEnemy);
-    this.BarEnemyShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
+    this.BarEnemyShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
     rightBox.AddChild(this.BarEnemyShield);
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded

@@ -75,7 +75,8 @@ public static partial class GameTheme
     public static int WeaponStatusFontSize => GameTheme.Config.GetValue("hud", "weapon_status_font_size", 12).AsInt32();
     public static int PanelColumnSeparation => GameTheme.Config.GetValue("hud", "panel_column_separation", 4).AsInt32();
     public static int MainHealthFontSize => GameTheme.Config.GetValue("hud", "main_health_font_size", 16).AsInt32();
-    public static float MainBarHeight => GameTheme.Config.GetValue("hud", "main_bar_height", 8f).AsSingle();
+    public static float MainBarHeight => GameTheme.Config.GetValue("hud", "main_bar_height", 20f).AsSingle();
+    public static float ShieldBarHeight => GameTheme.Config.GetValue("hud", "shield_bar_height", 8f).AsSingle();
     public static int PartGridColumns => GameTheme.Config.GetValue("hud", "part_grid_columns", 4).AsInt32();
     public static int PartGridHSeparation => GameTheme.Config.GetValue("hud", "part_grid_h_separation", 10).AsInt32();
     public static int PartGridVSeparation => GameTheme.Config.GetValue("hud", "part_grid_v_separation", 3).AsInt32();
@@ -89,7 +90,7 @@ public static partial class GameTheme
     public static int WeaponRowFontSize => GameTheme.Config.GetValue("hud", "weapon_row_font_size", 14).AsInt32();
     public static float ThrustLabelWidth => GameTheme.Config.GetValue("hud", "thrust_label_width", 136f).AsSingle();
     public static float CdBarMinWidth => GameTheme.Config.GetValue("hud", "cd_bar_min_width", 100f).AsSingle();
-    public static float CdBarHeight => GameTheme.Config.GetValue("hud", "cd_bar_height", 8f).AsSingle();
+    public static float CdBarHeight => GameTheme.Config.GetValue("hud", "cd_bar_height", 13f).AsSingle();
     public static int WeaponRowSeparation => GameTheme.Config.GetValue("hud", "weapon_row_separation", 6).AsInt32();
     public static float GroupCellWidth => GameTheme.Config.GetValue("hud", "group_cell_width", 20f).AsSingle();
     public static float WeaponNameWidth => GameTheme.Config.GetValue("hud", "weapon_name_width", 112f).AsSingle();
