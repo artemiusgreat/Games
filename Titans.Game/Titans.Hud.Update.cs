@@ -274,7 +274,7 @@ public partial class Titans
   private void UpdateThrusterRow()
   {
     // Thrusters (owner): charge readout alongside the weapon
-    // cooldowns - teal when the full jump charge is ready.
+    // cooldowns - violet when the full jump charge is ready.
     if (this.CdBarThr != null)
     {
       bool fitted = this.Player.JumpJets;

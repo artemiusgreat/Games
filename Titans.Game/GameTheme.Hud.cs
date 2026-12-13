@@ -21,7 +21,7 @@ public static partial class GameTheme
     public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(0.98f, 0.88f, 0.62f)).AsColor();
     public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(0.85f, 0.95f, 0.85f)).AsColor();
     public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(0.3f, 0.85f, 0.32f)).AsColor();
-    public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.45f, 0.7f, 1f)).AsColor();
+    public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.1f, 0.5f, 1f)).AsColor();
     public static Color PartText => GameTheme.Config.GetValue("hud", "part_text", new Color(0.75f, 0.8f, 0.85f)).AsColor();
     public static Color PartFill => GameTheme.Config.GetValue("hud", "part_fill", new Color(0.45f, 0.75f, 0.5f)).AsColor();
     public static Color GroupText => GameTheme.Config.GetValue("hud", "group_text", new Color(0.62f, 0.85f, 0.95f)).AsColor();
@@ -29,7 +29,7 @@ public static partial class GameTheme
     public static Color ReadoutText => GameTheme.Config.GetValue("hud", "readout_text", new Color(0.85f, 0.88f, 0.9f)).AsColor();
     public static Color MarkerText => GameTheme.Config.GetValue("hud", "marker_text", new Color(1f, 0.95f, 0.6f)).AsColor();
     public static Color SelectedText => GameTheme.Config.GetValue("hud", "selected_text", new Color(1f, 0.85f, 0.3f)).AsColor();
-    public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.35f, 0.9f, 0.75f)).AsColor();
+    public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.65f, 0.35f, 1f)).AsColor();
     public static Color PartWarningFill => GameTheme.Config.GetValue("hud", "part_warning_fill", new Color(0.9f, 0.45f, 0.2f)).AsColor();
     public static Color OverlayDim => GameTheme.Config.GetValue("hud", "overlay_dim", new Color(0f, 0f, 0f, 0.93f)).AsColor();
     public static Color PopupPanel => GameTheme.Config.GetValue("hud", "popup_panel", new Color(0.015f, 0.03f, 0.07f, 0.85f)).AsColor();
@@ -110,8 +110,8 @@ public static partial class GameTheme
     public static float StatusTopGap => GameTheme.Config.GetValue("hud", "status_top_gap", 8f).AsSingle();
     public static float FeedAfterStatusGap => GameTheme.Config.GetValue("hud", "feed_after_status_gap", 8f).AsSingle();
     public static float RunIndicatorMinSpeed => GameTheme.Config.GetValue("hud", "run_indicator_min_speed", 0.5f).AsSingle();
-    public static Color CdNormal => GameTheme.Config.GetValue("hud", "cd_normal", new Color(0.95f, 0.8f, 0.3f)).AsColor();
-    public static Color CdDead => GameTheme.Config.GetValue("hud", "cd_dead", new Color(0.45f, 0.12f, 0.1f)).AsColor();
+    public static Color CdNormal => GameTheme.Config.GetValue("hud", "cd_normal", new Color(1f, 0.25f, 0.75f)).AsColor();
+    public static Color CdDead => GameTheme.Config.GetValue("hud", "cd_dead", new Color(0.75f, 0.2f, 0.15f)).AsColor();
     public static Color CdDeny => GameTheme.Config.GetValue("hud", "cd_deny", new Color(1f, 0.16f, 0.1f)).AsColor();
     public static Color CdLabelNormal => GameTheme.Config.GetValue("hud", "cd_label_normal", new Color(0.9f, 0.9f, 0.9f, 0.9f)).AsColor();
     public static Color CdLabelDead => GameTheme.Config.GetValue("hud", "cd_label_dead", new Color(1f, 0.4f, 0.32f)).AsColor();
