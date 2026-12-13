@@ -52,15 +52,16 @@ public partial class RiderLab : Control
   private Label InfoTabName;
   private Control PageMetrics, PageInstalled, PageShieldInfo, PageEquipmentInfo;
   private VBoxContainer InstalledBox;
-  private Label MetricsShield, EquipmentInfo;
+  private Label MetricsShield;
   private VBoxContainer ShieldInfoBox;
+  private VBoxContainer EquipmentInfoBox;
   private Control PageWeapons, PageShields, PageEquipment;
   private VBoxContainer ShieldRowsBox;
   private readonly Dictionary<int, Control> WeaponClassPages = new();
   private readonly Dictionary<int, Button> WeaponClassButtons = new();
   private int SelectedCatalogClass = 1;
-  private Button JetsTileBtn;
-  private Label JetsLine;
+  private VBoxContainer ThrusterToggleBox;
+  private VBoxContainer ThrusterRowsBox;
   private Label Speed;
   private readonly Dictionary<PartId, SlotPanel> Slots = new();
   private WeaponId? SelectedWeapon; // click-to-assign path
@@ -125,6 +126,7 @@ public partial class RiderLab : Control
 
   private static readonly Dictionary<WeaponId, ImageTexture> Icons = new();
   private static ImageTexture ShieldIconCache;
+  private static ImageTexture ThrustersIconCache;
 
   // Procedural 48x48 weapon icons: a type silhouette (bolt /
   // shell / rocket) in an accent color on a dark tile.
@@ -187,6 +189,26 @@ public partial class RiderLab : Control
       (shade, new[] { new Vector2(16, 10), new Vector2(32, 10), new Vector2(32, 20), new Vector2(24, 37), new Vector2(16, 20) }),
     });
     return ShieldIconCache;
+  }
+
+  // The thrusters' tile (owner, 2026-12-12): a
+  // nozzle bell over its flame, same framed tile.
+  public static ImageTexture ThrustersIcon()
+  {
+    if (ThrustersIconCache != null)
+    {
+      return ThrustersIconCache;
+    }
+
+    var accent = GameTheme.RiderLab.ThrusterAccent;
+    var shade = accent * GameTheme.RiderLab.IconShadeFactor;
+    ThrustersIconCache = PaintTile(accent, new[]
+    {
+      (accent, new[] { new Vector2(17, 4), new Vector2(31, 4), new Vector2(36, 22), new Vector2(12, 22) }),
+      (shade, new[] { new Vector2(14, 17), new Vector2(34, 17), new Vector2(36, 22), new Vector2(12, 22) }),
+      (GameTheme.RiderLab.MissileFlame, new[] { new Vector2(18, 24), new Vector2(30, 24), new Vector2(24, 44) }),
+    });
+    return ThrustersIconCache;
   }
 
   // One framed icon tile: silhouette polygons in an

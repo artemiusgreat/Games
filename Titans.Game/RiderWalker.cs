@@ -71,13 +71,11 @@ public partial class RiderWalker : Node3D
 
   private const float StandReachFactor = 0.90f;
   private const float AirborneSoleDrop = 10.5f; // SoleLevel: the soles hang this far under the root when no foot is planted
-                                                // Thruster tuning (owner, see the SetThrust comment):
-                                                // burn time, recharge time, climb acceleration and cap,
-                                                // fall gravity and terminal velocity - exact values.
-  private const float ThrustBurnSeconds = 2.2f;
-  private const float ThrustRechargeSeconds = 5f;
-  private const float ThrustAccel = 34f;
-  private const float ThrustClimbSpeed = 10.5f;
+                                                // Thruster tuning is class-driven (owner,
+                                                // 2026-12-12): burn, recharge, climb and accel
+                                                // live in CombatMath, anchored at class 5 on
+                                                // the tuned values; fall gravity and terminal
+                                                // velocity stay exact constants here.
   private const float FallGravity = 24f;
   private const float FallTerminalSpeed = -18f;
   private const float JoltAngleScale = 0.055f; // impact jolt: push strength to rock angle
@@ -158,8 +156,8 @@ public partial class RiderWalker : Node3D
   private float BrakeV; // the current braking episode's captured rate (owner: no inertia)
   private float JumpH, JumpVel;
   private float GroundY; // gait-followed root height; the jump arc rides on top unsmoothed
-  public bool JumpJets { get; set; } // thrusters fitted AND chassis capable (set by the duel from spec+loadout)
-  // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning (~5s), even mid-air (owner round 22)
+  public bool JumpJets { get; set; } // thrusters mounted AND chassis capable (set by the duel from spec+loadout)
+  // thruster load 0..1: burning drains it (~2.2s of flight); recharges whenever not burning, even mid-air (owner round 22)
   public float JumpCharge { get; set; }
   public float JumpHeight => this.JumpH;
   public bool Airborne => this.JumpH > AirborneHeightEpsilon;
@@ -339,6 +337,7 @@ public partial class RiderWalker : Node3D
 
   public RiderWalker()
   {
+    this.SetThrusterClass(CombatMath.ThrusterReferenceClass);
     this.JumpCharge = 1f;
     this.LastPlantBasis = Basis.Identity;
     this.AimPitchWide = float.NaN;

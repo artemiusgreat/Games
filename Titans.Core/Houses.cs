@@ -111,6 +111,41 @@ public static class CombatMath
   public static float ShieldWeight(int shieldClass) =>
     ShieldWeightPerClassStep * shieldClass;
 
+  // Thruster classes (owner, 2026-12-12): thrusters
+  // run the same 1..10 ladder as weapons and
+  // shields; class changes power (climb speed and
+  // acceleration) and recharge speed. The scaling
+  // is anchored at the reference class 5, where it
+  // reproduces the tuned feel exactly - climb
+  // 10.5 u/s, accel 34, 2.2 s burn, 5 s recharge -
+  // so a factory fit on a class-5 rider (Enyo, the
+  // jump-capable main) flies as before. Each class
+  // up adds 1 u/s of climb and 2 of accel and
+  // shaves 0.5 s off the recharge; burn time is
+  // the same at every class. Tonnage is a round
+  // 1 t per class, display only like the shield's.
+  public const int ThrusterReferenceClass = 5;
+  public const float ThrusterBurnSeconds = 2.2f;
+  public const float ThrusterClimbBase = 5.5f;
+  public const float ThrusterClimbPerClass = 1f;
+  public const float ThrusterAccelBase = 24f;
+  public const float ThrusterAccelPerClass = 2f;
+  public const float ThrusterRechargeBase = 7.5f;
+  public const float ThrusterRechargePerClass = 0.5f;
+  public const float ThrusterWeightPerClassStep = 1f;
+
+  public static float ThrusterClimbSpeed(int thrusterClass) =>
+    ThrusterClimbBase + ThrusterClimbPerClass * thrusterClass;
+
+  public static float ThrusterAccel(int thrusterClass) =>
+    ThrusterAccelBase + ThrusterAccelPerClass * thrusterClass;
+
+  public static float ThrusterRechargeSeconds(int thrusterClass) =>
+    ThrusterRechargeBase - ThrusterRechargePerClass * thrusterClass;
+
+  public static float ThrusterWeight(int thrusterClass) =>
+    ThrusterWeightPerClassStep * thrusterClass;
+
   public static float HullCapacity(int riderClass) =>
     HullPerClassStep * (riderClass + PoolClassOffset);
 

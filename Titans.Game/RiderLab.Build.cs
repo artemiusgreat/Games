@@ -237,69 +237,37 @@ public partial class RiderLab : Control
 
   private void BuildEquipmentPage(VBoxContainer catBox)
   {
-    // -- Equipment page (owner, 2026-11-14): the same row
-    // format as the weapons catalog; the jets toggle lives
-    // here now instead of a bottom-bar button.
+    // -- Equipment page (owner, 2026-11-14; thruster
+    // classes 2026-12-12): the thrusters styled like
+    // weapons - a toggle row for the mounted set,
+    // then every class C1..C10 to mount, click the
+    // tile like a shield. Mounting a class also
+    // switches the thrusters on; the toggle row's
+    // tile switches them off and on without losing
+    // the chosen class.
     var equipBox = new VBoxContainer { Visible = false };
     equipBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.EquipmentSeparation);
+    equipBox.SizeFlagsVertical = SizeFlags.ExpandFill;
     catBox.AddChild(equipBox);
     this.PageEquipment = equipBox;
-    // A plain row, like the weapons list (owner,
-    // 2026-11-14): no box of its own.
-    var jhb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
-    jhb.AddThemeConstantOverride("separation", GameTheme.RiderLab.CatalogRowSeparation);
-    // The TH tile carries the weapon icons' framed look
-    // (owner, 2026-11-14): a bordered square, not a plain
-    // button face. The Button itself is faceless - the
-    // frame and the 'TH' are children that ignore the
-    // mouse, so the press lands on the button.
-    this.JetsTileBtn = new Button { CustomMinimumSize = new Vector2(GameTheme.RiderLab.TileSize, GameTheme.RiderLab.TileSize) };
-    this.JetsTileBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-    this.JetsTileBtn.TooltipText = "Mount or remove the thrusters";
-    foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
-    {
-      this.JetsTileBtn.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
-    }
-
-    var thFrame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-    thFrame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-    // Thin and square, like the weapon icons' own frames
-    // (owner, 2026-11-14).
-    var thSb = new StyleBoxFlat { BgColor = GameTheme.RiderLab.TileFrameBackground, BorderColor = GameTheme.RiderLab.TileFrameBorder };
-    thSb.SetBorderWidthAll(GameTheme.RiderLab.ThinBorderWidth);
-    thSb.SetCornerRadiusAll(0);
-    thFrame.AddThemeStyleboxOverride("panel", thSb);
-    var thLabel = new Label
-    {
-      Text = "TH",
-      HorizontalAlignment = HorizontalAlignment.Center,
-      VerticalAlignment = VerticalAlignment.Center,
-      MouseFilter = MouseFilterEnum.Ignore
-    };
-    thLabel.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.TileFrameFontSize);
-    thLabel.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextBright);
-    thFrame.AddChild(thLabel);
-    this.JetsTileBtn.AddChild(thFrame);
-    this.JetsTileBtn.MouseEntered += () => thFrame.Modulate = GameTheme.RiderLab.HoverBrighten;
-    this.JetsTileBtn.MouseExited += () => thFrame.Modulate = Colors.White;
-    this.JetsTileBtn.Pressed += () =>
-        {
-          this.Loadout.JumpJets = !this.Loadout.JumpJets;
-          this.Refresh();
-        };
-    jhb.AddChild(this.JetsTileBtn);
-    var jtexts = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-    jtexts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
-    var jnm = new Label { Text = "Thrusters", MouseFilter = MouseFilterEnum.Ignore };
-    jnm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-    jnm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-    jtexts.AddChild(jnm);
-    this.JetsLine = new Label { MouseFilter = MouseFilterEnum.Ignore };
-    this.JetsLine.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-    this.JetsLine.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    jtexts.AddChild(this.JetsLine);
-    jhb.AddChild(jtexts);
-    equipBox.AddChild(jhb);
+    this.ThrusterToggleBox = new VBoxContainer();
+    equipBox.AddChild(this.ThrusterToggleBox);
+    var head = new Label { Text = "Thruster classes" };
+    head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupHeadingFontSize);
+    head.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
+    equipBox.AddChild(head);
+    var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+    scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+    scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    this.ThrusterRowsBox = new VBoxContainer();
+    this.ThrusterRowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
+    this.ThrusterRowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    var rowsMargin = new MarginContainer();
+    rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    rowsMargin.AddThemeConstantOverride("margin_right", GameTheme.RiderLab.SidebarPadding);
+    rowsMargin.AddChild(this.ThrusterRowsBox);
+    scroll.AddChild(rowsMargin);
+    equipBox.AddChild(scroll);
     // Honest empty state (owner, 2026-12-12): no
     // consumable equipment exists yet - nanobots and
     // batteries arrive with trading (phase 3c).
@@ -308,8 +276,8 @@ public partial class RiderLab : Control
     equipNote.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     equipNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     equipBox.AddChild(equipNote);
+    this.RefreshThrusterRows();
     this.ShowLabTab(LabTab.Weapons);
-
   }
 
   private void BuildSlotSection(HBoxContainer mid)

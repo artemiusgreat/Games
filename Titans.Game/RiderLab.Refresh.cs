@@ -56,6 +56,19 @@ public partial class RiderLab : Control
     }
   }
 
+  // Dev-flag support (--lab-thruster=<n>): mount that
+  // thruster class before the capture, exercising the
+  // same path an Equipment-view click takes.
+  public void FitThrusterClass(int thrusterClass)
+  {
+    if (this.Spec.JumpCapable && thrusterClass >= CombatMath.MinClass && thrusterClass <= this.Spec.Class)
+    {
+      this.Loadout.ThrusterClass = thrusterClass;
+      this.Loadout.JumpJets = true;
+      this.Refresh();
+    }
+  }
+
   // Dev-flag support (--lab-class=<n>): open the weapon
   // catalog on one class tab for captures.
   public void OpenOnWeaponClass(int weaponClass)
@@ -302,7 +315,11 @@ public partial class RiderLab : Control
       $"LABLAYOUT areaPos={areaPos} areaSize={areaSize} catalogClass={this.SelectedCatalogClass}"
         + $" overlaps={overlaps} leftTab={this.Tab} rightTab={this.Info}"
         + $" shield=C{this.Loadout.ShieldClassFor(this.Spec)}"
-        + $" shieldCapacity={this.Loadout.ShieldCapacityFor(this.Spec):F0}");
+        + $" shieldCapacity={this.Loadout.ShieldCapacityFor(this.Spec):F0}"
+        + $" thrusters=C{this.Loadout.ThrusterClassFor(this.Spec)}"
+        + $" thrusterOn={this.Spec.JumpCapable && this.Loadout.JumpJets}"
+        + $" climb={CombatMath.ThrusterClimbSpeed(this.Loadout.ThrusterClassFor(this.Spec)):0.0}"
+        + $" recharge={CombatMath.ThrusterRechargeSeconds(this.Loadout.ThrusterClassFor(this.Spec)):0.0}");
     foreach (var (id, panel) in this.Slots)
     {
       var rect = panel.GetGlobalRect();
@@ -341,17 +358,9 @@ public partial class RiderLab : Control
 
   public void Refresh()
   {
-    if (this.JetsTileBtn != null)
-    {
-      this.JetsTileBtn.Disabled = !this.Spec.JumpCapable;
-      this.JetsTileBtn.Modulate = this.Spec.JumpCapable ? Colors.White : GameTheme.RiderLab.JetsDisabledTint;
-      var jetsText = "None";
-      if (!this.Spec.JumpCapable) { jetsText = "This chassis cannot mount thrusters"; }
-      else if (this.Loadout.JumpJets) { jetsText = "Hold Space in the duel to fly"; }
-      this.JetsLine.Text = jetsText;
-    }
     this.RefreshSlotPanels();
     this.RefreshShieldRows();
+    this.RefreshThrusterRows();
     this.RefreshInstalled();
     this.StaticSlots?.Layout();
     if (this.Tonnage != null)
@@ -373,20 +382,7 @@ public partial class RiderLab : Control
     }
 
     this.RefreshShieldInfo();
-
-    if (this.EquipmentInfo != null)
-    {
-      string thrusters = "Thrusters: none";
-      if (!this.Spec.JumpCapable)
-      {
-        thrusters = "Thrusters: this chassis cannot mount them";
-      }
-      else if (this.Loadout.JumpJets)
-      {
-        thrusters = "Thrusters: mounted";
-      }
-      this.EquipmentInfo.Text = thrusters;
-    }
+    this.RefreshEquipmentInfo();
   }
 
   private void RefreshSlotPanels()

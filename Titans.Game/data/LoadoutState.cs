@@ -107,9 +107,21 @@ public sealed class LoadoutState
     return spec.Class;
   }
 
-  // Jump jets (thrusters) fitted. Only meaningful on a JumpCapable
+  // Jump jets (thrusters) mounted. Only meaningful on a JumpCapable
   // chassis; the duel's effective rule is spec.JumpCapable && JumpJets.
   public bool JumpJets { get; set; }
+
+  // The mounted thrusters' class (owner,
+  // 2026-12-12), explicit like the shield's: power
+  // and recharge key off it. 0 means unset (a bare
+  // loadout) and reads as the rider's class. The
+  // on/off toggle above stays separate - removing
+  // the thrusters keeps the chosen class.
+  public int ThrusterClass { get; set; }
+
+  public int ThrusterClassFor(RiderSpec spec) =>
+    this.ThrusterClass >= CombatMath.MinClass && this.ThrusterClass <= CombatMath.MaxClass
+      ? this.ThrusterClass : spec.ThrusterClass;
 
   public IReadOnlyList<WeaponId> WeaponsIn(PartId slotId) =>
       this.Equipped.TryGetValue(slotId, out var l) ? l : Array.Empty<WeaponId>();
@@ -291,12 +303,13 @@ public sealed class LoadoutState
 
   // The generic default-fit builder: any rider's factory
   // loadout is its row in RiderSpecs.DefaultFits, applied in
-  // order. Thrusters come fitted exactly on the chassis that
+  // order. Thrusters come mounted exactly on the chassis that
   // can mount them (the old builders set the same values).
   public static LoadoutState DefaultFor(RiderSpec spec)
   {
     var l = new LoadoutState();
     l.JumpJets = spec.JumpCapable;
+    l.ThrusterClass = spec.ThrusterClass;
     l.ShieldClass = spec.ShieldClass;
     if (RiderSpecs.DefaultFits.TryGetValue(spec.Id, out var fit))
     {

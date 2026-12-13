@@ -227,6 +227,36 @@ public class CombatMathTests
     Assert.Equal(20f, CombatMath.ShieldWeight(10)); // Hector's factory shield
   }
 
+  // Thruster classes (owner, 2026-12-12): power and
+  // recharge scale with class, anchored at class 5
+  // on the tuned feel - climb 10.5, accel 34, burn
+  // 2.2 s, recharge 5 s.
+  [Fact]
+  public void ThrusterScalingAnchorsAtClassFive()
+  {
+    Assert.Equal(5, CombatMath.ThrusterReferenceClass);
+    Assert.Equal(10.5f, CombatMath.ThrusterClimbSpeed(5));
+    Assert.Equal(34f, CombatMath.ThrusterAccel(5));
+    Assert.Equal(5f, CombatMath.ThrusterRechargeSeconds(5));
+    Assert.Equal(2.2f, CombatMath.ThrusterBurnSeconds);
+    // Ladder ends: C1 gentle and slow to recharge,
+    // C10 strong and quick.
+    Assert.Equal(6.5f, CombatMath.ThrusterClimbSpeed(1));
+    Assert.Equal(26f, CombatMath.ThrusterAccel(1));
+    Assert.Equal(7f, CombatMath.ThrusterRechargeSeconds(1));
+    Assert.Equal(15.5f, CombatMath.ThrusterClimbSpeed(10));
+    Assert.Equal(44f, CombatMath.ThrusterAccel(10));
+    Assert.Equal(2.5f, CombatMath.ThrusterRechargeSeconds(10));
+    // Every step up: more power, faster recharge.
+    for (int c = CombatMath.MinClass; c < CombatMath.MaxClass; c++)
+    {
+      Assert.True(CombatMath.ThrusterClimbSpeed(c + 1) > CombatMath.ThrusterClimbSpeed(c));
+      Assert.True(CombatMath.ThrusterAccel(c + 1) > CombatMath.ThrusterAccel(c));
+      Assert.True(CombatMath.ThrusterRechargeSeconds(c + 1) < CombatMath.ThrusterRechargeSeconds(c));
+      Assert.Equal(1f * (c + 1), CombatMath.ThrusterWeight(c + 1));
+    }
+  }
+
   [Fact]
   public void EachHouseResistsItsSpecWeaponType()
   {

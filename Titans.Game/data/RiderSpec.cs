@@ -27,6 +27,12 @@ public sealed class RiderSpec
   // Light under 40t, Medium under 60t, Heavy from 60t.
   public string ClassLabel => this.Tonnage < 40f ? "LIGHT" : this.Tonnage < 60f ? "MEDIUM" : "HEAVY";
   public bool JumpCapable { get; set; } // chassis can mount jump jets (thrusters)
+  // The factory thrusters' class (owner,
+  // 2026-12-12): thrusters run the 1..10 ladder
+  // like weapons and shields, factory fit is the
+  // rider's own class; power and recharge scale
+  // with the class (CombatMath).
+  public int ThrusterClass => this.Class;
   public SlotDef[] Slots { get; set; }
 
   // Chassis data the duel builds the walker from (round 22: the

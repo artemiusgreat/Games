@@ -328,9 +328,14 @@ public partial class Titans
   private void ApplyLoadout()
   {
     // Jump jets (owner): effective only when the chassis can
-    // mount them AND the loadout has them fitted.
+    // mount them AND the loadout has them mounted. The
+    // thruster class (owner, 2026-12-12) keys power and
+    // recharge: the player's from the loadout, the
+    // enemy's its factory class.
     this.Player.JumpJets = this.PlayerSpec.JumpCapable && this.Loadout.JumpJets;
+    this.Player.SetThrusterClass(this.Loadout.ThrusterClassFor(this.PlayerSpec));
     this.Enemy.JumpJets = this.EnemySpec.JumpCapable;
+    this.Enemy.SetThrusterClass(this.EnemySpec.ThrusterClass);
     // Firing groups (multi-fit): every weapon fitted in a slot
     // of the matching type, in spec slot order. The single
     // Def* fields stay as each group's representative (the

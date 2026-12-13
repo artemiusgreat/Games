@@ -81,84 +81,6 @@ public partial class RiderLab : Control
   // equipment. The column takes the minimum width
   // its rows need; the centre rider column takes
   // the rest.
-  private void BuildShieldsPage(VBoxContainer catBox)
-  {
-    // Available shields by explicit class, C1..C10
-    // like the weapons (owner, 2026-12-12): icon,
-    // name, metrics - click the tile to mount that
-    // class. Classes above the rider show greyed
-    // and refuse - the carry gate (shield class at
-    // most rider class) decides.
-    var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
-    scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-    scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    this.ShieldRowsBox = new VBoxContainer();
-    this.ShieldRowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
-    this.ShieldRowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    var rowsMargin = new MarginContainer();
-    rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    rowsMargin.AddThemeConstantOverride("margin_right", GameTheme.RiderLab.SidebarPadding);
-    rowsMargin.AddChild(this.ShieldRowsBox);
-    scroll.AddChild(rowsMargin);
-    catBox.AddChild(scroll);
-    this.PageShields = scroll;
-    this.RefreshShieldRows();
-  }
-
-  // The shield metrics line, in the weapons' format:
-  // tonnage, capacity, regeneration. Tonnage is
-  // display only (see CombatMath.ShieldWeight).
-  private static string ShieldStats(int shieldClass)
-  {
-    float capacity = CombatMath.ShieldCapacity(shieldClass);
-    return $"{CombatMath.ShieldWeight(shieldClass):F0}t · {capacity:F0} capacity"
-      + $" · regen {capacity * CombatMath.RegenRatePerSecond:0.0}/s";
-  }
-
-  // Shield rows rebuilt on every refresh, like the
-  // Installed view: the mounted class reads gold,
-  // classes above the rider grey out and their tile
-  // refuses the click.
-  private void RefreshShieldRows()
-  {
-    if (this.ShieldRowsBox == null)
-    {
-      return;
-    }
-
-    foreach (var child in this.ShieldRowsBox.GetChildren())
-    {
-      child.QueueFree();
-    }
-
-    int mounted = this.Loadout.ShieldClassFor(this.Spec);
-    for (int shieldClass = CombatMath.MinClass; shieldClass <= CombatMath.MaxClass; shieldClass++)
-    {
-      int capturedClass = shieldClass;
-      bool available = shieldClass <= this.Spec.Class;
-      var tile = GearTileButton(ShieldIcon(), "SH", available
-        ? $"Mount the class {shieldClass} shield"
-        : $"Class {shieldClass} shield - above this rider's class {this.Spec.Class}, cannot mount");
-      tile.Disabled = !available;
-      if (available)
-      {
-        tile.Pressed += () =>
-        {
-          UiSfx.Play();
-          this.Loadout.ShieldClass = capturedClass;
-          this.Refresh();
-        };
-      }
-      var row = CatalogRow(tile, $"Shield - C{shieldClass}", ShieldStats(shieldClass),
-        groupText: null, nameGold: shieldClass == mounted);
-      if (!available)
-      {
-        row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
-      }
-      this.ShieldRowsBox.AddChild(row);
-    }
-  }
-
   // The right column's four slide views (owner,
   // 2026-12-12): metrics, installed weapons, the
   // installed shield and installed equipment. Like
@@ -376,12 +298,49 @@ public partial class RiderLab : Control
   {
     var page = InfoPage(box);
     this.PageEquipmentInfo = page;
-    this.EquipmentInfo = InfoLabel("");
-    page.AddChild(this.EquipmentInfo);
-    var note = InfoLabel("Nanobots and batteries arrive with trading.");
+    this.EquipmentInfoBox = new VBoxContainer();
+    this.EquipmentInfoBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
+    page.AddChild(this.EquipmentInfoBox);
+    var note = InfoLabel("Mount thrusters from the Equipment view on the left. "
+      + "Thruster tonnage is not counted against the chassis. "
+      + "Nanobots and batteries arrive with trading.");
     note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
     note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     page.AddChild(note);
+  }
+
+  // The mounted thrusters as a catalog row (owner,
+  // 2026-12-12), rebuilt on refresh like Installed.
+  // Off or unmountable reads as a plain line.
+  private void RefreshEquipmentInfo()
+  {
+    if (this.EquipmentInfoBox == null)
+    {
+      return;
+    }
+
+    foreach (var child in this.EquipmentInfoBox.GetChildren())
+    {
+      child.QueueFree();
+    }
+
+    if (!this.Spec.JumpCapable)
+    {
+      this.EquipmentInfoBox.AddChild(InfoLabel("Thrusters: this chassis cannot mount them"));
+      return;
+    }
+
+    if (!this.Loadout.JumpJets)
+    {
+      this.EquipmentInfoBox.AddChild(InfoLabel("Thrusters: none"));
+      return;
+    }
+
+    int thrusterClass = this.Loadout.ThrusterClassFor(this.Spec);
+    var tile = TileVisual(ThrustersIcon(), "TH", GameTheme.RiderLab.TileSize);
+    tile.MouseFilter = MouseFilterEnum.Ignore;
+    this.EquipmentInfoBox.AddChild(CatalogRow(tile, $"Thrusters - C{thrusterClass}",
+      ThrusterStats(thrusterClass), groupText: null, nameGold: false));
   }
 
   private void ShowInfoTab(InfoTab tab)

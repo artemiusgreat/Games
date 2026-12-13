@@ -341,55 +341,6 @@ public partial class RiderWalker : Node3D
     this.TrackSlide();
   }
 
-  private void GaitThrusters(float h)
-  {
-    // Thruster flight, integrated per substep like the gait:
-    // burn climbs and drains, otherwise gravity rules.
-    this.Thrusting = this.ThrustHeld && this.JumpJets && this.JumpCharge > 0f && this.FallT < 0f;
-    // Thruster flight: the legs hang (owner, 2026-11-11
-    // rounds 4-5: no stepping while thrusters are in use,
-    // and in the air the legs hang straight). The latch
-    // runs from burn start until touchdown: liftoff
-    // cancels any step in progress, no new steps start,
-    // and both soles are pinned to the hang pose (set
-    // after UpdateRoot, below).
-    if (this.Thrusting && !this.FreezeLegs)
-    {
-      this.FreezeLegs = true;
-      foreach (var leg in new[] { this.LegL, this.LegR }) { leg.StepT = -1f; leg.Planted = true; }
-    }
-    else if (!this.Thrusting && this.JumpH <= 0f)
-    {
-      this.FreezeLegs = false;
-    }
-
-    if (this.Thrusting)
-    {
-      this.JumpCharge = Mathf.Max(0f, this.JumpCharge - h / ThrustBurnSeconds);
-      this.JumpVel = Mathf.Min(this.JumpVel + ThrustAccel * h, ThrustClimbSpeed);
-    }
-    else if (this.JumpH > 0f)
-    {
-      this.JumpVel = Mathf.Max(this.JumpVel - FallGravity * h, FallTerminalSpeed);
-    }
-    else
-    {
-      this.JumpVel = 0f;
-    }
-
-    if (this.JumpH > 0f || this.JumpVel > 0f)
-    {
-      this.JumpH += this.JumpVel * h;
-      if (this.JumpH <= 0f) { this.JumpH = 0f; this.JumpVel = 0f; }
-    }
-    if (!this.ThrustHeld && this.JumpCharge < 1f)
-    {
-      // recharge is gated on the KEY, not on thrust: it starts the moment SPACE is released - ground or air (owner round 22) - and a held key on empty tanks
-      // stays dead instead of sputtering
-      this.JumpCharge = Mathf.Min(1f, this.JumpCharge + h / ThrustRechargeSeconds);
-    }
-  }
-
   private void GaitSpeed(float h)
   {
     this.YawRate = Mathf.Abs(WrapAngle(this.LegsYaw - this.PrevYaw)) / h;

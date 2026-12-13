@@ -204,6 +204,11 @@ public partial class Titans : Node3D
         this.Lab.FitShieldClass(this.LabShieldClass);
       }
 
+      if (this.LabThrusterClass > 0)
+      {
+        this.Lab.FitThrusterClass(this.LabThrusterClass);
+      }
+
       if (this.LabRightTab != null)
       {
         this.Lab.OpenOnInfoTab(this.LabRightTab);

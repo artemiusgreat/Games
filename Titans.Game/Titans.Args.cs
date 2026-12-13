@@ -183,6 +183,12 @@ public partial class Titans : Node3D
       this.LabShieldClass = labShield;
     }
 
+    if (arg.StartsWith("--lab-thruster=", StringComparison.Ordinal)
+      && int.TryParse(arg.AsSpan("--lab-thruster=".Length), out int labThruster))
+    {
+      this.LabThrusterClass = labThruster;
+    }
+
     if (arg.StartsWith("--lab-class=", StringComparison.Ordinal)
       && int.TryParse(arg.AsSpan("--lab-class=".Length), out int labClass))
     {
