@@ -28,8 +28,6 @@ public static partial class GameTheme
     public static Color FogDesertColor => GameTheme.Config.GetValue("world", "fog_desert_color", new Color(0.82f, 0.72f, 0.56f)).AsColor();
     public static Color FogCityColor => GameTheme.Config.GetValue("world", "fog_city_color", new Color(0.45f, 0.54f, 0.62f)).AsColor();
     public static Color FogForestColor => GameTheme.Config.GetValue("world", "fog_forest_color", new Color(0.63f, 0.73f, 0.84f)).AsColor();
-    public static Color BarTrackColor => GameTheme.Config.GetValue("world", "bar_track_color", new Color(0.03f, 0.05f, 0.08f, 0.9f)).AsColor();
-    public static Color BarBorderColor => GameTheme.Config.GetValue("world", "bar_border_color", new Color(0.4f, 0.6f, 0.7f, 0.35f)).AsColor();
     public static float SunPitchDeg => GameTheme.Config.GetValue("world", "sun_pitch_deg", -48f).AsSingle();
     public static float SunYawDeg => GameTheme.Config.GetValue("world", "sun_yaw_deg", -35f).AsSingle();
     public static float SunShadowOpacity => GameTheme.Config.GetValue("world", "sun_shadow_opacity", 0.55f).AsSingle();
