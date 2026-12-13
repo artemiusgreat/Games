@@ -397,7 +397,7 @@ public partial class RiderLab : Control
     {
       var ids = this.Loadout.WeaponsIn(id);
       var slotDef = this.Spec.Slot(id);
-      panel.HeadLabel.Text = $"{slotDef?.Type} · {this.Loadout.SlotWeight(id):F0}/{slotDef?.MaxWeight:F0}t";
+      panel.HeadLabel.Text = $"{(slotDef == null ? "" : TypeLabel(slotDef.Type))} · {this.Loadout.SlotWeight(id):F0}/{slotDef?.MaxWeight:F0}t";
       // Fitted weapons as a list (owner): each row carries
       // the weapon's icon tile with its abbreviation, the
       // name, and slash-separated metrics - the same visual

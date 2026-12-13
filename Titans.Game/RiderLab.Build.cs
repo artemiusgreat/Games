@@ -229,14 +229,14 @@ public partial class RiderLab : Control
     // the mono font took: the widest row shrinks by the
     // type segment, the slot column gets the room, and the
     // slot backdrops stop spilling over the catalog's.
-    var catalogGroups = new (string Title, WeaponSlotType Type)[]
+    var catalogGroups = new[]
     {
-            ("Lasers", WeaponSlotType.Energy),
-            ("Cannons", WeaponSlotType.Ballistic),
-            ("Missiles", WeaponSlotType.Missile),
+            WeaponSlotType.Energy,
+            WeaponSlotType.Ballistic,
+            WeaponSlotType.Missile,
     };
     bool firstGroup = true;
-    foreach (var (gTitle, gType) in catalogGroups)
+    foreach (var gType in catalogGroups)
     {
       if (!firstGroup)
       {
@@ -244,7 +244,7 @@ public partial class RiderLab : Control
       }
 
       firstGroup = false;
-      var gh = new Label { Text = gTitle };
+      var gh = new Label { Text = TypeLabel(gType) };
       gh.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupHeadingFontSize);
       gh.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
       rowsBox.AddChild(gh);
@@ -375,7 +375,7 @@ public partial class RiderLab : Control
       panel.AddThemeStyleboxOverride("panel", sb);
       var vb = new VBoxContainer();
       panel.AddChild(vb);
-      var head = new Label { Text = $"{slot.Type} · max {slot.MaxWeight:F0}t" }; // slot names removed (owner): type + capacity only
+      var head = new Label { Text = $"{TypeLabel(slot.Type)} · max {slot.MaxWeight:F0}t" }; // slot names removed (owner): type + capacity only
       panel.HeadLabel = head;
       head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.SlotHeadFontSize); // smaller head: the panel's width is no longer forced by its title
       head.AddThemeColorOverride("font_color", GameTheme.RiderLab.SlotHeadText);

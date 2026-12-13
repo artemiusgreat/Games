@@ -110,6 +110,18 @@ public partial class RiderLab : Control
     _ => w.Name.Length >= 2 ? w.Name.Substring(0, 2).ToUpperInvariant() : w.Name,
   };
 
+  // Slot type names as the owner reads them
+  // (2026-12-12): Lasers / Cannons / Missiles - the
+  // catalog groups, slot panel heads and every other
+  // lab label share these, never the enum's own
+  // Energy / Ballistic / Missile names.
+  private static string TypeLabel(WeaponSlotType type) => type switch
+  {
+    WeaponSlotType.Energy => "Lasers",
+    WeaponSlotType.Ballistic => "Cannons",
+    _ => "Missiles",
+  };
+
   private static readonly Dictionary<WeaponId, ImageTexture> Icons = new();
 
   // Procedural 48x48 weapon icons: a type silhouette (bolt /
