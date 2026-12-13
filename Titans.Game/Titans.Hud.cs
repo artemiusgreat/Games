@@ -255,7 +255,10 @@ public partial class Titans
     for (int i = 0; i < this.TeamHpRows.Length; i++)
     {
       var tbox = new VBoxContainer();
-      tbox.AddThemeConstantOverride("separation", GameTheme.Hud.CompactRowSeparation);
+      // Team blocks use the player block's panel rhythm
+      // (owner, 2026-12-13): label, hull and shield gaps
+      // match the player's own hull-to-shield margin.
+      tbox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
       var tlab = MakeLabel(GameTheme.Hud.TeamHpFontSize, GameTheme.Hud.HealthText);
       tbox.AddChild(tlab);
       var tbar = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
