@@ -15,9 +15,9 @@ public static partial class GameTheme
   {
     public static Color HudCyan => GameTheme.Config.GetValue("hud", "hud_cyan", new Color(0.30f, 0.80f, 0.95f)).AsColor();
     public static Color HudRed => GameTheme.Config.GetValue("hud", "hud_red", new Color(1.0f, 0.35f, 0.22f)).AsColor();
-    public static Color LabelShadow => GameTheme.Config.GetValue("hud", "label_shadow", new Color(0f, 0f, 0f, 0.9f)).AsColor();
+    public static Color LabelOutline => GameTheme.Config.GetValue("hud", "label_outline", new Color(0f, 0f, 0f, 0.5f)).AsColor();
     public static Color PanelFillTransparent => GameTheme.Config.GetValue("hud", "panel_fill_transparent", new Color(0, 0, 0, 0)).AsColor();
-    public static Color PanelFill => GameTheme.Config.GetValue("hud", "panel_fill", new Color(0.015f, 0.03f, 0.07f, 0.75f)).AsColor();
+    public static Color PanelFill => GameTheme.Config.GetValue("hud", "panel_fill", new Color(0.015f, 0.03f, 0.07f, 0f)).AsColor();
     public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(0.98f, 0.88f, 0.62f)).AsColor();
     public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(0.85f, 0.95f, 0.85f)).AsColor();
     public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(0.3f, 0.85f, 0.32f)).AsColor();
@@ -66,7 +66,7 @@ public static partial class GameTheme
     public static float HudFlickerAlpha => GameTheme.Config.GetValue("hud", "hud_flicker_alpha", 0.15f).AsSingle();
     public static float DroopDurationSeconds => GameTheme.Config.GetValue("hud", "droop_duration_seconds", 1.5f).AsSingle();
     public static float DroopScale => GameTheme.Config.GetValue("hud", "droop_scale", 0.5f).AsSingle();
-    public static int LabelShadowOffset => GameTheme.Config.GetValue("hud", "label_shadow_offset", 1).AsInt32();
+    public static int LabelOutlineSize => GameTheme.Config.GetValue("hud", "label_outline_size", 1).AsInt32();
     public static int MaxTeamHpRows => GameTheme.Config.GetValue("hud", "max_team_hp_rows", 3).AsInt32();
     public static int FeedFontSize => GameTheme.Config.GetValue("hud", "feed_font_size", 15).AsInt32();
     public static int WeaponStatusFontSize => GameTheme.Config.GetValue("hud", "weapon_status_font_size", 12).AsInt32();

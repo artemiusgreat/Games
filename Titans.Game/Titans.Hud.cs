@@ -25,11 +25,12 @@ public partial class Titans
 
     l.AddThemeFontSizeOverride("font_size", fontSize);
     l.AddThemeColorOverride("font_color", col);
-    // Dashboard text carries a hard shadow (owner: HUD text
-    // washed out against bright ground without one).
-    l.AddThemeColorOverride("font_shadow_color", GameTheme.Hud.LabelShadow);
-    l.AddThemeConstantOverride("shadow_offset_x", GameTheme.Hud.LabelShadowOffset);
-    l.AddThemeConstantOverride("shadow_offset_y", GameTheme.Hud.LabelShadowOffset);
+    // Dashboard text carries a thin outline on all sides
+    // of each letter (owner, 2026-12-13: panels fully
+    // transparent, text must contrast on its own; 1 px at
+    // half alpha is the thinnest readable edge).
+    l.AddThemeColorOverride("font_outline_color", GameTheme.Hud.LabelOutline);
+    l.AddThemeConstantOverride("outline_size", GameTheme.Hud.LabelOutlineSize);
     return l;
   }
 
