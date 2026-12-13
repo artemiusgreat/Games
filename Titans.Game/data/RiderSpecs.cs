@@ -79,12 +79,12 @@ public static partial class RiderSpecs
       + "ambushes, and contracts where nobody is meant to know you were there. "
       + "He hits hard for his weight, then goes quiet again while the outpost is still guessing.",
     [RiderId.Ares] =
-      "Ares is the Shadows' answer to subtlety, which is to say he is not subtle at all. "
+      "Ares is the Scorpions' answer to subtlety, which is to say he is not subtle at all. "
       + "Eighty-five tons of direct firepower, he is hired when a house wants a rival outpost reminded who holds the contract board. "
       + "Bring him when negotiation has failed and reputation needs a louder voice.",
     [RiderId.Amadeus] =
       "Amadeus fights like he is conducting something, every salvo timed, every step placed. "
-      + "The Scorpions prize him for long contracts where discipline matters more than daring, and his ninety-ton frame can anchor a line or lead a push. "
+      + "The Shadows prize him for long contracts where discipline matters more than daring, and his ninety-ton frame can anchor a line or lead a push. "
       + "Expensive to run, worth every credit when the plan has to hold.",
   };
 
