@@ -20,9 +20,10 @@ public sealed class LoadoutState
 
   // Firing groups (owner): every fitted weapon belongs to a
   // group the PLAYER picks in the lab (the G-button on each
-  // fitted row) - the duel fires a group as one volley and the
-  // HUD lists groups, not weapon types. Stored parallel to
-  // Equipped (same slot, same index). A weapon fitted without
+  // Installed weapons row) - the duel fires a group as one
+  // volley and the HUD lists groups, not weapon types.
+  // Stored parallel to Equipped (same slot, same index).
+  // A weapon fitted without
   // an explicit pick takes the type default, which reproduces
   // the old type grouping (energy 1, ballistic 2, missile 3).
   public Dictionary<PartId, List<int>> GroupMap { get; }

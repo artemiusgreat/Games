@@ -113,11 +113,11 @@ public partial class RiderLab : Control
   // icon tile, name with its explicit class, full
   // metrics line (tonnage, damage, cooldown, range).
   // The catalog passes a draggable tile; the Installed
-  // view passes a plain tile plus the firing group,
-  // shown at the row's right edge - the third column
-  // reads like the first (owner, 2026-12-12).
-  private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, string groupText) =>
-    CatalogRow(tile, $"{w.Name} - C{weaponClass}", StatsLine(w, full: true, weaponClass), groupText);
+  // view passes a plain tile plus the firing-group
+  // selector at the row's right edge - the third
+  // column reads like the first (owner, 2026-12-12).
+  private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, Control trailing) =>
+    CatalogRow(tile, $"{w.Name} - C{weaponClass}", StatsLine(w, full: true, weaponClass), trailing);
 
   private void BuildWeaponsPage(VBoxContainer catBox)
   {

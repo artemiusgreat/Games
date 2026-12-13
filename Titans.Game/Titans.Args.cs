@@ -177,6 +177,11 @@ public partial class Titans : Node3D
       this.LabRightTab = arg.Substring("--lab-right=".Length);
     }
 
+    if (arg == "--lab-group-cycle")
+    {
+      this.LabGroupCycle = true;
+    }
+
     if (arg.StartsWith("--lab-shield=", StringComparison.Ordinal)
       && int.TryParse(arg.AsSpan("--lab-shield=".Length), out int labShield))
     {

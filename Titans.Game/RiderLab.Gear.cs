@@ -78,7 +78,7 @@ public partial class RiderLab : Control
         };
       }
       var row = CatalogRow(tile, $"Shield - C{shieldClass}", ShieldStats(shieldClass),
-        groupText: null);
+        trailing: null);
       if (!available)
       {
         row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
@@ -145,7 +145,7 @@ public partial class RiderLab : Control
       };
     }
     var toggleRow = CatalogRow(toggleTile, $"Thrusters - C{mounted}", toggleLine,
-      groupText: null);
+      trailing: null);
     if (!this.Spec.JumpCapable)
     {
       toggleRow.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
@@ -177,7 +177,7 @@ public partial class RiderLab : Control
         };
       }
       var row = CatalogRow(tile, $"Thrusters - C{thrusterClass}", ThrusterStats(thrusterClass),
-        groupText: null);
+        trailing: null);
       if (!available)
       {
         row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;

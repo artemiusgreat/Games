@@ -15,7 +15,9 @@ public partial class RiderLab : Control
   // shields and thrusters all read the same - icon tile,
   // name with its class, metrics line. Mounted gear is
   // not highlighted here; the right column shows it.
-  private static HBoxContainer CatalogRow(Control tile, string name, string stats, string groupText)
+  // The Installed view passes its firing-group selector
+  // as the trailing control at the row's right edge.
+  private static HBoxContainer CatalogRow(Control tile, string name, string stats, Control trailing)
   {
     var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
     hb.AddThemeConstantOverride("separation",
@@ -38,14 +40,91 @@ public partial class RiderLab : Control
     st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     texts.AddChild(st);
     hb.AddChild(texts);
-    if (groupText != null)
+    if (trailing != null)
     {
-      var grp = new Label { Text = groupText, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
-      grp.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
-      grp.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
-      hb.AddChild(grp);
+      hb.AddChild(trailing);
     }
     return hb;
+  }
+
+  // The firing-group selector (owner, 2026-12-12): the
+  // G-button lives in the Installed weapons view, not
+  // on the centre slot panels. Clicking cycles this
+  // weapon's group 1..6; the duel fires a group as one
+  // volley (keys 1-6), dashboard lists groups.
+  private Button GroupSelectorButton(PartId sid, int idx)
+  {
+    var grpBtn = new Button
+    {
+      Text = $"G{this.Loadout.GroupAt(sid, idx)}",
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.GroupButtonWidth, GameTheme.RiderLab.TileSize),
+      SizeFlagsVertical = SizeFlags.ShrinkCenter,
+      TooltipText = "Firing group - click to change"
+    };
+    grpBtn.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
+    grpBtn.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
+    grpBtn.AddThemeColorOverride("font_hover_color", GameTheme.RiderLab.TextBright);
+    LabBorder(grpBtn);
+    grpBtn.Pressed += () =>
+    {
+      int n = this.Loadout.GroupAt(sid, idx);
+      this.Loadout.SetGroup(sid, idx, n % LoadoutState.MaxGroup + 1);
+      this.Refresh();
+    };
+    return grpBtn;
+  }
+
+  // Dev-flag support (--lab-group-cycle): press the
+  // first Installed selector, report group before/after.
+  public string CycleFirstInstalledGroup()
+  {
+    PartId sid = default;
+    bool found = false;
+    foreach (var slot in this.Spec.Slots)
+    {
+      if (this.Loadout.WeaponsIn(slot.Id).Count > 0)
+      {
+        sid = slot.Id;
+        found = true;
+        break;
+      }
+    }
+    var btn = this.FirstInstalledGroupButton();
+    if (!found || btn == null)
+    {
+      return "LABGROUP none";
+    }
+    int before = this.Loadout.GroupAt(sid, 0);
+    btn.EmitSignal(BaseButton.SignalName.Pressed);
+    int after = this.Loadout.GroupAt(sid, 0);
+    var rebuilt = this.FirstInstalledGroupButton();
+    return $"LABGROUP slot={sid} index=0 before=G{before} after=G{after} button={rebuilt?.Text}";
+  }
+
+  // The first live group selector in the Installed
+  // list; rows queued for deletion by a refresh are
+  // skipped - their replacements follow them.
+  private Button FirstInstalledGroupButton()
+  {
+    if (this.InstalledBox == null)
+    {
+      return null;
+    }
+    foreach (var row in this.InstalledBox.GetChildren())
+    {
+      if (row.IsQueuedForDeletion() || row is not HBoxContainer hb)
+      {
+        continue;
+      }
+      foreach (var child in hb.GetChildren())
+      {
+        if (child is Button btn)
+        {
+          return btn;
+        }
+      }
+    }
+    return null;
   }
 
   // A clickable gear tile (shield, thrusters): the
@@ -205,8 +284,10 @@ public partial class RiderLab : Control
   // slot in normal case, the same spacing and margins
   // as Lasers / Cannons / Missiles, and one catalog row
   // per fitted weapon - icon, name with its class,
-  // full metrics - with the firing group at the row's
-  // right edge. Rebuilt on each refresh.
+  // full metrics - with the working firing-group
+  // selector at the row's right edge (owner,
+  // 2026-12-12: the selector lives here, not on the
+  // centre slot panels). Rebuilt on each refresh.
   private void BuildInstalledPage(VBoxContainer box)
   {
     var scroll = new ScrollContainer
@@ -279,7 +360,7 @@ public partial class RiderLab : Control
         int wcls = this.Loadout.ClassAt(slot.Id, i, this.Spec);
         var tile = TileVisual(def, GameTheme.RiderLab.TileSize);
         tile.MouseFilter = MouseFilterEnum.Ignore;
-        this.InstalledBox.AddChild(WeaponRow(def, wcls, tile, $"G{this.Loadout.GroupAt(slot.Id, i)}"));
+        this.InstalledBox.AddChild(WeaponRow(def, wcls, tile, this.GroupSelectorButton(slot.Id, i)));
       }
     }
   }
@@ -314,7 +395,7 @@ public partial class RiderLab : Control
     var tile = TileVisual(ShieldIcon(), "SH", GameTheme.RiderLab.TileSize);
     tile.MouseFilter = MouseFilterEnum.Ignore;
     this.ShieldInfoBox.AddChild(CatalogRow(tile, $"Shield - C{shieldClass}",
-      ShieldStats(shieldClass), groupText: null));
+      ShieldStats(shieldClass), trailing: null));
   }
 
   // Installed equipment: the thrusters today, the
@@ -359,7 +440,7 @@ public partial class RiderLab : Control
     var tile = TileVisual(ThrustersIcon(), "TH", GameTheme.RiderLab.TileSize);
     tile.MouseFilter = MouseFilterEnum.Ignore;
     this.EquipmentInfoBox.AddChild(CatalogRow(tile, $"Thrusters - C{thrusterClass}",
-      ThrusterStats(thrusterClass), groupText: null));
+      ThrusterStats(thrusterClass), trailing: null));
   }
 
   private void ShowInfoTab(InfoTab tab)

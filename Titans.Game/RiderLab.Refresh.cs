@@ -254,36 +254,14 @@ public partial class RiderLab : Control
       : $"{d.Weight:F0}t · dmg {shot:F0}{cdPart}{rangePart}";
   }
 
-  // Fitted rows drop the cooldown segment: with the
-  // group button on the row, the full line clipped
-  // mid-token - the catalog keeps the complete line.
+  // Fitted rows drop the cooldown segment: the centre
+  // panels hug the rider and stay narrow, so the short
+  // line is what fits - the catalog and the Installed
+  // view keep the complete line. The firing-group
+  // selector is not on these rows (owner, 2026-12-12):
+  // it lives in the Installed weapons view.
   private string Metrics(WeaponDef d, int atClass = 0, bool fitted = false) =>
     StatsLine(d, full: false, atClass > 0 ? atClass : this.Spec.Class, withCd: !fitted);
-
-  // The fitted row's one picker: the G-button cycles
-  // the firing group 1..6 (owner: the duel fires a
-  // group as one volley). There is no class selector
-  // on the slot (owner, 2026-12-12): the class is
-  // chosen by dragging from that class's tab, and it
-  // reads as part of the weapon's name.
-  private Button AddFittedRowGroupButton(HBoxContainer rhb, PartId sid, int idx)
-  {
-    var grpBtn = new Button
-    {
-      Text = $"G{this.Loadout.GroupAt(sid, idx)}",
-      CustomMinimumSize = new Vector2(GameTheme.RiderLab.GroupButtonWidth, GameTheme.RiderLab.TileSize),
-      TooltipText = "Firing group - click to change"
-    };
-    grpBtn.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
-    grpBtn.Pressed += () =>
-    {
-      int n = this.Loadout.GroupAt(sid, idx);
-      this.Loadout.SetGroup(sid, idx, n % LoadoutState.MaxGroup + 1);
-      this.Refresh();
-    };
-    rhb.AddChild(grpBtn);
-    return grpBtn;
-  }
 
   // Dev measurement: static slot panel rects in
   // viewport pixels, each panel's fixed position, and
@@ -351,8 +329,7 @@ public partial class RiderLab : Control
       textW = Mathf.Max(textW, font.GetStringSize(Metrics(d, wcls, fitted: true), HorizontalAlignment.Left, -1f, GameTheme.RiderLab.WeaponStatsFontSize).X);
     }
     panel.NeedW = ids.Count == 0 ? 0f : GameTheme.RiderLab.NeedWMargins + GameTheme.RiderLab.NeedWScrollbar + GameTheme.RiderLab.TileSize
-      + GameTheme.RiderLab.FittedRowSeparation + textW + GameTheme.RiderLab.FittedRowSeparation
-      + GameTheme.RiderLab.GroupButtonWidth + GameTheme.RiderLab.NeedWTrailingSlack;
+      + GameTheme.RiderLab.FittedRowSeparation + textW + GameTheme.RiderLab.NeedWTrailingSlack;
   }
 
   public void Refresh()
@@ -449,20 +426,10 @@ public partial class RiderLab : Control
         mt.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
         texts.AddChild(mt);
         rhb.AddChild(texts);
-        // Firing-group pick (owner): the G-button cycles
-        // this weapon's group 1..6; the duel fires the
-        // group as one volley and the dashboard lists
-        // groups, not types.
-        var grpBtn = this.AddFittedRowGroupButton(rhb, sid, idx);
         rowPanel.GuiInput += (InputEvent e) =>
         {
           if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
           {
-            if (grpBtn.GetGlobalRect().HasPoint(mb.GlobalPosition))
-            {
-              return; // the group picker click is not a removal
-            }
-
             UiSfx.Play();
             this.Loadout.RemoveAt(sid, idx, out _);
 

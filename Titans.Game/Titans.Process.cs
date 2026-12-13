@@ -214,6 +214,11 @@ public partial class Titans : Node3D
         this.Lab.OpenOnInfoTab(this.LabRightTab);
       }
 
+      if (this.LabGroupCycle)
+      {
+        Dbg.Print(this.Lab.CycleFirstInstalledGroup());
+      }
+
       if (this.LabWeaponClass > 0)
       {
         this.Lab.OpenOnWeaponClass(this.LabWeaponClass);
