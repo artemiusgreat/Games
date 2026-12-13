@@ -68,14 +68,14 @@ public partial class RiderWalker : Node3D
     // pitch from the terrain gradient along the heading.
     var sL = this.LegL.Planted ? this.LegL.SoleTarget : this.LegL.StepTo;
     var sR = this.LegR.Planted ? this.LegR.SoleTarget : this.LegR.StepTo;
-    var right = new Vector3(Mathf.Cos(this.DisplayYaw), 0f, -Mathf.Sin(this.DisplayYaw));
+    var right = new Vector3(Mathf.Cos(this.LegsYaw), 0f, -Mathf.Sin(this.LegsYaw));
     float latL = (sL - this.RootPos).Dot(right);
     float latR = (sR - this.RootPos).Dot(right);
     var sHi = latR > latL ? sR : sL;
     var sLo = latR > latL ? sL : sR;
     float span = Mathf.Max(Mathf.Abs(latR - latL), MinFootSpan);
     float dhLat = (sHi.Y - sLo.Y) / span;
-    var fwd = HeadingVec(this.DisplayYaw);
+    var fwd = HeadingVec(this.LegsYaw);
     float dhFwd = (Main.HeightAt(this.RootPos.X + fwd.X * TiltGradientProbe, this.RootPos.Z + fwd.Z * TiltGradientProbe)
                  - Main.HeightAt(this.RootPos.X - fwd.X * TiltGradientProbe, this.RootPos.Z - fwd.Z * TiltGradientProbe)) / (2f * TiltGradientProbe);
     var upT = (Vector3.Up - right * dhLat - fwd * dhFwd).Normalized();
@@ -101,7 +101,7 @@ public partial class RiderWalker : Node3D
     this.UpEased = this.UpEased.Lerp(upT, 1f - Mathf.Exp(-(this.FallAmt > FallAmountEpsilon ? FallUpEaseRate : UpEaseRate) * h)).Normalized();
 
     var q = new Quaternion(Vector3.Up, this.UpEased);
-    this.RootBasis = new Basis(q) * Basis.Identity.Rotated(Vector3.Up, this.DisplayYaw + Mathf.Pi);
+    this.RootBasis = new Basis(q) * Basis.Identity.Rotated(Vector3.Up, this.LegsYaw + Mathf.Pi);
     if (this.JoltEnv > MinJoltEnvelope)
     {
       this.RootBasis = this.RootBasis
@@ -351,7 +351,7 @@ public partial class RiderWalker : Node3D
       return;
     }
 
-    var fwd = HeadingVec(this.DisplayYaw);
+    var fwd = HeadingVec(this.LegsYaw);
     var right = new Vector3(-fwd.Z, 0f, fwd.X);
     this.JoltPitch = -worldPushDir.Dot(fwd) * strength * JoltAngleScale;
     this.JoltRoll = worldPushDir.Dot(right) * strength * JoltAngleScale;

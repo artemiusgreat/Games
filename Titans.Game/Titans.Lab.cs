@@ -70,7 +70,6 @@ public partial class Titans
     this.Lab = lab;
     lab.OnStart = () =>
     {
-      this.Player.SetDisplayYawOffset(0f); // mission orientation is the gameplay heading again
       this.ShowWorld(); // the lab stand comes down, the fight world returns
       this.RebuildAlliesForDeploy(); // the roster may have changed in the lab (owner's report)
       this.ApplyLoadout();
@@ -103,20 +102,16 @@ public partial class Titans
       Dbg.Print("LAB deploy: duel started with the lab loadout");
     };
     lab.OnSelectionChanged = () => this.SetRiderSelection(lab.PlayerSpecId, lab.EnemySpecId);
-    // Showroom stance (owner, 2026-11-25; facing
-    // 2026-12-12): the lab rider stands straight and
-    // faces the screen. Whatever state the walker
-    // arrived in - a torso twist left over from aiming,
-    // a staggered gait pose - the lab pins the neutral
-    // stance: torso untwisted, feet re-planted at their
-    // home slots. Only the rider model rotates: the
-    // display yaw compensates the camera's fixed
-    // three-quarter view angle, while the gameplay
-    // heading, camera, deck and slot panels stay put.
+    // Showroom stance (owner, 2026-11-25): the lab rider
+    // does not turn and stands straight. Whatever state
+    // the walker arrived in - a torso twist left over
+    // from aiming, a staggered gait pose - the lab pins
+    // the neutral stance: torso untwisted, feet
+    // re-planted at their home slots, facing unchanged.
     // OpenLab re-runs on every rider cycle, so the pin
     // covers swaps too.
     this.Player.TorsoTwist = 0f;
-    this.Player.SetDisplayYawOffset(GameTheme.World.LabCamViewAngle - Mathf.Pi);
+    this.Player.Teleport(this.Player.RootPos, this.Player.LegsYaw);
     this.BuildLabStand();
     // Deck alignment lives in the lab camera block
     // (Titans.cs): the deck's local X is kept parallel
