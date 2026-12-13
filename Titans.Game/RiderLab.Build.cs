@@ -116,38 +116,8 @@ public partial class RiderLab : Control
   // view passes a plain tile plus the firing group,
   // shown at the row's right edge - the third column
   // reads like the first (owner, 2026-12-12).
-  private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, string groupText)
-  {
-    var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
-    hb.AddThemeConstantOverride("separation",
-      GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
-    tile.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
-    hb.AddChild(tile);
-    var texts = new VBoxContainer
-    {
-      MouseFilter = MouseFilterEnum.Ignore,
-      SizeFlagsVertical = SizeFlags.ShrinkCenter,
-      SizeFlagsHorizontal = SizeFlags.ExpandFill
-    };
-    texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
-    var nm = new Label { Text = $"{w.Name} - C{weaponClass}", MouseFilter = MouseFilterEnum.Ignore };
-    nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-    nm.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-    texts.AddChild(nm);
-    var st = new Label { Text = StatsLine(w, full: true, weaponClass), MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
-    st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
-    st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
-    texts.AddChild(st);
-    hb.AddChild(texts);
-    if (groupText != null)
-    {
-      var grp = new Label { Text = groupText, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
-      grp.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
-      grp.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
-      hb.AddChild(grp);
-    }
-    return hb;
-  }
+  private static HBoxContainer WeaponRow(WeaponDef w, int weaponClass, Control tile, string groupText) =>
+    CatalogRow(tile, $"{w.Name} - C{weaponClass}", StatsLine(w, full: true, weaponClass), groupText, nameGold: false);
 
   private void BuildWeaponsPage(VBoxContainer catBox)
   {

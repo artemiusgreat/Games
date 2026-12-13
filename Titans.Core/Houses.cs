@@ -99,6 +99,18 @@ public static class CombatMath
   public static float ShieldCapacity(int shieldClass) =>
     ShieldPerClassStep * (shieldClass + PoolClassOffset);
 
+  // Shield tonnage (owner, 2026-12-12: the shield
+  // reads like a weapon in the lab - icon, name,
+  // metrics): a round 2 t per class, C1 2 t to
+  // C10 20 t. Display only for now - it does not
+  // count against the chassis weapon budget, whose
+  // slot caps already sum to the full tonnage, so
+  // counting it would break every factory fit.
+  public const float ShieldWeightPerClassStep = 2f;
+
+  public static float ShieldWeight(int shieldClass) =>
+    ShieldWeightPerClassStep * shieldClass;
+
   public static float HullCapacity(int riderClass) =>
     HullPerClassStep * (riderClass + PoolClassOffset);
 

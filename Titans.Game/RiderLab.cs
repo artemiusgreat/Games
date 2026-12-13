@@ -52,9 +52,10 @@ public partial class RiderLab : Control
   private Label InfoTabName;
   private Control PageMetrics, PageInstalled, PageShieldInfo, PageEquipmentInfo;
   private VBoxContainer InstalledBox;
-  private Label MetricsShield, ShieldInfo, EquipmentInfo;
+  private Label MetricsShield, EquipmentInfo;
+  private VBoxContainer ShieldInfoBox;
   private Control PageWeapons, PageShields, PageEquipment;
-  private readonly Dictionary<int, Button> ShieldButtons = new();
+  private VBoxContainer ShieldRowsBox;
   private readonly Dictionary<int, Control> WeaponClassPages = new();
   private readonly Dictionary<int, Button> WeaponClassButtons = new();
   private int SelectedCatalogClass = 1;
@@ -123,6 +124,7 @@ public partial class RiderLab : Control
   };
 
   private static readonly Dictionary<WeaponId, ImageTexture> Icons = new();
+  private static ImageTexture ShieldIconCache;
 
   // Procedural 48x48 weapon icons: a type silhouette (bolt /
   // shell / rocket) in an accent color on a dark tile.
@@ -137,6 +139,62 @@ public partial class RiderLab : Control
     if (w.Beam == BeamKind.Ppc) { accent = GameTheme.RiderLab.PpcAccent; }
     else if (w.Type == WeaponSlotType.Energy) { accent = GameTheme.RiderLab.EnergyAccent; }
     else if (w.Type == WeaponSlotType.Ballistic) { accent = GameTheme.RiderLab.BallisticAccent; }
+    var shade = accent * GameTheme.RiderLab.IconShadeFactor;
+    (Color, Vector2[])[] polys = w.Type switch
+    {
+      // lightning bolt
+      WeaponSlotType.Energy => new[]
+      {
+        (accent, new[] { new Vector2(28, 3), new Vector2(14, 27), new Vector2(22, 27), new Vector2(17, 45), new Vector2(34, 20), new Vector2(26, 20) }),
+      },
+      // shell: tip + body + base band
+      WeaponSlotType.Ballistic => new[]
+      {
+        (accent, new[] { new Vector2(19, 16), new Vector2(29, 16), new Vector2(24, 4) }),
+        (accent, new[] { new Vector2(19, 16), new Vector2(29, 16), new Vector2(29, 41), new Vector2(19, 41) }),
+        (shade, new[] { new Vector2(19, 35), new Vector2(29, 35), new Vector2(29, 41), new Vector2(19, 41) }),
+      },
+      // Missile: rocket with fins + flame
+      _ => new[]
+      {
+        (accent, new[] { new Vector2(24, 3), new Vector2(30, 13), new Vector2(30, 30), new Vector2(18, 30), new Vector2(18, 13) }),
+        (accent, new[] { new Vector2(18, 25), new Vector2(11, 38), new Vector2(18, 38) }),
+        (accent, new[] { new Vector2(30, 25), new Vector2(37, 38), new Vector2(30, 38) }),
+        (GameTheme.RiderLab.MissileFlame, new[] { new Vector2(21, 39), new Vector2(27, 39), new Vector2(24, 45) }),
+      },
+    };
+    var tex = PaintTile(accent, polys);
+    Icons[w.Id] = tex;
+    return tex;
+  }
+
+  // The shield's tile (owner, 2026-12-12: the shield
+  // looks like a weapon in the lab): a shield
+  // silhouette in the HUD shield blue, same framed
+  // tile as the weapons.
+  public static ImageTexture ShieldIcon()
+  {
+    if (ShieldIconCache != null)
+    {
+      return ShieldIconCache;
+    }
+
+    var accent = GameTheme.RiderLab.ShieldAccent;
+    var shade = accent * GameTheme.RiderLab.IconShadeFactor;
+    ShieldIconCache = PaintTile(accent, new[]
+    {
+      (accent, new[] { new Vector2(11, 5), new Vector2(37, 5), new Vector2(37, 20), new Vector2(24, 44), new Vector2(11, 20) }),
+      (shade, new[] { new Vector2(16, 10), new Vector2(32, 10), new Vector2(32, 20), new Vector2(24, 37), new Vector2(16, 20) }),
+    });
+    return ShieldIconCache;
+  }
+
+  // One framed icon tile: silhouette polygons in an
+  // accent color on a dark tile, abbreviation band at
+  // the base. Weapons, shields and thrusters share
+  // the painter so the tiles cannot drift apart.
+  private static ImageTexture PaintTile(Color accent, (Color Fill, Vector2[] Points)[] polys)
+  {
     var img = Image.CreateEmpty(GameTheme.RiderLab.IconSize, GameTheme.RiderLab.IconSize, false, Image.Format.Rgba8);
     img.Fill(GameTheme.RiderLab.IconBackground);
     var border = accent * GameTheme.RiderLab.IconShadeFactor; border.A = 1f;
@@ -178,23 +236,11 @@ public partial class RiderLab : Control
         }
       }
     }
-    switch (w.Type)
+    foreach (var (fill, points) in polys)
     {
-      case WeaponSlotType.Energy: // lightning bolt
-        Poly(accent, new Vector2(28, 3), new Vector2(14, 27), new Vector2(22, 27), new Vector2(17, 45), new Vector2(34, 20), new Vector2(26, 20));
-        break;
-      case WeaponSlotType.Ballistic: // shell: tip + body + base band
-        Poly(accent, new Vector2(19, 16), new Vector2(29, 16), new Vector2(24, 4));
-        Poly(accent, new Vector2(19, 16), new Vector2(29, 16), new Vector2(29, 41), new Vector2(19, 41));
-        Poly(accent * GameTheme.RiderLab.IconShadeFactor, new Vector2(19, 35), new Vector2(29, 35), new Vector2(29, 41), new Vector2(19, 41));
-        break;
-      default: // Missile: rocket with fins + flame
-        Poly(accent, new Vector2(24, 3), new Vector2(30, 13), new Vector2(30, 30), new Vector2(18, 30), new Vector2(18, 13));
-        Poly(accent, new Vector2(18, 25), new Vector2(11, 38), new Vector2(18, 38));
-        Poly(accent, new Vector2(30, 25), new Vector2(37, 38), new Vector2(30, 38));
-        Poly(GameTheme.RiderLab.MissileFlame, new Vector2(21, 39), new Vector2(27, 39), new Vector2(24, 45));
-        break;
+      Poly(fill, points);
     }
+
     // Contrast band (owner): the abbreviation sits on this
     // dark strip instead of over the bright silhouette.
     var band = GameTheme.RiderLab.IconBand;
@@ -211,14 +257,15 @@ public partial class RiderLab : Control
       img.SetPixel(i, 0, border); img.SetPixel(i, IconLastPixel, border);
       img.SetPixel(0, i, border); img.SetPixel(IconLastPixel, i, border);
     }
-    var tex = ImageTexture.CreateFromImage(img);
-    Icons[w.Id] = tex;
-    return tex;
+    return ImageTexture.CreateFromImage(img);
   }
 
   // Builds the visual tile (icon + abbreviation) at a size; the
   // children ignore the mouse so the tile itself takes the input.
-  private static Control TileVisual(WeaponDef w, float size, DragTile drag = null)
+  private static Control TileVisual(WeaponDef w, float size, DragTile drag = null) =>
+    TileVisual(Icon(w), Abbrev(w), size, drag);
+
+  private static Control TileVisual(ImageTexture icon, string abbrev, float size, DragTile drag = null)
   {
     Control root = drag != null ? drag : new Control();
     root.CustomMinimumSize = new Vector2(size, size);
@@ -229,7 +276,7 @@ public partial class RiderLab : Control
     // inflates the whole tile past the row (measured live).
     var tex = new TextureRect
     {
-      Texture = Icon(w),
+      Texture = icon,
       StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
       ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
       MouseFilter = MouseFilterEnum.Ignore
@@ -248,7 +295,7 @@ public partial class RiderLab : Control
     root.AddChild(strip);
     var ab = new Label
     {
-      Text = Abbrev(w),
+      Text = abbrev,
       HorizontalAlignment = HorizontalAlignment.Center,
       VerticalAlignment = VerticalAlignment.Center,
       MouseFilter = MouseFilterEnum.Ignore

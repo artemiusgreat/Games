@@ -212,6 +212,21 @@ public class CombatMathTests
     Assert.Equal(600f, CombatMath.ShieldCapacity(10));
   }
 
+  // Shield tonnage (owner, 2026-12-12): 2 t per
+  // class for the lab metrics line, display only.
+  [Fact]
+  public void ShieldWeightIsTwoTonnesPerClass()
+  {
+    for (int c = CombatMath.MinClass; c <= CombatMath.MaxClass; c++)
+    {
+      Assert.Equal(2f * c, CombatMath.ShieldWeight(c));
+    }
+
+    Assert.Equal(2f, CombatMath.ShieldWeight(1));
+    Assert.Equal(10f, CombatMath.ShieldWeight(5));  // Enyo's factory shield
+    Assert.Equal(20f, CombatMath.ShieldWeight(10)); // Hector's factory shield
+  }
+
   [Fact]
   public void EachHouseResistsItsSpecWeaponType()
   {

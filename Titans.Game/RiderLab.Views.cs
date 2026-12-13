@@ -11,6 +11,71 @@ namespace Titans;
 // game state: it edits the shared LoadoutState and reports START.
 public partial class RiderLab : Control
 {
+  // The shared catalog row (owner, 2026-12-12): weapons,
+  // shields and thrusters all read the same - icon tile,
+  // name with its class, metrics line. The installed
+  // shield / thruster class carries a gold name instead
+  // of a text marker.
+  private static HBoxContainer CatalogRow(Control tile, string name, string stats, string groupText, bool nameGold)
+  {
+    var hb = new HBoxContainer { CustomMinimumSize = new Vector2(0, GameTheme.RiderLab.CatalogRowHeight) };
+    hb.AddThemeConstantOverride("separation",
+      GameTheme.RiderLab.CatalogRowSeparation); // clear gap between tile and name (owner); rows compacted (owner, 2026-11-23)
+    tile.SizeFlagsVertical = SizeFlags.ShrinkCenter; // the tile fits INSIDE the row band (owner)
+    hb.AddChild(tile);
+    var texts = new VBoxContainer
+    {
+      MouseFilter = MouseFilterEnum.Ignore,
+      SizeFlagsVertical = SizeFlags.ShrinkCenter,
+      SizeFlagsHorizontal = SizeFlags.ExpandFill
+    };
+    texts.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowTextSeparation);
+    var nm = new Label { Text = name, MouseFilter = MouseFilterEnum.Ignore };
+    nm.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
+    nm.AddThemeColorOverride("font_color", nameGold ? GameTheme.RiderLab.AccentGold : GameTheme.RiderLab.TextPrimary);
+    texts.AddChild(nm);
+    var st = new Label { Text = stats, MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
+    st.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
+    st.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
+    texts.AddChild(st);
+    hb.AddChild(texts);
+    if (groupText != null)
+    {
+      var grp = new Label { Text = groupText, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
+      grp.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.GroupButtonFontSize);
+      grp.AddThemeColorOverride("font_color", GameTheme.RiderLab.AccentGold);
+      hb.AddChild(grp);
+    }
+    return hb;
+  }
+
+  // A clickable gear tile (shield, thrusters): the
+  // weapon tile's framed look on a faceless button,
+  // the press landing on the button while the tile
+  // art ignores the mouse - click the icon to mount,
+  // like click-select on a weapon.
+  private static Button GearTileButton(ImageTexture icon, string abbrev, string tooltip)
+  {
+    var btn = new Button
+    {
+      CustomMinimumSize = new Vector2(GameTheme.RiderLab.TileSize, GameTheme.RiderLab.TileSize),
+      TooltipText = tooltip
+    };
+    btn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+    foreach (var bst in new[] { "normal", "hover", "pressed", "disabled", "focus" })
+    {
+      btn.AddThemeStyleboxOverride(bst, new StyleBoxEmpty());
+    }
+
+    var tile = TileVisual(icon, abbrev, GameTheme.RiderLab.TileSize);
+    tile.MouseFilter = MouseFilterEnum.Ignore;
+    tile.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    btn.AddChild(tile);
+    btn.MouseEntered += () => tile.Modulate = GameTheme.RiderLab.HoverBrighten;
+    btn.MouseExited += () => tile.Modulate = Colors.White;
+    return btn;
+  }
+
   // The left column's three slide views (owner,
   // 2026-12-12): available weapons, shields and
   // equipment. The column takes the minimum width
@@ -19,60 +84,78 @@ public partial class RiderLab : Control
   private void BuildShieldsPage(VBoxContainer catBox)
   {
     // Available shields by explicit class, C1..C10
-    // like the weapons (owner, 2026-12-12): clicking
-    // a shield fits that class. Classes above the
-    // rider show greyed and refuse - the carry gate
-    // (shield class at most rider class) decides.
+    // like the weapons (owner, 2026-12-12): icon,
+    // name, metrics - click the tile to mount that
+    // class. Classes above the rider show greyed
+    // and refuse - the carry gate (shield class at
+    // most rider class) decides.
     var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
     scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
     scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-    var rowsBox = new VBoxContainer();
-    rowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
-    rowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    this.ShieldRowsBox = new VBoxContainer();
+    this.ShieldRowsBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
+    this.ShieldRowsBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     var rowsMargin = new MarginContainer();
     rowsMargin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     rowsMargin.AddThemeConstantOverride("margin_right", GameTheme.RiderLab.SidebarPadding);
-    rowsMargin.AddChild(rowsBox);
+    rowsMargin.AddChild(this.ShieldRowsBox);
     scroll.AddChild(rowsMargin);
     catBox.AddChild(scroll);
     this.PageShields = scroll;
-    for (int shieldClass = CombatMath.MinClass; shieldClass <= CombatMath.MaxClass; shieldClass++)
-    {
-      int capturedClass = shieldClass;
-      var row = new Button
-      {
-        CustomMinimumSize = new Vector2(0f, GameTheme.RiderLab.CatalogRowHeight),
-        Alignment = HorizontalAlignment.Left,
-        TooltipText = shieldClass <= this.Spec.Class
-          ? $"Mount the class {shieldClass} shield"
-          : $"Class {shieldClass} shield - above this rider's class {this.Spec.Class}, cannot mount",
-      };
-      row.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponNameFontSize);
-      row.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextPrimary);
-      LabBorder(row);
-      row.Pressed += () =>
-      {
-        UiSfx.Play();
-        this.Loadout.ShieldClass = capturedClass;
-        this.Refresh();
-      };
-      rowsBox.AddChild(row);
-      this.ShieldButtons[shieldClass] = row;
-    }
     this.RefreshShieldRows();
   }
 
-  // Shield rows read their state fresh on every
-  // refresh: capacity at the row's class, greyed
-  // above the rider's class.
+  // The shield metrics line, in the weapons' format:
+  // tonnage, capacity, regeneration. Tonnage is
+  // display only (see CombatMath.ShieldWeight).
+  private static string ShieldStats(int shieldClass)
+  {
+    float capacity = CombatMath.ShieldCapacity(shieldClass);
+    return $"{CombatMath.ShieldWeight(shieldClass):F0}t · {capacity:F0} capacity"
+      + $" · regen {capacity * CombatMath.RegenRatePerSecond:0.0}/s";
+  }
+
+  // Shield rows rebuilt on every refresh, like the
+  // Installed view: the mounted class reads gold,
+  // classes above the rider grey out and their tile
+  // refuses the click.
   private void RefreshShieldRows()
   {
-    foreach (var (shieldClass, row) in this.ShieldButtons)
+    if (this.ShieldRowsBox == null)
     {
-      row.Text = $"Shield - C{shieldClass} · {CombatMath.ShieldCapacity(shieldClass):F0} capacity";
-      row.Disabled = shieldClass > this.Spec.Class;
-      row.Modulate = shieldClass > this.Spec.Class
-        ? GameTheme.RiderLab.ClassUnavailableTint : Colors.White;
+      return;
+    }
+
+    foreach (var child in this.ShieldRowsBox.GetChildren())
+    {
+      child.QueueFree();
+    }
+
+    int mounted = this.Loadout.ShieldClassFor(this.Spec);
+    for (int shieldClass = CombatMath.MinClass; shieldClass <= CombatMath.MaxClass; shieldClass++)
+    {
+      int capturedClass = shieldClass;
+      bool available = shieldClass <= this.Spec.Class;
+      var tile = GearTileButton(ShieldIcon(), "SH", available
+        ? $"Mount the class {shieldClass} shield"
+        : $"Class {shieldClass} shield - above this rider's class {this.Spec.Class}, cannot mount");
+      tile.Disabled = !available;
+      if (available)
+      {
+        tile.Pressed += () =>
+        {
+          UiSfx.Play();
+          this.Loadout.ShieldClass = capturedClass;
+          this.Refresh();
+        };
+      }
+      var row = CatalogRow(tile, $"Shield - C{shieldClass}", ShieldStats(shieldClass),
+        groupText: null, nameGold: shieldClass == mounted);
+      if (!available)
+      {
+        row.Modulate = GameTheme.RiderLab.ClassUnavailableTint;
+      }
+      this.ShieldRowsBox.AddChild(row);
     }
   }
 
@@ -256,12 +339,35 @@ public partial class RiderLab : Control
   {
     var page = InfoPage(box);
     this.PageShieldInfo = page;
-    this.ShieldInfo = InfoLabel("");
-    page.AddChild(this.ShieldInfo);
-    var note = InfoLabel("Mount a shield from the Shields view on the left.");
+    this.ShieldInfoBox = new VBoxContainer();
+    this.ShieldInfoBox.AddThemeConstantOverride("separation", GameTheme.RiderLab.RowsSeparation);
+    page.AddChild(this.ShieldInfoBox);
+    var note = InfoLabel("Mount a shield from the Shields view on the left. "
+      + "Shield tonnage is not counted against the chassis.");
     note.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.WeaponStatsFontSize);
     note.AddThemeColorOverride("font_color", GameTheme.RiderLab.TextMuted);
     page.AddChild(note);
+  }
+
+  // The mounted shield as a catalog row (owner,
+  // 2026-12-12), rebuilt on refresh like Installed.
+  private void RefreshShieldInfo()
+  {
+    if (this.ShieldInfoBox == null)
+    {
+      return;
+    }
+
+    foreach (var child in this.ShieldInfoBox.GetChildren())
+    {
+      child.QueueFree();
+    }
+
+    int shieldClass = this.Loadout.ShieldClassFor(this.Spec);
+    var tile = TileVisual(ShieldIcon(), "SH", GameTheme.RiderLab.TileSize);
+    tile.MouseFilter = MouseFilterEnum.Ignore;
+    this.ShieldInfoBox.AddChild(CatalogRow(tile, $"Shield - C{shieldClass}",
+      ShieldStats(shieldClass), groupText: null, nameGold: false));
   }
 
   // Installed equipment: the thrusters today, the

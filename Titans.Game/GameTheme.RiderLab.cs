@@ -19,6 +19,7 @@ public static partial class GameTheme
     public static Color BallisticAccent => GameTheme.Config.GetValue("rider_lab", "ballistic_accent", new Color(1f, 0.8f, 0.35f)).AsColor();
     public static Color MissileAccent => GameTheme.Config.GetValue("rider_lab", "missile_accent", new Color(0.95f, 0.6f, 0.3f)).AsColor();
     public static Color MissileFlame => GameTheme.Config.GetValue("rider_lab", "missile_flame", new Color(1f, 0.55f, 0.2f)).AsColor();
+    public static Color ShieldAccent => GameTheme.Config.GetValue("rider_lab", "shield_accent", new Color(0.45f, 0.7f, 1f)).AsColor();
     public static Color IconBackground => GameTheme.Config.GetValue("rider_lab", "icon_background", new Color(0.07f, 0.09f, 0.12f, 1f)).AsColor();
     public static Color IconBand => GameTheme.Config.GetValue("rider_lab", "icon_band", new Color(0.04f, 0.05f, 0.07f, 1f)).AsColor();
     public static Color TileStripBackground => GameTheme.Config.GetValue("rider_lab", "tile_strip_background", new Color(0f, 0f, 0f, 0.62f)).AsColor();

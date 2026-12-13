@@ -368,13 +368,11 @@ public partial class RiderLab : Control
     float shieldCapacity = this.Loadout.ShieldCapacityFor(this.Spec);
     if (this.MetricsShield != null)
     {
-      this.MetricsShield.Text = $"Shield: C{shieldClass} - {shieldCapacity:F0} capacity";
+      this.MetricsShield.Text = $"Shield: C{shieldClass} - {shieldCapacity:F0} capacity"
+        + $" · {CombatMath.ShieldWeight(shieldClass):F0}t";
     }
 
-    if (this.ShieldInfo != null)
-    {
-      this.ShieldInfo.Text = $"Shield - C{shieldClass}\nCapacity: {shieldCapacity:F0}";
-    }
+    this.RefreshShieldInfo();
 
     if (this.EquipmentInfo != null)
     {
