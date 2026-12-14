@@ -26,15 +26,6 @@ public static class ReticleDraw
   private const float BracketRightDeg = 0f;
   private const float BracketLeftDeg = 180f;
 
-  // Shadow stack (owner, 2026-12-13): one dark pass has
-  // a hard edge, so the halo is layered - wider, fainter
-  // passes under narrower, darker ones, fading out like
-  // the label shadow. The innermost layer takes this
-  // share of the theme strength.
-  private const int ShadowLayers = 4;
-  private const float ShadowInnerAlphaShare = 0.5f;
-  private const float ShadowAlphaDecay = 0.6f;
-
   // The whole reticle at centre c: surround border pass,
   // surround colour pass, centre cross border, centre
   // cross. The hitmarker stays with the crosshair - it
@@ -61,20 +52,6 @@ public static class ReticleDraw
     int innerArcPoints, int bracketArcPoints, bool centreAntialiased)
   {
     float borderExtra = 2f * GameTheme.Reticle.BorderWidth * scale;
-    // Shadow first, widest and faintest layer down to
-    // the narrowest and darkest, under both the surround
-    // and the centre cross; spread is screen px, the
-    // same softness in regular and sniper modes.
-    var shadow = GameTheme.Reticle.Shadow;
-    float spread = GameTheme.Reticle.ShadowSpread;
-    for (int layer = ShadowLayers - 1; layer >= 0; layer--)
-    {
-      float extra = spread * (layer + 1) / ShadowLayers;
-      float alpha = shadow.A * ShadowInnerAlphaShare * Mathf.Pow(ShadowAlphaDecay, layer);
-      var colour = new Color(shadow.R, shadow.G, shadow.B, alpha);
-      DrawSurround(canvas, c, scale, colour, colour, lineWidth + extra, innerArcPoints, bracketArcPoints);
-      DrawCentreCross(canvas, c, scale, colour, centreWidth + borderExtra + extra, true);
-    }
     // Surround border pass at the line's own width: a
     // wider halo made the lines read thick and grey.
     DrawSurround(canvas, c, scale, border, border, lineWidth, innerArcPoints, bracketArcPoints);
