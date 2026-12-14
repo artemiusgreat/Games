@@ -399,7 +399,7 @@ public partial class Titans
         a.TargetW = tgt;
         float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
         UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                    ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt, runAdvance: true);
+                    ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, ref a.Detour, tgt, dt, runAdvance: true);
         if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
         {
           this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,

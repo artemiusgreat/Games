@@ -27,13 +27,13 @@ public partial class Titans
       {
         this.FoeTargetW = null;
         this.PatrolMove(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec, PadWorld(2), ref this.Foe0.Yaw,
-                    ref this.Foe0.Patrol, ref this.Foe0.PatrolT, Mathf.Min(this.Foe0.Spec.MaxSpeed, EnemyMaxSpeed), delta);
+                    ref this.Foe0.Patrol, ref this.Foe0.PatrolT, ref this.Foe0.Detour, Mathf.Min(this.Foe0.Spec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
       this.FoeTargetW = this.NearestTeamWalker(this.Foe0.Walker.RootPos) ?? this.Player;
       UpdateFoeMovement(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec,
                 PaceFor(this.Foe0.Spec, this.Foe0.Walker.RootPos.DistanceTo(this.FoeTargetW.RootPos)),
-                ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, this.FoeTargetW, delta);
+                ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, ref this.Foe0.Detour, this.FoeTargetW, delta);
       return;
     }
     var (target, _, _) = this.PickTarget(this.Foe0.Walker, this.FoeTargetW, ref this.Foe0.ThinkT, delta);
@@ -41,7 +41,7 @@ public partial class Titans
     float pace = target != null ? PaceFor(this.Foe0.Spec, this.Foe0.Walker.RootPos.DistanceTo(target.RootPos))
         : Mathf.Min(this.Foe0.Spec.MaxSpeed, EnemyMaxSpeed);
     UpdateFoeMovement(this.Foe0.Walker, this.Foe0.Parts, this.Foe0.Spec, pace,
-            ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, target, delta);
+            ref this.Foe0.Yaw, ref this.Foe0.OrbitDir, ref this.Foe0.OrbitTimer, ref this.Foe0.Detour, target, delta);
   }
 
   private RiderWalker FoeTargetW;
@@ -54,7 +54,7 @@ public partial class Titans
   // the walker's SpeedFactor throttles its drive - and keeps
   // playing.
   private void UpdateFoeMovement(RiderWalker w, RiderParts parts, RiderSpec spec, float pace,
-      ref float yaw, ref float orbitDir, ref float orbitTimer,
+      ref float yaw, ref float orbitDir, ref float orbitTimer, ref DetourState detour,
       RiderWalker target, float delta, bool runAdvance = false)
   {
     if (target == null)
@@ -90,6 +90,17 @@ public partial class Titans
     // false - the rule is the leader's orders only.
     bool run = runAdvance && dist > AdvanceRange;
     if (run) { spd = spec.MaxSpeed; }
+    // Building detour (owner bug, 2026-12-14): a blocked
+    // straight line counts as advance whatever band the
+    // range game is in - steer around the solid first,
+    // fight from the other side.
+    if (Titans.TryDetourYaw(w, spec, target.RootPos, ref detour, delta, out float detourYaw))
+    {
+      desiredYaw = detourYaw;
+      spd = pace;
+      run = runAdvance;
+      if (run) { spd = spec.MaxSpeed; }
+    }
     // Hold the universal separation (owner, 2026-11-15):
     // the range game steered straight at its target with
     // no RiderAhead check at all - patrol and formation

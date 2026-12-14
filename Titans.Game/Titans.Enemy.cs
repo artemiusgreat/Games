@@ -50,6 +50,8 @@ public partial class Titans
   private const float LosTerrainClearance = 0.75f; // terrain this close under the sight line blocks it
   private const float LosGroundTolerance = 4f; // a root further under the ground line than this is not standing on the world yet (build/settle window)
   private const float PatrolPointSeconds = 16f; // a patrol point expires after this; a fresh one is picked
+  private const int PatrolPointTries = 8; // rejection samples for a patrol point outside the solids
+  private const float PatrolPinnedRepickSeconds = 2f; // pinned: repick the patrol point within this
   private const float PatrolStopDist = 0.6f; // patrol halts this close to its point
   private const float RetreatSpeedFactor = 0.5f; // the range game: walk-out pace vs full pace
   private const float OrbitSpeedFactor = 0.7f; // the range game: in-band orbit pace vs full pace
@@ -239,16 +241,42 @@ public partial class Titans
   // the walk direction; weapons stay silent (gunnery is gated
   // on the same latch).
   private void PatrolMove(RiderWalker w, RiderParts parts, RiderSpec spec, Vector3 home,
-      ref float yaw, ref Vector3 point, ref float timer, float pace, float delta)
+      ref float yaw, ref Vector3 point, ref float timer, ref DetourState detour, float pace, float delta)
   {
     timer -= delta;
+    // Pinned against a building: repick soon instead of
+    // grinding out the whole point timer (owner bug,
+    // 2026-12-14 - Outpost C's courtyard sealed its
+    // patrol disc).
+    if (w.Pinned)
+    {
+      timer = Mathf.Min(timer, PatrolPinnedRepickSeconds);
+    }
+
     var flat = new Vector2(w.RootPos.X, w.RootPos.Z);
     var tgt = new Vector2(point.X, point.Z);
     if (timer <= 0f || flat.DistanceTo(tgt) < PatrolArriveDist)
     {
-      float a = (float)this.Rng.NextDouble() * Mathf.Tau;
-      float r = PatrolRadius * Mathf.Sqrt((float)this.Rng.NextDouble());
-      point = home + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+      // Rejection-sample outside the solids: a patrol
+      // point inside a building (or its sealed courtyard
+      // reach) is a point the rider can never stand on.
+      for (int tries = 0; tries < PatrolPointTries; tries++)
+      {
+        float a = (float)this.Rng.NextDouble() * Mathf.Tau;
+        float r = PatrolRadius * Mathf.Sqrt((float)this.Rng.NextDouble());
+        point = home + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+        var pointFlat = new Vector2(point.X, point.Z);
+        // Also reject a point the home segment cannot
+        // reach in a straight line - a sealed courtyard
+        // centre is outside every solid yet unreachable.
+        if (!Maps.Active.PointInSolid(pointFlat, spec.Radius) &&
+            !Maps.Active.SegmentBlocked(new Vector2(home.X, home.Z), pointFlat,
+              spec.Radius, pointFlat, out _))
+        {
+          break;
+        }
+      }
+
       point.Y = Main.HeightAt(point.X, point.Z);
       timer = PatrolPointSeconds;
       tgt = new Vector2(point.X, point.Z);
@@ -265,7 +293,15 @@ public partial class Titans
     }
     float yawTo = RiderWalker.YawOf(to.Normalized());
     float spd = dist > PatrolArriveDist ? pace : 0f;
-    var cmd = Titans.AiDriveCommand(yawTo, yaw, spd, spec.MaxSpeed, yawTo, delta);
+    // Route around buildings on the way to the point
+    // (the torso still faces the point itself).
+    float desiredYaw = yawTo;
+    if (spd > 0f && Titans.TryDetourYaw(w, spec, point, ref detour, delta, out float detourYaw))
+    {
+      desiredYaw = detourYaw;
+    }
+
+    var cmd = Titans.AiDriveCommand(desiredYaw, yaw, spd, spec.MaxSpeed, yawTo, delta);
     // Hold the universal separation (owner, 2026-11-15):
     // the check reads the yaw this command turns to, as
     // the hand-rolled steering did.
@@ -376,19 +412,19 @@ public partial class Titans
       {
         this.Foe0TargetW = null;
         this.PatrolMove(this.Enemy, this.PartsEnemy, this.EnemySpec, PadWorld(1), ref this.EnemyYaw,
-                    ref this.Foe0Patrol, ref this.Foe0PatrolT, Mathf.Min(this.EnemySpec.MaxSpeed, EnemyMaxSpeed), delta);
+                    ref this.Foe0Patrol, ref this.Foe0PatrolT, ref this.EnemyDetour, Mathf.Min(this.EnemySpec.MaxSpeed, EnemyMaxSpeed), delta);
         return;
       }
       this.Foe0TargetW = this.NearestTeamWalker(this.Enemy.RootPos) ?? this.Player;
       UpdateFoeMovement(this.Enemy, this.PartsEnemy, this.EnemySpec,
           PaceFor(this.EnemySpec, this.Enemy.RootPos.DistanceTo(this.Foe0TargetW.RootPos)),
-                ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, this.Foe0TargetW, delta);
+                ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, ref this.EnemyDetour, this.Foe0TargetW, delta);
       return;
     }
     var (target, _, _) = this.PickTarget(this.Enemy, this.Foe0TargetW, ref this.Foe0ThinkT, delta);
     this.Foe0TargetW = target;
     float pace0 = target != null ? PaceFor(this.EnemySpec, this.Enemy.RootPos.DistanceTo(target.RootPos)) : this.EnemyPace;
     UpdateFoeMovement(this.Enemy, this.PartsEnemy, this.EnemySpec, pace0,
-            ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, target, delta);
+            ref this.EnemyYaw, ref this.OrbitDir, ref this.OrbitTimer, ref this.EnemyDetour, target, delta);
   }
 }

@@ -112,6 +112,26 @@ public abstract class MapDef
   // and NPC riders collide alike.
   public virtual Vector3 PushOut(Vector3 pos, float radius) => pos;
 
+  // Solid-footprint steering query (owner bug, 2026-12-14:
+  // NPCs steered straight at their target and pinned on
+  // buildings - push-out alone cannot route around a U).
+  // SegmentBlocked reports whether the straight XZ segment
+  // crosses a solid footprint grown by the rider radius,
+  // and hands back a detour waypoint around the nearest
+  // blocking solid (a corner/ring point clear of the other
+  // solids; candidates near exclude - the previous
+  // waypoint - are skipped so a route cannot oscillate
+  // between two corners). PointInSolid tests one XZ
+  // point the same way.
+  // Default: no solids, nothing blocked.
+  public virtual bool SegmentBlocked(Vector2 origin, Vector2 destination, float radius, Vector2 exclude, out Vector2 waypoint)
+  {
+    waypoint = destination;
+    return false;
+  }
+
+  public virtual bool PointInSolid(Vector2 point, float radius) => false;
+
   // ---- The shared relief recipe (the arena and the plain
   // mission fronts): rolling hills everywhere, a craggy
   // ridge through the NW, a shallow valley through the SE,

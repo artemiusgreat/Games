@@ -124,6 +124,7 @@ public partial class Titans : Node3D
   private float PlayerYaw;
   private float TorsoWorldYaw; // mouse-owned torso bearing (round 7)
   private float EnemyYaw = Mathf.Pi;
+  private DetourState EnemyDetour; // the enemy seat's committed building detour
   private float OrbitDir = 1f;
   private float OrbitTimer;
 
@@ -201,6 +202,7 @@ public partial class Titans : Node3D
     public bool Alerted; // hit by the player: engages at any distance (owner, 2026-11-25)
     public Vector3 Patrol;
     public float PatrolT;
+    public DetourState Detour; // committed building detour (Titans.AiDetour.cs)
   }
   private Foe Foe0;
   private bool PrecisionTest => this.Test || this.WeaponsTest || this.BreakTest || this.TerrainTest;

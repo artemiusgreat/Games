@@ -72,7 +72,7 @@ public partial class Titans
       {
         a.TargetW = null;
         this.PatrolMove(a.Walker, a.Parts, a.Spec, a.GuardHome, ref a.Yaw,
-                    ref a.Patrol, ref a.PatrolT, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
+                    ref a.Patrol, ref a.PatrolT, ref a.Detour, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
         continue;
       }
       var tgt = this.NearestTeamWalker(a.Walker.RootPos) ?? this.Player;
@@ -84,7 +84,7 @@ public partial class Titans
       a.TargetW = tgt;
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
       UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
+                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, ref a.Detour, tgt, dt);
       if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,
@@ -122,7 +122,7 @@ public partial class Titans
       if (tgt == null) { a.Walker.SetDrive(a.Yaw, 0f); continue; }
       float pace = PaceFor(a.Spec, a.Walker.RootPos.DistanceTo(tgt.RootPos));
       UpdateFoeMovement(a.Walker, a.Parts, a.Spec, pace,
-                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, tgt, dt);
+                ref a.Yaw, ref a.OrbitDir, ref a.OrbitTimer, ref a.Detour, tgt, dt);
       if ((a.Weapon == null || a.Weapon.Ready) && EnsureBallistic(a))
       {
         this.UpdateFoeGunnery(a.Walker, a.Parts, a.DefBallistic, a.BallisticSlot,

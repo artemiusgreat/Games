@@ -77,12 +77,20 @@ public partial class Titans
     // steering clamp arcs the legs onto it - the avoidance
     // is the same, the turn is the standard NPC turn.
     float desiredYaw = yawTo;
+    // Route around buildings on the way to the station
+    // (owner bug, 2026-12-14); the torso still faces the
+    // station point.
+    if (Titans.TryDetourYaw(w, a.Spec, point, ref a.Detour, dt, out float detourYaw))
+    {
+      desiredYaw = detourYaw;
+    }
+
     float turnedYaw = a.Yaw + DriveMath.TurnStep(
         DriveMath.TurnAxisToward(yawTo, a.Yaw, NpcTurnRate, dt), NpcTurnRate, 1f, dt);
     if (this.RiderAhead(w, turnedYaw))
     {
-      if (!this.RiderAhead(w, turnedYaw + SidestepAngle)) { desiredYaw = yawTo + SidestepAngle; }
-      else if (!this.RiderAhead(w, turnedYaw - SidestepAngle)) { desiredYaw = yawTo - SidestepAngle; }
+      if (!this.RiderAhead(w, turnedYaw + SidestepAngle)) { desiredYaw += SidestepAngle; }
+      else if (!this.RiderAhead(w, turnedYaw - SidestepAngle)) { desiredYaw -= SidestepAngle; }
       else
       {
         pace = 0f;

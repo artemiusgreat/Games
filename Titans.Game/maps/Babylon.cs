@@ -39,7 +39,7 @@ namespace Titans;
 // defenders can never disagree about where a camp is.
 // (This map replaces the 2026-11-20 Ascent valley and
 // its 2026-11-22 OBJ heightfield wholesale.)
-public static class Babylon
+public static partial class Babylon
 {
   public readonly struct Site
   {
@@ -408,4 +408,7 @@ public sealed class BabylonMap : MapDef
   public override Func<Vector3, Vector3, float, float> WorldRaycast => this.Mesh == null ? null : this.Mesh.Ray;
   public override void SetWorldMesh(MeshRaycast mesh) => this.Mesh = mesh;
   public override Vector3 PushOut(Vector3 pos, float radius) => Babylon.PushOut(pos, radius);
+  public override bool SegmentBlocked(Vector2 origin, Vector2 destination, float radius, Vector2 exclude, out Vector2 waypoint) =>
+    Babylon.SegmentBlocked(origin, destination, radius, exclude, out waypoint);
+  public override bool PointInSolid(Vector2 point, float radius) => Babylon.PointInSolid(point, radius);
 }

@@ -63,6 +63,7 @@ public partial class Titans
     public bool Alerted; // hit by the player: engages at any distance (owner, 2026-11-25)
     public Vector3 Patrol;
     public float PatrolT;
+    public DetourState Detour; // committed building detour (Titans.AiDetour.cs)
     // Phase 3b (owner, 2026-12-09): the guard's camp
     // affiliation - the house whose outpost it guards.
     // House.None is a rogue camp (no standing, no rep
