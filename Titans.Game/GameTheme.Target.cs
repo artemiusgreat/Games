@@ -15,6 +15,8 @@ public static partial class GameTheme
     public static Color LabelShadowColor => GameTheme.Config.GetValue("target", "label_shadow_color", new Color(0.0f, 0.0f, 0.0f, 0.35f)).AsColor();
     public static int LabelShadowBlur => GameTheme.Config.GetValue("target", "label_shadow_blur", 10).AsInt32();
     public static Color BarTrack => GameTheme.Config.GetValue("target", "bar_track", new Color(0.03f, 0.05f, 0.08f, 0.9f)).AsColor();
+    public static Color BarBorder => GameTheme.Config.GetValue("target", "bar_border", new Color(0f, 0f, 0f, 0f)).AsColor();
+    public static int BarBorderWidth => GameTheme.Config.GetValue("target", "bar_border_width", 1).AsInt32();
     public static Color BarShadow => GameTheme.Config.GetValue("target", "bar_shadow", new Color(0.0f, 0.0f, 0.0f, 0.05f)).AsColor();
     public static float BarShadowSpread => GameTheme.Config.GetValue("target", "bar_shadow_spread", 5.0f).AsSingle();
     public static Color PanelFill => GameTheme.Config.GetValue("target", "panel_fill", new Color(0.015f, 0.03f, 0.07f, 0.0f)).AsColor();

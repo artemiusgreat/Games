@@ -147,16 +147,32 @@ public partial class Titans : Node3D
       CustomMinimumSize = minSize
     };
     // Pill bars in the owner's example style (2026-11-22):
-    // full-height rounding on a dark glass track, with no
-    // border around the line (owner, 2026-12-13). A soft
+    // full-height rounding on a dark glass track. The bar
+    // border is fully transparent by default (owner,
+    // 2026-12-14: keep the border, colour it later) and
+    // sits on the fill as well as the track, or a full
+    // bar's fill would cover the track's border. A soft
     // stacked shadow behind the whole line gives the red
     // and blue lines the same separation from bright snow
     // and pale sky that the labels and centre cross have.
     int pill = Mathf.Max(2, Mathf.CeilToInt(minSize.Y / 2f));
-    var bg = new StyleBoxFlat { BgColor = style.BarTrack };
+    // A transparent border still anti-aliases a grey edge
+    // row in Godot's StyleBoxFlat rendering (measured in
+    // the mission capture), so a fully transparent border
+    // colour means width zero until the owner colours it.
+    int borderWidth = style.BarBorder.A > 0f ? style.BarBorderWidth : 0;
+    var bg = new StyleBoxFlat { BgColor = style.BarTrack, BorderColor = style.BarBorder };
+    bg.SetBorderWidthAll(borderWidth);
     bg.SetCornerRadiusAll(pill);
-    var fg = new StyleBoxFlat { BgColor = fill };
+    var fg = new StyleBoxFlat { BgColor = fill, BorderColor = style.BarBorder };
+    fg.SetBorderWidthAll(borderWidth);
     fg.SetCornerRadiusAll(pill);
+    // A StyleBoxFlat's content margins default to its
+    // border width, which would inset the fill by that
+    // much even while the border colour is transparent;
+    // pin them to zero so the border never moves the bar.
+    bg.SetContentMarginAll(0f);
+    fg.SetContentMarginAll(0f);
     bar.AddThemeStyleboxOverride("background", bg);
     bar.AddThemeStyleboxOverride("fill", fg);
     bar.ClipContents = false;

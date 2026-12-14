@@ -19,6 +19,8 @@ public partial class Titans
     public Color LabelShadowColor { get; }
     public int LabelShadowBlur { get; }
     public Color BarTrack { get; }
+    public Color BarBorder { get; }
+    public int BarBorderWidth { get; }
     public Color BarShadow { get; }
     public float BarShadowSpread { get; }
     public Color PanelAccent { get; }
@@ -28,12 +30,15 @@ public partial class Titans
     public float PanelBorderWidth { get; }
 
     public SectionStyle(Color labelShadowColor, int labelShadowBlur, Color barTrack,
+      Color barBorder, int barBorderWidth,
       Color barShadow, float barShadowSpread, Color panelAccent, Color panelFill,
       Color panelFillTransparent, float panelAccentBorderAlpha, float panelBorderWidth)
     {
       this.LabelShadowColor = labelShadowColor;
       this.LabelShadowBlur = labelShadowBlur;
       this.BarTrack = barTrack;
+      this.BarBorder = barBorder;
+      this.BarBorderWidth = barBorderWidth;
       this.BarShadow = barShadow;
       this.BarShadowSpread = barShadowSpread;
       this.PanelAccent = panelAccent;
@@ -46,18 +51,21 @@ public partial class Titans
 
   private static SectionStyle HudStyle => new(
     GameTheme.Hud.LabelShadowColor, GameTheme.Hud.LabelShadowBlur, GameTheme.Hud.BarTrack,
+    GameTheme.Hud.BarBorder, GameTheme.Hud.BarBorderWidth,
     GameTheme.Hud.BarShadow, GameTheme.Hud.BarShadowSpread, GameTheme.Hud.PanelAccent,
     GameTheme.Hud.PanelFill, GameTheme.Hud.PanelFillTransparent,
     GameTheme.Hud.PanelAccentBorderAlpha, GameTheme.Hud.PanelBorderWidth);
 
   private static SectionStyle TeamStyle => new(
     GameTheme.Team.LabelShadowColor, GameTheme.Team.LabelShadowBlur, GameTheme.Team.BarTrack,
+    GameTheme.Team.BarBorder, GameTheme.Team.BarBorderWidth,
     GameTheme.Team.BarShadow, GameTheme.Team.BarShadowSpread, GameTheme.Team.PanelAccent,
     GameTheme.Team.PanelFill, GameTheme.Team.PanelFillTransparent,
     GameTheme.Team.PanelAccentBorderAlpha, GameTheme.Team.PanelBorderWidth);
 
   private static SectionStyle TargetStyle => new(
     GameTheme.Target.LabelShadowColor, GameTheme.Target.LabelShadowBlur, GameTheme.Target.BarTrack,
+    GameTheme.Target.BarBorder, GameTheme.Target.BarBorderWidth,
     GameTheme.Target.BarShadow, GameTheme.Target.BarShadowSpread, GameTheme.Target.PanelAccent,
     GameTheme.Target.PanelFill, GameTheme.Target.PanelFillTransparent,
     GameTheme.Target.PanelAccentBorderAlpha, GameTheme.Target.PanelBorderWidth);
