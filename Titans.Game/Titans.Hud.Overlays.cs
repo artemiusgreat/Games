@@ -288,15 +288,6 @@ public partial class Titans
       title.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupTitleFontSize);
       title.AddThemeColorOverride("font_color", Colors.White);
       v.AddChild(title);
-      var sub = new Label
-      {
-        Text = "Select a rider to take command of it.",
-        HorizontalAlignment = HorizontalAlignment.Center
-      };
-      sub.AddThemeFontSizeOverride("font_size", GameTheme.Hud.PopupBodyFontSize);
-      sub.AddThemeColorOverride("font_color", GameTheme.Hud.TeamSubTextColor);
-      v.AddChild(sub);
-
       this.Rows = new VBoxContainer();
       this.Rows.AddThemeConstantOverride("separation", GameTheme.Hud.TeamRowsSeparation);
       v.AddChild(this.Rows);

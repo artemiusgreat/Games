@@ -161,7 +161,6 @@ public static partial class GameTheme
     public static int TeamNameFontSize => GameTheme.Config.GetValue("hud", "team_name_font_size", 15).AsInt32();
     public static int TeamStateFontSize => GameTheme.Config.GetValue("hud", "team_state_font_size", 12).AsInt32();
     public static int TeamTextSeparation => GameTheme.Config.GetValue("hud", "team_text_separation", 1).AsInt32();
-    public static Color TeamSubTextColor => GameTheme.Config.GetValue("hud", "team_sub_text_color", new Color(0.85f, 0.88f, 0.92f)).AsColor();
     public static Color TeamLeaderRowFace => GameTheme.Config.GetValue("hud", "team_leader_row_face", new Color(0.16f, 0.13f, 0.04f, 0.95f)).AsColor();
     public static Color TeamDeadRowFace => GameTheme.Config.GetValue("hud", "team_dead_row_face", new Color(0.05f, 0.05f, 0.06f, 0.9f)).AsColor();
     public static Color TeamRowHoverFace => GameTheme.Config.GetValue("hud", "team_row_hover_face", new Color(0.14f, 0.18f, 0.26f, 0.98f)).AsColor();
