@@ -216,6 +216,29 @@ public partial class Titans
 
   }
 
+  // One semi-transparent group panel (owner, 2026-12-14):
+  // weapon groups and the pods + Thrusters area share this
+  // exact formatting - fill, padding and corner radius all
+  // come from the weapon_group_panel_* theme values.
+  private static PanelContainer MakeGroupPanel()
+  {
+    var panel = new PanelContainer();
+    var sb = new StyleBoxFlat
+    {
+      BgColor = GameTheme.Hud.WeaponGroupPanelFill,
+      ContentMarginLeft = GameTheme.Hud.WeaponGroupPanelPaddingX,
+      ContentMarginRight = GameTheme.Hud.WeaponGroupPanelPaddingX,
+      ContentMarginTop = GameTheme.Hud.WeaponGroupPanelPaddingY,
+      ContentMarginBottom = GameTheme.Hud.WeaponGroupPanelPaddingY,
+      CornerRadiusTopLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+      CornerRadiusTopRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+      CornerRadiusBottomLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+      CornerRadiusBottomRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+    };
+    panel.AddThemeStyleboxOverride("panel", sb);
+    return panel;
+  }
+
   private void BuildHealthPanel()
   {
 
@@ -233,10 +256,17 @@ public partial class Titans
     // Each part/pod on its own line (owner, 2026-12-14):
     // label + full-width bar rows stacked vertically, in
     // place of the old four-across grid. The shared panel
-    // separation is the row gap.
+    // separation is the row gap. The pods + Thrusters area
+    // is formatted like a weapon group (owner, 2026-12-14):
+    // the same semi-transparent panel, reusing the
+    // weapon_group_panel_* theme values so both areas stay
+    // in sync. The player title/HP/shield above and the
+    // team blocks below stay outside this panel.
+    var partPanel = MakeGroupPanel();
+    leftBox.AddChild(partPanel);
     var partRows = new VBoxContainer();
     partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
-    leftBox.AddChild(partRows);
+    partPanel.AddChild(partRows);
     // Only the destroyable slots earn a row (owner,
     // 2026-12-07): head and legs never detach - a wrecked
     // head would mean a dead pilot - so their HP is not
@@ -256,6 +286,9 @@ public partial class Titans
       // part bars start and end on the same lines.
       lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
       lab.ClipText = true;
+      // Right-aligned in the label column, like the
+      // weapon labels (owner, 2026-12-14).
+      lab.HorizontalAlignment = HorizontalAlignment.Right;
       lab.VerticalAlignment = VerticalAlignment.Center;
       row.AddChild(lab);
       var bar = MakeBar(GameTheme.Hud.PartFill,
@@ -273,10 +306,13 @@ public partial class Titans
     // when thrusters are not fitted (UpdateThrusterRow).
     var thrRow = new HBoxContainer();
     thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
-    this.LblThr = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
+    // Same font size as the pod labels, right-aligned in
+    // the same column (owner, 2026-12-14).
+    this.LblThr = MakeLabel(GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.CdLabelNormal);
     this.LblThr.Text = "Thrusters";
     this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
     this.LblThr.ClipText = true;
+    this.LblThr.HorizontalAlignment = HorizontalAlignment.Right;
     this.LblThr.VerticalAlignment = VerticalAlignment.Center;
     thrRow.AddChild(this.LblThr);
     this.CdBarThr = MakeBar(GameTheme.Hud.CdNormal,
@@ -284,7 +320,7 @@ public partial class Titans
     this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
     this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
     thrRow.AddChild(this.CdBarThr);
-    leftBox.AddChild(thrRow);
+    partRows.AddChild(thrRow);
     this.RowThr = thrRow;
     // Teammates under the player's own block (owner,
     // 2026-11-14): name line + pool bar each, filled per
@@ -324,20 +360,8 @@ public partial class Titans
     this.PanelWeapons.AddChild(midBox);
     for (int gi = 0; gi < MaxWeaponGroups; gi++)
     {
-      var panel = new PanelContainer { Visible = false };
-      var sb = new StyleBoxFlat
-      {
-        BgColor = GameTheme.Hud.WeaponGroupPanelFill,
-        ContentMarginLeft = GameTheme.Hud.WeaponGroupPanelPaddingX,
-        ContentMarginRight = GameTheme.Hud.WeaponGroupPanelPaddingX,
-        ContentMarginTop = GameTheme.Hud.WeaponGroupPanelPaddingY,
-        ContentMarginBottom = GameTheme.Hud.WeaponGroupPanelPaddingY,
-        CornerRadiusTopLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-        CornerRadiusTopRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-        CornerRadiusBottomLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-        CornerRadiusBottomRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-      };
-      panel.AddThemeStyleboxOverride("panel", sb);
+      var panel = MakeGroupPanel();
+      panel.Visible = false;
       var box = new VBoxContainer();
       box.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
       panel.AddChild(box);
