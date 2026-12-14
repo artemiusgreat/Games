@@ -316,17 +316,42 @@ public partial class Titans
   private void BuildWeaponRows()
   {
     var midBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
-    // Weapons rows pack tighter than the other info
-    // sections (owner, 2026-12-13), so they carry their
-    // own separation instead of the shared panel value.
-    midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
+    // Each weapon group sits in its own semi-transparent
+    // panel, spaced apart (owner, 2026-12-14); rows
+    // inside a panel pack tighter than the other info
+    // sections (owner, 2026-12-13).
+    midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponGroupPanelSeparation);
     this.PanelWeapons.AddChild(midBox);
+    for (int gi = 0; gi < MaxWeaponGroups; gi++)
+    {
+      var panel = new PanelContainer { Visible = false };
+      var sb = new StyleBoxFlat
+      {
+        BgColor = GameTheme.Hud.WeaponGroupPanelFill,
+        ContentMarginLeft = GameTheme.Hud.WeaponGroupPanelPaddingX,
+        ContentMarginRight = GameTheme.Hud.WeaponGroupPanelPaddingX,
+        ContentMarginTop = GameTheme.Hud.WeaponGroupPanelPaddingY,
+        ContentMarginBottom = GameTheme.Hud.WeaponGroupPanelPaddingY,
+        CornerRadiusTopLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+        CornerRadiusTopRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+        CornerRadiusBottomLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+        CornerRadiusBottomRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+      };
+      panel.AddThemeStyleboxOverride("panel", sb);
+      var box = new VBoxContainer();
+      box.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
+      panel.AddChild(box);
+      midBox.AddChild(panel);
+      this.WpnGroupPanels[gi] = panel;
+      this.WpnGroupBoxes[gi] = box;
+    }
     // One row per fitted WEAPON (owner, MW4-style): the
     // weapon's name, the group number cell after it
     // (owner, 2026-12-11), and its own cooldown bar. No
     // selection arrow: the active group's yellow label
     // is the marker (owner, 2026-12-11). Rows are
-    // pooled; UpdateHud fills them in group order.
+    // pooled; UpdateHud fills them in group order and
+    // seats each in its group's panel.
     for (int wi = 0; wi < GameTheme.World.MaxWeaponRows; wi++)
     {
       var wrow = new HBoxContainer();
@@ -344,7 +369,7 @@ public partial class Titans
       wbar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wbar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       wrow.AddChild(wbar);
-      midBox.AddChild(wrow);
+      this.WpnGroupBoxes[0].AddChild(wrow);
       this.WpnGroupCells[wi] = gcell; this.WpnLabels[wi] = wlab;
       this.WpnBars[wi] = wbar; this.WpnRows[wi] = wrow;
     }

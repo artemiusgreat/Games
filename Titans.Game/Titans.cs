@@ -378,6 +378,12 @@ public partial class Titans : Node3D
   private readonly Label[] WpnLabels = new Label[GameTheme.World.MaxWeaponRows];
   private readonly Label[] WpnGroupCells = new Label[GameTheme.World.MaxWeaponRows];
   private readonly Control[] WpnRows = new Control[GameTheme.World.MaxWeaponRows];
+  // One semi-transparent panel per firing group (owner,
+  // 2026-12-14); groups are keys 1-6, so six panels pool
+  // and UpdateHud reparents rows into their group panel.
+  private const int MaxWeaponGroups = 6;
+  private readonly PanelContainer[] WpnGroupPanels = new PanelContainer[MaxWeaponGroups];
+  private readonly VBoxContainer[] WpnGroupBoxes = new VBoxContainer[MaxWeaponGroups];
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblWeaponStatus, LblThr;

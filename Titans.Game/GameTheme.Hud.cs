@@ -91,6 +91,11 @@ public static partial class GameTheme
     public static float ThrusterBarHeight => GameTheme.Config.GetValue("hud", "thruster_bar_height", 13f).AsSingle();
     public static int WeaponRowSeparation => GameTheme.Config.GetValue("hud", "weapon_row_separation", 6).AsInt32();
     public static int WeaponCooldownRowSeparation => GameTheme.Config.GetValue("hud", "weapon_cooldown_row_separation", -2).AsInt32();
+    public static Color WeaponGroupPanelFill => GameTheme.Config.GetValue("hud", "weapon_group_panel_fill", new Color(0f, 0f, 0f, 0.4f)).AsColor();
+    public static float WeaponGroupPanelPaddingX => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_x", 8f).AsSingle();
+    public static float WeaponGroupPanelPaddingY => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_y", 6f).AsSingle();
+    public static int WeaponGroupPanelSeparation => GameTheme.Config.GetValue("hud", "weapon_group_panel_separation", 8).AsInt32();
+    public static int WeaponGroupPanelCornerRadius => GameTheme.Config.GetValue("hud", "weapon_group_panel_corner_radius", 4).AsInt32();
     public static float GroupCellWidth => GameTheme.Config.GetValue("hud", "group_cell_width", 20f).AsSingle();
     public static float WeaponNameWidth => GameTheme.Config.GetValue("hud", "weapon_name_width", 112f).AsSingle();
     public static int ReadoutFontSize => GameTheme.Config.GetValue("hud", "readout_font_size", 13).AsInt32();

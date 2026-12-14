@@ -249,7 +249,8 @@ public partial class Titans
     // active group reads dark orange against the light
     // yellow text - no selection arrow (owner, 2026-12-13).
     int wi = 0;
-    for (int gi = 0; gi < this.Groups.Count && wi < GameTheme.World.MaxWeaponRows; gi++)
+    var rowsPerGroup = new int[MaxWeaponGroups];
+    for (int gi = 0; gi < this.Groups.Count && gi < MaxWeaponGroups && wi < GameTheme.World.MaxWeaponRows; gi++)
     {
       var grp = this.Groups[gi];
       foreach (var gun in grp.Guns)
@@ -258,6 +259,23 @@ public partial class Titans
         {
           break;
         }
+
+        // Seat the row in its group's panel (owner,
+        // 2026-12-14). Rows only move when the grouping
+        // changes in the lab; in a mission the parent
+        // already matches and this is a reference check.
+        var row = this.WpnRows[wi];
+        var box = this.WpnGroupBoxes[gi];
+        if (row.GetParent() != box)
+        {
+          row.GetParent()?.RemoveChild(row);
+          box.AddChild(row);
+        }
+        if (row.GetIndex() != rowsPerGroup[gi])
+        {
+          box.MoveChild(row, rowsPerGroup[gi]);
+        }
+        rowsPerGroup[gi]++;
 
         bool dead = !this.PartsPlayer.Alive(gun.Slot);
         bool sel = this.WeaponSel == gi;
@@ -279,6 +297,11 @@ public partial class Titans
     for (; wi < GameTheme.World.MaxWeaponRows; wi++)
     {
       this.WpnRows[wi].Visible = false;
+    }
+    // An empty group earns no panel (owner, 2026-12-14).
+    for (int gi = 0; gi < MaxWeaponGroups; gi++)
+    {
+      this.WpnGroupPanels[gi].Visible = rowsPerGroup[gi] > 0;
     }
   }
 
