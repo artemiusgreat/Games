@@ -41,7 +41,7 @@ public static partial class GameTheme
     public static Color CdLabelNormal => GameTheme.Config.GetValue("hud", "cd_label_normal", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
     public static Color CdLabelDead => GameTheme.Config.GetValue("hud", "cd_label_dead", new Color(1f, 0.4f, 0.32f, 1f)).AsColor();
     public static Color WeaponGroupPanelFill => GameTheme.Config.GetValue("hud", "weapon_group_panel_fill", new Color(0.0f, 0.0f, 0.0f, 0.4f)).AsColor();
-    public static float WeaponGroupPanelPaddingX => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_x", 2.0f).AsSingle();
+    public static float WeaponGroupPanelPaddingX => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_x", 7.0f).AsSingle();
     public static float WeaponGroupPanelPaddingY => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_y", 5.0f).AsSingle();
     public static int WeaponGroupPanelCornerRadius => GameTheme.Config.GetValue("hud", "weapon_group_panel_corner_radius", 4).AsInt32();
     public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
@@ -58,7 +58,7 @@ public static partial class GameTheme
     public static Color DeadFill => GameTheme.Config.GetValue("hud", "dead_fill", new Color(0.5f, 0.2f, 0.18f, 1f)).AsColor();
     public static Color DeadLabelText => GameTheme.Config.GetValue("hud", "dead_label_text", new Color(1f, 0.4f, 0.32f, 1f)).AsColor();
     public static Color PodPanelFill => GameTheme.Config.GetValue("hud", "pod_panel_fill", new Color(0.0f, 0.0f, 0.0f, 0.4f)).AsColor();
-    public static float PodPanelPaddingX => GameTheme.Config.GetValue("hud", "pod_panel_padding_x", 2.0f).AsSingle();
+    public static float PodPanelPaddingX => GameTheme.Config.GetValue("hud", "pod_panel_padding_x", 7.0f).AsSingle();
     public static float PodPanelPaddingY => GameTheme.Config.GetValue("hud", "pod_panel_padding_y", 5.0f).AsSingle();
     public static int PodPanelCornerRadius => GameTheme.Config.GetValue("hud", "pod_panel_corner_radius", 4).AsInt32();
     public static float PartLabelWidth => GameTheme.Config.GetValue("hud", "part_label_width", 95.0f).AsSingle();
