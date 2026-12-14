@@ -4,7 +4,8 @@ using Titans.Definitions;
 namespace Titans;
 
 // GameTheme section file (see GameTheme.cs for the pattern):
-// the weapons info-section ([hud], top-left) plus the feed,
+// the weapons info-section ([hud], top-left, active
+// player block on top) plus the feed,
 // shared corner layout and the popup/menu keys that live in
 // [hud]. The other corners have their own files and sections:
 // GameTheme.Team.cs ([team]) and GameTheme.Target.cs
@@ -43,6 +44,30 @@ public static partial class GameTheme
     public static float WeaponGroupPanelPaddingX => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_x", 8.0f).AsSingle();
     public static float WeaponGroupPanelPaddingY => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_y", 6.0f).AsSingle();
     public static int WeaponGroupPanelCornerRadius => GameTheme.Config.GetValue("hud", "weapon_group_panel_corner_radius", 4).AsInt32();
+    public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
+    public static int MainHealthFontSize => GameTheme.Config.GetValue("hud", "main_health_font_size", 16).AsInt32();
+    public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
+    public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
+    public static Color PartText => GameTheme.Config.GetValue("hud", "part_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
+    public static int PartLabelFontSize => GameTheme.Config.GetValue("hud", "part_label_font_size", 10).AsInt32();
+    public static Color PartFill => GameTheme.Config.GetValue("hud", "part_fill", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
+    public static Color PartWarningFill => GameTheme.Config.GetValue("hud", "part_warning_fill", new Color(0.9f, 0.45f, 0.2f, 1f)).AsColor();
+    public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.65f, 0.35f, 1.0f, 1f)).AsColor();
+    public static Color ThrusterCharging => GameTheme.Config.GetValue("hud", "thruster_charging", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
+    public static Color ThrusterLabelText => GameTheme.Config.GetValue("hud", "thruster_label_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
+    public static Color DeadFill => GameTheme.Config.GetValue("hud", "dead_fill", new Color(0.5f, 0.2f, 0.18f, 1f)).AsColor();
+    public static Color DeadLabelText => GameTheme.Config.GetValue("hud", "dead_label_text", new Color(1f, 0.4f, 0.32f, 1f)).AsColor();
+    public static Color PodPanelFill => GameTheme.Config.GetValue("hud", "pod_panel_fill", new Color(0.0f, 0.0f, 0.0f, 0.4f)).AsColor();
+    public static float PodPanelPaddingX => GameTheme.Config.GetValue("hud", "pod_panel_padding_x", 8.0f).AsSingle();
+    public static float PodPanelPaddingY => GameTheme.Config.GetValue("hud", "pod_panel_padding_y", 6.0f).AsSingle();
+    public static int PodPanelCornerRadius => GameTheme.Config.GetValue("hud", "pod_panel_corner_radius", 4).AsInt32();
+    public static float PartLabelWidth => GameTheme.Config.GetValue("hud", "part_label_width", 76.0f).AsSingle();
+    public static float PartBarWidth => GameTheme.Config.GetValue("hud", "part_bar_width", 67.0f).AsSingle();
+    public static float PartBarHeight => GameTheme.Config.GetValue("hud", "part_bar_height", 8.0f).AsSingle();
+    public static float ThrusterBarHeight => GameTheme.Config.GetValue("hud", "thruster_bar_height", 8.0f).AsSingle();
+    public static int PartRowSeparation => GameTheme.Config.GetValue("hud", "part_row_separation", 8).AsInt32();
+    public static float PartLowHealthFraction => GameTheme.Config.GetValue("hud", "part_low_health_fraction", 0.35f).AsSingle();
+    public static float ThrusterFullChargeFraction => GameTheme.Config.GetValue("hud", "thruster_full_charge_fraction", 0.999f).AsSingle();
     public static Color BannerSubText => GameTheme.Config.GetValue("hud", "banner_sub_text", new Color(0.9f, 0.9f, 0.9f, 1f)).AsColor();
     public static int BannerFontSize => GameTheme.Config.GetValue("hud", "banner_font_size", 46).AsInt32();
     public static int BannerSubFontSize => GameTheme.Config.GetValue("hud", "banner_sub_font_size", 19).AsInt32();

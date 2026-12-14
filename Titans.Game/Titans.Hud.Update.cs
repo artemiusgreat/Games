@@ -308,7 +308,7 @@ public partial class Titans
   private void UpdateThrusterRow()
   {
     // Thrusters (owner): charge readout closing the
-    // player's status block - violet when the full jump
+    // player's block - violet when the full jump
     // charge is ready, red while charging.
     if (this.CdBarThr != null)
     {
@@ -324,10 +324,10 @@ public partial class Titans
         var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Team.ThrusterFullChargeFraction ? GameTheme.Team.ThrusterReady : GameTheme.Team.ThrusterCharging;
+          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.ThrusterCharging;
         }
 
-        SetHudLabelColor(this.LblThr, GameTheme.Team.ThrusterLabelText);
+        SetHudLabelColor(this.LblThr, GameTheme.Hud.ThrusterLabelText);
         this.LblThr.Text = "Thrusters";
       }
     }

@@ -35,14 +35,14 @@ public partial class Titans
         var tfg = cell.Bar.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          var torsoColor = GameTheme.Team.PartFill;
-          if (this.HpPlayer <= 0f) { torsoColor = GameTheme.Team.DeadFill; }
-          else if (poolFrac < GameTheme.Team.PartLowHealthFraction) { torsoColor = GameTheme.Team.PartWarningFill; }
+          var torsoColor = GameTheme.Hud.PartFill;
+          if (this.HpPlayer <= 0f) { torsoColor = GameTheme.Hud.DeadFill; }
+          else if (poolFrac < GameTheme.Hud.PartLowHealthFraction) { torsoColor = GameTheme.Hud.PartWarningFill; }
           tfg.BgColor = torsoColor;
         }
 
         SetHudLabelColor(cell.Lab,
-                  this.HpPlayer <= 0f ? GameTheme.Team.DeadLabelText : GameTheme.Team.PartText);
+                  this.HpPlayer <= 0f ? GameTheme.Hud.DeadLabelText : GameTheme.Hud.PartText);
         continue;
       }
 
@@ -58,14 +58,14 @@ public partial class Titans
       var fg = cell.Bar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (fg != null)
       {
-        var fillColor = GameTheme.Team.PartFill;
-        if (part.Destroyed) { fillColor = GameTheme.Team.DeadFill; }
-        else if (frac < GameTheme.Team.PartLowHealthFraction) { fillColor = GameTheme.Team.PartWarningFill; }
+        var fillColor = GameTheme.Hud.PartFill;
+        if (part.Destroyed) { fillColor = GameTheme.Hud.DeadFill; }
+        else if (frac < GameTheme.Hud.PartLowHealthFraction) { fillColor = GameTheme.Hud.PartWarningFill; }
         fg.BgColor = fillColor;
       }
 
       SetHudLabelColor(cell.Lab,
-                part.Destroyed ? GameTheme.Team.DeadLabelText : GameTheme.Team.PartText);
+                part.Destroyed ? GameTheme.Hud.DeadLabelText : GameTheme.Hud.PartText);
     }
   }
 
