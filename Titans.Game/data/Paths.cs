@@ -81,6 +81,25 @@ public static class Paths
   public const string AresModel = "res://assets/ares.fbx";
   public const string AmadeusModel = "res://assets/amadeus.fbx";
 
+  // Rider HUD icons (owner, 2026-12-14): front-on
+  // silhouette renders of each model above, drawn in
+  // the framed box left of the player's title and
+  // hull/shield bars (RiderSpec's IconPath fields
+  // reference these). Rendered in Godot with an
+  // orthographic front camera and one shared material,
+  // so the shading is grey and the [hud]
+  // rider_icon_tint theme key sets the cyan.
+  public const string EnyoIcon = "res://assets/ui/rider_icons/enyo.png";
+  public const string HectorIcon = "res://assets/ui/rider_icons/hector.png";
+  public const string PrometheusIcon = "res://assets/ui/rider_icons/prometheus.png";
+  public const string MedeaIcon = "res://assets/ui/rider_icons/medea.png";
+  public const string DemeterIcon = "res://assets/ui/rider_icons/demeter.png";
+  public const string TheseusIcon = "res://assets/ui/rider_icons/theseus.png";
+  public const string HermesIcon = "res://assets/ui/rider_icons/hermes.png";
+  public const string HadesIcon = "res://assets/ui/rider_icons/hades.png";
+  public const string AresIcon = "res://assets/ui/rider_icons/ares.png";
+  public const string AmadeusIcon = "res://assets/ui/rider_icons/amadeus.png";
+
   // Mission skies (MissionDef's sky/tile fields reference these)
   public const string SkyGalaxy = SkiesDir + "sky_galaxy.jpg";
   public const string SkyCoast = SkiesDir + "sky_coast.jpg";

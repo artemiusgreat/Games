@@ -36,6 +36,10 @@ public sealed class RiderSpec
   // lab lets each side pick its rider, so everything model-bound
   // lives here, not in the duel's construction code).
   public string ModelPath { get; set; }
+  // The framed silhouette icon left of the player's
+  // HUD title (owner, 2026-12-14), a front-on render
+  // of ModelPath; Paths holds the file reference.
+  public string IconPath { get; set; }
   // The rider's class (spec section 4): from tonnage, the
   // ladder every pool and gate reads.
   public int Class => CombatMath.ClassOf(this.Tonnage);
@@ -100,6 +104,7 @@ public static partial class RiderSpecs
     House = House.Harpies,
     JumpCapable = true,
     ModelPath = Paths.EnyoModel,
+    IconPath = Paths.EnyoIcon,
     Height = 13f,
     Radius = 2.0f,
     StepTime = 0.46f,
@@ -148,6 +153,7 @@ public static partial class RiderSpecs
     House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.HectorModel,
+    IconPath = Paths.HectorIcon,
     Height = 14f,
     Radius = 1.90f,
     StepTime = 0.62f,
@@ -211,6 +217,7 @@ public static partial class RiderSpecs
     House = House.Shadows,
     JumpCapable = true,
     ModelPath = Paths.PrometheusModel,
+    IconPath = Paths.PrometheusIcon,
     Height = 12.5f,
     Radius = 2.2f,
     StepTime = 0.54f,
@@ -242,6 +249,7 @@ public static partial class RiderSpecs
     House = House.Harpies,
     JumpCapable = false,
     ModelPath = Paths.MedeaModel,
+    IconPath = Paths.MedeaIcon,
     Height = 12.0f,
     Radius = 2.2f,
     StepTime = 0.56f,
@@ -270,6 +278,7 @@ public static partial class RiderSpecs
     House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.DemeterModel,
+    IconPath = Paths.DemeterIcon,
     Height = 13.5f,
     Radius = 2.5f,
     StepTime = 0.62f,
@@ -299,6 +308,7 @@ public static partial class RiderSpecs
     House = House.Hounds,
     JumpCapable = false,
     ModelPath = Paths.TheseusModel,
+    IconPath = Paths.TheseusIcon,
     Height = 13.5f,
     Radius = 2.4f,
     StepTime = 0.60f,
@@ -338,6 +348,7 @@ public static partial class RiderSpecs
     House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.HermesModel,
+    IconPath = Paths.HermesIcon,
     Height = 13f,
     Radius = 2.0f,
     StepTime = 0.46f,
@@ -371,6 +382,7 @@ public static partial class RiderSpecs
     House = House.Dragons,
     JumpCapable = false,
     ModelPath = Paths.HadesModel,
+    IconPath = Paths.HadesIcon,
     Height = 13.5f,
     Radius = 2.0f,
     StepTime = 0.52f,
@@ -401,6 +413,7 @@ public static partial class RiderSpecs
     House = House.Scorpions,
     JumpCapable = false,
     ModelPath = Paths.AresModel,
+    IconPath = Paths.AresIcon,
     Height = 13.0f,
     Radius = 2.3f,
     StepTime = 0.56f,
@@ -435,6 +448,7 @@ public static partial class RiderSpecs
     House = House.Shadows,
     JumpCapable = false,
     ModelPath = Paths.AmadeusModel,
+    IconPath = Paths.AmadeusIcon,
     Height = 13.5f,
     Radius = 2.3f,
     StepTime = 0.58f,
