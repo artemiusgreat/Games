@@ -147,20 +147,15 @@ public partial class Titans : Node3D
       CustomMinimumSize = minSize
     };
     // Pill bars in the owner's example style (2026-11-22):
-    // full-height rounding on a dark glass track. A dark
-    // semi-transparent border rings every line (owner,
-    // 2026-12-13) so it separates from bright snow and pale
-    // sky; it sits on the fill as well as the track, or a
-    // full bar's fill would cover the track's border. A
-    // soft stacked shadow behind the whole line (owner,
-    // 2026-12-13) gives the red and blue lines the same
-    // separation the labels and centre cross already have.
+    // full-height rounding on a dark glass track, with no
+    // border around the line (owner, 2026-12-13). A soft
+    // stacked shadow behind the whole line gives the red
+    // and blue lines the same separation from bright snow
+    // and pale sky that the labels and centre cross have.
     int pill = Mathf.Max(2, Mathf.CeilToInt(minSize.Y / 2f));
-    var bg = new StyleBoxFlat { BgColor = GameTheme.Hud.BarTrack, BorderColor = GameTheme.Hud.BarBorder };
-    bg.SetBorderWidthAll(GameTheme.Hud.BarBorderWidth);
+    var bg = new StyleBoxFlat { BgColor = GameTheme.Hud.BarTrack };
     bg.SetCornerRadiusAll(pill);
-    var fg = new StyleBoxFlat { BgColor = fill, BorderColor = GameTheme.Hud.BarBorder };
-    fg.SetBorderWidthAll(GameTheme.Hud.BarBorderWidth);
+    var fg = new StyleBoxFlat { BgColor = fill };
     fg.SetCornerRadiusAll(pill);
     bar.AddThemeStyleboxOverride("background", bg);
     bar.AddThemeStyleboxOverride("fill", fg);
