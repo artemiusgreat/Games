@@ -26,6 +26,8 @@ public static partial class GameTheme
     public static Color RegularBorder => GameTheme.Config.GetValue("reticle", "regular_border", new Color(0f, 0f, 0f, 0.2f)).AsColor();
     public static Color Border => GameTheme.Config.GetValue("reticle", "border", new Color(0f, 0f, 0f, 0.3f)).AsColor();
     public static Color Hitmark => GameTheme.Config.GetValue("reticle", "hitmark", new Color(1f, 1f, 1f)).AsColor();
+    public static Color Shadow => GameTheme.Config.GetValue("reticle", "shadow", new Color(0f, 0f, 0f, 0.45f)).AsColor();
+    public static float ShadowSpread => GameTheme.Config.GetValue("reticle", "shadow_spread", 4f).AsSingle();
     public static float LineWidth => GameTheme.Config.GetValue("reticle", "line_width", 1.5f).AsSingle();
     public static float CentreWidth => GameTheme.Config.GetValue("reticle", "centre_width", 1f).AsSingle();
     public static float BorderWidth => GameTheme.Config.GetValue("reticle", "border_width", 0.25f).AsSingle();
