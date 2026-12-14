@@ -273,7 +273,9 @@ public partial class Titans
       GameTheme.Hud.PodPanelPaddingY, GameTheme.Hud.PodPanelCornerRadius);
     leftBox.AddChild(partPanel);
     var partRows = new VBoxContainer();
-    partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
+    // One vertical rhythm for every semi-transparent
+    // panel row (owner; keys in theme.ini).
+    partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelRowSeparation);
     partPanel.AddChild(partRows);
     // Only the destroyable slots earn a row (owner,
     // 2026-12-07): head and legs never detach - a wrecked
@@ -290,9 +292,8 @@ public partial class Titans
       row.AddThemeConstantOverride("separation", GameTheme.Hud.PartRowSeparation);
       var lab = MakeLabel(HudStyle, GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.PartText);
       lab.Text = name;
-      // One label column for every status row, so the
-      // part bars start and end on the same lines.
-      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+      // Label column sized to match cooldown bars (theme.ini).
+      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, GameTheme.Hud.PanelRowHeight);
       lab.ClipText = true;
       // Right-aligned in the label column, like the
       // weapon labels (owner, 2026-12-14).
@@ -317,7 +318,7 @@ public partial class Titans
     // the same column (owner, 2026-12-14).
     this.LblThr = MakeLabel(HudStyle, GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.ThrusterLabelText);
     this.LblThr.Text = "Thrusters";
-    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, GameTheme.Hud.PanelRowHeight);
     this.LblThr.ClipText = true;
     this.LblThr.HorizontalAlignment = HorizontalAlignment.Right;
     this.LblThr.VerticalAlignment = VerticalAlignment.Center;
@@ -377,7 +378,7 @@ public partial class Titans
         GameTheme.Hud.WeaponGroupPanelPaddingY, GameTheme.Hud.WeaponGroupPanelCornerRadius);
       panel.Visible = false;
       var box = new VBoxContainer();
-      box.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
+      box.AddThemeConstantOverride("separation", GameTheme.Hud.PanelRowSeparation);
       panel.AddChild(box);
       midBox.AddChild(panel);
       this.WpnGroupPanels[gi] = panel;
@@ -395,7 +396,7 @@ public partial class Titans
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
       var wlab = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
-      wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, 0); // tight to the longest name (owner: less space before the bar)
+      wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, GameTheme.Hud.PanelRowHeight); // tight to longest name
       wlab.ClipText = true;
       wlab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       wrow.AddChild(wlab);
