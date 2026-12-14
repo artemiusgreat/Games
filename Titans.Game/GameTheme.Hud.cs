@@ -25,6 +25,7 @@ public static partial class GameTheme
     public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(1f, 0.95f, 0.7f)).AsColor();
     public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(1f, 0.95f, 0.7f)).AsColor();
     public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(0.3f, 0.85f, 0.32f)).AsColor();
+    public static Color TeamHullFill => GameTheme.Config.GetValue("hud", "team_hull_fill", new Color(1f, 0.15f, 0.1f)).AsColor();
     public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.1f, 0.5f, 1f)).AsColor();
     public static Color PartText => GameTheme.Config.GetValue("hud", "part_text", new Color(1f, 0.95f, 0.7f)).AsColor();
     public static Color PartFill => GameTheme.Config.GetValue("hud", "part_fill", new Color(0.45f, 0.75f, 0.5f)).AsColor();

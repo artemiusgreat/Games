@@ -224,7 +224,7 @@ public partial class Titans
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {
-        tfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.HealthFill;
+        tfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.TeamHullFill;
       }
 
       tshield.Value = !a.Dead && a.Spec.ShieldCapacity > 0f ? a.Shield / a.Spec.ShieldCapacity : 0f;

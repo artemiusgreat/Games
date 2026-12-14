@@ -269,7 +269,7 @@ public partial class Titans
       tbox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
       var tlab = MakeLabel(GameTheme.Hud.TeamHpFontSize, GameTheme.Hud.HealthText);
       tbox.AddChild(tlab);
-      var tbar = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
+      var tbar = MakeBar(GameTheme.Hud.TeamHullFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
       tbox.AddChild(tbar);
       var tshield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
       tbox.AddChild(tshield);
