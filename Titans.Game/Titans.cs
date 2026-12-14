@@ -389,7 +389,7 @@ public partial class Titans : Node3D
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblWeaponStatus, LblThr;
-  private Control RowThr; // the Thrusters line in the status section, hidden whole when unfitted
+  private Control RowThr; // the Thrusters line under the shield bar, hidden whole when unfitted
   private readonly List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
   // 2026-11-23)
@@ -407,7 +407,8 @@ public partial class Titans : Node3D
   private RadarView Radar;
   private TargetFrame CurrentTargetFrame; // screen-space frame on the active target (owner, 2026-11-11)
   private Label LblRange, LblReticle, LblSpeed;
-  private readonly Dictionary<PartId, (Label Lab, ProgressBar Bar)> PartCells = new();
+  private TextureRect ImgPlayerIcon; // framed rider silhouette left of the player title (owner, 2026-12-14)
+  private string PlayerIconPath; // icon texture currently shown; UpdateHud reloads only on a rider swap
   private float Shake;
   private float PlayerDroopT, EnemyDroopT;
   // breakable consequences, transient timers

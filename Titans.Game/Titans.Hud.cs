@@ -220,9 +220,8 @@ public partial class Titans
   }
 
   // One semi-transparent group panel (owner, 2026-12-14):
-  // weapon groups ([hud] weapon_group_panel_*) and the
-  // pods + Thrusters area ([team] pod_panel_*) share this
-  // formatting, each tuned from its own section's values.
+  // each weapon group ([hud] weapon_group_panel_*) sits
+  // in its own panel with this formatting.
   private static PanelContainer MakeGroupPanel(Color fill, float paddingX, float paddingY, int cornerRadius)
   {
     var panel = new PanelContainer();
@@ -240,96 +239,6 @@ public partial class Titans
     };
     panel.AddThemeStyleboxOverride("panel", sb);
     return panel;
-  }
-
-  // The active player's block (owner, 2026-12-14): title,
-  // hull and shield bars and the pods + Thrusters panel,
-  // at the TOP of the top-left HUD section above the
-  // weapon groups; styled from [hud]. The gap to the
-  // first weapon group is the weapons column separation
-  // (weapon_group_panel_separation), like group to group.
-  private void BuildPlayerBlock(VBoxContainer parent)
-  {
-    var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
-    leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
-    parent.AddChild(leftBox);
-    this.LblPlayerHp = MakeLabel(HudStyle, GameTheme.Hud.MainHealthFontSize, GameTheme.Hud.HealthText);
-    leftBox.AddChild(this.LblPlayerHp);
-    this.BarPlayer = MakeBar(HudStyle, GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
-    leftBox.AddChild(this.BarPlayer);
-    this.BarPlayerShield = MakeBar(HudStyle, GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
-    leftBox.AddChild(this.BarPlayerShield);
-    // Each part/pod on its own line (owner, 2026-12-14):
-    // label + full-width bar rows stacked vertically, in
-    // place of the old four-across grid. The shared panel
-    // separation is the row gap. The pods + Thrusters area
-    // is formatted like a weapon group (owner, 2026-12-14):
-    // the same semi-transparent panel, reusing the
-    // weapon_group_panel_* theme values so both areas stay
-    // in sync at the same starting values; [hud]
-    // pod_panel_* now tunes it separately. The player
-    // title/HP/shield above stay outside this panel.
-    var partPanel = MakeGroupPanel(GameTheme.Hud.PodPanelFill, GameTheme.Hud.PodPanelPaddingX,
-      GameTheme.Hud.PodPanelPaddingY, GameTheme.Hud.PodPanelCornerRadius);
-    leftBox.AddChild(partPanel);
-    var partRows = new VBoxContainer();
-    // One vertical rhythm for every semi-transparent
-    // panel row (owner; keys in theme.ini).
-    partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelRowSeparation);
-    partPanel.AddChild(partRows);
-    // Only the destroyable slots earn a row (owner,
-    // 2026-12-07): head and legs never detach - a wrecked
-    // head would mean a dead pilot - so their HP is not
-    // shown. A slot the chassis lacks hides itself in
-    // UpdatePartCells, as before.
-    foreach (var (id, name) in new[]
-    {
-            (PartId.ArmL, "Arm L"), (PartId.ArmR, "Arm R"), (PartId.PodL, "Pod L"),
-            (PartId.PodR, "Pod R"), (PartId.Torso, "Torso"),
-        })
-    {
-      var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", GameTheme.Hud.PartRowSeparation);
-      var lab = MakeLabel(HudStyle, GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.PartText);
-      lab.Text = name;
-      // Label column sized to match cooldown bars (theme.ini).
-      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, GameTheme.Hud.PanelRowHeight);
-      lab.ClipText = true;
-      // Right-aligned in the label column, like the
-      // weapon labels (owner, 2026-12-14).
-      lab.HorizontalAlignment = HorizontalAlignment.Right;
-      lab.VerticalAlignment = VerticalAlignment.Center;
-      row.AddChild(lab);
-      var bar = MakeBar(HudStyle, GameTheme.Hud.PartFill,
-        new Vector2(GameTheme.Hud.PartBarWidth, GameTheme.Hud.PartBarHeight));
-      bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-      row.AddChild(bar);
-      partRows.AddChild(row);
-      this.PartCells[id] = (lab, bar);
-    }
-    // Thrusters close the player's own block:
-    // the same label column as the part lines, so its
-    // bar starts and ends on their lines. Hidden whole
-    // when thrusters are not fitted (UpdateThrusterRow).
-    var thrRow = new HBoxContainer();
-    thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.PartRowSeparation);
-    // Same font size as the pod labels, right-aligned in
-    // the same column (owner, 2026-12-14).
-    this.LblThr = MakeLabel(HudStyle, GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.ThrusterLabelText);
-    this.LblThr.Text = "Thrusters";
-    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, GameTheme.Hud.PanelRowHeight);
-    this.LblThr.ClipText = true;
-    this.LblThr.HorizontalAlignment = HorizontalAlignment.Right;
-    this.LblThr.VerticalAlignment = VerticalAlignment.Center;
-    thrRow.AddChild(this.LblThr);
-    this.CdBarThr = MakeBar(HudStyle, GameTheme.Hud.ThrusterCharging,
-      new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
-    this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-    this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-    thrRow.AddChild(this.CdBarThr);
-    partRows.AddChild(thrRow);
-    this.RowThr = thrRow;
   }
 
   // Teammate blocks stay bottom-left in the [team]

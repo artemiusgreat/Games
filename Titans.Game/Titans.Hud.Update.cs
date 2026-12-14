@@ -25,6 +25,13 @@ public partial class Titans
     // No class in the corner titles (owner, 2026-12-14).
     this.LblPlayerHp.Text =
       $"{Capitalized(this.PlayerSpec.Name)} - {this.HpPlayer:F0} HP · {this.ShieldPlayer:F0} SH";
+    // The framed icon follows the active rider; the
+    // texture reloads only when the rider changes.
+    if (this.ImgPlayerIcon != null && this.PlayerIconPath != this.PlayerSpec.IconPath)
+    {
+      this.PlayerIconPath = this.PlayerSpec.IconPath;
+      this.ImgPlayerIcon.Texture = GD.Load<Texture2D>(this.PlayerSpec.IconPath);
+    }
     this.UpdateTeamHp();
     // Group aliveness (owner's lab groups): a group is dead when every mounting part that carries it is lost.
     var grpDead = new bool[this.Groups.Count];
@@ -74,7 +81,6 @@ public partial class Titans
     this.BarFoe.Visible = false;
     this.UpdateWeaponRowsHud();
     this.UpdateThrusterRow();
-    this.UpdatePartCells();
     this.UpdateRangeReadout(tgt, tgtRange);
     this.UpdateRadarAndStatus(grpDead);
   }
