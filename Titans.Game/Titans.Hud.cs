@@ -241,8 +241,8 @@ public partial class Titans
     // UpdatePartCells, as before.
     foreach (var (id, name) in new[]
     {
-            (PartId.ArmL, "Arm l"), (PartId.ArmR, "Arm r"), (PartId.PodL, "Pod l"),
-            (PartId.PodR, "Pod r"), (PartId.Torso, "Torso"),
+            (PartId.ArmL, "Arm L"), (PartId.ArmR, "Arm R"), (PartId.PodL, "Pod L"),
+            (PartId.PodR, "Pod R"), (PartId.Torso, "Torso"),
         })
     {
       var cell = new VBoxContainer();

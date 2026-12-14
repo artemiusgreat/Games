@@ -23,7 +23,7 @@ public partial class Titans
     this.BarPlayer.Value = this.HpPlayer / this.PlayerSpec.MaxHp;
     this.BarPlayerShield.Value = this.ShieldPlayer / this.PlayerSpec.ShieldCapacity;
     this.LblPlayerHp.Text =
-      $"{Capitalized(this.PlayerSpec.Name)} - {this.HpPlayer:F0} Hp · {this.ShieldPlayer:F0} Sh C{this.Loadout.ShieldClassFor(this.PlayerSpec)}";
+      $"{Capitalized(this.PlayerSpec.Name)} - {this.HpPlayer:F0} HP · {this.ShieldPlayer:F0} SH C{this.Loadout.ShieldClassFor(this.PlayerSpec)}";
     this.UpdateTeamHp();
     // Group aliveness (owner's lab groups): a group is dead when every mounting part that carries it is lost.
     var grpDead = new bool[this.Groups.Count];
@@ -64,7 +64,7 @@ public partial class Titans
     this.BarEnemyShield.Visible = tgtShown;
     if (tgtShown)
     {
-      this.LblEnemyHp.Text = $"{Capitalized(tgt.Spec.Name)} - {tgt.Hp:F0} Hp · {tgt.Shield:F0} Sh C{tgt.Spec.ShieldClass}";
+      this.LblEnemyHp.Text = $"{Capitalized(tgt.Spec.Name)} - {tgt.Hp:F0} HP · {tgt.Shield:F0} SH C{tgt.Spec.ShieldClass}";
       this.BarEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
       this.BarEnemyShield.Value = tgt.Shield / tgt.Spec.ShieldCapacity;
     }
@@ -215,7 +215,7 @@ public partial class Titans
 
       var (tlab, tbar, tshield, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
-      tlab.Text = a.Dead ? $"{Capitalized(a.Spec.Name)} - Destroyed" : $"{Capitalized(a.Spec.Name)} - {a.Hp:F0} Hp · {a.Shield:F0} Sh C{a.Spec.ShieldClass}";
+      tlab.Text = a.Dead ? $"{Capitalized(a.Spec.Name)} - Destroyed" : $"{Capitalized(a.Spec.Name)} - {a.Hp:F0} HP · {a.Shield:F0} SH C{a.Spec.ShieldClass}";
       SetHudLabelColor(tlab,
           a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
       // Hull and shield read as two thin lines (owner,
