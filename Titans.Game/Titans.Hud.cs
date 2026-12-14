@@ -219,7 +219,7 @@ public partial class Titans
   private void BuildHealthPanel()
   {
 
-    // -- Left: own rider integrity + per-part status grid.
+    // -- Left: own rider integrity + per-part status lines.
     // the shared dashboard width (owner: all panels match the target block)
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
@@ -230,11 +230,14 @@ public partial class Titans
     leftBox.AddChild(this.BarPlayer);
     this.BarPlayerShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
     leftBox.AddChild(this.BarPlayerShield);
-    var grid = new GridContainer { Columns = GameTheme.Hud.PartGridColumns };
-    grid.AddThemeConstantOverride("h_separation", GameTheme.Hud.PartGridHSeparation);
-    grid.AddThemeConstantOverride("v_separation", GameTheme.Hud.PartGridVSeparation);
-    leftBox.AddChild(grid);
-    // Only the destroyable slots earn a cell (owner,
+    // Each part/pod on its own line (owner, 2026-12-14):
+    // label + full-width bar rows stacked vertically, in
+    // place of the old four-across grid. The shared panel
+    // separation is the row gap.
+    var partRows = new VBoxContainer();
+    partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
+    leftBox.AddChild(partRows);
+    // Only the destroyable slots earn a row (owner,
     // 2026-12-07): head and legs never detach - a wrecked
     // head would mean a dead pilot - so their HP is not
     // shown. A slot the chassis lacks hides itself in
@@ -245,16 +248,22 @@ public partial class Titans
             (PartId.PodR, "Pod R"), (PartId.Torso, "Torso"),
         })
     {
-      var cell = new VBoxContainer();
-      cell.AddThemeConstantOverride("separation", GameTheme.Hud.CompactRowSeparation);
+      var row = new HBoxContainer();
+      row.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
       var lab = MakeLabel(GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.PartText);
       lab.Text = name;
-      cell.AddChild(lab);
+      // One label column for every status row, so the
+      // part bars start and end on the same lines.
+      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+      lab.ClipText = true;
+      lab.VerticalAlignment = VerticalAlignment.Center;
+      row.AddChild(lab);
       var bar = MakeBar(GameTheme.Hud.PartFill,
-        new Vector2(GameTheme.Hud.PartBarWidth, GameTheme.Hud.PartBarHeight)); // 4 cells + gaps = the 300 dashboard width
-
-      cell.AddChild(bar);
-      grid.AddChild(cell);
+        new Vector2(GameTheme.Hud.PartBarWidth, GameTheme.Hud.PartBarHeight));
+      bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+      bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+      row.AddChild(bar);
+      partRows.AddChild(row);
       this.PartCells[id] = (lab, bar);
     }
     // Teammates under the player's own block (owner,

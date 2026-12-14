@@ -78,11 +78,8 @@ public static partial class GameTheme
     public static int MainHealthFontSize => GameTheme.Config.GetValue("hud", "main_health_font_size", 16).AsInt32();
     public static float MainBarHeight => GameTheme.Config.GetValue("hud", "main_bar_height", 20f).AsSingle();
     public static float ShieldBarHeight => GameTheme.Config.GetValue("hud", "shield_bar_height", 8f).AsSingle();
-    public static int PartGridColumns => GameTheme.Config.GetValue("hud", "part_grid_columns", 4).AsInt32();
-    public static int PartGridHSeparation => GameTheme.Config.GetValue("hud", "part_grid_h_separation", 10).AsInt32();
-    public static int PartGridVSeparation => GameTheme.Config.GetValue("hud", "part_grid_v_separation", 3).AsInt32();
-    public static int CompactRowSeparation => GameTheme.Config.GetValue("hud", "compact_row_separation", 1).AsInt32();
     public static int PartLabelFontSize => GameTheme.Config.GetValue("hud", "part_label_font_size", 10).AsInt32();
+    public static float PartLabelWidth => GameTheme.Config.GetValue("hud", "part_label_width", 76f).AsSingle();
     public static float PartBarWidth => GameTheme.Config.GetValue("hud", "part_bar_width", 67f).AsSingle();
     public static float PartBarHeight => GameTheme.Config.GetValue("hud", "part_bar_height", 8f).AsSingle();
     public static int TeamHpFontSize => GameTheme.Config.GetValue("hud", "team_hp_font_size", 13).AsInt32();
