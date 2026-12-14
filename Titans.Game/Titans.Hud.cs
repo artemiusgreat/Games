@@ -292,7 +292,7 @@ public partial class Titans
     // own separation instead of the shared panel value.
     midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
     this.PanelWeapons.AddChild(midBox);
-    (Label, ProgressBar) CdRow(string name)
+    (Label, ProgressBar) ThrusterRow(string name)
     {
       var row = new HBoxContainer();
       row.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
@@ -303,7 +303,7 @@ public partial class Titans
       lab.ClipText = true;
       lab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       row.AddChild(lab);
-      var bar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CdBarHeight));
+      var bar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
       bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       // Every bar stretches to the row's right edge (owner:
       // the bars' start and end X must match across rows -
@@ -333,7 +333,7 @@ public partial class Titans
       gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
-      var wbar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CdBarHeight));
+      var wbar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CooldownBarHeight));
       wbar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wbar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       wrow.AddChild(wbar);
@@ -341,7 +341,7 @@ public partial class Titans
       this.WpnGroupCells[wi] = gcell; this.WpnLabels[wi] = wlab;
       this.WpnBars[wi] = wbar; this.WpnRows[wi] = wrow;
     }
-    var rowThr = CdRow("Thrusters");
+    var rowThr = ThrusterRow("Thrusters");
     this.LblThr = rowThr.Item1; this.CdBarThr = rowThr.Item2;
     // No controls hint line (owner: remove the introductory
     // text) - the panel ends at the THRUST row. The loss
