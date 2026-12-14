@@ -324,7 +324,7 @@ public partial class Titans
         var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.CdNormal;
+          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.CdCharging;
         }
 
         SetHudLabelColor(this.LblThr, GameTheme.Hud.CdLabelNormal);

@@ -118,7 +118,8 @@ public static partial class GameTheme
     public static float StatusTopGap => GameTheme.Config.GetValue("hud", "status_top_gap", 8f).AsSingle();
     public static float FeedAfterStatusGap => GameTheme.Config.GetValue("hud", "feed_after_status_gap", 8f).AsSingle();
     public static float RunIndicatorMinSpeed => GameTheme.Config.GetValue("hud", "run_indicator_min_speed", 0.5f).AsSingle();
-    public static Color CdNormal => GameTheme.Config.GetValue("hud", "cd_normal", new Color(1f, 0.15f, 0.1f)).AsColor();
+    public static Color CdReady => GameTheme.Config.GetValue("hud", "cd_ready", new Color(0.1f, 0.5f, 1f)).AsColor();
+    public static Color CdCharging => GameTheme.Config.GetValue("hud", "cd_charging", new Color(1f, 0.15f, 0.1f)).AsColor();
     public static Color CdDead => GameTheme.Config.GetValue("hud", "cd_dead", new Color(0.5f, 0.2f, 0.18f)).AsColor();
     public static Color CdDeny => GameTheme.Config.GetValue("hud", "cd_deny", new Color(1f, 0.55f, 0.05f)).AsColor();
     public static Color CdLabelNormal => GameTheme.Config.GetValue("hud", "cd_label_normal", new Color(1f, 0.95f, 0.7f)).AsColor();

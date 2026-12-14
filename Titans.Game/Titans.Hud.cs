@@ -315,7 +315,7 @@ public partial class Titans
     this.LblThr.HorizontalAlignment = HorizontalAlignment.Right;
     this.LblThr.VerticalAlignment = VerticalAlignment.Center;
     thrRow.AddChild(this.LblThr);
-    this.CdBarThr = MakeBar(GameTheme.Hud.CdNormal,
+    this.CdBarThr = MakeBar(GameTheme.Hud.CdCharging,
       new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
     this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
     this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -389,7 +389,7 @@ public partial class Titans
       gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
-      var wbar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CooldownBarHeight));
+      var wbar = MakeBar(GameTheme.Hud.CdReady, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CooldownBarHeight));
       wbar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wbar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       wrow.AddChild(wbar);

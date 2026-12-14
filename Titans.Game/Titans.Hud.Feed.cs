@@ -85,7 +85,12 @@ public partial class Titans
       }
       else
       {
-        fg.BgColor = GameTheme.Hud.CdNormal;
+        // Blue unless recharging (owner, 2026-12-14): a
+        // full bar is ready and reads blue (the shield
+        // blue); while the cooldown refills it stays red.
+        // The fill fraction is exactly 1 when ready - the
+        // remaining cooldown clamps at zero.
+        fg.BgColor = value >= 1f ? GameTheme.Hud.CdReady : GameTheme.Hud.CdCharging;
       }
     }
     SetHudLabelColor(lab, destroyed ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.CdLabelNormal);
