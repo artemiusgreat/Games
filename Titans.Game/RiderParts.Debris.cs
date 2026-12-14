@@ -26,16 +26,12 @@ public sealed partial class RiderParts
   private readonly List<Debris> DebrisItems = new();
   public IReadOnlyList<Debris> DebrisList => this.DebrisItems;
 
-
   private static readonly StandardMaterial3D WreckOverlay = new()
   {
     AlbedoColor = new Color(0.05f, 0.04f, 0.03f, 0.62f),
     Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
     Roughness = 1f
   };
-
-
-
 
   // Detach the part's meshes from the skeleton and turn them into
   // falling debris. The skinless-equivalent transform
@@ -55,7 +51,6 @@ public sealed partial class RiderParts
       // a phantom PodL settled at y=380, 2026-12-11).
       return;
     }
-
     var container = new Node3D { Name = $"{this.RiderId}_Debris_{part.Id}" };
     this.Walker.GetParent().AddChild(container);
     container.GlobalTransform = new Transform3D(Basis.Identity, center);
@@ -79,7 +74,6 @@ public sealed partial class RiderParts
     {
       away = RiderWalker.HeadingVec(this.Walker.TorsoYawWorld);
     }
-
     away = away.Normalized();
     var d = new Debris
     {
@@ -91,7 +85,6 @@ public sealed partial class RiderParts
     };
     this.DebrisItems.Add(d);
   }
-
   // Probe dump: every debris piece's rest state against the
   // terrain under its own box (owner report, 2026-11-23: a
   // chunk hanging in the air beside a walking Hector).
@@ -400,8 +393,9 @@ public sealed partial class RiderParts
   // vertex - no vertex buried, at least one in contact,
   // following the slope at the piece's own position.
   // Ground truth is the visible world mesh where the map
-  // has one (Babylon's BVH raycast), else the analytic
-  // heightfield the arena renders from.
+  // has one (Babylon's BVH raycast) and it agrees with
+  // the terrain height, else the analytic heightfield
+  // the arena renders from (see GroundYAt).
   private static void SeatDebrisOnGround(Debris d)
   {
     float shift = float.NegativeInfinity;
@@ -440,17 +434,31 @@ public sealed partial class RiderParts
 
   private static float GroundYAt(float x, float z, float fromY)
   {
+    float terrainY = Main.HeightAt(x, z);
     var ray = Maps.Active.WorldRaycast;
     if (ray != null)
     {
       float t = ray(new Vector3(x, fromY, z), Vector3.Down, SeatRayLength);
       if (t >= 0f)
       {
-        return fromY - t;
+        float meshY = fromY - t;
+        // Owner bug, 2026-12-14: destroyed parts seated
+        // on outpost roofs. The fall judges contact on
+        // terrain only, but this raycast reads the whole
+        // world mesh - a vertex beside or under a building
+        // hit its roof and the seat lifted the piece onto
+        // it. Accept the mesh ground only near the
+        // terrain height (the slope-seat case, where mesh
+        // and heightfield agree); a roof is far above it
+        // and falls back to the terrain.
+        if (Mathf.Abs(meshY - terrainY) <= SeatTerrainTolerance)
+        {
+          return meshY;
+        }
       }
     }
 
-    return Main.HeightAt(x, z);
+    return terrainY;
   }
 
   private static Aabb WorldAabb(Node node)

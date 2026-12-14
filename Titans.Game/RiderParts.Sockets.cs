@@ -64,6 +64,7 @@ public sealed partial class RiderParts
   private const float SeatRayRise = 50f;           // debris seat: ground ray starts this far above each sampled vertex
   private const float SeatRayLength = 200f;        // debris seat: ground ray reach below its start
   private const int SeatVertexBudget = 2048;       // debris seat: sampled vertices per mesh surface
+  private const float SeatTerrainTolerance = 2f;   // debris seat: BVH ground accepted only this close to terrain height (roofs rejected)
   private static StandardMaterial3D SocketMat;
 
   private static StandardMaterial3D SocketMaterial()
