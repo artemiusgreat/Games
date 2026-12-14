@@ -61,7 +61,7 @@ public static partial class GameTheme
     public static float PodPanelPaddingX => GameTheme.Config.GetValue("hud", "pod_panel_padding_x", 8.0f).AsSingle();
     public static float PodPanelPaddingY => GameTheme.Config.GetValue("hud", "pod_panel_padding_y", 6.0f).AsSingle();
     public static int PodPanelCornerRadius => GameTheme.Config.GetValue("hud", "pod_panel_corner_radius", 4).AsInt32();
-    public static float PartLabelWidth => GameTheme.Config.GetValue("hud", "part_label_width", 76.0f).AsSingle();
+    public static float PartLabelWidth => GameTheme.Config.GetValue("hud", "part_label_width", 136.0f).AsSingle();
     public static float PartBarWidth => GameTheme.Config.GetValue("hud", "part_bar_width", 67.0f).AsSingle();
     public static float PartBarHeight => GameTheme.Config.GetValue("hud", "part_bar_height", 8.0f).AsSingle();
     public static float ThrusterBarHeight => GameTheme.Config.GetValue("hud", "thruster_bar_height", 8.0f).AsSingle();
