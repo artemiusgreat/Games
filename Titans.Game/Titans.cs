@@ -381,6 +381,7 @@ public partial class Titans : Node3D
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblWeaponStatus, LblThr;
+  private Control RowThr; // the Thrusters line in the status section, hidden whole when unfitted
   private readonly List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
   // 2026-11-23)

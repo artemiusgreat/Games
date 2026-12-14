@@ -284,8 +284,9 @@ public partial class Titans
 
   private void UpdateThrusterRow()
   {
-    // Thrusters (owner): charge readout alongside the weapon
-    // cooldowns - violet when the full jump charge is ready.
+    // Thrusters (owner): charge readout closing the
+    // player's status block - violet when the full jump
+    // charge is ready, red while charging.
     if (this.CdBarThr != null)
     {
       bool fitted = this.Player.JumpJets;
@@ -293,8 +294,7 @@ public partial class Titans
       // reads exactly "Thrusters" - no dash, no state
       // symbols - and when thrusters are not fitted
       // the whole line (label + charge bar) is hidden.
-      this.LblThr.Visible = fitted;
-      this.CdBarThr.Visible = fitted;
+      this.RowThr.Visible = fitted;
       if (fitted)
       {
         this.CdBarThr.Value = this.Player.JumpCharge;

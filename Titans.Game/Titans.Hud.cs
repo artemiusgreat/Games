@@ -266,6 +266,26 @@ public partial class Titans
       partRows.AddChild(row);
       this.PartCells[id] = (lab, bar);
     }
+    // Thrusters close the player's own block (owner,
+    // 2026-12-14: moved here from the weapons section):
+    // the same label column as the part lines, so its
+    // bar starts and ends on their lines. Hidden whole
+    // when thrusters are not fitted (UpdateThrusterRow).
+    var thrRow = new HBoxContainer();
+    thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
+    this.LblThr = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
+    this.LblThr.Text = "Thrusters";
+    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+    this.LblThr.ClipText = true;
+    this.LblThr.VerticalAlignment = VerticalAlignment.Center;
+    thrRow.AddChild(this.LblThr);
+    this.CdBarThr = MakeBar(GameTheme.Hud.CdNormal,
+      new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
+    this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+    this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+    thrRow.AddChild(this.CdBarThr);
+    leftBox.AddChild(thrRow);
+    this.RowThr = thrRow;
     // Teammates under the player's own block (owner,
     // 2026-11-14): name line + pool bar each, filled per
     // frame in UpdateHud; hidden while the team is solo.
@@ -301,28 +321,6 @@ public partial class Titans
     // own separation instead of the shared panel value.
     midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
     this.PanelWeapons.AddChild(midBox);
-    (Label, ProgressBar) ThrusterRow(string name)
-    {
-      var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
-      var lab = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
-      lab.Text = name;
-      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.ThrustLabelWidth, 0);
-      // THRUST row: sized so its bar starts on the weapon bars' line (name + digit cell)
-      lab.ClipText = true;
-      lab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
-      row.AddChild(lab);
-      var bar = MakeBar(GameTheme.Hud.CdNormal, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
-      bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-      // Every bar stretches to the row's right edge (owner:
-      // the bars' start and end X must match across rows -
-      // a fixed label width plus an expanding bar leaves no
-      // per-row drift from longer weapon names).
-      bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-      row.AddChild(bar);
-      midBox.AddChild(row);
-      return (lab, bar);
-    }
     // One row per fitted WEAPON (owner, MW4-style): the
     // weapon's name, the group number cell after it
     // (owner, 2026-12-11), and its own cooldown bar. No
@@ -350,10 +348,10 @@ public partial class Titans
       this.WpnGroupCells[wi] = gcell; this.WpnLabels[wi] = wlab;
       this.WpnBars[wi] = wbar; this.WpnRows[wi] = wrow;
     }
-    var rowThr = ThrusterRow("Thrusters");
-    this.LblThr = rowThr.Item1; this.CdBarThr = rowThr.Item2;
     // No controls hint line (owner: remove the introductory
-    // text) - the panel ends at the THRUST row. The loss
+    // text) - the panel ends at the last weapon row; the
+    // Thrusters line lives in the status section (owner,
+    // 2026-12-14). The loss
     // messages moved OUT of the panel (owner, 2026-11-25):
     // LblWeaponStatus is a free label under it, built above.
 

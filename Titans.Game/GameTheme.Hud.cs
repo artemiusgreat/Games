@@ -86,7 +86,6 @@ public static partial class GameTheme
     public static float TeamBarHeight => GameTheme.Config.GetValue("hud", "team_bar_height", 8f).AsSingle();
     public static int CdRowSeparation => GameTheme.Config.GetValue("hud", "cd_row_separation", 8).AsInt32();
     public static int WeaponRowFontSize => GameTheme.Config.GetValue("hud", "weapon_row_font_size", 12).AsInt32();
-    public static float ThrustLabelWidth => GameTheme.Config.GetValue("hud", "thrust_label_width", 136f).AsSingle();
     public static float CdBarMinWidth => GameTheme.Config.GetValue("hud", "cd_bar_min_width", 100f).AsSingle();
     public static float CooldownBarHeight => GameTheme.Config.GetValue("hud", "cooldown_bar_height", 13f).AsSingle();
     public static float ThrusterBarHeight => GameTheme.Config.GetValue("hud", "thruster_bar_height", 13f).AsSingle();
