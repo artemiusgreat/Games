@@ -40,6 +40,71 @@ public partial class Titans
     }
   }
 
+  // Soft shadow behind an info-section bar line (owner,
+  // 2026-12-13): stacked rounded layers expand outward
+  // while fading, the same recipe as the label shadow.
+  // The layers are built once per bar; drawing reuses
+  // them, so value updates add no allocations. The child
+  // shows behind its ProgressBar parent and follows its
+  // rect, leaving layout and bar geometry unchanged.
+  private sealed partial class BarShadow : Control
+  {
+    private const float LayerStep = 1f;
+    private const float InnerAlphaShare = 0.45f;
+    private const float AlphaDecay = 0.75f;
+
+    private readonly StyleBoxFlat[] Layers;
+    private readonly float[] Expansions;
+
+    public BarShadow(float barHeight)
+    {
+      this.MouseFilter = MouseFilterEnum.Ignore;
+      this.ShowBehindParent = true;
+      this.ClipContents = false;
+      this.SetAnchorsPreset(LayoutPreset.FullRect);
+
+      float spread = Mathf.Max(0f, GameTheme.Hud.BarShadowSpread);
+      int count = Mathf.CeilToInt(spread / LayerStep);
+      this.Layers = new StyleBoxFlat[count];
+      this.Expansions = new float[count];
+
+      Color shadow = GameTheme.Hud.BarShadow;
+      float alpha = shadow.A * InnerAlphaShare;
+      for (int i = 0; i < count; i++)
+      {
+        float expansion = Mathf.Min(spread, (i + 1) * LayerStep);
+        this.Expansions[i] = expansion;
+        var layer = new StyleBoxFlat
+        {
+          BgColor = new Color(shadow.R, shadow.G, shadow.B, alpha),
+          AntiAliasing = true,
+        };
+        layer.SetCornerRadiusAll(Mathf.CeilToInt(barHeight * 0.5f + expansion));
+        this.Layers[i] = layer;
+        alpha *= AlphaDecay;
+      }
+    }
+
+    public override void _Notification(int what)
+    {
+      if (what == NotificationResized)
+      {
+        this.QueueRedraw();
+      }
+    }
+
+    public override void _Draw()
+    {
+      for (int i = this.Layers.Length - 1; i >= 0; i--)
+      {
+        float expansion = this.Expansions[i];
+        this.DrawStyleBox(this.Layers[i],
+          new Rect2(-expansion, -expansion,
+            this.Size.X + expansion * 2f, this.Size.Y + expansion * 2f));
+      }
+    }
+  }
+
   // The active target's in-world frame (owner, 2026-11-11:
   // 'when I have some enemy selected, add a frame around
   // it'; his follow-up the same day: frame ONLY, no marker

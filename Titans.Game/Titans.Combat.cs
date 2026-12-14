@@ -151,7 +151,10 @@ public partial class Titans : Node3D
     // semi-transparent border rings every line (owner,
     // 2026-12-13) so it separates from bright snow and pale
     // sky; it sits on the fill as well as the track, or a
-    // full bar's fill would cover the track's border.
+    // full bar's fill would cover the track's border. A
+    // soft stacked shadow behind the whole line (owner,
+    // 2026-12-13) gives the red and blue lines the same
+    // separation the labels and centre cross already have.
     int pill = Mathf.Max(2, Mathf.CeilToInt(minSize.Y / 2f));
     var bg = new StyleBoxFlat { BgColor = GameTheme.Hud.BarTrack, BorderColor = GameTheme.Hud.BarBorder };
     bg.SetBorderWidthAll(GameTheme.Hud.BarBorderWidth);
@@ -161,6 +164,8 @@ public partial class Titans : Node3D
     fg.SetCornerRadiusAll(pill);
     bar.AddThemeStyleboxOverride("background", bg);
     bar.AddThemeStyleboxOverride("fill", fg);
+    bar.ClipContents = false;
+    bar.AddChild(new BarShadow(minSize.Y));
     return bar;
   }
 
