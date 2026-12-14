@@ -290,8 +290,8 @@ public partial class Titans
       row.AddThemeConstantOverride("separation", GameTheme.Hud.PartRowSeparation);
       var lab = MakeLabel(HudStyle, GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.PartText);
       lab.Text = name;
-      // One label column, sized so part bars match the
-      // cooldown bars' width (owner; equation in theme.ini).
+      // One label column for every status row, so the
+      // part bars start and end on the same lines.
       lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
       lab.ClipText = true;
       // Right-aligned in the label column, like the
