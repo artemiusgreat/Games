@@ -15,7 +15,12 @@ public partial class Titans
   // and border under the content.
   private sealed partial class ChromePanel : PanelContainer
   {
-    public Color Accent = GameTheme.Hud.HudCyan;
+    // Set from the corner's own section style at build
+    // (CornerPanel); the [hud] values are the defaults.
+    public Color Accent = GameTheme.Hud.PanelAccent;
+    public Color Fill = GameTheme.Hud.PanelFill;
+    public float AccentBorderAlpha = GameTheme.Hud.PanelAccentBorderAlpha;
+    public float BorderWidth = GameTheme.Hud.PanelBorderWidth;
 
 
     public override void _Notification(int what)
@@ -32,11 +37,11 @@ public partial class Titans
       // at MW5-dashboard transparency, with a faint accent
       // hairline. No white corner brackets (owner,
       // 2026-12-13).
-      this.DrawRect(new Rect2(Vector2.Zero, this.Size), GameTheme.Hud.PanelFill);
+      this.DrawRect(new Rect2(Vector2.Zero, this.Size), this.Fill);
       // Barely-there hairline border (owner, 2026-11-24):
       // the panel's accent at low alpha, 1px.
-      this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, GameTheme.Hud.PanelAccentBorderAlpha), false,
-        GameTheme.Hud.ChromePanelPanelBorderWidth);
+      this.DrawRect(new Rect2(Vector2.Zero, this.Size), new Color(this.Accent, this.AccentBorderAlpha), false,
+        this.BorderWidth);
     }
   }
 
@@ -56,19 +61,18 @@ public partial class Titans
     private readonly StyleBoxFlat[] Layers;
     private readonly float[] Expansions;
 
-    public BarShadow(float barHeight)
+    public BarShadow(float barHeight, Color shadow, float shadowSpread)
     {
       this.MouseFilter = MouseFilterEnum.Ignore;
       this.ShowBehindParent = true;
       this.ClipContents = false;
       this.SetAnchorsPreset(LayoutPreset.FullRect);
 
-      float spread = Mathf.Max(0f, GameTheme.Hud.BarShadowSpread);
+      float spread = Mathf.Max(0f, shadowSpread);
       int count = Mathf.CeilToInt(spread / LayerStep);
       this.Layers = new StyleBoxFlat[count];
       this.Expansions = new float[count];
 
-      Color shadow = GameTheme.Hud.BarShadow;
       float alpha = shadow.A * InnerAlphaShare;
       for (int i = 0; i < count; i++)
       {
@@ -126,9 +130,9 @@ public partial class Titans
         return;
       }
 
-      var col = this.Neutral ? GameTheme.Hud.TargetFrameNeutralFrameColor : GameTheme.Hud.TargetFrameFrameColor;
-      float L = Mathf.Min(GameTheme.Hud.TargetFrameBracketMaxLength, this.Box.Size.X * GameTheme.Hud.TargetFrameBracketLengthFraction), w =
-        GameTheme.Hud.TargetFrameFrameLineWidth;
+      var col = this.Neutral ? GameTheme.Target.TargetFrameNeutralFrameColor : GameTheme.Target.TargetFrameFrameColor;
+      float L = Mathf.Min(GameTheme.Target.TargetFrameBracketMaxLength, this.Box.Size.X * GameTheme.Target.TargetFrameBracketLengthFraction), w =
+        GameTheme.Target.TargetFrameFrameLineWidth;
       var a = this.Box.Position; var b = this.Box.Position + this.Box.Size;
       this.DrawLine(a + new Vector2(0, L), a, col, w);
       this.DrawLine(a, a + new Vector2(L, 0), col, w);

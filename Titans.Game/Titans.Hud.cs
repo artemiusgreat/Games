@@ -27,7 +27,7 @@ public partial class Titans
     text.Length == 0 ? text
       : char.ToUpperInvariant(text[0]) + text.Substring(1).ToLowerInvariant();
 
-  private static Label MakeLabel(int fontSize, Color col)
+  private static Label MakeLabel(SectionStyle style, int fontSize, Color col)
   {
     var l = new Label { Text = "" };
     // Dashboard text is BOLDER than the game's default
@@ -54,9 +54,9 @@ public partial class Titans
     // LabelSettings is required for stacked shadows and
     // takes priority over theme properties, so font, size
     // and colour live here; SetHudLabelColor recolours.
-    var shadow = GameTheme.Hud.LabelShadowColor;
+    var shadow = style.LabelShadowColor;
     float layerAlpha = shadow.A * LabelShadowInnerAlphaShare;
-    int spread = Mathf.Max(LabelShadowLayerStep, GameTheme.Hud.LabelShadowBlur);
+    int spread = Mathf.Max(LabelShadowLayerStep, style.LabelShadowBlur);
     settings.ShadowColor = new Color(shadow.R, shadow.G, shadow.B, layerAlpha);
     settings.ShadowOffset = Vector2.Zero;
     settings.ShadowSize = LabelShadowLayerStep;
@@ -96,7 +96,7 @@ public partial class Titans
   // teammate (both bars thin, owner 2026-12-13), stacked
   // under the player's own block in the same idiom.
   private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, VBoxContainer Box)[] TeamHpRows =
-      new (Label, ProgressBar, ProgressBar, VBoxContainer)[GameTheme.Hud.MaxTeamHpRows];
+      new (Label, ProgressBar, ProgressBar, VBoxContainer)[GameTheme.Team.MaxTeamHpRows];
 
   private void BuildHud(CanvasLayer layer)
   {
@@ -105,13 +105,19 @@ public partial class Titans
     // integrity bottom-left, target/systems bottom-right,
     // radar top-right. Each block is its own panel, fitted to
     // its content every frame (FitCornerPanels).
-    PanelContainer CornerPanel(Control.LayoutPreset preset, Color accent)
+    PanelContainer CornerPanel(Control.LayoutPreset preset, SectionStyle style)
     {
-      var p = new ChromePanel { Accent = accent };
+      var p = new ChromePanel
+      {
+        Accent = style.PanelAccent,
+        Fill = style.PanelFill,
+        AccentBorderAlpha = style.PanelAccentBorderAlpha,
+        BorderWidth = style.PanelBorderWidth,
+      };
       p.SetAnchorsPreset(preset);
       var sb = new StyleBoxFlat
       {
-        BgColor = GameTheme.Hud.PanelFillTransparent,
+        BgColor = style.PanelFillTransparent,
         ContentMarginLeft = GameTheme.Hud.PanelContentMarginX,
         ContentMarginRight = GameTheme.Hud.PanelContentMarginX,
         ContentMarginTop = GameTheme.Hud.PanelContentMarginY,
@@ -121,14 +127,14 @@ public partial class Titans
       layer.AddChild(p);
       return p;
     }
-    this.PanelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, GameTheme.Hud.HudCyan);
-    this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, GameTheme.Hud.HudCyan);
-    this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, GameTheme.Hud.HudRed);
+    this.PanelWeapons = CornerPanel(Control.LayoutPreset.TopLeft, HudStyle);
+    this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, TeamStyle);
+    this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, TargetStyle);
 
     // Team-command feed, top-left: rides under the weapons
     // block (owner, 2026-11-21 - restored for team orders
     // only; the 2026-11-20 event feed stays removed).
-    this.FeedLabel = MakeLabel(GameTheme.Hud.FeedFontSize, GameTheme.Hud.FeedText);
+    this.FeedLabel = MakeLabel(HudStyle, GameTheme.Hud.FeedFontSize, GameTheme.Hud.FeedText);
     this.FeedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
     this.FeedLabel.OffsetLeft = GameTheme.Hud.FeedLabelLeft; this.FeedLabel.OffsetTop = GameTheme.Hud.FeedLabelTop;
     this.FeedLabel.OffsetRight = GameTheme.Hud.FeedLabelRight; this.FeedLabel.OffsetBottom = GameTheme.Hud.FeedLabelBottom;
@@ -138,7 +144,7 @@ public partial class Titans
     // weapons panel - a free label under it, stacked
     // between the panel and the order feed; FitCornerPanels
     // positions it every frame.
-    this.LblWeaponStatus = MakeLabel(GameTheme.Hud.WeaponStatusFontSize, GameTheme.Hud.WeaponStatus);
+    this.LblWeaponStatus = MakeLabel(HudStyle, GameTheme.Hud.WeaponStatusFontSize, GameTheme.Hud.WeaponStatus);
     this.LblWeaponStatus.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
     this.LblWeaponStatus.AutowrapMode = TextServer.AutowrapMode.Word;
     this.LblWeaponStatus.OffsetLeft = GameTheme.Hud.FeedLabelLeft; this.LblWeaponStatus.OffsetTop = GameTheme.Hud.FeedLabelTop;
@@ -217,23 +223,23 @@ public partial class Titans
   }
 
   // One semi-transparent group panel (owner, 2026-12-14):
-  // weapon groups and the pods + Thrusters area share this
-  // exact formatting - fill, padding and corner radius all
-  // come from the weapon_group_panel_* theme values.
-  private static PanelContainer MakeGroupPanel()
+  // weapon groups ([hud] weapon_group_panel_*) and the
+  // pods + Thrusters area ([team] pod_panel_*) share this
+  // formatting, each tuned from its own section's values.
+  private static PanelContainer MakeGroupPanel(Color fill, float paddingX, float paddingY, int cornerRadius)
   {
     var panel = new PanelContainer();
     var sb = new StyleBoxFlat
     {
-      BgColor = GameTheme.Hud.WeaponGroupPanelFill,
-      ContentMarginLeft = GameTheme.Hud.WeaponGroupPanelPaddingX,
-      ContentMarginRight = GameTheme.Hud.WeaponGroupPanelPaddingX,
-      ContentMarginTop = GameTheme.Hud.WeaponGroupPanelPaddingY,
-      ContentMarginBottom = GameTheme.Hud.WeaponGroupPanelPaddingY,
-      CornerRadiusTopLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-      CornerRadiusTopRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-      CornerRadiusBottomLeft = GameTheme.Hud.WeaponGroupPanelCornerRadius,
-      CornerRadiusBottomRight = GameTheme.Hud.WeaponGroupPanelCornerRadius,
+      BgColor = fill,
+      ContentMarginLeft = paddingX,
+      ContentMarginRight = paddingX,
+      ContentMarginTop = paddingY,
+      ContentMarginBottom = paddingY,
+      CornerRadiusTopLeft = cornerRadius,
+      CornerRadiusTopRight = cornerRadius,
+      CornerRadiusBottomLeft = cornerRadius,
+      CornerRadiusBottomRight = cornerRadius,
     };
     panel.AddThemeStyleboxOverride("panel", sb);
     return panel;
@@ -247,11 +253,11 @@ public partial class Titans
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelHealth.AddChild(leftBox);
-    this.LblPlayerHp = MakeLabel(GameTheme.Hud.MainHealthFontSize, GameTheme.Hud.HealthText);
+    this.LblPlayerHp = MakeLabel(TeamStyle, GameTheme.Team.MainHealthFontSize, GameTheme.Team.HealthText);
     leftBox.AddChild(this.LblPlayerHp);
-    this.BarPlayer = MakeBar(GameTheme.Hud.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
+    this.BarPlayer = MakeBar(TeamStyle, GameTheme.Team.HealthFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
     leftBox.AddChild(this.BarPlayer);
-    this.BarPlayerShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
+    this.BarPlayerShield = MakeBar(TeamStyle, GameTheme.Team.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
     leftBox.AddChild(this.BarPlayerShield);
     // Each part/pod on its own line (owner, 2026-12-14):
     // label + full-width bar rows stacked vertically, in
@@ -260,9 +266,12 @@ public partial class Titans
     // is formatted like a weapon group (owner, 2026-12-14):
     // the same semi-transparent panel, reusing the
     // weapon_group_panel_* theme values so both areas stay
-    // in sync. The player title/HP/shield above and the
+    // in sync at the same starting values; [team]
+    // pod_panel_* now tunes it separately. The player
+    // title/HP/shield above and the
     // team blocks below stay outside this panel.
-    var partPanel = MakeGroupPanel();
+    var partPanel = MakeGroupPanel(GameTheme.Team.PodPanelFill, GameTheme.Team.PodPanelPaddingX,
+      GameTheme.Team.PodPanelPaddingY, GameTheme.Team.PodPanelCornerRadius);
     leftBox.AddChild(partPanel);
     var partRows = new VBoxContainer();
     partRows.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
@@ -279,20 +288,20 @@ public partial class Titans
         })
     {
       var row = new HBoxContainer();
-      row.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
-      var lab = MakeLabel(GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.PartText);
+      row.AddThemeConstantOverride("separation", GameTheme.Team.PartRowSeparation);
+      var lab = MakeLabel(TeamStyle, GameTheme.Team.PartLabelFontSize, GameTheme.Team.PartText);
       lab.Text = name;
       // One label column for every status row, so the
       // part bars start and end on the same lines.
-      lab.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+      lab.CustomMinimumSize = new Vector2(GameTheme.Team.PartLabelWidth, 0);
       lab.ClipText = true;
       // Right-aligned in the label column, like the
       // weapon labels (owner, 2026-12-14).
       lab.HorizontalAlignment = HorizontalAlignment.Right;
       lab.VerticalAlignment = VerticalAlignment.Center;
       row.AddChild(lab);
-      var bar = MakeBar(GameTheme.Hud.PartFill,
-        new Vector2(GameTheme.Hud.PartBarWidth, GameTheme.Hud.PartBarHeight));
+      var bar = MakeBar(TeamStyle, GameTheme.Team.PartFill,
+        new Vector2(GameTheme.Team.PartBarWidth, GameTheme.Team.PartBarHeight));
       bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       row.AddChild(bar);
@@ -305,18 +314,18 @@ public partial class Titans
     // bar starts and ends on their lines. Hidden whole
     // when thrusters are not fitted (UpdateThrusterRow).
     var thrRow = new HBoxContainer();
-    thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.CdRowSeparation);
+    thrRow.AddThemeConstantOverride("separation", GameTheme.Team.PartRowSeparation);
     // Same font size as the pod labels, right-aligned in
     // the same column (owner, 2026-12-14).
-    this.LblThr = MakeLabel(GameTheme.Hud.PartLabelFontSize, GameTheme.Hud.CdLabelNormal);
+    this.LblThr = MakeLabel(TeamStyle, GameTheme.Team.PartLabelFontSize, GameTheme.Team.ThrusterLabelText);
     this.LblThr.Text = "Thrusters";
-    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.PartLabelWidth, 0);
+    this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Team.PartLabelWidth, 0);
     this.LblThr.ClipText = true;
     this.LblThr.HorizontalAlignment = HorizontalAlignment.Right;
     this.LblThr.VerticalAlignment = VerticalAlignment.Center;
     thrRow.AddChild(this.LblThr);
-    this.CdBarThr = MakeBar(GameTheme.Hud.CdCharging,
-      new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.ThrusterBarHeight));
+    this.CdBarThr = MakeBar(TeamStyle, GameTheme.Team.ThrusterCharging,
+      new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Team.ThrusterBarHeight));
     this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
     this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
     thrRow.AddChild(this.CdBarThr);
@@ -332,11 +341,11 @@ public partial class Titans
       // (owner, 2026-12-13): label, hull and shield gaps
       // match the player's own hull-to-shield margin.
       tbox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
-      var tlab = MakeLabel(GameTheme.Hud.TeamHpFontSize, GameTheme.Hud.HealthText);
+      var tlab = MakeLabel(TeamStyle, GameTheme.Team.TeamHpFontSize, GameTheme.Team.HealthText);
       tbox.AddChild(tlab);
-      var tbar = MakeBar(GameTheme.Hud.TeamHullFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
+      var tbar = MakeBar(TeamStyle, GameTheme.Team.TeamHullFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Team.TeamBarHeight));
       tbox.AddChild(tbar);
-      var tshield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.TeamBarHeight));
+      var tshield = MakeBar(TeamStyle, GameTheme.Team.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Team.TeamBarHeight));
       tbox.AddChild(tshield);
       tbox.Visible = false;
       leftBox.AddChild(tbox);
@@ -360,7 +369,8 @@ public partial class Titans
     this.PanelWeapons.AddChild(midBox);
     for (int gi = 0; gi < MaxWeaponGroups; gi++)
     {
-      var panel = MakeGroupPanel();
+      var panel = MakeGroupPanel(GameTheme.Hud.WeaponGroupPanelFill, GameTheme.Hud.WeaponGroupPanelPaddingX,
+        GameTheme.Hud.WeaponGroupPanelPaddingY, GameTheme.Hud.WeaponGroupPanelCornerRadius);
       panel.Visible = false;
       var box = new VBoxContainer();
       box.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponCooldownRowSeparation);
@@ -380,16 +390,16 @@ public partial class Titans
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
-      var wlab = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
+      var wlab = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
       wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, 0); // tight to the longest name (owner: less space before the bar)
       wlab.ClipText = true;
       wlab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       wrow.AddChild(wlab);
-      var gcell = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
+      var gcell = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
       gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
-      var wbar = MakeBar(GameTheme.Hud.CdReady, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CooldownBarHeight));
+      var wbar = MakeBar(HudStyle, GameTheme.Hud.CdReady, new Vector2(GameTheme.Hud.CdBarMinWidth, GameTheme.Hud.CooldownBarHeight));
       wbar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
       wbar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
       wrow.AddChild(wbar);
@@ -409,24 +419,24 @@ public partial class Titans
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     rightBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelTarget.AddChild(rightBox);
-    this.LblEnemyHp = MakeLabel(GameTheme.Hud.MainHealthFontSize, GameTheme.Hud.EnemyText);
+    this.LblEnemyHp = MakeLabel(TargetStyle, GameTheme.Target.MainHealthFontSize, GameTheme.Target.EnemyText);
     rightBox.AddChild(this.LblEnemyHp);
-    this.BarEnemy = MakeBar(GameTheme.Hud.EnemyBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
+    this.BarEnemy = MakeBar(TargetStyle, GameTheme.Target.EnemyBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
     rightBox.AddChild(this.BarEnemy);
-    this.BarEnemyShield = MakeBar(GameTheme.Hud.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
+    this.BarEnemyShield = MakeBar(TargetStyle, GameTheme.Target.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
     rightBox.AddChild(this.BarEnemyShield);
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).
-    this.LblFoeHp = MakeLabel(GameTheme.Hud.ReadoutFontSize, GameTheme.Hud.EnemyText);
+    this.LblFoeHp = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.EnemyText);
     rightBox.AddChild(this.LblFoeHp);
-    this.BarFoe = MakeBar(GameTheme.Hud.FoeBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.FoeBarHeight));
+    this.BarFoe = MakeBar(TargetStyle, GameTheme.Target.FoeBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Target.FoeBarHeight));
     rightBox.AddChild(this.BarFoe);
-    this.LblRange = MakeLabel(GameTheme.Hud.ReadoutFontSize, GameTheme.Hud.ReadoutText);
+    this.LblRange = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblRange);
-    this.LblReticle = MakeLabel(GameTheme.Hud.ReadoutFontSize, GameTheme.Hud.ReadoutText);
+    this.LblReticle = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblReticle);
-    this.LblSpeed = MakeLabel(GameTheme.Hud.ReadoutFontSize, GameTheme.Hud.ReadoutText);
+    this.LblSpeed = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblSpeed);
     // No LEGS line in this panel (owner, 2026-11-22: the
     // "Legs: OK" readout is removed).
@@ -469,14 +479,14 @@ public partial class Titans
     layer.AddChild(this.ReputationDialog);
 
     // Death banner.
-    this.Banner = MakeLabel(GameTheme.Hud.BannerFontSize, Colors.White);
+    this.Banner = MakeLabel(HudStyle, GameTheme.Hud.BannerFontSize, Colors.White);
     this.Banner.SetAnchorsPreset(Control.LayoutPreset.Center);
     this.Banner.OffsetLeft = -GameTheme.Hud.BannerHalfWidth; this.Banner.OffsetTop = GameTheme.Hud.BannerTop;
     this.Banner.OffsetRight = GameTheme.Hud.BannerHalfWidth; this.Banner.OffsetBottom = GameTheme.Hud.BannerBottom;
     this.Banner.HorizontalAlignment = HorizontalAlignment.Center;
     this.Banner.Visible = false;
     layer.AddChild(this.Banner);
-    this.BannerSub = MakeLabel(GameTheme.Hud.BannerSubFontSize, GameTheme.Hud.BannerSubText);
+    this.BannerSub = MakeLabel(HudStyle, GameTheme.Hud.BannerSubFontSize, GameTheme.Hud.BannerSubText);
     this.BannerSub.Text = "press R to reset";
     this.BannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
     this.BannerSub.OffsetLeft = -GameTheme.Hud.BannerHalfWidth; this.BannerSub.OffsetTop = GameTheme.Hud.BannerSubTop;

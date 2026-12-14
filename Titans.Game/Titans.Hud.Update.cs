@@ -218,21 +218,21 @@ public partial class Titans
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{Capitalized(a.Spec.Name)} - Destroyed" : $"{Capitalized(a.Spec.Name)} - {a.Hp:F0} HP · {a.Shield:F0} SH";
       SetHudLabelColor(tlab,
-          a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
+          a.Dead ? GameTheme.Team.DeadLabelText : GameTheme.Team.HealthText);
       // Hull and shield read as two thin lines (owner,
       // 2026-12-13); a destroyed member empties both.
       tbar.Value = !a.Dead && a.Spec.MaxHp > 0f ? a.Hp / a.Spec.MaxHp : 0f;
       var tfill = tbar.GetThemeStylebox("fill") as StyleBoxFlat;
       if (tfill != null)
       {
-        tfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.TeamHullFill;
+        tfill.BgColor = a.Dead ? GameTheme.Team.DeadFill : GameTheme.Team.TeamHullFill;
       }
 
       tshield.Value = !a.Dead && a.Spec.ShieldCapacity > 0f ? a.Shield / a.Spec.ShieldCapacity : 0f;
       var sfill = tshield.GetThemeStylebox("fill") as StyleBoxFlat;
       if (sfill != null)
       {
-        sfill.BgColor = a.Dead ? GameTheme.Hud.CdDead : GameTheme.Hud.ShieldFill;
+        sfill.BgColor = a.Dead ? GameTheme.Team.DeadFill : GameTheme.Team.ShieldFill;
       }
     }
     for (; ti < this.TeamHpRows.Length; ti++)
@@ -324,10 +324,10 @@ public partial class Titans
         var tfg = this.CdBarThr.GetThemeStylebox("fill") as StyleBoxFlat;
         if (tfg != null)
         {
-          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Hud.ThrusterFullChargeFraction ? GameTheme.Hud.ThrusterReady : GameTheme.Hud.CdCharging;
+          tfg.BgColor = this.Player.JumpCharge >= GameTheme.Team.ThrusterFullChargeFraction ? GameTheme.Team.ThrusterReady : GameTheme.Team.ThrusterCharging;
         }
 
-        SetHudLabelColor(this.LblThr, GameTheme.Hud.CdLabelNormal);
+        SetHudLabelColor(this.LblThr, GameTheme.Team.ThrusterLabelText);
         this.LblThr.Text = "Thrusters";
       }
     }
@@ -372,7 +372,7 @@ public partial class Titans
       this.LblReticle.Text = "Range: -";
     }
 
-    this.LblSpeed.Text = $"Speed: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > GameTheme.Hud.RunIndicatorMinSpeed
+    this.LblSpeed.Text = $"Speed: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > GameTheme.Target.RunIndicatorMinSpeed
       ? " - Run" : "");
 
   }

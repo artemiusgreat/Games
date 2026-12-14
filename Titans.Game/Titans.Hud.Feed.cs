@@ -166,20 +166,20 @@ public partial class Titans
       minX = Mathf.Min(minX, sp.X); maxX = Mathf.Max(maxX, sp.X);
       minY = Mathf.Min(minY, sp.Y); maxY = Mathf.Max(maxY, sp.Y);
     }
-    if (maxX < -GameTheme.Hud.OffscreenMargin || minX > vp.X + GameTheme.Hud.OffscreenMargin || maxY < -GameTheme.Hud.OffscreenMargin || minY > vp.Y
-      + GameTheme.Hud.OffscreenMargin)
+    if (maxX < -GameTheme.Target.OffscreenMargin || minX > vp.X + GameTheme.Target.OffscreenMargin || maxY < -GameTheme.Target.OffscreenMargin || minY > vp.Y
+      + GameTheme.Target.OffscreenMargin)
     { this.CurrentTargetFrame.Show = false; this.CurrentTargetFrame.QueueRedraw(); return; }
-    float pad = GameTheme.Hud.TargetFramePad;
+    float pad = GameTheme.Target.TargetFramePad;
     this.CurrentTargetFrame.Box = new Rect2(
-            Mathf.Clamp(minX - pad, GameTheme.Hud.TargetFrameScreenMargin, vp.X - GameTheme.Hud.TargetFrameScreenMargin), Mathf.Clamp(minY - pad,
-              GameTheme.Hud.TargetFrameTopMargin,
-              vp.Y - GameTheme.Hud.TargetFrameScreenMargin),
-            Mathf.Clamp(maxX + pad, GameTheme.Hud.TargetFrameScreenMargin, vp.X - GameTheme.Hud.TargetFrameScreenMargin) - Mathf.Clamp(minX - pad,
-              GameTheme.Hud.TargetFrameScreenMargin,
-              vp.X - GameTheme.Hud.TargetFrameScreenMargin),
-            Mathf.Clamp(maxY + pad, GameTheme.Hud.TargetFrameScreenMargin, vp.Y - GameTheme.Hud.TargetFrameScreenMargin) - Mathf.Clamp(minY - pad,
-              GameTheme.Hud.TargetFrameTopMargin,
-              vp.Y - GameTheme.Hud.TargetFrameScreenMargin));
+            Mathf.Clamp(minX - pad, GameTheme.Target.TargetFrameScreenMargin, vp.X - GameTheme.Target.TargetFrameScreenMargin), Mathf.Clamp(minY - pad,
+              GameTheme.Target.TargetFrameTopMargin,
+              vp.Y - GameTheme.Target.TargetFrameScreenMargin),
+            Mathf.Clamp(maxX + pad, GameTheme.Target.TargetFrameScreenMargin, vp.X - GameTheme.Target.TargetFrameScreenMargin) - Mathf.Clamp(minX - pad,
+              GameTheme.Target.TargetFrameScreenMargin,
+              vp.X - GameTheme.Target.TargetFrameScreenMargin),
+            Mathf.Clamp(maxY + pad, GameTheme.Target.TargetFrameScreenMargin, vp.Y - GameTheme.Target.TargetFrameScreenMargin) - Mathf.Clamp(minY - pad,
+              GameTheme.Target.TargetFrameTopMargin,
+              vp.Y - GameTheme.Target.TargetFrameScreenMargin));
     // Neutral brackets (owner, 2026-12-09): a guard that
     // is not hostile to the player is a neutral, so its
     // frame is white like the radar's neutrals, not red.

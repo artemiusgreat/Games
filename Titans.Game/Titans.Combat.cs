@@ -136,7 +136,7 @@ public partial class Titans : Node3D
     Dbg.Print("WPN RESET both riders restored to spawn, HP full");
   }
 
-  private static ProgressBar MakeBar(Color fill, Vector2 minSize)
+  private static ProgressBar MakeBar(SectionStyle style, Color fill, Vector2 minSize)
   {
     var bar = new ProgressBar
     {
@@ -153,14 +153,14 @@ public partial class Titans : Node3D
     // and blue lines the same separation from bright snow
     // and pale sky that the labels and centre cross have.
     int pill = Mathf.Max(2, Mathf.CeilToInt(minSize.Y / 2f));
-    var bg = new StyleBoxFlat { BgColor = GameTheme.Hud.BarTrack };
+    var bg = new StyleBoxFlat { BgColor = style.BarTrack };
     bg.SetCornerRadiusAll(pill);
     var fg = new StyleBoxFlat { BgColor = fill };
     fg.SetCornerRadiusAll(pill);
     bar.AddThemeStyleboxOverride("background", bg);
     bar.AddThemeStyleboxOverride("fill", fg);
     bar.ClipContents = false;
-    bar.AddChild(new BarShadow(minSize.Y));
+    bar.AddChild(new BarShadow(minSize.Y, style.BarShadow, style.BarShadowSpread));
     return bar;
   }
 
