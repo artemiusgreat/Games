@@ -19,6 +19,14 @@ public partial class Titans
   private const float LabelShadowInnerAlphaShare = 0.34f;
   private const float LabelShadowAlphaDecay = 0.82f;
 
+  // Info-section labels read capitalized - first letter
+  // capital, rest lowercase (owner, 2026-12-13). Rider
+  // names are stored uppercase in the specs, so the HUD
+  // folds them here; other screens keep their casing.
+  private static string Capitalized(string text) =>
+    text.Length == 0 ? text
+      : char.ToUpperInvariant(text[0]) + text.Substring(1).ToLowerInvariant();
+
   private static Label MakeLabel(int fontSize, Color col)
   {
     var l = new Label { Text = "" };
@@ -233,8 +241,8 @@ public partial class Titans
     // UpdatePartCells, as before.
     foreach (var (id, name) in new[]
     {
-            (PartId.ArmL, "ARM L"), (PartId.ArmR, "ARM R"), (PartId.PodL, "POD L"),
-            (PartId.PodR, "POD R"), (PartId.Torso, "TORSO"),
+            (PartId.ArmL, "Arm l"), (PartId.ArmR, "Arm r"), (PartId.PodL, "Pod l"),
+            (PartId.PodR, "Pod r"), (PartId.Torso, "Torso"),
         })
     {
       var cell = new VBoxContainer();

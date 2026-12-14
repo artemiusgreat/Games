@@ -144,7 +144,7 @@ public partial class Titans
     var cur = this.ActiveCompanion();
     int i = cur == null ? -1 : living.IndexOf(cur);
     this.Companion = living[(i + 1) % living.Count];
-    this.AddFeed("COMPANION: " + this.Companion.Spec.Name.ToUpperInvariant());
+    this.AddFeed("Companion: " + Capitalized(this.Companion.Spec.Name));
   }
 
   // The companion an order anchors on: the Protect

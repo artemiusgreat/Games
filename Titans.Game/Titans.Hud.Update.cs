@@ -22,7 +22,8 @@ public partial class Titans
     this.UpdateTargetFrame();
     this.BarPlayer.Value = this.HpPlayer / this.PlayerSpec.MaxHp;
     this.BarPlayerShield.Value = this.ShieldPlayer / this.PlayerSpec.ShieldCapacity;
-    this.LblPlayerHp.Text = $"{this.PlayerSpec.Name} - {this.HpPlayer:F0} HP · {this.ShieldPlayer:F0} SH C{this.Loadout.ShieldClassFor(this.PlayerSpec)}";
+    this.LblPlayerHp.Text =
+      $"{Capitalized(this.PlayerSpec.Name)} - {this.HpPlayer:F0} Hp · {this.ShieldPlayer:F0} Sh C{this.Loadout.ShieldClassFor(this.PlayerSpec)}";
     this.UpdateTeamHp();
     // Group aliveness (owner's lab groups): a group is dead when every mounting part that carries it is lost.
     var grpDead = new bool[this.Groups.Count];
@@ -63,7 +64,7 @@ public partial class Titans
     this.BarEnemyShield.Visible = tgtShown;
     if (tgtShown)
     {
-      this.LblEnemyHp.Text = $"{tgt.Spec.Name} - {tgt.Hp:F0} HP · {tgt.Shield:F0} SH C{tgt.Spec.ShieldClass}";
+      this.LblEnemyHp.Text = $"{Capitalized(tgt.Spec.Name)} - {tgt.Hp:F0} Hp · {tgt.Shield:F0} Sh C{tgt.Spec.ShieldClass}";
       this.BarEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
       this.BarEnemyShield.Value = tgt.Shield / tgt.Spec.ShieldCapacity;
     }
@@ -214,7 +215,7 @@ public partial class Titans
 
       var (tlab, tbar, tshield, tbox) = this.TeamHpRows[ti++];
       tbox.Visible = true;
-      tlab.Text = a.Dead ? $"{a.Spec.Name} - DESTROYED" : $"{a.Spec.Name} - {a.Hp:F0} HP · {a.Shield:F0} SH C{a.Spec.ShieldClass}";
+      tlab.Text = a.Dead ? $"{Capitalized(a.Spec.Name)} - Destroyed" : $"{Capitalized(a.Spec.Name)} - {a.Hp:F0} Hp · {a.Shield:F0} Sh C{a.Spec.ShieldClass}";
       SetHudLabelColor(tlab,
           a.Dead ? GameTheme.Hud.CdLabelDead : GameTheme.Hud.HealthText);
       // Hull and shield read as two thin lines (owner,
@@ -322,12 +323,12 @@ public partial class Titans
     {
       var rHit = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
       this.LblRange.Text = rHit.Hit
-                ? $"TARGET RANGE: {Units.Km(this.Player.RootPos.DistanceTo(rHit.Point))}"
-                : $"TARGET RANGE: {Units.KmVal(Aim.FarRange):0.##}+ km";
+                ? $"Target range: {Units.Km(this.Player.RootPos.DistanceTo(rHit.Point))}"
+                : $"Target range: {Units.KmVal(Aim.FarRange):0.##}+ km";
     }
     else
     {
-      this.LblRange.Text = !liveTgt ? "TARGET: DESTROYED" : $"TARGET RANGE: {Units.Km(tgtRange)}";
+      this.LblRange.Text = !liveTgt ? "Target: destroyed" : $"Target range: {Units.Km(tgtRange)}";
     }
     // RANGE (owner, 2026-11-23): its own line under
     // TARGET RANGE - the reticle rangefinder, the
@@ -339,16 +340,16 @@ public partial class Titans
     {
       var pHit = this.AimRay(this.Cam.GlobalPosition, this.AimDirWorld(), Aim.FarRange);
       this.LblReticle.Text = pHit.Hit
-                ? $"RANGE: {Units.Km(this.Player.RootPos.DistanceTo(pHit.Point))}"
-                : $"RANGE: {Units.KmVal(Aim.FarRange):0.##}+ km";
+                ? $"Range: {Units.Km(this.Player.RootPos.DistanceTo(pHit.Point))}"
+                : $"Range: {Units.KmVal(Aim.FarRange):0.##}+ km";
     }
     else
     {
-      this.LblReticle.Text = "RANGE: -";
+      this.LblReticle.Text = "Range: -";
     }
 
-    this.LblSpeed.Text = $"SPEED: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > GameTheme.Hud.RunIndicatorMinSpeed
-      ? " - RUN" : "");
+    this.LblSpeed.Text = $"Speed: {Units.Kmh(this.PlayerVel.Length())}" + (this.Running && this.PlayerVel.Length() > GameTheme.Hud.RunIndicatorMinSpeed
+      ? " - Run" : "");
 
   }
 
@@ -389,7 +390,7 @@ public partial class Titans
     {
       if (grpDead[gi])
       {
-        status.Add($"GROUP {this.Groups[gi].Num} DESTROYED - ALL MOUNTS LOST");
+        status.Add($"Group {this.Groups[gi].Num} destroyed - all mounts lost");
       }
     }
     // Pod status: only for pods the chassis actually HAS (the
@@ -410,16 +411,16 @@ public partial class Titans
 
     if (this.DefPodL != null && hasPodL && !this.PartsPlayer.Alive(PartId.PodL) && (podRocketsR > 0 || !hasPodR))
     {
-      status.Add($"{podName} DEGRADED - LEFT POD LOST ({podRocketsL} ROCKETS)");
+      status.Add($"{podName} degraded - left pod lost ({podRocketsL} rockets)");
     }
     else if (this.DefPodR != null && hasPodR && !this.PartsPlayer.Alive(PartId.PodR) && (podRocketsL > 0 || !hasPodL))
     {
-      status.Add($"{podName} DEGRADED - RIGHT POD LOST ({podRocketsR} ROCKETS)");
+      status.Add($"{podName} degraded - right pod lost ({podRocketsR} rockets)");
     }
 
     if (!this.PartsPlayer.Alive(PartId.Head))
     {
-      status.Add("SENSORS DESTROYED");
+      status.Add("Sensors destroyed");
     }
 
     this.LblWeaponStatus.Text = string.Join("\n", status);

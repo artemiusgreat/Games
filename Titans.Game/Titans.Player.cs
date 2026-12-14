@@ -250,11 +250,11 @@ public partial class Titans
           this.SetTeamOrder(ord.Value);
           this.AddFeed(ord.Value switch
           {
-            TeamOrder.Follow => "ORDER: FOLLOW ME",
-            TeamOrder.AttackTarget => "ORDER: ATTACK MY TARGET",
-            TeamOrder.AttackNearby => "ORDER: ATTACK CLOSEST ENEMY",
-            TeamOrder.ProtectCompanion => "ORDER: PROTECT MY COMPANION",
-            _ => "ORDER: STOP"
+            TeamOrder.Follow => "Order: follow me",
+            TeamOrder.AttackTarget => "Order: attack my target",
+            TeamOrder.AttackNearby => "Order: attack closest enemy",
+            TeamOrder.ProtectCompanion => "Order: protect my companion",
+            _ => "Order: stop"
           });
           this.GetViewport().SetInputAsHandled();
           return;
