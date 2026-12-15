@@ -106,9 +106,7 @@ public sealed partial class RiderParts
         }
       }
 
-      var emitted = ClassifyAndEmit(idx, verts, modelXf, regions, arrays, s, orig, Piece, triCounts);
-
-      this.PlugCarvedSockets(regions, emitted, Piece);
+      ClassifyAndEmit(idx, verts, modelXf, regions, arrays, s, orig, Piece, triCounts);
     }
 
     int insertAt = orig.GetIndex();
@@ -124,7 +122,7 @@ public sealed partial class RiderParts
     orig.Free();
   }
 
-  private static Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> ClassifyAndEmit(
+  private static void ClassifyAndEmit(
       int[] idx, Vector3[] verts, Transform3D modelXf, (PartId Part, Func<Vector3, bool> Region)[] regions,
       Godot.Collections.Array arrays, int s, MeshInstance3D orig, Func<string, MeshInstance3D> piece,
       Dictionary<string, int> triCounts)
@@ -143,7 +141,6 @@ public sealed partial class RiderParts
     }
 
     // Emit one surface per (region) that has triangles.
-    var emitted = new Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)>();
     for (int r = 0; r <= regions.Length; r++)
     {
       var remap = new Dictionary<int, int>();
@@ -177,7 +174,6 @@ public sealed partial class RiderParts
       var mi = piece(suffix);
       var am = (ArrayMesh)mi.Mesh;
       var outArrays = SliceSurface(arrays, srcVerts, newIdx, verts.Length);
-      emitted[r] = (outArrays, newIdx.ToArray());
       int si = am.GetSurfaceCount();
       am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, outArrays);
       var mat = orig.Mesh.SurfaceGetMaterial(s);
@@ -188,40 +184,7 @@ public sealed partial class RiderParts
 
       triCounts[suffix] += newIdx.Count / 3;
     }
-    return emitted;
   }
-
-  private void PlugCarvedSockets((PartId Part, Func<Vector3, bool> Region)[] regions,
-      Dictionary<int, (Godot.Collections.Array Arr, int[] Idx)> emitted,
-      Func<string, MeshInstance3D> piece)
-  {
-    // Socket plugs (owner, 2026-11-22): a carved pod leaves
-    // an open wound in the core - the shell is hollow and
-    // single-sided, so once the pod breaks off the player
-    // sees straight through the rider. Cap the wound on the
-    // CORE piece with a dark plate (see AddSocketPlug).
-    for (int r = 0; r < regions.Length; r++)
-    {
-      if (regions[r].Part is not (PartId.PodL or PartId.PodR))
-      {
-        continue;
-      }
-
-      if (!emitted.TryGetValue(r, out var podE))
-      {
-        continue;
-      }
-
-      if (!emitted.TryGetValue(regions.Length, out var coreE))
-      {
-        continue;
-      }
-
-      this.AddSocketPlug((ArrayMesh)piece("Core").Mesh, coreE.Arr, coreE.Idx, podE.Arr, podE.Idx);
-    }
-  }
-
-
 
   // Copy every attribute slot of a surface, keeping only srcVerts
   // (in order) and the given triangle index list.

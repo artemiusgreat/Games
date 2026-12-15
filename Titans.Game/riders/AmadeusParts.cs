@@ -32,7 +32,5 @@ public static class AmadeusParts
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin");
     parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName, "Right_Foot", "Right_Hip", "Right_Shin");
     parts.AttachDebris(byName);
-    // Fused-miniature build: parts render double-sided (open seams).
-    parts.DoubleSidedMaterials = true;
   }
 }

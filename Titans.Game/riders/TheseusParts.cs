@@ -31,7 +31,5 @@ public static class TheseusParts
         "Thigh_L", "Shin_L", "FootHub_L", "ToeFL1_L", "ToeFL2_L", "ToeFR1_L", "ToeFR2_L", "ToeBack1_L", "ToeBack2_L");
     parts.AddPart(PartId.LegR, "RIGHT LEG", 95f, byName,
         "Thigh_R", "Shin_R", "FootHub_R", "ToeFL1_R", "ToeFL2_R", "ToeFR1_R", "ToeFR2_R", "ToeBack1_R", "ToeBack2_R");
-    // Fused-miniature build: parts render double-sided (open seams).
-    parts.DoubleSidedMaterials = true;
   }
 }

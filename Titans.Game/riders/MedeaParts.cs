@@ -28,7 +28,5 @@ public static class MedeaParts
     parts.AddPart(PartId.LegR, "RIGHT LEG", 80f, byName, "Thigh_R", "Shin_R", "FootHub_R",
         "ToeFL1_R", "ToeFL2_R", "ToeFR1_R", "ToeFR2_R", "ToeBack1_R", "ToeBack2_R");
     parts.AddPart(PartId.PodL, "LEFT SHOULDER", 40f, byName, "Cabin");
-    // Fused-miniature build: parts render double-sided (open seams).
-    parts.DoubleSidedMaterials = true;
   }
 }
