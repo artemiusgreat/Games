@@ -6,15 +6,13 @@ namespace Titans;
 // GameTheme section file (see GameTheme.cs for the pattern):
 // the team info-section ([team], bottom-left: the active
 // rider's block on top, teammate blocks under it, damage
-// icons for all) - its own fonts, colours, shadows and
+// icons for all) - its own fonts, colours and
 // panel/border values, independent of [hud] and [target].
 public static partial class GameTheme
 {
   public static class Team
   {
     public static Color PanelAccent => GameTheme.Config.GetValue("team", "panel_accent", new Color(0.3f, 0.8f, 0.95f, 1f)).AsColor();
-    public static Color LabelShadowColor => GameTheme.Config.GetValue("team", "label_shadow_color", new Color(0.0f, 0.0f, 0.0f, 0.35f)).AsColor();
-    public static int LabelShadowBlur => GameTheme.Config.GetValue("team", "label_shadow_blur", 10).AsInt32();
     public static Color BarTrack => GameTheme.Config.GetValue("team", "bar_track", new Color(0.03f, 0.05f, 0.08f, 0.9f)).AsColor();
     public static Color BarBorder => GameTheme.Config.GetValue("team", "bar_border", new Color(0f, 0f, 0f, 0f)).AsColor();
     public static int BarBorderWidth => GameTheme.Config.GetValue("team", "bar_border_width", 1).AsInt32();

@@ -11,13 +11,13 @@ public partial class Titans
   // One corner info-section's style values (owner,
   // 2026-12-14): each corner reads its own theme.ini
   // section - [hud] weapons, [team] status/team, [target]
-  // target - so fonts, colours, shadows and panel/border
-  // values tune independently. Label/bar/panel builders
-  // take the section's style instead of reading globals.
+  // target - so colours and panel/border values tune
+  // independently. Bar/panel builders take the section's
+  // style instead of reading globals. (No label shadow
+  // here: info-section text is shadow-free since the
+  // wrapper panels landed, owner 2026-12-15.)
   private readonly struct SectionStyle
   {
-    public Color LabelShadowColor { get; }
-    public int LabelShadowBlur { get; }
     public Color BarTrack { get; }
     public Color BarBorder { get; }
     public int BarBorderWidth { get; }
@@ -29,13 +29,11 @@ public partial class Titans
     public float PanelAccentBorderAlpha { get; }
     public float PanelBorderWidth { get; }
 
-    public SectionStyle(Color labelShadowColor, int labelShadowBlur, Color barTrack,
+    public SectionStyle(Color barTrack,
       Color barBorder, int barBorderWidth,
       Color barShadow, float barShadowSpread, Color panelAccent, Color panelFill,
       Color panelFillTransparent, float panelAccentBorderAlpha, float panelBorderWidth)
     {
-      this.LabelShadowColor = labelShadowColor;
-      this.LabelShadowBlur = labelShadowBlur;
       this.BarTrack = barTrack;
       this.BarBorder = barBorder;
       this.BarBorderWidth = barBorderWidth;
@@ -50,21 +48,21 @@ public partial class Titans
   }
 
   private static SectionStyle HudStyle => new(
-    GameTheme.Hud.LabelShadowColor, GameTheme.Hud.LabelShadowBlur, GameTheme.Hud.BarTrack,
+    GameTheme.Hud.BarTrack,
     GameTheme.Hud.BarBorder, GameTheme.Hud.BarBorderWidth,
     GameTheme.Hud.BarShadow, GameTheme.Hud.BarShadowSpread, GameTheme.Hud.PanelAccent,
     GameTheme.Hud.PanelFill, GameTheme.Hud.PanelFillTransparent,
     GameTheme.Hud.PanelAccentBorderAlpha, GameTheme.Hud.PanelBorderWidth);
 
   private static SectionStyle TeamStyle => new(
-    GameTheme.Team.LabelShadowColor, GameTheme.Team.LabelShadowBlur, GameTheme.Team.BarTrack,
+    GameTheme.Team.BarTrack,
     GameTheme.Team.BarBorder, GameTheme.Team.BarBorderWidth,
     GameTheme.Team.BarShadow, GameTheme.Team.BarShadowSpread, GameTheme.Team.PanelAccent,
     GameTheme.Team.PanelFill, GameTheme.Team.PanelFillTransparent,
     GameTheme.Team.PanelAccentBorderAlpha, GameTheme.Team.PanelBorderWidth);
 
   private static SectionStyle TargetStyle => new(
-    GameTheme.Target.LabelShadowColor, GameTheme.Target.LabelShadowBlur, GameTheme.Target.BarTrack,
+    GameTheme.Target.BarTrack,
     GameTheme.Target.BarBorder, GameTheme.Target.BarBorderWidth,
     GameTheme.Target.BarShadow, GameTheme.Target.BarShadowSpread, GameTheme.Target.PanelAccent,
     GameTheme.Target.PanelFill, GameTheme.Target.PanelFillTransparent,

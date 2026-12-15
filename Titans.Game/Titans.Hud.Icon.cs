@@ -165,7 +165,7 @@ public partial class Titans
     var text = new VBoxContainer();
     text.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     row.AddChild(text);
-    var title = MakeLabel(style, titleFontSize, titleColor);
+    var title = MakeLabel(titleFontSize, titleColor);
     float titleRowHeight = iconStyle.Height - hullBarHeight - shieldBarHeight
       - 2f * GameTheme.Hud.PanelColumnSeparation;
     title.CustomMinimumSize = new Vector2(textWidth, Mathf.Max(0f, titleRowHeight));

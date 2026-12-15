@@ -53,7 +53,7 @@ public partial class Titans
     var thrRow = new HBoxContainer();
     thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.ThrusterRowSeparation);
     thrPanel.AddChild(thrRow);
-    this.LblThr = MakeLabel(HudStyle, GameTheme.Hud.ThrusterLabelFontSize, GameTheme.Hud.ThrusterLabelText, shadow: false);
+    this.LblThr = MakeLabel(GameTheme.Hud.ThrusterLabelFontSize, GameTheme.Hud.ThrusterLabelText);
     this.LblThr.Text = "Thrusters";
     this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.ThrusterLabelWidth, GameTheme.Hud.PanelRowHeight);
     this.LblThr.ClipText = true;

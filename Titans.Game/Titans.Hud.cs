@@ -27,12 +27,15 @@ public partial class Titans
     text.Length == 0 ? text
       : char.ToUpperInvariant(text[0]) + text.Substring(1).ToLowerInvariant();
 
-  // shadow=false for labels inside a semi-transparent panel
-  // (owner, 2026-12-14: remove shadow from labels inside
-  // semi-transparent background - the panel fill already
-  // separates them from the world; titles, feed and readouts
-  // outside panels keep the blurred cloud).
-  private static Label MakeLabel(SectionStyle style, int fontSize, Color col, bool shadow = true)
+  // No text shadow in the info-sections or the orders
+  // feed (owner, 2026-12-15: "Once all sections have
+  // semi-transparent background, remove shadow from
+  // texts" - every section sits on a wrapper panel now,
+  // so the fill separates the text from the world).
+  // shadow=true only for the centre death banner, which
+  // has no panel behind it; its shadow reads the [hud]
+  // label_shadow_* keys, the only ones left.
+  private static Label MakeLabel(int fontSize, Color col, bool shadow = false)
   {
     var l = new Label { Text = "" };
     // Dashboard text is BOLDER than the game's default
@@ -51,14 +54,13 @@ public partial class Titans
       settings.Font = HudFont;
     }
 
-    // Dashboard text has no crisp outline. A stack of
-    // zero-offset shadows, each wider and fainter than the
-    // last, makes the soft dark cloud the owner asked for
-    // (2026-12-13: blurry shadow, no solid edge; panels are
-    // fully transparent, so text must contrast on its own).
-    // LabelSettings is required for stacked shadows and
-    // takes priority over theme properties, so font, size
-    // and colour live here; SetHudLabelColor recolours.
+    // Dashboard text has no crisp outline. The banner's
+    // shadow is a stack of zero-offset shadows, each wider
+    // and fainter than the last - the soft dark cloud the
+    // owner asked for (2026-12-13: blurry shadow, no solid
+    // edge). LabelSettings is required for stacked shadows
+    // and takes priority over theme properties, so font,
+    // size and colour live here; SetHudLabelColor recolours.
     if (!shadow)
     {
       settings.ShadowColor = new Color(0f, 0f, 0f, 0f);
@@ -66,9 +68,9 @@ public partial class Titans
       l.LabelSettings = settings;
       return l;
     }
-    var shadowCol = style.LabelShadowColor;
+    var shadowCol = GameTheme.Hud.LabelShadowColor;
     float layerAlpha = shadowCol.A * LabelShadowInnerAlphaShare;
-    int spread = Mathf.Max(LabelShadowLayerStep, style.LabelShadowBlur);
+    int spread = Mathf.Max(LabelShadowLayerStep, GameTheme.Hud.LabelShadowBlur);
     settings.ShadowColor = new Color(shadowCol.R, shadowCol.G, shadowCol.B, layerAlpha);
     settings.ShadowOffset = Vector2.Zero;
     settings.ShadowSize = LabelShadowLayerStep;
@@ -154,7 +156,7 @@ public partial class Titans
     // screen margin plus panel content margin, the panels'
     // left line (owner, 2026-12-14) - set here and re-set by
     // FitCornerPanels, so the two can never drift apart.
-    this.FeedLabel = MakeLabel(HudStyle, GameTheme.Hud.FeedFontSize, GameTheme.Hud.FeedText);
+    this.FeedLabel = MakeLabel(GameTheme.Hud.FeedFontSize, GameTheme.Hud.FeedText);
     this.FeedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
     this.FeedLabel.OffsetLeft = GameTheme.Hud.PanelScreenMarginX + GameTheme.Hud.PanelContentMarginX;
     this.FeedLabel.OffsetTop = GameTheme.Hud.FeedLabelTop;
@@ -326,12 +328,12 @@ public partial class Titans
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
-      var wlab = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal, shadow: false);
+      var wlab = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
       wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, GameTheme.Hud.PanelRowHeight); // tight to longest name
       wlab.ClipText = true;
       wlab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       wrow.AddChild(wlab);
-      var gcell = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText, shadow: false);
+      var gcell = MakeLabel(GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
       gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
@@ -380,15 +382,15 @@ public partial class Titans
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).
-    this.LblFoeHp = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.EnemyText);
+    this.LblFoeHp = MakeLabel(GameTheme.Target.ReadoutFontSize, GameTheme.Target.EnemyText);
     rightBox.AddChild(this.LblFoeHp);
     this.BarFoe = MakeBar(TargetStyle, GameTheme.Target.FoeBarFill, new Vector2(targetHeaderWidth, GameTheme.Target.FoeBarHeight));
     rightBox.AddChild(this.BarFoe);
-    this.LblRange = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
+    this.LblRange = MakeLabel(GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblRange);
-    this.LblReticle = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
+    this.LblReticle = MakeLabel(GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblReticle);
-    this.LblSpeed = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
+    this.LblSpeed = MakeLabel(GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblSpeed);
     // No LEGS line in this panel (owner, 2026-11-22: the
     // "Legs: OK" readout is removed).
@@ -430,14 +432,14 @@ public partial class Titans
     layer.AddChild(this.ReputationDialog);
 
     // Death banner.
-    this.Banner = MakeLabel(HudStyle, GameTheme.Hud.BannerFontSize, Colors.White);
+    this.Banner = MakeLabel(GameTheme.Hud.BannerFontSize, Colors.White, shadow: true);
     this.Banner.SetAnchorsPreset(Control.LayoutPreset.Center);
     this.Banner.OffsetLeft = -GameTheme.Hud.BannerHalfWidth; this.Banner.OffsetTop = GameTheme.Hud.BannerTop;
     this.Banner.OffsetRight = GameTheme.Hud.BannerHalfWidth; this.Banner.OffsetBottom = GameTheme.Hud.BannerBottom;
     this.Banner.HorizontalAlignment = HorizontalAlignment.Center;
     this.Banner.Visible = false;
     layer.AddChild(this.Banner);
-    this.BannerSub = MakeLabel(HudStyle, GameTheme.Hud.BannerSubFontSize, GameTheme.Hud.BannerSubText);
+    this.BannerSub = MakeLabel(GameTheme.Hud.BannerSubFontSize, GameTheme.Hud.BannerSubText, shadow: true);
     this.BannerSub.Text = "press R to reset";
     this.BannerSub.SetAnchorsPreset(Control.LayoutPreset.Center);
     this.BannerSub.OffsetLeft = -GameTheme.Hud.BannerHalfWidth; this.BannerSub.OffsetTop = GameTheme.Hud.BannerSubTop;
