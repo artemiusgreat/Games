@@ -27,7 +27,12 @@ public partial class Titans
     text.Length == 0 ? text
       : char.ToUpperInvariant(text[0]) + text.Substring(1).ToLowerInvariant();
 
-  private static Label MakeLabel(SectionStyle style, int fontSize, Color col)
+  // shadow=false for labels inside a semi-transparent panel
+  // (owner, 2026-12-14: remove shadow from labels inside
+  // semi-transparent background - the panel fill already
+  // separates them from the world; titles, feed and readouts
+  // outside panels keep the blurred cloud).
+  private static Label MakeLabel(SectionStyle style, int fontSize, Color col, bool shadow = true)
   {
     var l = new Label { Text = "" };
     // Dashboard text is BOLDER than the game's default
@@ -54,10 +59,17 @@ public partial class Titans
     // LabelSettings is required for stacked shadows and
     // takes priority over theme properties, so font, size
     // and colour live here; SetHudLabelColor recolours.
-    var shadow = style.LabelShadowColor;
-    float layerAlpha = shadow.A * LabelShadowInnerAlphaShare;
+    if (!shadow)
+    {
+      settings.ShadowColor = new Color(0f, 0f, 0f, 0f);
+      settings.ShadowSize = 0;
+      l.LabelSettings = settings;
+      return l;
+    }
+    var shadowCol = style.LabelShadowColor;
+    float layerAlpha = shadowCol.A * LabelShadowInnerAlphaShare;
     int spread = Mathf.Max(LabelShadowLayerStep, style.LabelShadowBlur);
-    settings.ShadowColor = new Color(shadow.R, shadow.G, shadow.B, layerAlpha);
+    settings.ShadowColor = new Color(shadowCol.R, shadowCol.G, shadowCol.B, layerAlpha);
     settings.ShadowOffset = Vector2.Zero;
     settings.ShadowSize = LabelShadowLayerStep;
     int layer = 0;
@@ -65,7 +77,7 @@ public partial class Titans
     {
       layerAlpha *= LabelShadowAlphaDecay;
       settings.AddStackedShadow();
-      settings.SetStackedShadowColor(layer, new Color(shadow.R, shadow.G, shadow.B, layerAlpha));
+      settings.SetStackedShadowColor(layer, new Color(shadowCol.R, shadowCol.G, shadowCol.B, layerAlpha));
       settings.SetStackedShadowOffset(layer, Vector2.Zero);
       settings.SetStackedShadowOutlineSize(layer, size);
       layer++;
@@ -302,12 +314,12 @@ public partial class Titans
     {
       var wrow = new HBoxContainer();
       wrow.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponRowSeparation);
-      var wlab = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal);
+      var wlab = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.CdLabelNormal, shadow: false);
       wlab.CustomMinimumSize = new Vector2(GameTheme.Hud.WeaponNameWidth, GameTheme.Hud.PanelRowHeight); // tight to longest name
       wlab.ClipText = true;
       wlab.HorizontalAlignment = HorizontalAlignment.Right; // panel labels right-aligned (owner, 2026-11-22)
       wrow.AddChild(wlab);
-      var gcell = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText);
+      var gcell = MakeLabel(HudStyle, GameTheme.Hud.WeaponRowFontSize, GameTheme.Hud.GroupText, shadow: false);
       gcell.CustomMinimumSize = new Vector2(GameTheme.Hud.GroupCellWidth, 0);
       gcell.HorizontalAlignment = HorizontalAlignment.Center;
       wrow.AddChild(gcell);
