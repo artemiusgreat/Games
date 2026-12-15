@@ -54,6 +54,8 @@ public static partial class GameTheme
     public static Color RiderIconFrameColor => GameTheme.Config.GetValue("hud", "rider_icon_frame_color", new Color(0.25f, 0.65f, 0.72f, 1f)).AsColor();
     public static int RiderIconFrameWidth => GameTheme.Config.GetValue("hud", "rider_icon_frame_width", 1).AsInt32();
     public static Color RiderIconTint => GameTheme.Config.GetValue("hud", "rider_icon_tint", new Color(0.32f, 0.75f, 0.82f, 1f)).AsColor();
+    public static Color RiderIconDamagedTint => GameTheme.Config.GetValue("hud", "rider_icon_damaged_tint", new Color(1.0f, 0.45f, 0.1f, 1f)).AsColor();
+    public static Color RiderIconDestroyedTint => GameTheme.Config.GetValue("hud", "rider_icon_destroyed_tint", new Color(0.35f, 0.12f, 0.1f, 0.55f)).AsColor();
     public static int ThrusterLabelFontSize => GameTheme.Config.GetValue("hud", "thruster_label_font_size", 10).AsInt32();
     public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.65f, 0.35f, 1.0f, 1f)).AsColor();
     public static Color ThrusterCharging => GameTheme.Config.GetValue("hud", "thruster_charging", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();

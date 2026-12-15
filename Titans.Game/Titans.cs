@@ -407,8 +407,12 @@ public partial class Titans : Node3D
   private RadarView Radar;
   private TargetFrame CurrentTargetFrame; // screen-space frame on the active target (owner, 2026-11-11)
   private Label LblRange, LblReticle, LblSpeed;
-  private TextureRect ImgPlayerIcon; // framed rider silhouette left of the player title (owner, 2026-12-14)
-  private string PlayerIconPath; // icon texture currently shown; UpdateHud reloads only on a rider swap
+  // Framed rider silhouette left of the player title
+  // (owner, 2026-12-14): one stacked layer per breakable
+  // part, tinted/hidden by part state (UpdatePlayerIcon).
+  private readonly TextureRect[] ImgPlayerIconLayers = new TextureRect[PlayerIconParts.Length];
+  private readonly int[] PlayerIconLayerStates = new int[PlayerIconParts.Length];
+  private string PlayerIconPath; // icon prefix currently shown; UpdateHud reloads only on a rider swap
   private float Shake;
   private float PlayerDroopT, EnemyDroopT;
   // breakable consequences, transient timers

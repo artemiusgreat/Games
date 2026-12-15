@@ -9,6 +9,24 @@ namespace Titans;
 // section, above the weapon groups.
 public partial class Titans
 {
+  // Icon layer stack, back to front (owner, 2026-12-14:
+  // the icon indicates damage per part). Each layer is a
+  // front-on render of that part's meshes alone - the
+  // RiderParts partition, carved pods included - in the
+  // same staging, so the stack reads as the whole rider
+  // while every part can tint or vanish on its own.
+  private static readonly PartId[] PlayerIconParts =
+  {
+    PartId.LegL, PartId.LegR, PartId.ArmL, PartId.ArmR, PartId.Torso,
+    PartId.Gun, PartId.PodL, PartId.PodR, PartId.Head
+  };
+  // Layer state codes in PlayerIconLayerStates: a health
+  // percent 0..100, or one of these. -1 forces a refresh
+  // (rider swap).
+  private const int IconLayerHidden = -2;
+  private const int IconLayerDestroyed = -3;
+  private const int IconLayerPercentScale = 100;
+
   // The active player's block (owner, 2026-12-14,
   // Option B): a framed rider silhouette icon on the
   // left spanning the title and the hull/shield bars,
@@ -54,17 +72,27 @@ public partial class Titans
     };
     iconFrame.AddThemeStyleboxOverride("panel", frameSb);
     headerRow.AddChild(iconFrame);
-    // The icon texture is a grey-shaded silhouette; the
-    // theme tint sets its cyan. UpdateHud swaps the
-    // texture when the active rider changes.
-    this.ImgPlayerIcon = new TextureRect
+    // The icon layers are grey-shaded silhouettes; the
+    // theme tints set their colours. UpdatePlayerIcon
+    // swaps the textures when the active rider changes
+    // and re-tints a layer only when its part state
+    // changes.
+    var iconStack = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+    iconFrame.AddChild(iconStack);
+    for (int i = 0; i < PlayerIconParts.Length; i++)
     {
-      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-      StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-      Modulate = GameTheme.Hud.RiderIconTint,
-      MouseFilter = Control.MouseFilterEnum.Ignore,
-    };
-    iconFrame.AddChild(this.ImgPlayerIcon);
+      var layer = new TextureRect
+      {
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        Modulate = GameTheme.Hud.RiderIconTint,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+      };
+      layer.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+      iconStack.AddChild(layer);
+      this.ImgPlayerIconLayers[i] = layer;
+      this.PlayerIconLayerStates[i] = -1;
+    }
     float headerTextWidth = GameTheme.Hud.DashboardWidth
       - GameTheme.Hud.RiderIconWidth - GameTheme.Hud.RiderIconGap;
     var headerText = new VBoxContainer();
@@ -114,4 +142,86 @@ public partial class Titans
     this.RowThr = thrPanel;
   }
 
+
+  private static string PlayerIconLayerSuffix(PartId part) => part switch
+  {
+    PartId.ArmL => "_arm_l.png",
+    PartId.ArmR => "_arm_r.png",
+    PartId.PodL => "_pod_l.png",
+    PartId.PodR => "_pod_r.png",
+    PartId.LegL => "_leg_l.png",
+    PartId.LegR => "_leg_r.png",
+    PartId.Torso => "_torso.png",
+    PartId.Head => "_head.png",
+    PartId.Gun => "_gun.png",
+    _ => "_torso.png",
+  };
+
+  // Per-part damage on the icon (owner, 2026-12-14): a
+  // part's layer tints from the healthy cyan toward the
+  // damaged orange as its health fraction falls; a part
+  // that breaks off in the world (arm, pod, waist gun)
+  // disappears from the icon too; a wrecked part that
+  // stays attached (leg, head) reads as a dark ghost.
+  // The torso has no part HP of its own - its fraction
+  // is the hull pool, the same source the old part bars
+  // used. A layer is touched only when its quantized
+  // state changes, so the per-frame cost is nine part
+  // lookups and no allocations.
+  private void UpdatePlayerIcon()
+  {
+    if (this.ImgPlayerIconLayers[0] == null || this.PartsPlayer == null)
+    {
+      return;
+    }
+    if (this.PlayerIconPath != this.PlayerSpec.IconPath)
+    {
+      this.PlayerIconPath = this.PlayerSpec.IconPath;
+      for (int i = 0; i < PlayerIconParts.Length; i++)
+      {
+        this.ImgPlayerIconLayers[i].Texture =
+          GD.Load<Texture2D>(this.PlayerIconPath + PlayerIconLayerSuffix(PlayerIconParts[i]));
+        this.PlayerIconLayerStates[i] = -1;
+      }
+    }
+    for (int i = 0; i < PlayerIconParts.Length; i++)
+    {
+      int state = this.PlayerIconLayerState(PlayerIconParts[i], out float frac);
+      if (state == this.PlayerIconLayerStates[i])
+      {
+        continue;
+      }
+      this.PlayerIconLayerStates[i] = state;
+      var layer = this.ImgPlayerIconLayers[i];
+      layer.Visible = state != IconLayerHidden;
+      layer.Modulate = state == IconLayerDestroyed
+        ? GameTheme.Hud.RiderIconDestroyedTint
+        : GameTheme.Hud.RiderIconDamagedTint.Lerp(GameTheme.Hud.RiderIconTint, frac);
+    }
+  }
+
+  private int PlayerIconLayerState(PartId partId, out float frac)
+  {
+    frac = 1f;
+    if (partId == PartId.Torso)
+    {
+      frac = this.PlayerSpec.MaxHp > 0f
+        ? Mathf.Clamp(this.HpPlayer / this.PlayerSpec.MaxHp, 0f, 1f) : 0f;
+      return (int)(frac * IconLayerPercentScale);
+    }
+    var part = this.PartsPlayer.GetPart(partId);
+    if (part == null)
+    {
+      return IconLayerHidden;
+    }
+    if (part.Destroyed)
+    {
+      // Legs and head wreck in place; everything else
+      // breaks off and leaves the icon with the world.
+      return partId is PartId.LegL or PartId.LegR or PartId.Head
+        ? IconLayerDestroyed : IconLayerHidden;
+    }
+    frac = part.MaxHp > 0f ? Mathf.Clamp(part.Hp / part.MaxHp, 0f, 1f) : 1f;
+    return (int)(frac * IconLayerPercentScale);
+  }
 }

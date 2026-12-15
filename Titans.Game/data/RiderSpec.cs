@@ -37,8 +37,9 @@ public sealed class RiderSpec
   // lives here, not in the duel's construction code).
   public string ModelPath { get; set; }
   // The framed silhouette icon left of the player's
-  // HUD title (owner, 2026-12-14), a front-on render
-  // of ModelPath; Paths holds the file reference.
+  // HUD title (owner, 2026-12-14), front-on per-part
+  // layer renders of ModelPath; Paths holds the file
+  // prefix reference.
   public string IconPath { get; set; }
   // The rider's class (spec section 4): from tonnage, the
   // ladder every pool and gate reads.

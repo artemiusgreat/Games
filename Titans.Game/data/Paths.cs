@@ -85,20 +85,25 @@ public static class Paths
   // silhouette renders of each model above, drawn in
   // the framed box left of the player's title and
   // hull/shield bars (RiderSpec's IconPath fields
-  // reference these). Rendered in Godot with an
+  // reference these). Each value is a file PREFIX: the
+  // icon is one layer per breakable part
+  // (<prefix>_torso.png, <prefix>_arm_l.png, ... - see
+  // Titans.Hud.Player), stacked so a damaged part tints
+  // and a shot-off part disappears from the icon like it
+  // does in the world. Rendered in Godot with an
   // orthographic front camera and one shared material,
   // so the shading is grey and the [hud]
   // rider_icon_tint theme key sets the cyan.
-  public const string EnyoIcon = "res://assets/ui/rider_icons/enyo.png";
-  public const string HectorIcon = "res://assets/ui/rider_icons/hector.png";
-  public const string PrometheusIcon = "res://assets/ui/rider_icons/prometheus.png";
-  public const string MedeaIcon = "res://assets/ui/rider_icons/medea.png";
-  public const string DemeterIcon = "res://assets/ui/rider_icons/demeter.png";
-  public const string TheseusIcon = "res://assets/ui/rider_icons/theseus.png";
-  public const string HermesIcon = "res://assets/ui/rider_icons/hermes.png";
-  public const string HadesIcon = "res://assets/ui/rider_icons/hades.png";
-  public const string AresIcon = "res://assets/ui/rider_icons/ares.png";
-  public const string AmadeusIcon = "res://assets/ui/rider_icons/amadeus.png";
+  public const string EnyoIcon = "res://assets/ui/rider_icons/enyo";
+  public const string HectorIcon = "res://assets/ui/rider_icons/hector";
+  public const string PrometheusIcon = "res://assets/ui/rider_icons/prometheus";
+  public const string MedeaIcon = "res://assets/ui/rider_icons/medea";
+  public const string DemeterIcon = "res://assets/ui/rider_icons/demeter";
+  public const string TheseusIcon = "res://assets/ui/rider_icons/theseus";
+  public const string HermesIcon = "res://assets/ui/rider_icons/hermes";
+  public const string HadesIcon = "res://assets/ui/rider_icons/hades";
+  public const string AresIcon = "res://assets/ui/rider_icons/ares";
+  public const string AmadeusIcon = "res://assets/ui/rider_icons/amadeus";
 
   // Mission skies (MissionDef's sky/tile fields reference these)
   public const string SkyGalaxy = SkiesDir + "sky_galaxy.jpg";
