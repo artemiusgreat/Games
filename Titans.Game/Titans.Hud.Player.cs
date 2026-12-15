@@ -37,9 +37,9 @@ public partial class Titans
 
   // Thrusters is its own semi-transparent panel section
   // (owner, 2026-12-14), a sibling of the weapon group
-  // panels in the top-left weapons column - it stayed
-  // top-left when the active header moved to the team
-  // section, so the column now starts with it. Same fill,
+  // panels in the top-left weapons column, last in the
+  // list after the weapon groups (owner, 2026-12-15).
+  // Same fill,
   // padding and corner radius keys as a weapon group; the
   // panel padding is what keeps its bar on the panel bars'
   // start and end lines (189px at the defaults). Hidden

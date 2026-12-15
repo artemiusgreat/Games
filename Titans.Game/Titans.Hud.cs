@@ -297,10 +297,6 @@ public partial class Titans
     // sections (owner, 2026-12-13).
     midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponGroupPanelSeparation);
     this.PanelWeapons.AddChild(midBox);
-    // Thrusters panel first, weapon groups under it (owner,
-    // 2026-12-14: the active rider's header moved to the
-    // team section, so this column starts with Thrusters).
-    this.BuildThrusterPanel(midBox);
     for (int gi = 0; gi < MaxWeaponGroups; gi++)
     {
       var panel = MakeGroupPanel(GameTheme.Hud.WeaponGroupPanelFill, GameTheme.Hud.WeaponGroupPanelPaddingX,
@@ -313,6 +309,12 @@ public partial class Titans
       this.WpnGroupPanels[gi] = panel;
       this.WpnGroupBoxes[gi] = box;
     }
+    // Thrusters wrapper last, after the weapon group
+    // panels and before the orders feed under the column
+    // (owner, 2026-12-15: move the "Thrusters" wrapper to
+    // the end of the list). Hidden whole when unfitted, so
+    // it leaves no gap (UpdateThrusterRow).
+    this.BuildThrusterPanel(midBox);
     // One row per fitted WEAPON (owner, MW4-style): the
     // weapon's name, the group number cell after it
     // (owner, 2026-12-11), and its own cooldown bar. No
