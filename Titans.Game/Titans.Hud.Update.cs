@@ -26,8 +26,11 @@ public partial class Titans
     this.LblPlayerHp.Text =
       $"{Capitalized(this.PlayerSpec.Name)} - {this.HpPlayer:F0} HP · {this.ShieldPlayer:F0} SH";
     // The framed icon follows the active rider and its
-    // per-part damage (UpdatePlayerIcon).
-    this.UpdatePlayerIcon();
+    // per-part damage (UpdateRiderIcon).
+    UpdateRiderIcon(this.PlayerIcon, this.PlayerSpec, this.PartsPlayer,
+      this.PlayerSpec.MaxHp > 0f ? this.HpPlayer / this.PlayerSpec.MaxHp : 0f, this.PlayerDead,
+      GameTheme.Team.RiderIconTint, GameTheme.Team.RiderIconDamagedTint,
+      GameTheme.Team.RiderIconDestroyedTint);
     this.UpdateTeamHp();
     // Group aliveness (owner's lab groups): a group is dead when every mounting part that carries it is lost.
     var grpDead = new bool[this.Groups.Count];
@@ -63,14 +66,19 @@ public partial class Titans
       }
     }
     bool tgtShown = tgt.W != null && !tgt.Dead && tgtRange <= reach;
-    this.LblEnemyHp.Visible = tgtShown;
-    this.BarEnemy.Visible = tgtShown;
-    this.BarEnemyShield.Visible = tgtShown;
+    this.TargetHeader.Visible = tgtShown;
     if (tgtShown)
     {
       this.LblEnemyHp.Text = $"{Capitalized(tgt.Spec.Name)} - {tgt.Hp:F0} HP · {tgt.Shield:F0} SH";
       this.BarEnemy.Value = tgt.Hp / tgt.Spec.MaxHp;
       this.BarEnemyShield.Value = tgt.Shield / tgt.Spec.ShieldCapacity;
+      // The target icon shows the enemy's per-part damage
+      // (owner, 2026-12-14), same layered system as the
+      // team side, styled from [target].
+      UpdateRiderIcon(this.TargetIcon, tgt.Spec, tgt.Parts,
+        tgt.Spec.MaxHp > 0f ? tgt.Hp / tgt.Spec.MaxHp : 0f, false,
+        GameTheme.Target.RiderIconTint, GameTheme.Target.RiderIconDamagedTint,
+        GameTheme.Target.RiderIconDestroyedTint);
     }
     // The second foe's own readout is retired - one target only.
     this.LblFoeHp.Visible = false;
@@ -202,7 +210,7 @@ public partial class Titans
         continue;
       }
 
-      var (tlab, tbar, tshield, tbox) = this.TeamHpRows[ti++];
+      var (tlab, tbar, tshield, tbox, ticon) = this.TeamHpRows[ti++];
       tbox.Visible = true;
       tlab.Text = a.Dead ? $"{Capitalized(a.Spec.Name)} - Destroyed" : $"{Capitalized(a.Spec.Name)} - {a.Hp:F0} HP · {a.Shield:F0} SH";
       SetHudLabelColor(tlab,
@@ -216,6 +224,12 @@ public partial class Titans
         tfill.BgColor = a.Dead ? GameTheme.Team.DeadFill : GameTheme.Team.TeamHullFill;
       }
 
+      // The member icon shows their per-part damage (owner,
+      // 2026-12-14); a destroyed member's icon ghosts whole.
+      UpdateRiderIcon(ticon, a.Spec, a.Parts,
+        a.Spec.MaxHp > 0f ? a.Hp / a.Spec.MaxHp : 0f, a.Dead,
+        GameTheme.Team.RiderIconTint, GameTheme.Team.RiderIconDamagedTint,
+        GameTheme.Team.RiderIconDestroyedTint);
       tshield.Value = !a.Dead && a.Spec.ShieldCapacity > 0f ? a.Shield / a.Spec.ShieldCapacity : 0f;
       var sfill = tshield.GetThemeStylebox("fill") as StyleBoxFlat;
       if (sfill != null)

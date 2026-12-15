@@ -106,17 +106,17 @@ public partial class Titans
   // one compact name + hull/shield bars block per NPC
   // teammate (both bars thin, owner 2026-12-13), stacked
   // under the player's own block in the same idiom.
-  private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, VBoxContainer Box)[] TeamHpRows =
-      new (Label, ProgressBar, ProgressBar, VBoxContainer)[GameTheme.Team.MaxTeamHpRows];
+  private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, HBoxContainer Box, RiderIconState Icon)[] TeamHpRows =
+      new (Label, ProgressBar, ProgressBar, HBoxContainer, RiderIconState)[GameTheme.Team.MaxTeamHpRows];
 
   private void BuildHud(CanvasLayer layer)
   {
     // ---- Cockpit info blocks in the screen corners (owner:
-    // no more bottom dashboard): own rider block over the
-    // weapon groups top-left, teammates bottom-left,
-    // target/systems bottom-right, radar top-right. Each
-    // block is its own panel, fitted to its content every
-    // frame (FitCornerPanels).
+    // no more bottom dashboard): Thrusters panel and weapon
+    // groups top-left, the active rider over the teammates
+    // bottom-left, target/systems bottom-right, radar
+    // top-right. Each block is its own panel, fitted to its
+    // content every frame (FitCornerPanels).
     PanelContainer CornerPanel(Control.LayoutPreset preset, SectionStyle style)
     {
       var p = new ChromePanel
@@ -251,31 +251,26 @@ public partial class Titans
     return panel;
   }
 
-  // Teammate blocks stay bottom-left in the [team]
-  // section (owner, 2026-12-14): name line + hull/shield
-  // bars each, filled per frame in UpdateHud; hidden
-  // while the team is solo.
+  // The team section, bottom-left (owner, 2026-12-14):
+  // the active rider's icon header on top, then one icon
+  // header block per NPC teammate - damage icon, name line
+  // and hull/shield bars each, filled per frame in
+  // UpdateHud; member blocks hidden while the team is solo.
   private void BuildTeamPanel()
   {
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelHealth.AddChild(leftBox);
+    this.BuildPlayerBlock(leftBox);
     for (int i = 0; i < this.TeamHpRows.Length; i++)
     {
-      var tbox = new VBoxContainer();
-      // Team blocks keep the panel rhythm (owner,
-      // 2026-12-13): label, hull and shield gaps match
-      // the player's own hull-to-shield margin.
-      tbox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
-      var tlab = MakeLabel(TeamStyle, GameTheme.Team.TeamHpFontSize, GameTheme.Team.HealthText);
-      tbox.AddChild(tlab);
-      var tbar = MakeBar(TeamStyle, GameTheme.Team.TeamHullFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Team.TeamBarHeight));
-      tbox.AddChild(tbar);
-      var tshield = MakeBar(TeamStyle, GameTheme.Team.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Team.TeamBarHeight));
-      tbox.AddChild(tshield);
-      tbox.Visible = false;
-      leftBox.AddChild(tbox);
-      this.TeamHpRows[i] = (tlab, tbar, tshield, tbox);
+      var (row, tlab, tbar, tshield, icon) = BuildRiderHeader(TeamStyle, TeamIconStyle,
+        GameTheme.Team.TeamHpFontSize, GameTheme.Team.HealthText,
+        GameTheme.Team.TeamHullFill, GameTheme.Team.ShieldFill,
+        GameTheme.Team.TeamBarHeight, GameTheme.Team.TeamBarHeight);
+      row.Visible = false;
+      leftBox.AddChild(row);
+      this.TeamHpRows[i] = (tlab, tbar, tshield, row, icon);
     }
 
   }
@@ -288,9 +283,10 @@ public partial class Titans
     // sections (owner, 2026-12-13).
     midBox.AddThemeConstantOverride("separation", GameTheme.Hud.WeaponGroupPanelSeparation);
     this.PanelWeapons.AddChild(midBox);
-    // Player block first, weapon groups under it (owner,
-    // 2026-12-14).
-    this.BuildPlayerBlock(midBox);
+    // Thrusters panel first, weapon groups under it (owner,
+    // 2026-12-14: the active rider's header moved to the
+    // team section, so this column starts with Thrusters).
+    this.BuildThrusterPanel(midBox);
     for (int gi = 0; gi < MaxWeaponGroups; gi++)
     {
       var panel = MakeGroupPanel(GameTheme.Hud.WeaponGroupPanelFill, GameTheme.Hud.WeaponGroupPanelPaddingX,
@@ -339,12 +335,20 @@ public partial class Titans
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
     rightBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     this.PanelTarget.AddChild(rightBox);
-    this.LblEnemyHp = MakeLabel(TargetStyle, GameTheme.Target.MainHealthFontSize, GameTheme.Target.EnemyText);
-    rightBox.AddChild(this.LblEnemyHp);
-    this.BarEnemy = MakeBar(TargetStyle, GameTheme.Target.EnemyBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.MainBarHeight));
-    rightBox.AddChild(this.BarEnemy);
-    this.BarEnemyShield = MakeBar(TargetStyle, GameTheme.Target.ShieldFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Hud.ShieldBarHeight));
-    rightBox.AddChild(this.BarEnemyShield);
+    // The enemy target's icon header (owner, 2026-12-14):
+    // the same framed damage icon as the team side, left of
+    // the title and hull/shield bars; shown and hidden
+    // whole with the target (UpdateHud).
+    var (targetRow, enemyTitle, enemyHull, enemyShield, targetIcon) = BuildRiderHeader(TargetStyle, TargetIconStyle,
+      GameTheme.Target.MainHealthFontSize, GameTheme.Target.EnemyText,
+      GameTheme.Target.EnemyBarFill, GameTheme.Target.ShieldFill,
+      GameTheme.Hud.MainBarHeight, GameTheme.Hud.ShieldBarHeight);
+    rightBox.AddChild(targetRow);
+    this.TargetHeader = targetRow;
+    this.LblEnemyHp = enemyTitle;
+    this.BarEnemy = enemyHull;
+    this.BarEnemyShield = enemyShield;
+    this.TargetIcon = targetIcon;
     // Second opponent (free-for-all): a compact readout under
     // the primary target's. Hidden when the foe is not fielded
     // (the precision test modes).

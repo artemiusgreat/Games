@@ -4,10 +4,10 @@ using Titans.Definitions;
 namespace Titans;
 
 // GameTheme section file (see GameTheme.cs for the pattern):
-// the team info-section ([team], bottom-left, teammate
-// blocks only) - its own fonts, colours, shadows and
+// the team info-section ([team], bottom-left: the active
+// rider's block on top, teammate blocks under it, damage
+// icons for all) - its own fonts, colours, shadows and
 // panel/border values, independent of [hud] and [target].
-// The active player's block lives in [hud] (GameTheme.Hud).
 public static partial class GameTheme
 {
   public static class Team
@@ -32,5 +32,19 @@ public static partial class GameTheme
     public static Color DeadLabelText => GameTheme.Config.GetValue("team", "dead_label_text", new Color(1f, 0.4f, 0.32f, 1f)).AsColor();
     public static float TeamBarHeight => GameTheme.Config.GetValue("team", "team_bar_height", 8.0f).AsSingle();
     public static int MaxTeamHpRows => GameTheme.Config.GetValue("team", "max_team_hp_rows", 3).AsInt32();
+    public static int MainHealthFontSize => GameTheme.Config.GetValue("team", "main_health_font_size", 16).AsInt32();
+    public static float RiderIconWidth => GameTheme.Config.GetValue("team", "rider_icon_width", 44.0f).AsSingle();
+    public static float RiderIconHeight => GameTheme.Config.GetValue("team", "rider_icon_height", 45.0f).AsSingle();
+    public static float TeamIconWidth => GameTheme.Config.GetValue("team", "team_icon_width", 44.0f).AsSingle();
+    public static float TeamIconHeight => GameTheme.Config.GetValue("team", "team_icon_height", 44.0f).AsSingle();
+    public static float RiderIconGap => GameTheme.Config.GetValue("team", "rider_icon_gap", 8.0f).AsSingle();
+    public static Color RiderIconBackground => GameTheme.Config.GetValue("team", "rider_icon_background", new Color(0.0f, 0.0f, 0.0f, 0.6f)).AsColor();
+    public static Color RiderIconFrameColor => GameTheme.Config.GetValue("team", "rider_icon_frame_color", new Color(0.25f, 0.65f, 0.72f, 1f)).AsColor();
+    public static int RiderIconFrameWidth => GameTheme.Config.GetValue("team", "rider_icon_frame_width", 1).AsInt32();
+    public static int RiderIconCornerRadius => GameTheme.Config.GetValue("team", "rider_icon_corner_radius", 4).AsInt32();
+    public static Color RiderIconTint => GameTheme.Config.GetValue("team", "rider_icon_tint", new Color(0.32f, 0.75f, 0.82f, 1f)).AsColor();
+    public static Color RiderIconDamagedTint => GameTheme.Config.GetValue("team", "rider_icon_damaged_tint", new Color(1.0f, 0.45f, 0.1f, 1f)).AsColor();
+    public static Color RiderIconDestroyedTint =>
+      GameTheme.Config.GetValue("team", "rider_icon_destroyed_tint", new Color(0.35f, 0.12f, 0.1f, 0.55f)).AsColor();
   }
 }

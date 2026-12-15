@@ -4,9 +4,10 @@ using Titans.Definitions;
 namespace Titans;
 
 // GameTheme section file (see GameTheme.cs for the pattern):
-// the target info-section ([target], bottom-right) - its own
-// fonts, colours, shadows and panel/border values,
-// independent of [hud] and [team].
+// the target info-section ([target], bottom-right: enemy
+// icon header and readouts) - its own fonts, colours,
+// shadows and panel/border values, independent of [hud]
+// and [team].
 public static partial class GameTheme
 {
   public static class Target
@@ -28,6 +29,17 @@ public static partial class GameTheme
     public static Color EnemyBarFill => GameTheme.Config.GetValue("target", "enemy_bar_fill", new Color(0.88f, 0.3f, 0.24f, 1f)).AsColor();
     public static Color ShieldFill => GameTheme.Config.GetValue("target", "shield_fill", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
     public static Color FoeBarFill => GameTheme.Config.GetValue("target", "foe_bar_fill", new Color(0.88f, 0.45f, 0.24f, 1f)).AsColor();
+    public static float RiderIconWidth => GameTheme.Config.GetValue("target", "rider_icon_width", 44.0f).AsSingle();
+    public static float RiderIconHeight => GameTheme.Config.GetValue("target", "rider_icon_height", 45.0f).AsSingle();
+    public static float RiderIconGap => GameTheme.Config.GetValue("target", "rider_icon_gap", 8.0f).AsSingle();
+    public static Color RiderIconBackground => GameTheme.Config.GetValue("target", "rider_icon_background", new Color(0.0f, 0.0f, 0.0f, 0.6f)).AsColor();
+    public static Color RiderIconFrameColor => GameTheme.Config.GetValue("target", "rider_icon_frame_color", new Color(0.85f, 0.4f, 0.3f, 1f)).AsColor();
+    public static int RiderIconFrameWidth => GameTheme.Config.GetValue("target", "rider_icon_frame_width", 1).AsInt32();
+    public static int RiderIconCornerRadius => GameTheme.Config.GetValue("target", "rider_icon_corner_radius", 4).AsInt32();
+    public static Color RiderIconTint => GameTheme.Config.GetValue("target", "rider_icon_tint", new Color(0.32f, 0.75f, 0.82f, 1f)).AsColor();
+    public static Color RiderIconDamagedTint => GameTheme.Config.GetValue("target", "rider_icon_damaged_tint", new Color(1.0f, 0.45f, 0.1f, 1f)).AsColor();
+    public static Color RiderIconDestroyedTint =>
+      GameTheme.Config.GetValue("target", "rider_icon_destroyed_tint", new Color(0.35f, 0.12f, 0.1f, 0.55f)).AsColor();
     public static Color ReadoutText => GameTheme.Config.GetValue("target", "readout_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
     public static int ReadoutFontSize => GameTheme.Config.GetValue("target", "readout_font_size", 13).AsInt32();
     public static float FoeBarHeight => GameTheme.Config.GetValue("target", "foe_bar_height", 8.0f).AsSingle();

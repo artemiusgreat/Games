@@ -389,7 +389,7 @@ public partial class Titans : Node3D
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
   private Label FeedLabel, LblThr;
-  private Control RowThr; // the Thrusters panel section under the header, hidden whole when unfitted
+  private Control RowThr; // the Thrusters panel section atop the weapons column, hidden whole when unfitted
   private readonly List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
   // 2026-11-23)
@@ -407,12 +407,13 @@ public partial class Titans : Node3D
   private RadarView Radar;
   private TargetFrame CurrentTargetFrame; // screen-space frame on the active target (owner, 2026-11-11)
   private Label LblRange, LblReticle, LblSpeed;
-  // Framed rider silhouette left of the player title
-  // (owner, 2026-12-14): one stacked layer per breakable
-  // part, tinted/hidden by part state (UpdatePlayerIcon).
-  private readonly TextureRect[] ImgPlayerIconLayers = new TextureRect[PlayerIconParts.Length];
-  private readonly int[] PlayerIconLayerStates = new int[PlayerIconParts.Length];
-  private string PlayerIconPath; // icon prefix currently shown; UpdateHud reloads only on a rider swap
+  // Framed rider damage icons (owner, 2026-12-14): one
+  // stacked layer per breakable part, tinted/hidden by part
+  // state (UpdateRiderIcon). The active rider's and the
+  // enemy target's live here; each teammate row carries its
+  // own (TeamHpRows).
+  private RiderIconState PlayerIcon, TargetIcon;
+  private Control TargetHeader; // target icon header row, shown/hidden whole with the target
   private float Shake;
   private float PlayerDroopT, EnemyDroopT;
   // breakable consequences, transient timers

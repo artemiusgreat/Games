@@ -4,12 +4,13 @@ using Titans.Definitions;
 namespace Titans;
 
 // GameTheme section file (see GameTheme.cs for the pattern):
-// the weapons info-section ([hud], top-left, active
-// player block on top) plus the feed,
-// shared corner layout and the popup/menu keys that live in
+// the weapons info-section ([hud], top-left: Thrusters
+// panel and weapon groups) plus the orders feed, shared
+// corner layout and the popup/menu keys that live in
 // [hud]. The other corners have their own files and sections:
-// GameTheme.Team.cs ([team]) and GameTheme.Target.cs
-// ([target]); shared style keys exist once per section.
+// GameTheme.Team.cs ([team], active rider on top) and
+// GameTheme.Target.cs ([target]); shared style keys exist
+// once per section.
 public static partial class GameTheme
 {
   public static class Hud
@@ -42,18 +43,6 @@ public static partial class GameTheme
     public static float WeaponGroupPanelPaddingX => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_x", 7.0f).AsSingle();
     public static float WeaponGroupPanelPaddingY => GameTheme.Config.GetValue("hud", "weapon_group_panel_padding_y", 5.0f).AsSingle();
     public static int WeaponGroupPanelCornerRadius => GameTheme.Config.GetValue("hud", "weapon_group_panel_corner_radius", 4).AsInt32();
-    public static Color HealthText => GameTheme.Config.GetValue("hud", "health_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
-    public static int MainHealthFontSize => GameTheme.Config.GetValue("hud", "main_health_font_size", 16).AsInt32();
-    public static Color HealthFill => GameTheme.Config.GetValue("hud", "health_fill", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
-    public static Color ShieldFill => GameTheme.Config.GetValue("hud", "shield_fill", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
-    public static float RiderIconWidth => GameTheme.Config.GetValue("hud", "rider_icon_width", 44.0f).AsSingle();
-    public static float RiderIconHeight => GameTheme.Config.GetValue("hud", "rider_icon_height", 45.0f).AsSingle();
-    public static float RiderIconGap => GameTheme.Config.GetValue("hud", "rider_icon_gap", 8.0f).AsSingle();
-    public static Color RiderIconFrameColor => GameTheme.Config.GetValue("hud", "rider_icon_frame_color", new Color(0.25f, 0.65f, 0.72f, 1f)).AsColor();
-    public static int RiderIconFrameWidth => GameTheme.Config.GetValue("hud", "rider_icon_frame_width", 1).AsInt32();
-    public static Color RiderIconTint => GameTheme.Config.GetValue("hud", "rider_icon_tint", new Color(0.32f, 0.75f, 0.82f, 1f)).AsColor();
-    public static Color RiderIconDamagedTint => GameTheme.Config.GetValue("hud", "rider_icon_damaged_tint", new Color(1.0f, 0.45f, 0.1f, 1f)).AsColor();
-    public static Color RiderIconDestroyedTint => GameTheme.Config.GetValue("hud", "rider_icon_destroyed_tint", new Color(0.35f, 0.12f, 0.1f, 0.55f)).AsColor();
     public static int ThrusterLabelFontSize => GameTheme.Config.GetValue("hud", "thruster_label_font_size", 10).AsInt32();
     public static Color ThrusterReady => GameTheme.Config.GetValue("hud", "thruster_ready", new Color(0.65f, 0.35f, 1.0f, 1f)).AsColor();
     public static Color ThrusterCharging => GameTheme.Config.GetValue("hud", "thruster_charging", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
