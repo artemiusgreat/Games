@@ -5,19 +5,21 @@ namespace Titans;
 
 // Active player's HUD block (split out of Titans.Hud.cs
 // for the file-size cap): the framed rider icon header
-// and the Thrusters row at the top of the top-left
+// and the Thrusters panel at the top of the top-left
 // section, above the weapon groups.
 public partial class Titans
 {
   // The active player's block (owner, 2026-12-14,
   // Option B): a framed rider silhouette icon on the
   // left spanning the title and the hull/shield bars,
-  // the title and bars to its right, and the Thrusters
-  // row under the shield bar. The part/pod bars panel
-  // is gone - this header replaces it. At the TOP of
-  // the top-left HUD section above the weapon groups;
-  // styled from [hud]. The gap to the first weapon
-  // group is the weapons column separation
+  // the title and bars to its right. The part/pod bars
+  // panel is gone - this header replaces it. At the TOP
+  // of the top-left HUD section above the weapon groups;
+  // styled from [hud]. Thrusters is its own
+  // semi-transparent panel section under the header
+  // (owner, 2026-12-14), a sibling of the weapon group
+  // panels in the weapons column, so the gaps above and
+  // below it are the column separation
   // (weapon_group_panel_separation), like group to
   // group.
   private void BuildPlayerBlock(VBoxContainer parent)
@@ -82,20 +84,21 @@ public partial class Titans
     headerText.AddChild(this.BarPlayer);
     this.BarPlayerShield = MakeBar(HudStyle, GameTheme.Hud.ShieldFill, new Vector2(headerTextWidth, GameTheme.Hud.ShieldBarHeight));
     headerText.AddChild(this.BarPlayerShield);
-    // Thrusters close the player's own block, directly
-    // under the shield bar (owner, 2026-12-14 Option B):
-    // a labelled row with no panel behind it. The side
-    // margins match the weapon group panels' padding,
-    // so its bar keeps the panel bars' start and end
-    // lines (189px at the defaults). Hidden whole when
-    // thrusters are not fitted (UpdateThrusterRow).
-    var thrMargins = new MarginContainer();
-    thrMargins.AddThemeConstantOverride("margin_left", (int)GameTheme.Hud.WeaponGroupPanelPaddingX);
-    thrMargins.AddThemeConstantOverride("margin_right", (int)GameTheme.Hud.WeaponGroupPanelPaddingX);
-    leftBox.AddChild(thrMargins);
+    // Thrusters is a separate section inside the same
+    // semi-transparent panel as a weapon group (owner,
+    // 2026-12-14): same fill, padding and corner radius
+    // keys, seated in the weapons column between the
+    // header and the first weapon group. The panel
+    // padding is what keeps its bar on the panel bars'
+    // start and end lines (189px at the defaults).
+    // Hidden whole, panel included, when thrusters are
+    // not fitted (UpdateThrusterRow).
+    var thrPanel = MakeGroupPanel(GameTheme.Hud.WeaponGroupPanelFill, GameTheme.Hud.WeaponGroupPanelPaddingX,
+      GameTheme.Hud.WeaponGroupPanelPaddingY, GameTheme.Hud.WeaponGroupPanelCornerRadius);
+    parent.AddChild(thrPanel);
     var thrRow = new HBoxContainer();
     thrRow.AddThemeConstantOverride("separation", GameTheme.Hud.ThrusterRowSeparation);
-    thrMargins.AddChild(thrRow);
+    thrPanel.AddChild(thrRow);
     this.LblThr = MakeLabel(HudStyle, GameTheme.Hud.ThrusterLabelFontSize, GameTheme.Hud.ThrusterLabelText);
     this.LblThr.Text = "Thrusters";
     this.LblThr.CustomMinimumSize = new Vector2(GameTheme.Hud.ThrusterLabelWidth, GameTheme.Hud.PanelRowHeight);
@@ -108,7 +111,7 @@ public partial class Titans
     this.CdBarThr.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
     this.CdBarThr.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
     thrRow.AddChild(this.CdBarThr);
-    this.RowThr = thrMargins;
+    this.RowThr = thrPanel;
   }
 
 }
