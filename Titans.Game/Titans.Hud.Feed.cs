@@ -189,11 +189,16 @@ public partial class Titans
     this.CurrentTargetFrame.QueueRedraw();
   }
 
-  // Team-command feed (owner, 2026-11-21): the only lines it
-  // ever shows are the orders the player gives the team
-  // (SHIFT+1..5, written from the input handler). Combat events,
-  // part breaks and leader changes do NOT write here - that
-  // feed was removed on 2026-11-20 and stays removed.
+  // Orders feed (owner, 2026-11-21; orders-only area under
+  // the HUD section, 2026-12-14): the lines it shows are the
+  // orders the player gives the team (SHIFT+1..5, written
+  // from the input handler), the companion pick those orders
+  // anchor on, and the outpost repair prompt/completion -
+  // the two non-order lines with no other home on the HUD.
+  // Combat events and part breaks do NOT write here: that
+  // feed was removed on 2026-11-20, and the weapon-loss
+  // lines under the panel went the same way on 2026-12-14 -
+  // losses read on the red weapon rows and the damage icon.
   private void AddFeed(string text)
   {
     this.Feed.Add((text, GameTheme.Hud.FeedLifetimeSeconds));

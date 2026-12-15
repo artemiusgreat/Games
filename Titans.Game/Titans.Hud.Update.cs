@@ -78,7 +78,7 @@ public partial class Titans
     this.UpdateWeaponRowsHud();
     this.UpdateThrusterRow();
     this.UpdateRangeReadout(tgt, tgtRange);
-    this.UpdateRadarAndStatus(grpDead);
+    this.UpdateRadarAndFeed();
   }
 
   private void SetHudPanelsVisible(bool v)
@@ -108,10 +108,6 @@ public partial class Titans
       this.FeedLabel.Visible = v;
     }
 
-    if (this.LblWeaponStatus != null)
-    {
-      this.LblWeaponStatus.Visible = v;
-    }
   }
 
   // Corner blocks hug their content: widths and heights come
@@ -131,24 +127,14 @@ public partial class Titans
     var ws = this.PanelWeapons.GetCombinedMinimumSize();
     this.PanelWeapons.OffsetLeft = GameTheme.Hud.PanelScreenMarginX; this.PanelWeapons.OffsetTop = GameTheme.Hud.PanelScreenMarginY;
     this.PanelWeapons.OffsetRight = GameTheme.Hud.PanelScreenMarginX + w; this.PanelWeapons.OffsetBottom = GameTheme.Hud.PanelScreenMarginY + ws.Y;
-    // Loss lines under the panel (owner, 2026-11-25), the
-    // order feed under them; with no losses the feed sits
-    // exactly where it always did.
-    float feedTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.FeedTopGap;
-    if (this.LblWeaponStatus != null)
-    {
-      this.LblWeaponStatus.OffsetLeft = GameTheme.Hud.StatusLabelLeft;
-      this.LblWeaponStatus.OffsetRight = GameTheme.Hud.PanelScreenMarginX + w;
-      this.LblWeaponStatus.OffsetTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.StatusTopGap;
-      float lh = this.LblWeaponStatus.GetCombinedMinimumSize().Y;
-      if (lh > 0f)
-      {
-        feedTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.StatusTopGap + lh + GameTheme.Hud.FeedAfterStatusGap;
-      }
-    }
+    // The orders feed rides under the panel (owner,
+    // 2026-12-14: orders only in this area), its left edge
+    // on the HUD section's left margin - the panels' left
+    // line, screen margin plus content margin.
     if (this.FeedLabel != null)
     {
-      this.FeedLabel.OffsetTop = feedTop;
+      this.FeedLabel.OffsetLeft = GameTheme.Hud.PanelScreenMarginX + GameTheme.Hud.PanelContentMarginX;
+      this.FeedLabel.OffsetTop = GameTheme.Hud.PanelScreenMarginY + ws.Y + GameTheme.Hud.FeedTopGap;
     }
 
     var hs = this.PanelHealth.GetCombinedMinimumSize();
@@ -379,7 +365,7 @@ public partial class Titans
 
   }
 
-  private void UpdateRadarAndStatus(bool[] grpDead)
+  private void UpdateRadarAndFeed()
   {
     if (this.Radar != null)
     {
@@ -411,45 +397,6 @@ public partial class Titans
       }
       this.Radar.QueueRedraw();
     }
-    var status = new List<string>();
-    for (int gi = 0; gi < this.Groups.Count; gi++)
-    {
-      if (grpDead[gi])
-      {
-        status.Add($"Group {this.Groups[gi].Num} destroyed - all mounts lost");
-      }
-    }
-    // Pod status: only for pods the chassis actually HAS (the
-    // Hector carries a single rack - an absent right pod is not
-    // a "lost" one). Wording follows the equipped pod weapon.
-    string podName = (this.DefPodL ?? this.DefPodR)?.ShortName ?? "LRM";
-    bool hasPodL = this.PartsPlayer.Has(PartId.PodL), hasPodR = this.PartsPlayer.Has(PartId.PodR);
-    int podRocketsL = 0, podRocketsR = 0;
-    foreach (var g in this.PodGunsL)
-    {
-      podRocketsL += g.Def.Rockets;
-    }
-
-    foreach (var g in this.PodGunsR)
-    {
-      podRocketsR += g.Def.Rockets;
-    }
-
-    if (this.DefPodL != null && hasPodL && !this.PartsPlayer.Alive(PartId.PodL) && (podRocketsR > 0 || !hasPodR))
-    {
-      status.Add($"{podName} degraded - left pod lost ({podRocketsL} rockets)");
-    }
-    else if (this.DefPodR != null && hasPodR && !this.PartsPlayer.Alive(PartId.PodR) && (podRocketsL > 0 || !hasPodL))
-    {
-      status.Add($"{podName} degraded - right pod lost ({podRocketsR} rockets)");
-    }
-
-    if (!this.PartsPlayer.Alive(PartId.Head))
-    {
-      status.Add("Sensors destroyed");
-    }
-
-    this.LblWeaponStatus.Text = string.Join("\n", status);
     if (this.FeedLabel != null)
     {
       this.FeedLabel.Text = string.Join("\n",

@@ -131,25 +131,23 @@ public partial class Titans
     this.PanelHealth = CornerPanel(Control.LayoutPreset.BottomLeft, TeamStyle);
     this.PanelTarget = CornerPanel(Control.LayoutPreset.BottomRight, TargetStyle);
 
-    // Team-command feed, top-left: rides under the weapons
-    // block (owner, 2026-11-21 - restored for team orders
-    // only; the 2026-11-20 event feed stays removed).
+    // Orders feed, top-left: rides under the weapons block
+    // (owner, 2026-11-21 - restored for team orders; the
+    // 2026-11-20 event feed stays removed). The weapon-loss
+    // lines that used to sit between the panel and this feed
+    // are gone too (owner, 2026-12-14: the area under the HUD
+    // section displays orders - a lost pod/group/head already
+    // reads on the red weapon rows and the damage icon). The
+    // feed's left edge is the HUD section's own left margin -
+    // screen margin plus panel content margin, the panels'
+    // left line (owner, 2026-12-14) - set here and re-set by
+    // FitCornerPanels, so the two can never drift apart.
     this.FeedLabel = MakeLabel(HudStyle, GameTheme.Hud.FeedFontSize, GameTheme.Hud.FeedText);
     this.FeedLabel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-    this.FeedLabel.OffsetLeft = GameTheme.Hud.FeedLabelLeft; this.FeedLabel.OffsetTop = GameTheme.Hud.FeedLabelTop;
+    this.FeedLabel.OffsetLeft = GameTheme.Hud.PanelScreenMarginX + GameTheme.Hud.PanelContentMarginX;
+    this.FeedLabel.OffsetTop = GameTheme.Hud.FeedLabelTop;
     this.FeedLabel.OffsetRight = GameTheme.Hud.FeedLabelRight; this.FeedLabel.OffsetBottom = GameTheme.Hud.FeedLabelBottom;
     layer.AddChild(this.FeedLabel);
-
-    // Loss messages (owner, 2026-11-25): NOT inside the
-    // weapons panel - a free label under it, stacked
-    // between the panel and the order feed; FitCornerPanels
-    // positions it every frame.
-    this.LblWeaponStatus = MakeLabel(HudStyle, GameTheme.Hud.WeaponStatusFontSize, GameTheme.Hud.WeaponStatus);
-    this.LblWeaponStatus.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-    this.LblWeaponStatus.AutowrapMode = TextServer.AutowrapMode.Word;
-    this.LblWeaponStatus.OffsetLeft = GameTheme.Hud.FeedLabelLeft; this.LblWeaponStatus.OffsetTop = GameTheme.Hud.FeedLabelTop;
-    this.LblWeaponStatus.OffsetRight = GameTheme.Hud.FeedLabelRight; this.LblWeaponStatus.OffsetBottom = GameTheme.Hud.FeedLabelBottom;
-    layer.AddChild(this.LblWeaponStatus);
 
     // Radar, top-right (owner): only the circular scope
     // shows - no square panel around it. The invisible
@@ -322,9 +320,8 @@ public partial class Titans
       this.WpnBars[wi] = wbar; this.WpnRows[wi] = wrow;
     }
     // No controls hint line (owner: remove the introductory
-    // text) - the panel ends at the last weapon row. The loss
-    // messages moved OUT of the panel (owner, 2026-11-25):
-    // LblWeaponStatus is a free label under it, built above.
+    // text) - the panel ends at the last weapon row; the
+    // orders feed rides under it (built above).
 
     // -- Right: target + own systems readouts.
     var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };

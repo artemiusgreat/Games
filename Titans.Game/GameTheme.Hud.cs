@@ -28,8 +28,6 @@ public static partial class GameTheme
     public static float PanelBorderWidth => GameTheme.Config.GetValue("hud", "panel_border_width", 1.0f).AsSingle();
     public static Color FeedText => GameTheme.Config.GetValue("hud", "feed_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
     public static int FeedFontSize => GameTheme.Config.GetValue("hud", "feed_font_size", 15).AsInt32();
-    public static Color WeaponStatus => GameTheme.Config.GetValue("hud", "weapon_status", new Color(1.0f, 0.42f, 0.32f, 1f)).AsColor();
-    public static int WeaponStatusFontSize => GameTheme.Config.GetValue("hud", "weapon_status_font_size", 12).AsInt32();
     public static Color GroupText => GameTheme.Config.GetValue("hud", "group_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
     public static Color MarkerText => GameTheme.Config.GetValue("hud", "marker_text", new Color(1.0f, 0.95f, 0.7f, 1f)).AsColor();
     public static Color SelectedText => GameTheme.Config.GetValue("hud", "selected_text", new Color(1.0f, 0.95f, 0.7f, 1f)).AsColor();
@@ -85,15 +83,11 @@ public static partial class GameTheme
     public static float WeaponNameWidth => GameTheme.Config.GetValue("hud", "weapon_name_width", 85.0f).AsSingle();
     public static float DenyFlashFrequency => GameTheme.Config.GetValue("hud", "deny_flash_frequency", 42.0f).AsSingle();
     public static float FeedLifetimeSeconds => GameTheme.Config.GetValue("hud", "feed_lifetime_seconds", 6.0f).AsSingle();
-    public static int FeedLabelLeft => GameTheme.Config.GetValue("hud", "feed_label_left", 18).AsInt32();
     public static int FeedLabelTop => GameTheme.Config.GetValue("hud", "feed_label_top", 14).AsInt32();
     public static int FeedLabelRight => GameTheme.Config.GetValue("hud", "feed_label_right", 560).AsInt32();
     public static int FeedLabelBottom => GameTheme.Config.GetValue("hud", "feed_label_bottom", 130).AsInt32();
     public static int FeedMaxLines => GameTheme.Config.GetValue("hud", "feed_max_lines", 5).AsInt32();
     public static float FeedTopGap => GameTheme.Config.GetValue("hud", "feed_top_gap", 10.0f).AsSingle();
-    public static float StatusLabelLeft => GameTheme.Config.GetValue("hud", "status_label_left", 18.0f).AsSingle();
-    public static float StatusTopGap => GameTheme.Config.GetValue("hud", "status_top_gap", 8.0f).AsSingle();
-    public static float FeedAfterStatusGap => GameTheme.Config.GetValue("hud", "feed_after_status_gap", 8.0f).AsSingle();
     public static float BannerHalfWidth => GameTheme.Config.GetValue("hud", "banner_half_width", 450.0f).AsSingle();
     public static float BannerTop => GameTheme.Config.GetValue("hud", "banner_top", -150.0f).AsSingle();
     public static float BannerBottom => GameTheme.Config.GetValue("hud", "banner_bottom", -90.0f).AsSingle();

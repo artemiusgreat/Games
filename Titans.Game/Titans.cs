@@ -388,7 +388,7 @@ public partial class Titans : Node3D
   private readonly VBoxContainer[] WpnGroupBoxes = new VBoxContainer[MaxWeaponGroups];
   private Label LblFoeHp;
   private Label LblPlayerHp, LblEnemyHp, Banner, BannerSub;
-  private Label FeedLabel, LblWeaponStatus, LblThr;
+  private Label FeedLabel, LblThr;
   private Control RowThr; // the Thrusters panel section under the header, hidden whole when unfitted
   private readonly List<(string Text, float Life)> Feed = new();
   // the ONE active enemy (owner: Tab switches) - an index into OpposingTargets(); -1 = not yet picked (the HUD's first pick is the NEAREST living foe,
