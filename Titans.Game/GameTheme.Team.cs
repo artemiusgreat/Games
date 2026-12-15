@@ -21,6 +21,11 @@ public static partial class GameTheme
     public static Color BarShadow => GameTheme.Config.GetValue("team", "bar_shadow", new Color(0.0f, 0.0f, 0.0f, 0.05f)).AsColor();
     public static float BarShadowSpread => GameTheme.Config.GetValue("team", "bar_shadow_spread", 5.0f).AsSingle();
     public static Color PanelFill => GameTheme.Config.GetValue("team", "panel_fill", new Color(0.015f, 0.03f, 0.07f, 0.0f)).AsColor();
+    public static Color RiderPanelFill => GameTheme.Config.GetValue("team", "rider_panel_fill", new Color(0.0f, 0.0f, 0.0f, 0.4f)).AsColor();
+    public static float RiderPanelPaddingX => GameTheme.Config.GetValue("team", "rider_panel_padding_x", 7.0f).AsSingle();
+    public static float RiderPanelPaddingY => GameTheme.Config.GetValue("team", "rider_panel_padding_y", 5.0f).AsSingle();
+    public static int RiderPanelCornerRadius => GameTheme.Config.GetValue("team", "rider_panel_corner_radius", 4).AsInt32();
+    public static int RiderPanelSeparation => GameTheme.Config.GetValue("team", "rider_panel_separation", 8).AsInt32();
     public static Color PanelFillTransparent => GameTheme.Config.GetValue("team", "panel_fill_transparent", new Color(0.0f, 0.0f, 0.0f, 0.0f)).AsColor();
     public static float PanelAccentBorderAlpha => GameTheme.Config.GetValue("team", "panel_accent_border_alpha", 0.0f).AsSingle();
     public static float PanelBorderWidth => GameTheme.Config.GetValue("team", "panel_border_width", 1.0f).AsSingle();

@@ -18,11 +18,17 @@ public partial class Titans
   // gone - this header replaces it.
   private void BuildPlayerBlock(VBoxContainer parent)
   {
+    float headerWidth = GameTheme.Hud.DashboardWidth - 2f * GameTheme.Team.RiderPanelPaddingX;
     var (row, title, hull, shield, icon) = BuildRiderHeader(TeamStyle, PlayerIconStyle,
       GameTheme.Team.MainHealthFontSize, GameTheme.Team.HealthText,
       GameTheme.Team.TeamHullFill, GameTheme.Team.ShieldFill,
-      GameTheme.Hud.MainBarHeight, GameTheme.Hud.ShieldBarHeight);
-    parent.AddChild(row);
+      GameTheme.Hud.MainBarHeight, GameTheme.Hud.ShieldBarHeight, headerWidth);
+    // The active rider's own semi-transparent wrapper,
+    // like each teammate's (owner, 2026-12-15).
+    var wrapper = MakeGroupPanel(GameTheme.Team.RiderPanelFill, GameTheme.Team.RiderPanelPaddingX,
+      GameTheme.Team.RiderPanelPaddingY, GameTheme.Team.RiderPanelCornerRadius);
+    wrapper.AddChild(row);
+    parent.AddChild(wrapper);
     this.LblPlayerHp = title;
     this.BarPlayer = hull;
     this.BarPlayerShield = shield;

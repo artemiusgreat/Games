@@ -21,6 +21,10 @@ public static partial class GameTheme
     public static Color BarShadow => GameTheme.Config.GetValue("target", "bar_shadow", new Color(0.0f, 0.0f, 0.0f, 0.05f)).AsColor();
     public static float BarShadowSpread => GameTheme.Config.GetValue("target", "bar_shadow_spread", 5.0f).AsSingle();
     public static Color PanelFill => GameTheme.Config.GetValue("target", "panel_fill", new Color(0.015f, 0.03f, 0.07f, 0.0f)).AsColor();
+    public static Color TargetPanelFill => GameTheme.Config.GetValue("target", "target_panel_fill", new Color(0.0f, 0.0f, 0.0f, 0.4f)).AsColor();
+    public static float TargetPanelPaddingX => GameTheme.Config.GetValue("target", "target_panel_padding_x", 7.0f).AsSingle();
+    public static float TargetPanelPaddingY => GameTheme.Config.GetValue("target", "target_panel_padding_y", 5.0f).AsSingle();
+    public static int TargetPanelCornerRadius => GameTheme.Config.GetValue("target", "target_panel_corner_radius", 4).AsInt32();
     public static Color PanelFillTransparent => GameTheme.Config.GetValue("target", "panel_fill_transparent", new Color(0.0f, 0.0f, 0.0f, 0.0f)).AsColor();
     public static float PanelAccentBorderAlpha => GameTheme.Config.GetValue("target", "panel_accent_border_alpha", 0.0f).AsSingle();
     public static float PanelBorderWidth => GameTheme.Config.GetValue("target", "panel_border_width", 1.0f).AsSingle();

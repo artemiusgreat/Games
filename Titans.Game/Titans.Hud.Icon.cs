@@ -145,21 +145,23 @@ public partial class Titans
   // One rider header row (owner, 2026-12-14): the damage
   // icon on the left spanning the title and the hull/shield
   // bars, the title and bars to its right. Icon width + gap
-  // + bar width fill the dashboard, so the bars end on the
-  // sections' right line. The title row takes the icon
-  // height left over by the two bars and the two column
-  // gaps, so the shield bar bottom lines up with the icon
-  // bottom. Shared by the active rider, each teammate and
-  // the enemy target; the caller styles it per section.
+  // + bar width fill the width the caller hands in (the
+  // dashboard less the wrapper panel's side padding, owner
+  // 2026-12-15), so the bars end on the wrapper's inner
+  // right line. The title row takes the icon height left
+  // over by the two bars and the two column gaps, so the
+  // shield bar bottom lines up with the icon bottom.
+  // Shared by the active rider, each teammate and the
+  // enemy target; the caller styles it per section.
   private static (HBoxContainer Row, Label Title, ProgressBar Hull, ProgressBar Shield, RiderIconState Icon)
     BuildRiderHeader(SectionStyle style, IconBoxStyle iconStyle, int titleFontSize, Color titleColor,
-      Color hullFill, Color shieldFill, float hullBarHeight, float shieldBarHeight)
+      Color hullFill, Color shieldFill, float hullBarHeight, float shieldBarHeight, float width)
   {
     var row = new HBoxContainer();
     row.AddThemeConstantOverride("separation", (int)iconStyle.Gap);
     var (frame, icon) = MakeRiderIcon(iconStyle);
     row.AddChild(frame);
-    float textWidth = GameTheme.Hud.DashboardWidth - iconStyle.Width - iconStyle.Gap;
+    float textWidth = width - iconStyle.Width - iconStyle.Gap;
     var text = new VBoxContainer();
     text.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
     row.AddChild(text);

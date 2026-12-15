@@ -106,8 +106,8 @@ public partial class Titans
   // one compact name + hull/shield bars block per NPC
   // teammate (both bars thin, owner 2026-12-13), stacked
   // under the player's own block in the same idiom.
-  private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, HBoxContainer Box, RiderIconState Icon)[] TeamHpRows =
-      new (Label, ProgressBar, ProgressBar, HBoxContainer, RiderIconState)[GameTheme.Team.MaxTeamHpRows];
+  private readonly (Label Lab, ProgressBar Bar, ProgressBar ShieldBar, PanelContainer Box, RiderIconState Icon)[] TeamHpRows =
+      new (Label, ProgressBar, ProgressBar, PanelContainer, RiderIconState)[GameTheme.Team.MaxTeamHpRows];
 
   private void BuildHud(CanvasLayer layer)
   {
@@ -230,8 +230,10 @@ public partial class Titans
   }
 
   // One semi-transparent group panel (owner, 2026-12-14):
-  // each weapon group ([hud] weapon_group_panel_*) sits
-  // in its own panel with this formatting.
+  // each weapon group ([hud] weapon_group_panel_*), each
+  // team rider ([team] rider_panel_*, owner 2026-12-15)
+  // and the target section ([target] target_panel_*)
+  // sits in its own panel with this formatting.
   private static PanelContainer MakeGroupPanel(Color fill, float paddingX, float paddingY, int cornerRadius)
   {
     var panel = new PanelContainer();
@@ -256,21 +258,33 @@ public partial class Titans
   // header block per NPC teammate - damage icon, name line
   // and hull/shield bars each, filled per frame in
   // UpdateHud; member blocks hidden while the team is solo.
+  // Each rider sits in its own semi-transparent wrapper
+  // panel (owner, 2026-12-15: "In Team section, each rider
+  // is a separate wrapper"), styled like a weapon group
+  // panel from [team] rider_panel_*; the wrappers space
+  // apart by rider_panel_separation, the weapon panels'
+  // separation. The header width shrinks by the wrapper's
+  // side padding so the section keeps its dashboard width
+  // (bars 248 to 234px at the defaults).
   private void BuildTeamPanel()
   {
     var leftBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
-    leftBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
+    leftBox.AddThemeConstantOverride("separation", GameTheme.Team.RiderPanelSeparation);
     this.PanelHealth.AddChild(leftBox);
     this.BuildPlayerBlock(leftBox);
+    float headerWidth = GameTheme.Hud.DashboardWidth - 2f * GameTheme.Team.RiderPanelPaddingX;
     for (int i = 0; i < this.TeamHpRows.Length; i++)
     {
       var (row, tlab, tbar, tshield, icon) = BuildRiderHeader(TeamStyle, TeamIconStyle,
         GameTheme.Team.TeamHpFontSize, GameTheme.Team.HealthText,
         GameTheme.Team.TeamHullFill, GameTheme.Team.ShieldFill,
-        GameTheme.Team.TeamBarHeight, GameTheme.Team.TeamBarHeight);
-      row.Visible = false;
-      leftBox.AddChild(row);
-      this.TeamHpRows[i] = (tlab, tbar, tshield, row, icon);
+        GameTheme.Team.TeamBarHeight, GameTheme.Team.TeamBarHeight, headerWidth);
+      var wrapper = MakeGroupPanel(GameTheme.Team.RiderPanelFill, GameTheme.Team.RiderPanelPaddingX,
+        GameTheme.Team.RiderPanelPaddingY, GameTheme.Team.RiderPanelCornerRadius);
+      wrapper.AddChild(row);
+      wrapper.Visible = false;
+      leftBox.AddChild(wrapper);
+      this.TeamHpRows[i] = (tlab, tbar, tshield, wrapper, icon);
     }
 
   }
@@ -331,18 +345,30 @@ public partial class Titans
     // text) - the panel ends at the last weapon row; the
     // orders feed rides under it (built above).
 
-    // -- Right: target + own systems readouts.
-    var rightBox = new VBoxContainer { CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0) };
+    // -- Right: target + own systems readouts, in one
+    // semi-transparent wrapper panel (owner, 2026-12-15),
+    // styled like a weapon group panel from [target]
+    // target_panel_*. The header width shrinks by the
+    // wrapper's side padding so the section keeps its
+    // dashboard width (bars 248 to 234px at the defaults);
+    // the wrapper itself stays up for the readouts when
+    // no target is shown - only the header row hides.
+    var targetWrapper = MakeGroupPanel(GameTheme.Target.TargetPanelFill, GameTheme.Target.TargetPanelPaddingX,
+      GameTheme.Target.TargetPanelPaddingY, GameTheme.Target.TargetPanelCornerRadius);
+    targetWrapper.CustomMinimumSize = new Vector2(GameTheme.Hud.DashboardWidth, 0);
+    this.PanelTarget.AddChild(targetWrapper);
+    var rightBox = new VBoxContainer();
     rightBox.AddThemeConstantOverride("separation", GameTheme.Hud.PanelColumnSeparation);
-    this.PanelTarget.AddChild(rightBox);
+    targetWrapper.AddChild(rightBox);
     // The enemy target's icon header (owner, 2026-12-14):
     // the same framed damage icon as the team side, left of
     // the title and hull/shield bars; shown and hidden
     // whole with the target (UpdateHud).
+    float targetHeaderWidth = GameTheme.Hud.DashboardWidth - 2f * GameTheme.Target.TargetPanelPaddingX;
     var (targetRow, enemyTitle, enemyHull, enemyShield, targetIcon) = BuildRiderHeader(TargetStyle, TargetIconStyle,
       GameTheme.Target.MainHealthFontSize, GameTheme.Target.EnemyText,
       GameTheme.Target.EnemyBarFill, GameTheme.Target.ShieldFill,
-      GameTheme.Hud.MainBarHeight, GameTheme.Hud.ShieldBarHeight);
+      GameTheme.Hud.MainBarHeight, GameTheme.Hud.ShieldBarHeight, targetHeaderWidth);
     rightBox.AddChild(targetRow);
     this.TargetHeader = targetRow;
     this.LblEnemyHp = enemyTitle;
@@ -354,7 +380,7 @@ public partial class Titans
     // (the precision test modes).
     this.LblFoeHp = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.EnemyText);
     rightBox.AddChild(this.LblFoeHp);
-    this.BarFoe = MakeBar(TargetStyle, GameTheme.Target.FoeBarFill, new Vector2(GameTheme.Hud.DashboardWidth, GameTheme.Target.FoeBarHeight));
+    this.BarFoe = MakeBar(TargetStyle, GameTheme.Target.FoeBarFill, new Vector2(targetHeaderWidth, GameTheme.Target.FoeBarHeight));
     rightBox.AddChild(this.BarFoe);
     this.LblRange = MakeLabel(TargetStyle, GameTheme.Target.ReadoutFontSize, GameTheme.Target.ReadoutText);
     rightBox.AddChild(this.LblRange);
