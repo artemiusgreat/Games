@@ -41,7 +41,7 @@ public partial class Titans
     };
     var frameSb = new StyleBoxFlat
     {
-      BgColor = GameTheme.Hud.RiderIconBackground,
+      BgColor = GameTheme.Hud.WeaponGroupPanelFill,
       BorderColor = GameTheme.Hud.RiderIconFrameColor,
       BorderWidthLeft = GameTheme.Hud.RiderIconFrameWidth,
       BorderWidthRight = GameTheme.Hud.RiderIconFrameWidth,
