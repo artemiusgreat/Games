@@ -44,6 +44,15 @@ public sealed class HitModel
   // is legs, below TorsoZoneTop is torso, above is head.
   private const float LegsZoneTop = 0.42f;
   private const float TorsoZoneTop = 0.86f;
+  // A breakable part embedded in the torso (Ares' chest
+  // cannons) sits inside the rider capsule, so the
+  // capsule entry is ahead of the part's own box and the
+  // box attribution would be discarded. Within this
+  // reach behind the capsule entry, the part box wins
+  // the attribution - the shot visibly struck the part.
+  // Measured on Ares: capsule entry 1.63u ahead of the
+  // chest cannon's box entry on a frontal ray.
+  private const float PartBoxReach = 2.0f;
   public struct Result
   {
     public bool Hit { get; set; }
@@ -145,6 +154,7 @@ public sealed class HitModel
       {
         var (tb, pb) = this.PartRayCast(m.Id, from, dir, best.T);
         if (tb >= 0f && (t < 0f || tb < t)) { t = tb; boxPart = pb; }
+        else if (tb >= 0f && pb != PartId.Torso && tb <= t + PartBoxReach) { boxPart = pb; }
       }
       if (t >= 0f)
       {

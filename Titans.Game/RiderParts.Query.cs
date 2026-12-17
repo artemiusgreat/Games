@@ -74,6 +74,14 @@ public sealed partial class RiderParts
     return best;
   }
 
+  // A breakable part embedded in the torso (Ares' chest
+  // cannons protrude ~0.01u past the torso mesh AABB)
+  // would never take a hit: the torso's clustered cell
+  // box at that spot starts ahead of the part's own box.
+  // Within this reach behind the torso entry, the part
+  // wins the hit - the shot visibly struck the part.
+  private const float PartPriorityReach = 0.5f;
+
   // Ray vs the per-part bone-space hit boxes (slab test in each
   // bone's frame; the affine map preserves the ray parameter).
   // Returns the nearest (t, partId) or t < 0. Destroyed parts
@@ -105,9 +113,16 @@ public sealed partial class RiderParts
           poseInv[vol.Bone] = inv;
         }
         float t = RayBox(inv * oSk, inv.Basis * dSk, vol);
-        if (t > RayMinT && t <= maxDist && (bestT < 0f || t < bestT))
+        bool wins = bestT < 0f
+          || (bestPart == PartId.Torso && part.Id != PartId.Torso
+            && t <= bestT + PartPriorityReach)
+          || (t < bestT && !(part.Id == PartId.Torso
+            && bestPart != PartId.Torso && t >= bestT - PartPriorityReach));
+        if (t > RayMinT && t <= maxDist && wins)
         {
-          bestT = t;
+          // Keep the nearer entry distance for the hit
+          // point; only the attribution moves to the part.
+          bestT = bestT < 0f ? t : Mathf.Min(bestT, t);
           bestPart = part.Id;
         }
       }
