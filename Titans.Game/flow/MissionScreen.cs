@@ -27,29 +27,21 @@ public partial class MissionScreen : Control
   // table guest, the counter end, and the bartender last.
   private static readonly int[] FigureOrder = { 1, 2, 3, 4, 0 };
 
-  // Diorama lighting: backdrop, ambient and the key light.
-  // Bar-scene factory values (the furniture placement is
-  // scene data; these are the shared piece recipes).
-  private static readonly Vector3 StoolPostSize = new(0.12f, 0.56f, 0.12f);
-  private static readonly float[] TableXs = { -3.9f, 4.3f }; // the two side tables' centres
-  private static readonly Vector3 TableLegSize = new(0.1f, 0.78f, 0.1f);
-  private static readonly Vector3 ChairSize = new(0.5f, 0.9f, 0.5f);
-  private static readonly Vector3 CandleOffset = new(0.2f, 0.90f, 0.1f); // from the table centre (z against GameTheme.MissionScreen.TableZ)
-  private static readonly Vector3 CandleSize = new(0.08f, 0.18f, 0.08f);
-  private static readonly Vector3 HoloPosition = new(3.6f, 1.75f, -2.6f);
+  // The Baranco bar model (owner, 2026-12-17): room
+  // centre sits at z = -24.4 in model space, so the
+  // instance shifts +24.4 to centre it on the origin.
+  private static readonly Vector3 BarModelOffset = new(0f, 0f, 24.4f);
+  private static readonly Vector3 HoloPosition = new(1.5f, 2.6f, -8.5f);
   private static readonly Vector3[] PendantPositions =
   {
-        new(0.7f, 3.1f, -2.2f), new(-3.9f, 2.9f, -0.6f), new(4.3f, 2.9f, -0.6f)
+        new(0.8f, 3.1f, 5.0f), new(0.8f, 3.1f, 0f),
+        new(0.8f, 3.1f, -5.0f), new(-4.0f, 3.1f, -3.0f)
     };
-  private static readonly Vector3 PendantShadeOffset = new(0f, 0.35f, 0f);
-  private static readonly Vector3 PendantShadeSize = new(0.3f, 0.12f, 0.3f);
-  // Diorama camera and sun (owner, 2026-11-27).
-  private static readonly Vector3 DioramaCameraPosition = new(0f, 2.3f, 6.2f);
-  private static readonly Vector3 DioramaCameraTarget = new(0.3f, 1.0f, -2.6f);
+  // Diorama camera inside the bar's south end, looking
+  // down the counter (owner's model, 2026-12-17).
+  private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
+  private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
   private static readonly Vector3 DioramaSunRotation = new(-0.9f, 0.4f, 0f);
-  // Diorama material palette (the Mat() recipes' colours
-  // and roughnesses; furniture placement stays scene data
-  // in the Box() calls).
   // The bar patrons' shirt colors, in creation order
   // (0 bartender, 1-2 seated, 3-4 standing).
   private static readonly Color[] PatronShirts =
@@ -57,18 +49,6 @@ public partial class MissionScreen : Control
         new(0.55f, 0.48f, 0.40f), new(0.20f, 0.30f, 0.55f), new(0.45f, 0.20f, 0.16f),
         new(0.25f, 0.38f, 0.28f), new(0.38f, 0.33f, 0.45f)
     };
-  // Back-bar bottle row: count, spacing and the bottle
-  // piece recipe (the shelves share the row step).
-  private static readonly Color[] BottleColors =
-  {
-        new(0.2f, 0.75f, 0.35f), new(0.85f, 0.55f, 0.15f),
-        new(0.3f, 0.5f, 0.95f), new(0.8f, 0.25f, 0.3f)
-    };
-  private static readonly Vector3 BottleSize = new(0.09f, 0.28f, 0.09f);
-  // Screen-side values (owner, 2026-11-27): the contracts
-  // column stretch, the selector font size, the offer rows'
-  // panel alpha and inner text separation.
-  // Patron UI placement heights.
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];

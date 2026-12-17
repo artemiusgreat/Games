@@ -81,6 +81,10 @@ public static class Paths
   public const string AresModel = "res://assets/ares.fbx";
   public const string AmadeusModel = "res://assets/amadeus.fbx";
 
+  // Mission selector bar interior (owner's Baranco-Mexico
+  // model, 2026-12-17); textures in bar_end.fbm beside it.
+  public const string BarModel = "res://assets/flow/bar_end.fbx";
+
   // Rider HUD icons (owner, 2026-12-14): front-on
   // silhouette renders of each model above, drawn in
   // the framed box left of the player's title and

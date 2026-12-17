@@ -60,31 +60,29 @@ public partial class MissionScreen : Control
 
     var root = new Node3D();
     sv.AddChild(root);
-    var floorMat = Mat(GameTheme.MissionScreen.FloorColor, GameTheme.MissionScreen.FloorRoughness);
-    var wallMat = Mat(GameTheme.MissionScreen.WallColor, GameTheme.MissionScreen.WallRoughness);
-    var woodMat = Mat(GameTheme.MissionScreen.WoodColor, GameTheme.MissionScreen.WoodRoughness);
-    var brassMat = Mat(GameTheme.MissionScreen.BrassColor, GameTheme.MissionScreen.BrassRoughness);
-
-    Box(root, new Vector3(0f, -0.05f, 0f), new Vector3(16f, 0.1f, 14f), floorMat);            // floor
-    Box(root, new Vector3(0f, 2.6f, -4.2f), new Vector3(16f, 5.2f, 0.3f), wallMat);          // back wall
-    Box(root, new Vector3(-5.6f, 2.6f, 0f), new Vector3(0.3f, 5.2f, 12f), wallMat);          // left wall
-    Box(root, new Vector3(0f, 4.4f, 0f), new Vector3(16f, 0.3f, 14f), wallMat);              // ceiling
-                                                                                             // Bar counter + glowing front strip + top slab.
-    Box(root, new Vector3(0.7f, 0.55f, -2.5f), new Vector3(6.4f, 1.1f, 0.9f), woodMat);
-    Box(root, new Vector3(0.7f, 1.14f, -2.5f), new Vector3(6.8f, 0.08f, 1.15f), brassMat);
-    Box(root, new Vector3(0.7f, 0.72f, -2.02f), new Vector3(6.4f, 0.10f, 0.04f),
-        Mat(GameTheme.MissionScreen.StripLightColor, GameTheme.MissionScreen.StripLightRoughness, GameTheme.MissionScreen.StripLightEmission));
-    BuildDioramaFurniture(root, woodMat, brassMat);
+    // The bar itself (owner's Baranco-Mexico model,
+    // 2026-12-17): a full interior - counter with stools,
+    // booths, mezzanine, bottles, plants - replacing the
+    // primitive room built here before. The model is in
+    // metres, its room centre offset along -Z, so the
+    // instance is shifted to centre the room on the
+    // diorama origin; the camera sits inside the south
+    // end looking down the counter.
+    var barScene = GD.Load<PackedScene>(Paths.BarModel);
+    var bar = barScene.Instantiate<Node3D>();
+    bar.Position = BarModelOffset;
+    root.AddChild(bar);
     // Patrons: capsule bodies + heads, one bartender behind
-    // the bar. Holders are recorded in creation order and
-    // mapped to missions by FigureOrder in RefreshPatrons.
-    this.Patron(root, new Vector3(0.9f, 0f, -3.3f), PatronShirts[0], 0f);          // 0 bartender
-    this.Patron(root, new Vector3(-1.6f, -0.42f, -1.45f), PatronShirts[1], 3.14f); // 1 seated at the bar
-    this.Patron(root, new Vector3(0.9f, -0.42f, -1.5f), PatronShirts[2], 3.14f);   // 2 seated
-    this.Patron(root, new Vector3(-3.1f, 0f, -0.5f), PatronShirts[3], 1.35f);      // 3 standing by a table
-    this.Patron(root, new Vector3(4.6f, 0f, -2.9f), PatronShirts[4], -0.7f);       // 4 standing at the counter end
+    // the counter. Holders are recorded in creation order
+    // and mapped to missions by FigureOrder in
+    // RefreshPatrons.
+    this.Patron(root, new Vector3(2.0f, 0f, -1.0f), PatronShirts[0], 0f);           // 0 bartender
+    this.Patron(root, new Vector3(-1.1f, -0.42f, 5.5f), PatronShirts[1], 3.14f);   // 1 seated at the counter
+    this.Patron(root, new Vector3(-1.1f, -0.42f, 2.5f), PatronShirts[2], 3.14f);   // 2 seated
+    this.Patron(root, new Vector3(-4.2f, 0f, -3.0f), PatronShirts[3], 1.35f);      // 3 standing by the booths
+    this.Patron(root, new Vector3(0.2f, 0f, -7.5f), PatronShirts[4], -0.7f);       // 4 standing at the counter end
     this.BuildPatronUi(root);
-    // Holo planet over the right end of the bar.
+    // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D
     {
       Mesh = new SphereMesh
@@ -109,7 +107,8 @@ public partial class MissionScreen : Control
     holo.MaterialOverride = holoMat;
     root.AddChild(holo);
     this.Holo = holo;
-    // Warm pendant lights.
+    // Warm pendant lights over the counter and booths (the
+    // model carries the lamp shades themselves).
     foreach (var lp in PendantPositions)
     {
       var omni = new OmniLight3D
@@ -120,88 +119,6 @@ public partial class MissionScreen : Control
         OmniRange = GameTheme.MissionScreen.PendantLightRange
       };
       root.AddChild(omni);
-      Box(root, lp + PendantShadeOffset, PendantShadeSize, brassMat);
-    }
-  }
-
-  private static StandardMaterial3D Mat(Color c, float rough = -1f, float emis = 0f) => new StandardMaterial3D
-  {
-    AlbedoColor = c,
-    Roughness = rough >= 0f ? rough : GameTheme.MissionScreen.DioramaDefaultRoughness,
-    EmissionEnabled = emis > 0f,
-    Emission = c,
-    EmissionEnergyMultiplier = emis
-  };
-
-  private static void Box(Node3D root, Vector3 pos, Vector3 size, Material m)
-  {
-    var mi = new MeshInstance3D
-    {
-      Mesh = new BoxMesh { Size = size },
-      MaterialOverride = m,
-      Position = pos
-    };
-    root.AddChild(mi);
-  }
-
-  private static void BuildDioramaFurniture(Node3D root, Material woodMat, Material brassMat)
-  {
-    // Back-bar shelves + bottles.
-    for (int sIdx = 0; sIdx < GameTheme.MissionScreen.ShelfRowCount; sIdx++)
-    {
-      Box(root, new Vector3(0.7f, 1.9f + sIdx * GameTheme.MissionScreen.ShelfRowStep, GameTheme.MissionScreen.ShelfZ), new Vector3(6.2f, 0.06f, 0.35f),
-        woodMat);
-    }
-
-    for (int i = 0; i < GameTheme.MissionScreen.BottleCount; i++)
-    {
-      float x = GameTheme.MissionScreen.BottleStartX + i * GameTheme.MissionScreen.BottleSpacing;
-      float y = GameTheme.MissionScreen.BottleBaseY + (i % GameTheme.MissionScreen.ShelfRowCount) * GameTheme.MissionScreen.ShelfRowStep;
-      Box(root, new Vector3(x, y + GameTheme.MissionScreen.BottleYOffset, GameTheme.MissionScreen.ShelfZ), BottleSize,
-          Mat(BottleColors[i % BottleColors.Length], GameTheme.MissionScreen.BottleRoughness, GameTheme.MissionScreen.BottleEmission));
-    }
-    // Stools in front of the counter.
-    for (int i = 0; i < GameTheme.MissionScreen.StoolCount; i++)
-    {
-      float x = GameTheme.MissionScreen.StoolStartX + i * GameTheme.MissionScreen.StoolSpacing;
-      Box(root, new Vector3(x, StoolPostSize.Y * 0.5f, GameTheme.MissionScreen.StoolZ), StoolPostSize, brassMat);
-      var seat = new MeshInstance3D
-      {
-        Mesh = new CylinderMesh
-        {
-          TopRadius = GameTheme.MissionScreen.StoolSeatRadius,
-          BottomRadius = GameTheme.MissionScreen.StoolSeatRadius,
-          Height =
-          GameTheme.MissionScreen.StoolSeatHeight,
-          RadialSegments = GameTheme.MissionScreen.StoolSeatSegments
-        },
-        MaterialOverride = Mat(GameTheme.MissionScreen.SeatColor, GameTheme.MissionScreen.SeatRoughness),
-        Position = new Vector3(x, GameTheme.MissionScreen.StoolSeatY, GameTheme.MissionScreen.StoolZ)
-      };
-      root.AddChild(seat);
-    }
-    // Two side tables with chairs.
-    foreach (var tx in TableXs)
-    {
-      var top = new MeshInstance3D
-      {
-        Mesh = new CylinderMesh
-        {
-          TopRadius = GameTheme.MissionScreen.TableTopRadius,
-          BottomRadius = GameTheme.MissionScreen.TableTopRadius,
-          Height =
-          GameTheme.MissionScreen.TableTopHeight,
-          RadialSegments = GameTheme.MissionScreen.TableTopSegments
-        },
-        MaterialOverride = woodMat,
-        Position = new Vector3(tx, GameTheme.MissionScreen.TableTopY, GameTheme.MissionScreen.TableZ)
-      };
-      root.AddChild(top);
-      Box(root, new Vector3(tx, TableLegSize.Y * 0.5f, GameTheme.MissionScreen.TableZ), TableLegSize, brassMat);
-      Box(root, new Vector3(tx + GameTheme.MissionScreen.ChairOffsetX, GameTheme.MissionScreen.ChairY, GameTheme.MissionScreen.TableZ), ChairSize,
-        Mat(GameTheme.MissionScreen.ChairColor));
-      Box(root, new Vector3(tx + CandleOffset.X, CandleOffset.Y, GameTheme.MissionScreen.TableZ + CandleOffset.Z), CandleSize,
-          Mat(GameTheme.MissionScreen.CandleColor, GameTheme.MissionScreen.CandleRoughness, GameTheme.MissionScreen.CandleEmission));
     }
   }
 
