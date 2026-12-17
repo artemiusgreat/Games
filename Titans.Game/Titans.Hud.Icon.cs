@@ -19,7 +19,7 @@ public partial class Titans
   private static readonly PartId[] RiderIconParts =
   {
     PartId.LegL, PartId.LegR, PartId.ArmL, PartId.ArmR, PartId.Torso,
-    PartId.Gun, PartId.PodL, PartId.PodR, PartId.Head
+    PartId.Gun, PartId.GunL, PartId.GunR, PartId.PodL, PartId.PodR, PartId.Head
   };
   // Layer state codes in RiderIconState.States: a health
   // percent 0..100, or one of these. -1 forces a refresh
@@ -189,6 +189,8 @@ public partial class Titans
     PartId.Torso => "_torso.png",
     PartId.Head => "_head.png",
     PartId.Gun => "_gun.png",
+    PartId.GunL => "_gun_l.png",
+    PartId.GunR => "_gun_r.png",
     _ => "_torso.png",
   };
 

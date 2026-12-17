@@ -41,7 +41,7 @@ public partial class Titans
         + RiderWalker.HeadingVec(w.TorsoYawWorld) * AnchorMuzzleForward;
     }
 
-    if (slot == PartId.Gun)
+    if (slot is PartId.Gun or PartId.GunL or PartId.GunR)
     {
       return TorsoGunMuzzle(w);
     }

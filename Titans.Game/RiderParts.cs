@@ -378,6 +378,8 @@ public sealed partial class RiderParts
     ["arm_L"] = PartId.ArmL,
     ["arm_R"] = PartId.ArmR,
     ["gun"] = PartId.Gun,
+    ["gun_L"] = PartId.GunL,
+    ["gun_R"] = PartId.GunR,
     ["torso"] = PartId.Torso,
     ["pod_L"] = PartId.PodL,
     ["pod_R"] = PartId.PodR,

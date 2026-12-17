@@ -66,8 +66,16 @@ public static class AresParts
       "tripo_part_42_002", "Right_Cannon", "tripo_part_1_003", "tripo_part_138_001", "tripo_part_187_001", "tripo_part_193_001", "tripo_part_20_001",
       "tripo_part_22_001", "tripo_part_27_001", "tripo_part_3_003", "tripo_part_60_001", "tripo_part_61_001", "tripo_part_68_001",
       "tripo_part_72_001", "tripo_part_79_001");
-    parts.AddPart(PartId.Gun, "CHEST GUN", 65f, byName,
-      "LeftFrontCannon", "InnerBarrel_001", "RightFrontCannon", "InnerBarrel");
+    // Two chest cannons, not one (owner, 2026-12-17):
+    // each cannon group is its own part and slot, inner
+    // barrel paired by measured centroid (LeftFrontCannon
+    // and InnerBarrel_001 share x +0.063, RightFrontCannon
+    // and InnerBarrel share x -0.039 in the model). HP 35
+    // each splits the old single Gun's 65, rounded.
+    parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName,
+      "LeftFrontCannon", "InnerBarrel_001");
+    parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName,
+      "RightFrontCannon", "InnerBarrel");
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName,
       "Left_Hip", "tripo_part_175", "tripo_part_26", "Left_Shin", "tripo_part_108", "tripo_part_110", "tripo_part_163", "tripo_part_178",
       "tripo_part_179", "tripo_part_24", "tripo_part_53", "tripo_part_66", "Left_Foot");

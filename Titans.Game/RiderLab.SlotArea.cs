@@ -12,24 +12,25 @@ namespace Titans;
 // game state: it edits the shared LoadoutState and reports START.
 public partial class RiderLab : Control
 {
-  // Static slot positions (owner, 2026-12-12): every
-  // rider has at most five weapon slots, so the lab's
-  // centre column places their panels at five fixed
-  // places - one around each shoulder, one around
-  // each hand, one at the centre of the chest - the
-  // same for every rider, with no leader lines or
-  // anchor dots. A four-slot rider shows only the
-  // shoulder its shoulder slot is actually on; the
-  // unused position shows nothing. Panel position is
+  // Static slot positions (owner, 2026-12-12): the lab's
+  // centre column places slot panels at fixed places -
+  // one around each shoulder, one around each hand, one
+  // at the centre of the chest, and a left/right chest
+  // pair for a rider with two chest cannons (Ares, owner
+  // 2026-12-17) - the same for every rider, with no
+  // leader lines or anchor dots. A four-slot rider shows
+  // only the shoulder its shoulder slot is actually on;
+  // the unused position shows nothing. Panel position is
   // pure UI: muzzle origins keep reading the slot
   // anchors on the model, untouched by this layout.
-  private enum SlotPosition { LeftShoulder, RightShoulder, LeftHand, RightHand, Chest }
+  private enum SlotPosition { LeftShoulder, RightShoulder, LeftHand, RightHand, Chest, ChestLeft, ChestRight }
 
   // The mapping reads slot data only, never the rider:
   // pods sit on their own shoulder, arms at their own
-  // hand, the torso mount at the chest. A further
-  // centre mount (Hector's waist cannons) takes the
-  // first free position in fallback order - for
+  // hand, the torso mount at the chest, paired chest
+  // cannons at their own side of the chest row. A
+  // further centre mount (Hector's waist cannons) takes
+  // the first free position in fallback order - for
   // Hector that is the right shoulder, his chest rack
   // holding the left.
   private static SlotPosition? PreferredPosition(PartId id) => id switch
@@ -39,6 +40,8 @@ public partial class RiderLab : Control
     PartId.ArmL => SlotPosition.LeftHand,
     PartId.ArmR => SlotPosition.RightHand,
     PartId.Torso => SlotPosition.Chest,
+    PartId.GunL => SlotPosition.ChestLeft,
+    PartId.GunR => SlotPosition.ChestRight,
     _ => null,
   };
 
@@ -46,6 +49,7 @@ public partial class RiderLab : Control
   {
     SlotPosition.RightShoulder, SlotPosition.LeftShoulder,
     SlotPosition.RightHand, SlotPosition.LeftHand, SlotPosition.Chest,
+    SlotPosition.ChestRight, SlotPosition.ChestLeft,
   };
 
   private sealed partial class SlotArea : Control
@@ -156,8 +160,10 @@ public partial class RiderLab : Control
         var pos = this.Positions[id];
         float x = pos switch
         {
-          SlotPosition.LeftShoulder or SlotPosition.LeftHand => centreX - gap * 0.5f - panel.Size.X,
-          SlotPosition.RightShoulder or SlotPosition.RightHand => centreX + gap * 0.5f,
+          SlotPosition.LeftShoulder or SlotPosition.LeftHand or SlotPosition.ChestLeft =>
+            centreX - gap * 0.5f - panel.Size.X,
+          SlotPosition.RightShoulder or SlotPosition.RightHand or SlotPosition.ChestRight =>
+            centreX + gap * 0.5f,
           _ => centreX - panel.Size.X * 0.5f,
         };
         float rowCentreY = pos switch

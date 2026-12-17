@@ -101,7 +101,10 @@ public enum FirePath { Energy, Cannon, PodL, PodR }
 /// torso, so they merge). None is a hit that took no part.
 /// Mesh and bone names stay strings - they are external
 /// data that must match the model files.</summary>
-public enum PartId { None, ArmL, ArmR, Gun, Torso, PodL, PodR, Head, LegL, LegR }
+// GunL/GunR appended (owner, 2026-12-17): Ares carries
+// two separate chest cannons, each its own existing group
+// and slot; Gun stays for single centre mounts (Hector).
+public enum PartId { None, ArmL, ArmR, Gun, Torso, PodL, PodR, Head, LegL, LegR, GunL, GunR }
 
 // Rider identities (owner, 2026-11-27: an enum, not name
 // strings - specs, part layouts and rider selections key on

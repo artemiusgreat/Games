@@ -78,6 +78,16 @@ public partial class Titans
       var fwd = RiderWalker.HeadingVec(target.TorsoYawWorld);
       from = aim + Vector3.Up * CraftRayHeadUp + fwd * CraftRayHeadForward;
     }
+    else if (partId is PartId.GunL or PartId.GunR)
+    {
+      // Chest cannons face forward, embedded in the chest:
+      // aim at the protruding barrel, not the part centre
+      // behind the chest plate, so the frontal ray meets
+      // the cannon box first, like real aimed fire.
+      var fwd = RiderWalker.HeadingVec(target.TorsoYawWorld);
+      aim += fwd * CraftRayBarrelForward;
+      from = aim + fwd * CraftRayHeadForward;
+    }
     else
     {
       from = aim + Vector3.Up * CraftRayDropHeight;
@@ -174,6 +184,22 @@ public partial class Titans
       }
 
       Dbg.Print("BRKTEST PODBREAK PASS pod_L broke at <= 0 HP, debris spawned");
+      // Paired chest cannons (Ares, owner 2026-12-17): the
+      // left cannon group breaks off alone, the right one
+      // stays alive - only the existing group falls.
+      if (this.PartsPlayer.Has(PartId.GunL))
+      {
+        this.CraftRayHit(this.Player, PartId.GunL, BPodHitDamage);
+        this.CraftRayHit(this.Player, PartId.GunL, BPodHitDamage);
+        if (this.PartsPlayer.Alive(PartId.GunL) || !this.PartsPlayer.Alive(PartId.GunR)
+          || this.PartsPlayer.DebrisOf(PartId.GunL) == null)
+        {
+          this.BFail("left chest cannon did not break off alone");
+        }
+
+        Dbg.Print("BRKTEST CHESTCANNON PASS left chest cannon broke off, right chest cannon alive");
+      }
+
       this.SetBStep(BreakStep.Third);
     }
     else if (this.CurrentBStep == BreakStep.Third)
@@ -381,6 +407,7 @@ public partial class Titans
   private const float CraftRayHeadForward = 7f;   // ... and this far ahead of it (angled onto the canopy face)
   private const float CraftRayDropHeight = 15f;   // non-head craft-rays drop from this height
   private const float CraftRayLength = 40f;
+  private const float CraftRayBarrelForward = 0.8f; // chest-cannon aim sits this far ahead of the part centre, on the barrel
   private const float BLegFullHp = 90f;
   private const float BLimpBaselineMinSpeed = 0.1f;
   private const float BCrawlFactorExpected = 0.25f;

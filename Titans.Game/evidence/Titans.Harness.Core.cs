@@ -115,7 +115,11 @@ public partial class Titans
 
   private static bool AnyPartDamaged(RiderParts parts)
   {
-    foreach (var id in new[] { PartId.Head, PartId.Torso, PartId.ArmL, PartId.ArmR, PartId.Gun, PartId.PodL, PartId.PodR, PartId.LegL, PartId.LegR })
+    foreach (var id in new[]
+    {
+      PartId.Head, PartId.Torso, PartId.ArmL, PartId.ArmR, PartId.Gun,
+      PartId.GunL, PartId.GunR, PartId.PodL, PartId.PodR, PartId.LegL, PartId.LegR
+    })
     {
       if (parts.Has(id) && parts.HpOf(id) < parts.GetPart(id).MaxHp - PartDamageTolerance)
       {
