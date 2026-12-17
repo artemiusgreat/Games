@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmogyiofqy8ya"
-path="res://.godot/imported/Ares_basecolor.jpg-50bd5aff396bfbf0df68451c7862f8c5.ctex"
+uid="uid://cpm3birauy6tn"
+path="res://.godot/imported/scratched-up-steel_normal-ogl.png-2a740d397b79fb2981f34b29affd79e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ares.fbm/Ares_basecolor.jpg"
-dest_files=["res://.godot/imported/Ares_basecolor.jpg-50bd5aff396bfbf0df68451c7862f8c5.ctex"]
+source_file="res://assets/ares.fbm/scratched-up-steel_normal-ogl.png"
+dest_files=["res://.godot/imported/scratched-up-steel_normal-ogl.png-2a740d397b79fb2981f34b29affd79e6.ctex"]
 
 [params]
 
