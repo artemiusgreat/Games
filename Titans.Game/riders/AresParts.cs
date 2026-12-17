@@ -13,15 +13,21 @@ public static class AresParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped re-import (owner's AresGroup.fbx, 2026-12-17):
+    // Grouped re-import (owner's Camo.blend, 2026-12-17; the
+    // first AresGroup.fbx export lost the base-colour
+    // textures, so the model is re-exported from the .blend
+    // with the Camo/Bone Mix-node colours baked into
+    // composite base-colour textures - green camo armour,
+    // black joints, feet, pelvis and guns, glass cabin):
     // the pieces of each part are separate objects grouped
     // with CTRL+P under the part's root object instead of
     // joined with CTRL+J, for easier painting (materials by
     // object group) and more accurate destruction. Part
     // names are the same as before, plus the new groups:
     // Left_Pod and Right_Pod (the two missile launchers on
-    // the back), FrontCannon (the chest gun) and Head as
-    // its own group. The FBX exporter flattens the group
+    // the back), LeftFrontCannon and RightFrontCannon (the
+    // chest gun) and Head as its own group. The FBX
+    // exporter flattens the group
     // hierarchy under the armature, so the group membership
     // is listed by mesh name here (Godot writes the dots in
     // Blender's .001 suffixes as underscores). No carving
@@ -56,13 +62,12 @@ public static class AresParts
       "tripo_part_78");
     parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName,
       "Right_Shoulder", "tripo_part_1_002", "tripo_part_141_002", "tripo_part_17_001",
-      "tripo_part_194_001", "tripo_part_239_002",
-      "tripo_part_240_002", "tripo_part_254_002", "tripo_part_3_002",
+      "tripo_part_3_002",
       "tripo_part_42_002", "Right_Cannon", "tripo_part_1_003", "tripo_part_138_001", "tripo_part_187_001", "tripo_part_193_001", "tripo_part_20_001",
       "tripo_part_22_001", "tripo_part_27_001", "tripo_part_3_003", "tripo_part_60_001", "tripo_part_61_001", "tripo_part_68_001",
       "tripo_part_72_001", "tripo_part_79_001");
     parts.AddPart(PartId.Gun, "CHEST GUN", 65f, byName,
-      "FrontCannon", "InnerBarrel");
+      "LeftFrontCannon", "InnerBarrel_001", "RightFrontCannon", "InnerBarrel");
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName,
       "Left_Hip", "tripo_part_175", "tripo_part_26", "Left_Shin", "tripo_part_108", "tripo_part_110", "tripo_part_163", "tripo_part_178",
       "tripo_part_179", "tripo_part_24", "tripo_part_53", "tripo_part_66", "Left_Foot");
