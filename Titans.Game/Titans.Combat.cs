@@ -161,10 +161,20 @@ public partial class Titans : Node3D
     // the mission capture), so a fully transparent border
     // colour means width zero until the owner colours it.
     int borderWidth = style.BarBorder.A > 0f ? style.BarBorderWidth : 0;
-    var bg = new StyleBoxFlat { BgColor = style.BarTrack, BorderColor = style.BarBorder };
+    // No anti-aliasing on track or fill (owner, 2026-12-17:
+    // the red HP bar looked bordered/shadowed while the blue
+    // SH bar did not). Both bars already share border and
+    // shadow values; the apparent border was the fill's
+    // anti-aliased edge blending against the near-black
+    // track behind it, which reads as a dark outline on
+    // the saturated red fill and barely shows on the
+    // lighter blue. Hard edges make every bar consistent;
+    // the soft BarShadow behind still separates the line
+    // from bright backgrounds.
+    var bg = new StyleBoxFlat { BgColor = style.BarTrack, BorderColor = style.BarBorder, AntiAliasing = false };
     bg.SetBorderWidthAll(borderWidth);
     bg.SetCornerRadiusAll(pill);
-    var fg = new StyleBoxFlat { BgColor = fill, BorderColor = style.BarBorder };
+    var fg = new StyleBoxFlat { BgColor = fill, BorderColor = style.BarBorder, AntiAliasing = false };
     fg.SetBorderWidthAll(borderWidth);
     fg.SetCornerRadiusAll(pill);
     // A StyleBoxFlat's content margins default to its
