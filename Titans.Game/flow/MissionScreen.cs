@@ -32,16 +32,22 @@ public partial class MissionScreen : Control
   // instance shifts +24.4 to centre it on the origin.
   private static readonly Vector3 BarModelOffset = new(0f, 0f, 24.4f);
   private static readonly Vector3 HoloPosition = new(1.5f, 2.6f, -8.5f);
+  // Futuristic v2 pendant lamps at the model's lamp
+  // positions (model z + BarModelOffset), alternating the
+  // two neon colours; fills from the v2 scene.
   private static readonly Vector3[] PendantPositions =
   {
-        new(0.8f, 3.1f, 5.0f), new(0.8f, 3.1f, 0f),
-        new(0.8f, 3.1f, -5.0f), new(-4.0f, 3.1f, -3.0f)
+        new(-0.6f, 2.5f, 6.8f), new(-0.6f, 2.5f, 4.8f),
+        new(-0.6f, 2.5f, 2.8f), new(-0.6f, 2.5f, 0.8f),
+        new(1.4f, 2.5f, -0.9f), new(1.4f, 2.5f, 8.3f)
     };
+  private static readonly Vector3 CeilingFillPosition = new(0.3f, 4.2f, 0f);
+  private static readonly Vector3 SeatingFillPosition = new(-4.0f, 3.2f, 6.4f);
+  private static readonly Vector3 ProbePosition = new(0.3f, 2.2f, 0f);
   // Diorama camera inside the bar's south end, looking
   // down the counter (owner's model, 2026-12-17).
   private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
   private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
-  private static readonly Vector3 DioramaSunRotation = new(-0.9f, 0.4f, 0f);
   // The bar patrons' shirt colors, in creation order
   // (0 bartender, 1-2 seated, 3-4 standing).
   private static readonly Color[] PatronShirts =
