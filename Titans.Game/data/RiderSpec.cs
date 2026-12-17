@@ -401,11 +401,17 @@ public static partial class RiderSpecs
         }
   };
 
-  // ARES (Tripo sculpt, 85t Heavy): its own Mixamo skeleton,
-  // same build recipe. The sculpt: gun clusters under BOTH
-  // forearms, a glass canopy for a head, the left shoulder
-  // block as the missile pod. Knee pole measured forward -
-  // no mirror. Caps sum to 85t; defaults fill every slot.
+  // ARES (grouped build, 85t Heavy, owner 2026-12-17): two
+  // missile launchers on the back, two handguns, one chest
+  // gun - 2 missile slots, 2 laser slots, 1 cannon slot,
+  // mirrored left/right. The launchers raise the raw model
+  // height from 1.0 to 1.097, so Height 14 keeps the body
+  // at its previous scale (13 x 1.097 rounds to 14). Knee
+  // pole measured forward - no mirror. Caps sum to 85t
+  // (arms 14 + 14, launchers 20 + 20, chest 17); defaults
+  // fill every slot. The chest gun's anchor offset puts
+  // its muzzle on the FrontCannon group centre, pushed
+  // forward so the shot clears the barrel.
   public static readonly RiderSpec Ares = new()
   {
     Id = RiderId.Ares,
@@ -415,7 +421,7 @@ public static partial class RiderSpecs
     JumpCapable = false,
     ModelPath = Paths.AresModel,
     IconPath = Paths.AresIcon,
-    Height = 13.0f,
+    Height = 14.0f,
     Radius = 2.3f,
     StepTime = 0.56f,
     StepThreshold = 1.7f,
@@ -425,10 +431,11 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
-            new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 21f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
+            new SlotDef { Id = PartId.Gun, Display = "CHEST GUN", Type = WeaponSlotType.Ballistic, MaxWeight = 17f, AnchorForward = 0.5f },
         }
   };
 
