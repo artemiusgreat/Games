@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://umcdcmpghpmx"
-path="res://.godot/imported/bar_atlas.png-65bd2d09ea2a7f4a98ba0c84cdaa0393.ctex"
+uid="uid://r7egaem4knnc"
+path="res://.godot/imported/floor_orm.png-c5b03aac8d8b12c99343db8378d49e81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/flow/bar_end.fbm/bar_atlas.png"
-dest_files=["res://.godot/imported/bar_atlas.png-65bd2d09ea2a7f4a98ba0c84cdaa0393.ctex"]
+source_file="res://assets/flow/bar/floor_orm.png"
+dest_files=["res://.godot/imported/floor_orm.png-c5b03aac8d8b12c99343db8378d49e81.ctex"]
 
 [params]
 

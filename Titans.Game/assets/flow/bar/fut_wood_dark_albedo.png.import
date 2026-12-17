@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlhxsyww04l51"
-path="res://.godot/imported/bar_end_1.png-105def2605d318075b85545d2259b0b7.ctex"
+uid="uid://cnsya3n5d465s"
+path="res://.godot/imported/fut_wood_dark_albedo.png-abbc2c7cd7822706834fea640ea55d18.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "8c715de2b1d95b6260f46cb1d60f5267"
 }
 
 [deps]
 
-source_file="res://assets/flow/bar_end_1.png"
-dest_files=["res://.godot/imported/bar_end_1.png-105def2605d318075b85545d2259b0b7.ctex"]
+source_file="res://assets/flow/bar/fut_wood_dark_albedo.png"
+dest_files=["res://.godot/imported/fut_wood_dark_albedo.png-abbc2c7cd7822706834fea640ea55d18.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

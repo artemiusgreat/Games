@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h7v5jufjag12"
-path="res://.godot/imported/bar_end_0.png-6804fba437dc84a05b05a1eb0f11483d.ctex"
+uid="uid://bw2w6h2cmxp78"
+path="res://.godot/imported/fut_atlas_emission.png-45730009d42cef61fd89aa6be2807dfc.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "3b8d14cf21dc41d7852ff13904e3af93"
 }
 
 [deps]
 
-source_file="res://assets/flow/bar_end_0.png"
-dest_files=["res://.godot/imported/bar_end_0.png-6804fba437dc84a05b05a1eb0f11483d.ctex"]
+source_file="res://assets/flow/bar/fut_atlas_emission.png"
+dest_files=["res://.godot/imported/fut_atlas_emission.png-45730009d42cef61fd89aa6be2807dfc.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

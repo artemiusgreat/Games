@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://db5gwmfxtsj3e"
-path="res://.godot/imported/bar_end.fbx-efb471ae56a6d810d223439cc46eb449.scn"
+uid="uid://bq8nmqjy7dytr"
+path="res://.godot/imported/baranco-mexico.glb-b1ffdbfc0fdeea4afd00c2ba91f55ab6.scn"
 
 [deps]
 
-source_file="res://assets/flow/bar_end.fbx"
-dest_files=["res://.godot/imported/bar_end.fbx-efb471ae56a6d810d223439cc46eb449.scn"]
+source_file="res://assets/flow/bar/baranco-mexico.glb"
+dest_files=["res://.godot/imported/baranco-mexico.glb-b1ffdbfc0fdeea4afd00c2ba91f55ab6.scn"]
 
 [params]
 
@@ -32,7 +32,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=true
+animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -40,7 +40,6 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-fbx/importer=0
-fbx/allow_geometry_helper_nodes=false
-fbx/embedded_image_handling=1
-fbx/naming_version=2
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

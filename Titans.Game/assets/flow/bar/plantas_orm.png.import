@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyu1gi3i14yk2"
-path="res://.godot/imported/plantas.png-3c2597d367c8ea46c064c8d3a8839d72.ctex"
+uid="uid://bgnjxbbey8tp4"
+path="res://.godot/imported/plantas_orm.png-dbff25d929c144820cfed64aea72cb59.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/flow/bar_end.fbm/plantas.png"
-dest_files=["res://.godot/imported/plantas.png-3c2597d367c8ea46c064c8d3a8839d72.ctex"]
+source_file="res://assets/flow/bar/plantas_orm.png"
+dest_files=["res://.godot/imported/plantas_orm.png-dbff25d929c144820cfed64aea72cb59.ctex"]
 
 [params]
 

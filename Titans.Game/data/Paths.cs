@@ -82,8 +82,12 @@ public static class Paths
   public const string AmadeusModel = "res://assets/amadeus.fbx";
 
   // Mission selector bar interior (owner's Baranco-Mexico
-  // model, 2026-12-17); textures in bar_end.fbm beside it.
-  public const string BarModel = "res://assets/flow/bar_end.fbx";
+  // futuristic v2, 2026-12-17): GLB plus the PBR material
+  // set and textures under assets/flow/bar/ (the GLB's
+  // embedded maps were stripped; the .tres set supplies
+  // albedo/normal/ORM/emission per material name).
+  public const string BarModel = "res://assets/flow/bar/baranco-mexico.glb";
+  public const string BarMaterials = "res://assets/flow/bar/materials/";
 
   // Rider HUD icons (owner, 2026-12-14): front-on
   // silhouette renders of each model above, drawn in
