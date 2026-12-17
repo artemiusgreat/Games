@@ -238,6 +238,7 @@ public partial class Titans : Node3D
         this.Puffs[i] = (mi, life);
       }
     }
+    this.StepLiveBeams(dt);
     for (int i = this.Fx.Count - 1; i >= 0; i--)
     {
       // Lifetime is in seconds, but an FX node must also survive at

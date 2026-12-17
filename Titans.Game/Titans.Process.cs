@@ -330,7 +330,7 @@ public partial class Titans : Node3D
       {
         this.WarmFx = true;
         var under = new Vector3(0f, -60f, 0f);
-        this.SpawnBeam(under, under + new Vector3(6f, 2f, 0f), new Color(1f, 0.2f, 0.15f), 0.15f, 0.4f);
+        this.SpawnBeam(under, under + new Vector3(6f, 2f, 0f), new Color(1f, 0.2f, 0.15f), 0.15f, 0.4f, PartId.None);
         this.SpawnExplosionFx(under + new Vector3(4f, 0f, 4f));
         this.SpawnImpactLight(under, new Color(1f, 0.6f, 0.3f), 3f, 12f, 0.4f);
         Dbg.Print("PHOTO warmup: camera sweep + underground FX burst");

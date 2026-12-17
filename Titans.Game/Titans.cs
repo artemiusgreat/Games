@@ -158,6 +158,13 @@ public partial class Titans : Node3D
   private RiderParts PartsPlayer, PartsEnemy;
   private readonly List<Projectile> Shots = new();
   private readonly List<(Node3D Node, float Life, int Frames)> Fx = new();
+  // Beams and the player's muzzle flashes track their
+  // muzzle for their whole life (owner, 2026-12-17:
+  // moving and shooting, the laser started where the
+  // rider was ~1s ago - the beam quad was frozen in
+  // world space at spawn while the rider ran on).
+  private readonly List<(MeshInstance3D Node, PartId Slot, Vector3 End, float Width, float Life, int Frames)> LiveBeams = new();
+  private readonly List<(Node3D Node, PartId Slot, float Life, int Frames)> LiveMuzzleFlashes = new();
   private float HpPlayer = 700f, HpEnemy = 1200f; // pre-build defaults: the default pair's class hulls
   private bool PlayerDead, EnemyDead;
   private float CdLaser, CdAc, CdLrm, CdEnemy;
@@ -225,6 +232,7 @@ public partial class Titans : Node3D
   private bool TargetProbe; // --target-probe: Babylon spawn - is the active target the nearest foe, and after its death the next nearest?
   private bool FeedProbe; // --feed-probe: after an R reset (and with the whole wing dead) do team orders still announce in the feed?
   private bool AmbientProbe; // --ambient-probe: wind bed at level in the field, servo bed silent at rest and up at walk speed?
+  private bool BeamTrackProbe; // --beam-track-probe: running Ares fires lasers, beam origin vs live muzzle measured while still moving
   private bool BeamShot; // --beam-shot: Hector player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
   private bool BindingsProbe; // --bindings-probe: synthetic TAB-family + order keys through the real _Input path
   private bool StoneShot; // --stone-shot: close capture of the steepest high slope on the mission map (the mountain-stone check)

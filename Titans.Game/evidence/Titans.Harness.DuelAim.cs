@@ -188,9 +188,9 @@ public partial class Titans
     // cursor's point - the round-20 rule that it
     // stops at the cursor is retired.
     float beamLen = -1f;
-    for (int i = this.Fx.Count - 1; i >= 0; i--)
+    for (int i = this.LiveBeams.Count - 1; i >= 0; i--)
     {
-      if (this.Fx[i].Node is MeshInstance3D bmi && bmi.Mesh is QuadMesh quad) { beamLen = quad.Size.Y; break; }
+      if (this.LiveBeams[i].Node.Mesh is QuadMesh quad) { beamLen = quad.Size.Y; break; }
     }
 
     float wantLen = this.GunsEnergy[this.GunsEnergy.Count - 1].Def.Range;

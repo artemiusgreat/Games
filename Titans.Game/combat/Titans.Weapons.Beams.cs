@@ -14,7 +14,7 @@ namespace Titans;
 public partial class Titans
 {
 
-  private void SpawnBeam(Vector3 a, Vector3 b, Color col, float width, float life)
+  private void SpawnBeam(Vector3 a, Vector3 b, Color col, float width, float life, PartId slot)
   {
     // A point-blank hit (the muzzle inside the surface it
     // struck) leaves no beam to draw: MakeBeam's orientation
@@ -36,7 +36,58 @@ public partial class Titans
     var beam = WeaponFx.MakeBeam(a, b, new Color(col.R, col.G, col.B, GameTheme.Weapons.BeamGlowAlpha),
         width * GameTheme.Weapons.BeamGlowWidthScale, camPos);
     this.AddChild(beam);
-    this.Fx.Add((beam, life, 0));
+    this.LiveBeams.Add((beam, slot, b, width * GameTheme.Weapons.BeamGlowWidthScale, life, 0));
+  }
+
+  // The muzzle a tracked beam/flash rides: pod slots read
+  // the pod muzzle, every other slot its hardpoint.
+  private Vector3 TrackedMuzzle(PartId slot) => slot switch
+  {
+    PartId.PodL => this.PodMuzzle(true),
+    PartId.PodR => this.PodMuzzle(false),
+    _ => this.MuzzleForSlot(slot),
+  };
+
+  // Step the muzzle-tracked FX after the walkers moved
+  // (UpdateCombat runs after StepWalker): re-aim each
+  // beam from the CURRENT muzzle to its fixed hit point
+  // and pin each flash on its muzzle, so neither lags
+  // behind a moving rider. Expiry matches the Fx rule:
+  // life in seconds, at least FxMinFrames rendered.
+  private void StepLiveBeams(float dt)
+  {
+    var camPos = this.Cam != null ? this.Cam.GlobalPosition : this.Player.RootPos + Vector3.Up;
+    for (int i = this.LiveBeams.Count - 1; i >= 0; i--)
+    {
+      var beam = this.LiveBeams[i];
+      float life = beam.Life - dt;
+      int frames = beam.Frames + 1;
+      if (life <= 0f && frames >= GameTheme.World.FxMinFrames)
+      {
+        beam.Node.QueueFree();
+        this.LiveBeams.RemoveAt(i);
+        continue;
+      }
+      if (beam.Slot != PartId.None)
+      {
+        WeaponFx.OrientBeam(beam.Node, this.TrackedMuzzle(beam.Slot), beam.End, beam.Width, camPos);
+      }
+      this.LiveBeams[i] = (beam.Node, beam.Slot, beam.End, beam.Width, life, frames);
+    }
+    for (int i = this.LiveMuzzleFlashes.Count - 1; i >= 0; i--)
+    {
+      var flash = this.LiveMuzzleFlashes[i];
+      float life = flash.Life - dt;
+      int frames = flash.Frames + 1;
+      if (life <= 0f && frames >= GameTheme.World.FxMinFrames)
+      {
+        flash.Node.QueueFree();
+        this.LiveMuzzleFlashes.RemoveAt(i);
+        continue;
+      }
+      flash.Node.GlobalPosition = this.TrackedMuzzle(flash.Slot);
+      this.LiveMuzzleFlashes[i] = (flash.Node, flash.Slot, life, frames);
+    }
   }
 
   // Legacy type volleys (FireLaser / FireAutocannon /
@@ -115,11 +166,11 @@ public partial class Titans
       // the same beam in white.
       if (ppc)
       {
-        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.PpcBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife);
+        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.PpcBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife, fired[i].Slot);
       }
       else
       {
-        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.LaserBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife);
+        this.SpawnBeam(mz, beamEnd, GameTheme.Weapons.LaserBeamColor, GameTheme.Weapons.BeamWidth, GameTheme.Weapons.BeamLife, fired[i].Slot);
       }
 
       if (i == 0)
@@ -127,7 +178,7 @@ public partial class Titans
         this.PlaySfx(ppc ? this.SfxPpc : this.SfxLaser, mz, 0f, 1f); // the owner's recordings play at natural pitch; PPC has its own (2026-11-22)
       }
 
-      this.SpawnMuzzleFlash(mz, ppc ? GameTheme.Weapons.PpcBeamColor : GameTheme.Weapons.LaserMuzzleColor, GameTheme.Weapons.MuzzleFlashSize);
+      this.SpawnMuzzleFlash(mz, ppc ? GameTheme.Weapons.PpcBeamColor : GameTheme.Weapons.LaserMuzzleColor, GameTheme.Weapons.MuzzleFlashSize, fired[i].Slot);
       if (!hit.Hit)
       {
         continue;
@@ -249,7 +300,7 @@ public partial class Titans
       var shell = this.SpawnProjectile(muzzle, dir * spd, grav, dmg, 0f, Roles.Player, rocket: false, def.Type, weaponWeight: def.Weight);
       shell.Life = def.Range / spd; // burns out at the weapon's range (owner)
       this.PlaySfx(this.SfxCannon, muzzle, def.SfxPitch, def.SfxRate);
-      this.SpawnMuzzleFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, GameTheme.Weapons.CannonMuzzleFlashSize);
+      this.SpawnMuzzleFlash(muzzle, GameTheme.Weapons.CannonMuzzleColor, GameTheme.Weapons.CannonMuzzleFlashSize, slot);
       Dbg.Print($"WPN AC fired {def.Id} dir={dir}");
     }
     this.Player.Recoil(); // torso pullback on the volley (owner, 2026-12-10)

@@ -308,6 +308,73 @@ public partial class Titans
     }
   }
 
+  private void UpdateBeamTrackProbe(float dt)
+  {
+    this.BtT += dt;
+    if (this.BtPhase == BeamTrackPhase.Stage && this.BtT > BtStageSeconds)
+    {
+      this.SetRiderSelection(RiderId.Ares, RiderSpecs.AvailableRiders[0].Id);
+      this.ApplyLoadout();
+      if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
+      this.LabOpen = false;
+      if (this.LabLight != null)
+      {
+        this.LabLight.Visible = false;
+      }
+      this.SetHudPanelsVisible(true); if (this.Radar != null)
+      {
+        this.Radar.Visible = true;
+      }
+      var ahead = this.Player.RootPos + RiderWalker.HeadingVec(this.Player.TorsoYawWorld) * BtEnemyAhead;
+      ahead.Y = Main.HeightAt(ahead.X, ahead.Z);
+      this.Enemy.Teleport(ahead, this.Player.TorsoYawWorld + Mathf.Pi);
+      this.BtPhase = BeamTrackPhase.Drive; this.BtT = 0;
+    }
+    else if (this.BtPhase == BeamTrackPhase.Drive)
+    {
+      this.Player.SetDrive(this.Player.LegsYaw, this.PlayerSpec.MaxSpeed * RunFactor);
+      if (this.BtT > BtDriveSeconds)
+      {
+        var aim = this.Enemy.RootPos + Vector3.Up * BtAimHeight;
+        var las = this.GunsEnergy.FindAll(g => g.Def.Beam != BeamKind.Ppc);
+        this.BtRootAtFire = this.Player.RootPos;
+        Dbg.Print($"BEAMTRACK fire speed={this.Player.Speed:F2} root={this.Player.RootPos} guns={las.Count}");
+        this.FireLaserVolley(aim, las);
+        this.BtPhase = BeamTrackPhase.Fired; this.BtT = 0;
+      }
+    }
+    else if (this.BtPhase == BeamTrackPhase.Fired)
+    {
+      this.Player.SetDrive(this.Player.LegsYaw, this.PlayerSpec.MaxSpeed * RunFactor);
+      if (this.BtT > BtMeasureSeconds)
+      {
+        float worst = 0f;
+        int beams = 0;
+        foreach (var live in this.LiveBeams)
+        {
+          if (live.Node is MeshInstance3D mi && mi.Mesh is QuadMesh quad)
+          {
+            var start = mi.GlobalTransform.Origin - mi.GlobalTransform.Basis.Y * (quad.Size.Y * 0.5f);
+            float best = float.MaxValue;
+            foreach (var slot in new[] { PartId.ArmL, PartId.ArmR })
+            {
+              best = Mathf.Min(best, start.DistanceTo(this.MuzzleForSlot(slot)));
+            }
+            worst = Mathf.Max(worst, best);
+            beams++;
+            Dbg.Print($"BEAMTRACK beam start={start} muzzleOffset={best:F2}");
+          }
+        }
+        float moved = this.Player.RootPos.DistanceTo(this.BtRootAtFire);
+        Dbg.Print($"BEAMTRACK beams={beams} worstOffset={worst:F2} rootMoved={moved:F2} speed={this.Player.Speed:F2} "
+          + (beams > 0 && worst < 0.5f ? "PASS" : "FAIL"));
+        this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_track.png");
+        this.BtPhase = BeamTrackPhase.Done;
+        this.GetTree().Quit(0);
+      }
+    }
+  }
+
   private void BeamLaserFrame()
   {
     this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_laser.png");

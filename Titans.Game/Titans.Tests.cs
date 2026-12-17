@@ -180,6 +180,11 @@ public partial class Titans : Node3D
       this.UpdateBeamShot(dt);
       return true;
     }
+    else if (this.BeamTrackProbe)
+    {
+      this.UpdateBeamTrackProbe(dt);
+      return true;
+    }
 
     else if (this.BindingsProbe)
     {

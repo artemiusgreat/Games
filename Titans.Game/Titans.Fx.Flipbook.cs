@@ -27,14 +27,18 @@ public partial class Titans
   // start. In sniper mode the beam simply enters the
   // frame. NPC muzzle flashes keep using SpawnFlash -
   // their weapons are in view.
-  private void SpawnMuzzleFlash(Vector3 point, Color col, float radius)
+  private void SpawnMuzzleFlash(Vector3 point, Color col, float radius, PartId slot)
   {
     if (this.Sniper)
     {
       return;
     }
 
-    this.SpawnFlash(point, col, radius, GameTheme.Weapons.MuzzleFlashLife);
+    // Tracked like the beams: the flash rides its muzzle
+    // instead of hanging where the rider was at spawn.
+    var f = WeaponFx.MakeFlash(point, col, radius);
+    this.AddChild(f);
+    this.LiveMuzzleFlashes.Add((f, slot, GameTheme.Weapons.MuzzleFlashLife, 0));
   }
 
   // Flipbook fireball (Freelancer-style prototype): one camera-facing

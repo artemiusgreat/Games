@@ -267,6 +267,7 @@ public partial class Titans : Node3D
     if (arg == "--feed-probe") { this.FeedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--ambient-probe") { this.AmbientProbe = true; }
     if (arg == "--beam-shot") { this.BeamShot = true; }
+    if (arg == "--beam-track-probe") { this.BeamTrackProbe = true; }
     if (arg == "--bindings-probe") { this.BindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--stone-shot") { this.StoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--controls-shot") { this.ControlsShot = true; }
@@ -333,7 +334,7 @@ public partial class Titans : Node3D
         || this.LabShot || this.Photo || this.PhotoTest || this.FfaTest || this.TeamTest || this.SniperSwitchProbe || this.BracketTest
         || this.DeployTest || this.PointTest || this.LongshotTest || this.RangeTest || this.StandTest || this.PpcProbe
         || this.DebrisProbe || this.GuardProbe || this.FfProbe || this.SfxProbe || this.TargetProbe || this.FeedProbe
-        || this.AmbientProbe || this.BeamShot || this.ControlsShot || this.BindingsProbe || this.StoneShot || this.BoneProbe
+        || this.AmbientProbe || this.BeamShot || this.BeamTrackProbe || this.ControlsShot || this.BindingsProbe || this.StoneShot || this.BoneProbe
         || this.BrakeTest || this.LrmProbe || this.GaitShot || this.ViewShot || this.FlipbookTest || this.GrassShot || this.BoomShot || this.LeaveShot
         || this.SlopeShot || OS.HasEnvironment("AOT_VERBOSE");
     if (this.BracketTest)

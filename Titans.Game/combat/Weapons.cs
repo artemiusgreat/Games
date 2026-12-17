@@ -270,6 +270,24 @@ void fragment() {
     mat.SetShaderParameter("half_length", len * 0.5f);
     mat.SetShaderParameter("end_fade", width);
     mi.MaterialOverride = mat;
+    OrientBeam(mi, a, b, width, cameraPos);
+    return mi;
+  }
+
+  // Re-aim a live beam strip from a to b: the start
+  // follows the firing muzzle while the beam lives, the
+  // end stays on the hit point (owner, 2026-12-17).
+  public static void OrientBeam(MeshInstance3D mi, Vector3 a, Vector3 b, float width, Vector3 cameraPos)
+  {
+    float len = Mathf.Max(a.DistanceTo(b), GameTheme.Weapons.BeamMinLength);
+    if (mi.Mesh is QuadMesh quad)
+    {
+      quad.Size = new Vector2(width, len);
+    }
+    if (mi.MaterialOverride is ShaderMaterial mat)
+    {
+      mat.SetShaderParameter("half_length", len * 0.5f);
+    }
     var dir = (b - a).Normalized();
     var mid = (a + b) * 0.5f;
     var side = dir.Cross((cameraPos - mid).Normalized());
@@ -281,7 +299,6 @@ void fragment() {
     side = side.Normalized();
     var basis = new Basis(side, dir, side.Cross(dir));
     mi.GlobalTransform = new Transform3D(basis, mid);
-    return mi;
   }
 
   // Impact / muzzle flash: one unshaded sphere.

@@ -149,6 +149,22 @@ public partial class Titans
   private BeamPhase BsPhase;
   private double BsT;
 
+  // ---------- Beam track probe ----------
+  // Owner (2026-12-17): moving and shooting, the laser
+  // starts where the rider was ~1s ago. Stage Ares at a
+  // run, fire the handgun lasers, keep running, then
+  // measure each live beam's start against the CURRENT
+  // muzzle and capture the frame.
+  private enum BeamTrackPhase { Stage, Drive, Fired, Done }
+  private const double BtStageSeconds = 1.2;
+  private const double BtDriveSeconds = 3.0;
+  private const double BtMeasureSeconds = 0.09;
+  private const float BtEnemyAhead = 70f;
+  private const float BtAimHeight = 8f;
+  private BeamTrackPhase BtPhase;
+  private double BtT;
+  private Vector3 BtRootAtFire;
+
 
 
   // ---------- Controls popup capture ----------

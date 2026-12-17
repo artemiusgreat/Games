@@ -132,7 +132,7 @@ public partial class Titans
       proj.GuideTrack = () => this.WalkerAlive(lt) ? lt.RootPos + Vector3.Up * (lt.Height * LockTrackHeightFraction) : (Vector3?)null;
       Dbg.Print($"LRM LOCK on rider at {lt.RootPos}");
     }
-    this.SpawnMuzzleFlash(muzzle, GameTheme.Weapons.RocketColor, GameTheme.Weapons.MuzzleFlashSize);
+    this.SpawnMuzzleFlash(muzzle, GameTheme.Weapons.RocketColor, GameTheme.Weapons.MuzzleFlashSize, left ? PartId.PodL : PartId.PodR);
   }
 
   private void OnRocketStep(Projectile p)
