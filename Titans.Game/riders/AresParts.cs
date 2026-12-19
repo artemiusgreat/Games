@@ -13,12 +13,15 @@ public static class AresParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped re-import (owner's Camo.blend, 2026-12-17; the
+    // Grouped re-import (owner's Ares.blend, 2026-12-19,
+    // superseding the 2026-12-17 Camo.blend import; the
     // first AresGroup.fbx export lost the base-colour
     // textures, so the model is re-exported from the .blend
-    // with the Camo/Bone Mix-node colours baked into
-    // composite base-colour textures - green camo armour,
-    // black joints, feet, pelvis and guns, glass cabin):
+    // with the Cover/Bone Mix-node colours baked into
+    // composite base-colour textures - tan Cover plates,
+    // black joints, feet, pelvis and guns, glass cabin -
+    // while Camo surfaces wear the navy/cyan procedural
+    // line paint, RiderParts.Paint.cs):
     // the pieces of each part are separate objects grouped
     // with CTRL+P under the part's root object instead of
     // joined with CTRL+J, for easier painting (materials by

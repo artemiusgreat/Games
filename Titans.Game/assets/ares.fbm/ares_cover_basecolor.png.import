@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v4sk5lwh8vhd"
-path="res://.godot/imported/ares_camo_basecolor.png-3584183d36ab849968787278bb9194fd.ctex"
+uid="uid://bquc5quahj5jw"
+path="res://.godot/imported/ares_cover_basecolor.png-b8dae83773ab03ff5cfdd1362337fb6b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ares.fbm/ares_camo_basecolor.png"
-dest_files=["res://.godot/imported/ares_camo_basecolor.png-3584183d36ab849968787278bb9194fd.ctex"]
+source_file="res://assets/ares.fbm/ares_cover_basecolor.png"
+dest_files=["res://.godot/imported/ares_cover_basecolor.png-b8dae83773ab03ff5cfdd1362337fb6b.ctex"]
 
 [params]
 
