@@ -187,8 +187,17 @@ public sealed partial class RiderParts
 
           if (!dupCache.TryGetValue(sm, out var dup))
           {
-            dup = (StandardMaterial3D)sm.Duplicate();
-            ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+            // Camo surfaces wear the navy/cyan line paint
+            // (RiderParts.Paint.cs, cull_disabled in the
+            // shader); everything else keeps its authored
+            // material, duplicated double-sided.
+            dup = PaintMaterial(sm);
+            if (dup == null)
+            {
+              dup = (StandardMaterial3D)sm.Duplicate();
+              ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+            }
+
             dupCache[sm] = dup;
           }
           rec.Mi.SetSurfaceOverrideMaterial(si, dup);
