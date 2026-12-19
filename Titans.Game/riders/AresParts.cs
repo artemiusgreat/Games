@@ -18,10 +18,11 @@ public static class AresParts
     // first AresGroup.fbx export lost the base-colour
     // textures, so the model is re-exported from the .blend
     // with the Cover/Bone Mix-node colours baked into
-    // composite base-colour textures - tan Cover plates,
-    // black joints, feet, pelvis and guns, glass cabin -
-    // while Camo surfaces wear the navy/cyan procedural
-    // line paint, RiderParts.Paint.cs):
+    // composite base-colour textures - black joints,
+    // feet, pelvis and guns, glass cabin - while Camo
+    // surfaces wear the navy/cyan procedural line paint
+    // and Cover surfaces the same dark navy without
+    // lines, RiderParts.Paint.cs):
     // the pieces of each part are separate objects grouped
     // with CTRL+P under the part's root object instead of
     // joined with CTRL+J, for easier painting (materials by

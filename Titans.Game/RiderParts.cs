@@ -188,6 +188,7 @@ public sealed partial class RiderParts
           if (!dupCache.TryGetValue(sm, out var dup))
           {
             // Camo surfaces wear the navy/cyan line paint
+            // and Cover surfaces the same navy without lines
             // (RiderParts.Paint.cs, cull_disabled in the
             // shader); everything else keeps its authored
             // material, duplicated double-sided.

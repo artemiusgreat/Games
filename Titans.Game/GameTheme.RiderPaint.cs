@@ -5,9 +5,9 @@ namespace Titans;
 // GameTheme section file (see GameTheme.cs for the pattern):
 // [rider_paint] in theme.ini - the navy/cyan procedural
 // line paint worn by surfaces whose model material is
-// named Camo (owner, 2026-12-19: Ares lines style #1,
-// Voronoi circuit seams, only on Camo meshes; the new
-// Cover plates keep their authored paint). Colours are
+// named Camo, and the same dark navy without lines on
+// Cover surfaces (owner, 2026-12-19: Ares lines style
+// #1, Voronoi circuit seams on Camo meshes only). Colours are
 // the preview's linear values written as sRGB, matching
 // how the shader's source_color uniforms read them.
 public static partial class GameTheme

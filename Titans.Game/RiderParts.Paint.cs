@@ -6,28 +6,37 @@ namespace Titans;
 // Camo wear the navy/cyan procedural line paint (owner,
 // 2026-12-19: Ares lines style #1 from the Blender
 // preview - 3D Voronoi distance-to-edge circuit seams,
-// dark navy panels, cyan emission). The preview pattern
+// dark navy panels, cyan emission); Cover surfaces wear
+// the same dark navy panel paint without lines (owner
+// correction, same day). The preview pattern
 // lives in Generated (per-object bounding box) space, so
 // it cannot be baked into the model's shared tiling UVs:
 // one shared texture would repeat the pattern at UV
 // density and cut every line at a UV seam. The same
 // Voronoi runs in a shader on model-space position
-// instead, continuous across each part. Only Camo
-// surfaces are replaced - Cover, Bone, Weapon, Tube and
+// instead, continuous across each part. Only Camo and
+// Cover surfaces are replaced - Bone, Weapon, Tube and
 // Glass keep their authored materials untouched. Values
 // are [rider_paint] in theme.ini.
 public sealed partial class RiderParts
 {
-  private const string PaintMaterialName = "Camo";
+  private const string LinePaintMaterialName = "Camo";
+  private const string CoverPaintMaterialName = "Cover";
+  private const float LinesOn = 1.0f;
+  private const float LinesOff = 0.0f;
   private static Shader PaintShader;
 
-  // The paint material for one imported Camo surface, or
-  // null when the surface keeps its authored material.
+  // The paint material for one imported Camo/Cover surface,
+  // or null when the surface keeps its authored material.
+  // Cover runs the same shader with line strength zero, so
+  // its navy panel shading matches Camo exactly and only
+  // the lines and their emission are absent.
   // The imported metallic/normal maps ride along as
   // shader uniforms, as they did in the preview.
   private static ShaderMaterial PaintMaterial(StandardMaterial3D source)
   {
-    if (source.ResourceName != PaintMaterialName)
+    bool lined = source.ResourceName == LinePaintMaterialName;
+    if (!lined && source.ResourceName != CoverPaintMaterialName)
     {
       return null;
     }
@@ -41,6 +50,7 @@ public sealed partial class RiderParts
     mat.SetShaderParameter("emission_energy", GameTheme.RiderPaint.EmissionEnergy);
     mat.SetShaderParameter("pattern_scale", GameTheme.RiderPaint.PatternScale);
     mat.SetShaderParameter("line_width", GameTheme.RiderPaint.LineWidth);
+    mat.SetShaderParameter("line_strength", lined ? LinesOn : LinesOff);
     mat.SetShaderParameter("roughness_value", GameTheme.RiderPaint.Roughness);
     mat.SetShaderParameter("metallic_value", source.Metallic);
     if (source.MetallicTexture != null)
@@ -66,6 +76,7 @@ uniform vec4 emission_color : source_color;
 uniform float emission_energy = 2.0;
 uniform float pattern_scale = 6.5;
 uniform float line_width = 0.02;
+uniform float line_strength = 1.0;
 uniform float roughness_value = 0.38;
 uniform float metallic_value = 1.0;
 uniform sampler2D metallic_tex : filter_linear_mipmap, repeat_enable, hint_default_white;
@@ -108,7 +119,7 @@ void fragment() {
     }
   }
   float edge = (f2 - f1) * 0.5;
-  float line = 1.0 - smoothstep(0.0, line_width, edge);
+  float line = (1.0 - smoothstep(0.0, line_width, edge)) * line_strength;
   float panel = paint_hash(nearest).x;
   vec3 base = mix(navy_dark.rgb, navy_light.rgb, panel);
   ALBEDO = mix(base, line_color.rgb, line);
