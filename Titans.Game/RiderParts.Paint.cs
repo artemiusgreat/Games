@@ -1,57 +1,149 @@
 using Godot;
+using Titans.Definitions;
 
 namespace Titans;
 
-// RiderParts paint: surfaces whose model material is named
-// Camo wear the navy/cyan procedural line paint (owner,
-// 2026-12-19: Ares lines style #1 from the Blender
-// preview - 3D Voronoi distance-to-edge circuit seams,
-// dark navy panels, cyan emission); Cover surfaces wear
-// the same dark navy panel paint without lines (owner
-// correction, same day). The preview pattern
-// lives in Generated (per-object bounding box) space, so
-// it cannot be baked into the model's shared tiling UVs:
-// one shared texture would repeat the pattern at UV
-// density and cut every line at a UV seam. The same
-// Voronoi runs in a shader on model-space position
-// instead, continuous across each part. Only Camo and
-// Cover surfaces are replaced - Bone, Weapon, Tube and
-// Glass keep their authored materials untouched. Values
-// are [rider_paint] in theme.ini.
+// RiderParts paint: the house paints (owner, 2026-12-20).
+// Scorpions wear navy/cyan, Hounds off-white/orange and
+// Shadows charcoal/gold, all as dashed traces - wave bands
+// gated by noise, the V5 style of the 2026-12-19 palette
+// sheet. Only surfaces whose model material is named Cover
+// carry the lines; Camo surfaces wear the same house
+// background (panel-cell variation, no lines) - owner item
+// 5, superseding the 2026-12-19 Ares arrangement where Camo
+// carried the lines. Harpies and Dragons keep the camo
+// authored in their blends (Enyo red, Demeter green), baked
+// into composite base-colour textures at export, so their
+// Camo surfaces keep the authored material untouched.
+// The pattern runs in a shader on model-space position at
+// one shared world scale (the walker's normalisation factor
+// converts), so line spacing is identical on arms, torso
+// and legs and across model files of different raw size -
+// never per-object Generated coordinates (owner correction,
+// 2026-12-19) and never the shared tiling UVs, which would
+// cut every line at a UV seam. Values are [rider_paint] in
+// theme.ini. Bone, Weapon, Tube and Glass surfaces keep
+// their authored materials untouched.
 public sealed partial class RiderParts
 {
-  private const string LinePaintMaterialName = "Camo";
-  private const string CoverPaintMaterialName = "Cover";
+  private const string PlainPaintMaterialName = "Camo";
+  private const string LinedPaintMaterialName = "Cover";
   private const float LinesOn = 1.0f;
   private const float LinesOff = 0.0f;
-  private static Shader PaintShader;
+  private static Shader PaintShaderCache;
+  private static Shader CamoShaderCache;
+  private static Texture2D HarpiesCamoTextureCache;
 
-  // The paint material for one imported Camo/Cover surface,
-  // or null when the surface keeps its authored material.
-  // Cover runs the same shader with line strength zero, so
-  // its navy panel shading matches Camo exactly and only
-  // the lines and their emission are absent.
-  // The imported metallic/normal maps ride along as
-  // shader uniforms, as they did in the preview.
-  private static ShaderMaterial PaintMaterial(StandardMaterial3D source)
+  private static Shader PaintShader => PaintShaderCache ??= new Shader { Code = PaintShaderCode };
+  private static Shader CamoShader => CamoShaderCache ??= new Shader { Code = CamoShaderCode };
+  private static Texture2D HarpiesCamoTexture =>
+    HarpiesCamoTextureCache ??= GD.Load<Texture2D>(Paths.HarpiesCamo);
+
+  // Which paint one surface wears. The kind is part of the
+  // material cache key in MakeMaterialsDoubleSided: one
+  // imported material can paint two ways on one rider
+  // (Hermes, below).
+  private enum PaintKind { None, Plain, Lined, HarpiesCamo }
+
+  // The paint kind for one mesh surface of this rider.
+  // Blend riders name their armour Camo (plain) and Cover
+  // (lined). The two riders not in the 2026-12-20 archive
+  // keep their existing models and map by equivalent armour
+  // material: Medea's Material.001 (torso, tower, cabin,
+  // cannon, shield) and LimbSlate leg armour wear the
+  // Harpies red camo, her JointDark/Gunmetal staying dark;
+  // Hermes carries one HermesBody material on every mesh,
+  // so his pod and head meshes are the Cover equivalent
+  // (lined, as Ares' pods and head are Cover), his torso,
+  // shoulders, hips and shins the Camo equivalent (plain
+  // navy), and his cannons, feet and pelvis keep the
+  // authored texture.
+  private PaintKind KindFor(string meshName, StandardMaterial3D source)
   {
-    bool lined = source.ResourceName == LinePaintMaterialName;
-    if (!lined && source.ResourceName != CoverPaintMaterialName)
+    var house = RiderSpecs.ById(this.RiderId).House;
+    if (house == House.Harpies)
+    {
+      bool medeaArmour = this.RiderId == RiderId.Medea
+        && (source.ResourceName == "Material.001"
+          || source.ResourceName.StartsWith("LimbSlate", System.StringComparison.Ordinal));
+      return medeaArmour ? PaintKind.HarpiesCamo : PaintKind.None;
+    }
+
+    if (GameTheme.RiderPaint.ForHouse(house) == null)
+    {
+      return PaintKind.None;
+    }
+
+    if (source.ResourceName == LinedPaintMaterialName)
+    {
+      return PaintKind.Lined;
+    }
+
+    if (source.ResourceName == PlainPaintMaterialName)
+    {
+      return PaintKind.Plain;
+    }
+
+    if (this.RiderId == RiderId.Hermes && source.ResourceName == "HermesBody")
+    {
+      if (meshName is "tripo_part_34" or "tripo_part_4")
+      {
+        return PaintKind.Lined;
+      }
+
+      bool unpainted = meshName is "Left_Cannon" or "Right_Cannon"
+        or "Left_Foot" or "Right_Foot" or "Pelvis";
+      return unpainted ? PaintKind.None : PaintKind.Plain;
+    }
+
+    return PaintKind.None;
+  }
+
+  // The paint material for one surface, or null when the
+  // surface keeps its authored material. Plain and lined
+  // run the same shader with line strength zero or one, so
+  // the background panel shading matches exactly and only
+  // the lines and their emission differ. The imported
+  // metallic/normal maps ride along as shader uniforms.
+  private ShaderMaterial PaintMaterial(PaintKind kind, StandardMaterial3D source)
+  {
+    if (kind == PaintKind.None)
     {
       return null;
     }
 
-    PaintShader ??= new Shader { Code = PaintShaderCode };
+    if (kind == PaintKind.HarpiesCamo)
+    {
+      var camo = new ShaderMaterial { Shader = CamoShader };
+      camo.SetShaderParameter("camo_tex", HarpiesCamoTexture);
+      camo.SetShaderParameter("camo_scale",
+        GameTheme.RiderPaint.CamoScale * this.Walker.ModelScale);
+      camo.SetShaderParameter("roughness_value", GameTheme.RiderPaint.CamoRoughness);
+      camo.SetShaderParameter("metallic_value", source.Metallic);
+      if (source.NormalTexture != null)
+      {
+        camo.SetShaderParameter("normal_tex", source.NormalTexture);
+      }
+
+      return camo;
+    }
+
+    var palette = GameTheme.RiderPaint.ForHouse(RiderSpecs.ById(this.RiderId).House);
     var mat = new ShaderMaterial { Shader = PaintShader };
-    mat.SetShaderParameter("navy_dark", GameTheme.RiderPaint.NavyDark);
-    mat.SetShaderParameter("navy_light", GameTheme.RiderPaint.NavyLight);
-    mat.SetShaderParameter("line_color", GameTheme.RiderPaint.LineColor);
-    mat.SetShaderParameter("emission_color", GameTheme.RiderPaint.EmissionColor);
-    mat.SetShaderParameter("emission_energy", GameTheme.RiderPaint.EmissionEnergy);
-    mat.SetShaderParameter("pattern_scale", GameTheme.RiderPaint.PatternScale);
-    mat.SetShaderParameter("line_width", GameTheme.RiderPaint.LineWidth);
-    mat.SetShaderParameter("line_strength", lined ? LinesOn : LinesOff);
-    mat.SetShaderParameter("roughness_value", GameTheme.RiderPaint.Roughness);
+    mat.SetShaderParameter("background_dark", palette.BackgroundDark);
+    mat.SetShaderParameter("background_light", palette.BackgroundLight);
+    mat.SetShaderParameter("line_color", palette.LineColor);
+    mat.SetShaderParameter("emission_color", palette.EmissionColor);
+    mat.SetShaderParameter("emission_energy", palette.EmissionEnergy);
+    mat.SetShaderParameter("pattern_scale",
+      GameTheme.RiderPaint.PatternScale * this.Walker.ModelScale);
+    mat.SetShaderParameter("noise_scale",
+      GameTheme.RiderPaint.NoiseScale * this.Walker.ModelScale);
+    mat.SetShaderParameter("panel_scale",
+      GameTheme.RiderPaint.PanelScale * this.Walker.ModelScale);
+    mat.SetShaderParameter("line_width", palette.LineWidth);
+    mat.SetShaderParameter("line_strength", kind == PaintKind.Lined ? LinesOn : LinesOff);
+    mat.SetShaderParameter("roughness_value", palette.Roughness);
     mat.SetShaderParameter("metallic_value", source.Metallic);
     if (source.MetallicTexture != null)
     {
@@ -69,13 +161,15 @@ public sealed partial class RiderParts
   private const string PaintShaderCode = @"
 shader_type spatial;
 render_mode cull_disabled;
-uniform vec4 navy_dark : source_color;
-uniform vec4 navy_light : source_color;
+uniform vec4 background_dark : source_color;
+uniform vec4 background_light : source_color;
 uniform vec4 line_color : source_color;
 uniform vec4 emission_color : source_color;
-uniform float emission_energy = 2.0;
-uniform float pattern_scale = 6.5;
-uniform float line_width = 0.02;
+uniform float emission_energy = 1.6;
+uniform float pattern_scale = 0.35;
+uniform float noise_scale = 0.24;
+uniform float panel_scale = 0.16;
+uniform float line_width = 0.06;
 uniform float line_strength = 1.0;
 uniform float roughness_value = 0.38;
 uniform float metallic_value = 1.0;
@@ -91,41 +185,96 @@ vec3 paint_hash(vec3 cell) {
   return fract(sin(p) * 43758.5453);
 }
 
+float paint_noise(vec3 p) {
+  vec3 cell = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  float a = paint_hash(cell).x;
+  float b = paint_hash(cell + vec3(1.0, 0.0, 0.0)).x;
+  float c = paint_hash(cell + vec3(0.0, 1.0, 0.0)).x;
+  float d = paint_hash(cell + vec3(1.0, 1.0, 0.0)).x;
+  float e = paint_hash(cell + vec3(0.0, 0.0, 1.0)).x;
+  float g = paint_hash(cell + vec3(1.0, 0.0, 1.0)).x;
+  float h = paint_hash(cell + vec3(0.0, 1.0, 1.0)).x;
+  float i = paint_hash(cell + vec3(1.0, 1.0, 1.0)).x;
+  return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y),
+    mix(mix(e, g, u.x), mix(h, i, u.x), u.y), u.z);
+}
+
 void vertex() {
   paint_pos = VERTEX;
 }
 
 void fragment() {
-  vec3 p = paint_pos * pattern_scale;
+  // Background panel variation: one Voronoi cell hash per
+  // panel, the preview's charcoal/navy/off-white ramp.
+  vec3 p = paint_pos * panel_scale;
   vec3 cell = floor(p);
   float f1 = 8.0;
-  float f2 = 8.0;
   vec3 nearest = vec3(0.0);
   for (int x = -1; x <= 1; x++) {
     for (int y = -1; y <= 1; y++) {
       for (int z = -1; z <= 1; z++) {
         vec3 c = cell + vec3(float(x), float(y), float(z));
-        // Randomness 0.85, as in the Blender preview.
         vec3 point = c + 0.5 + (paint_hash(c) - 0.5) * 0.85;
         float d = distance(p, point);
         if (d < f1) {
-          f2 = f1;
           f1 = d;
           nearest = c;
-        } else if (d < f2) {
-          f2 = d;
         }
       }
     }
   }
-  float edge = (f2 - f1) * 0.5;
-  float line = (1.0 - smoothstep(0.0, line_width, edge)) * line_strength;
   float panel = paint_hash(nearest).x;
-  vec3 base = mix(navy_dark.rgb, navy_light.rgb, panel);
+  vec3 base = mix(background_dark.rgb, background_light.rgb, panel);
+  // Dashed traces: sine wave bands along the lateral axis,
+  // a narrow ramp at the band centre, gated by noise so
+  // each trace breaks into dashes.
+  float wave = 0.5 + 0.5 * sin(6.2831853 * paint_pos.x * pattern_scale);
+  float trace = 1.0 - smoothstep(0.0, line_width, abs(wave - 0.5));
+  float gate_noise = paint_noise(paint_pos * noise_scale) * 0.67
+    + paint_noise(paint_pos * noise_scale * 2.0) * 0.33;
+  float gate = smoothstep(0.48, 0.52, gate_noise);
+  float line = trace * gate * line_strength;
   ALBEDO = mix(base, line_color.rgb, line);
   EMISSION = emission_color.rgb * line * emission_energy;
   ROUGHNESS = roughness_value;
   METALLIC = metallic_value * texture(metallic_tex, UV).r;
+  NORMAL_MAP = texture(normal_tex, UV).rgb;
+  NORMAL_MAP_DEPTH = 0.25;
+}
+";
+
+  // Medea's Harpies red camo: the Enyo.blend camo composite
+  // triplanar-sampled in model space at one world scale, so
+  // the camo reads the same size on torso and legs despite
+  // her per-part atlas UVs.
+  private const string CamoShaderCode = @"
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D camo_tex : filter_linear_mipmap, repeat_enable, source_color;
+uniform float camo_scale = 0.35;
+uniform float roughness_value = 0.5;
+uniform float metallic_value = 0.0;
+uniform sampler2D normal_tex : filter_linear_mipmap, repeat_enable, hint_normal;
+varying vec3 paint_pos;
+varying vec3 paint_normal;
+
+void vertex() {
+  paint_pos = VERTEX;
+  paint_normal = NORMAL;
+}
+
+void fragment() {
+  vec3 weights = abs(normalize(paint_normal));
+  weights = weights / (weights.x + weights.y + weights.z);
+  vec3 p = paint_pos * camo_scale;
+  vec3 camo = texture(camo_tex, p.zy).rgb * weights.x
+    + texture(camo_tex, p.xz).rgb * weights.y
+    + texture(camo_tex, p.xy).rgb * weights.z;
+  ALBEDO = camo;
+  ROUGHNESS = roughness_value;
+  METALLIC = metallic_value;
   NORMAL_MAP = texture(normal_tex, UV).rgb;
   NORMAL_MAP_DEPTH = 0.25;
 }

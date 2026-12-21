@@ -166,7 +166,7 @@ public sealed partial class RiderParts
   // array format - and is deleted with this change.)
   private void MakeMaterialsDoubleSided()
   {
-    var dupCache = new Dictionary<Material, Material>();
+    var dupCache = new Dictionary<(Material, PaintKind), Material>();
     foreach (var part in this.Parts.Values)
     {
       foreach (var rec in part.Meshes)
@@ -185,21 +185,21 @@ public sealed partial class RiderParts
             continue;
           }
 
-          if (!dupCache.TryGetValue(sm, out var dup))
+          // House paint (RiderParts.Paint.cs): Cover carries
+          // the dashed lines, Camo the plain background;
+          // the rest keeps its authored material. The cache
+          // keys on paint kind too (Hermes paints two ways).
+          var kind = this.KindFor(rec.Mi.Name, sm);
+          if (!dupCache.TryGetValue((sm, kind), out var dup))
           {
-            // Camo surfaces wear the navy/cyan line paint
-            // and Cover surfaces the same navy without lines
-            // (RiderParts.Paint.cs, cull_disabled in the
-            // shader); everything else keeps its authored
-            // material, duplicated double-sided.
-            dup = PaintMaterial(sm);
+            dup = this.PaintMaterial(kind, sm);
             if (dup == null)
             {
               dup = (StandardMaterial3D)sm.Duplicate();
               ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
             }
 
-            dupCache[sm] = dup;
+            dupCache[(sm, kind)] = dup;
           }
           rec.Mi.SetSurfaceOverrideMaterial(si, dup);
         }

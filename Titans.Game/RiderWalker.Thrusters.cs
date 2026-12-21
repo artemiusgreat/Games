@@ -78,4 +78,10 @@ public partial class RiderWalker : Node3D
     }
   }
 
+  // The model-file-to-world normalisation factor: model
+  // files arrive at different raw sizes (1 unit, 13 units)
+  // and Init scales each to its spec height. House paint
+  // multiplies its world-unit pattern scales by this so
+  // lines read the same size on every rider.
+  public float ModelScale => this.ScaleF;
 }
