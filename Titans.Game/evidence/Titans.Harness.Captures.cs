@@ -230,7 +230,11 @@ public partial class Titans
     this.BsT += dt;
     if (this.BsPhase == BeamPhase.Stage && this.BsT > BsStageSeconds)
     {
-      this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
+      this.SetRiderSelection(this.PlayerRiderFlag ?? RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
+      // A --player-rider already selected at boot leaves the
+      // boot rider's loadout in place (no change, no reset);
+      // the volley must be this rider's factory fit.
+      this.Loadout = LoadoutState.DefaultFor(this.PlayerSpec);
       this.ApplyLoadout();
       if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
       this.LabOpen = false;

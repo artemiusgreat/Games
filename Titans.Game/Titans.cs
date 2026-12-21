@@ -233,7 +233,8 @@ public partial class Titans : Node3D
   private bool FeedProbe; // --feed-probe: after an R reset (and with the whole wing dead) do team orders still announce in the feed?
   private bool AmbientProbe; // --ambient-probe: wind bed at level in the field, servo bed silent at rest and up at walk speed?
   private bool BeamTrackProbe; // --beam-track-probe: running Ares fires lasers, beam origin vs live muzzle measured while still moving
-  private bool BeamShot; // --beam-shot: Demeter player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
+  private bool BeamShot; // --beam-shot: Demeter player (or --player-rider) fires PPC and laser volleys at a staged enemy, one frame after each
+  private RiderId? PlayerRiderFlag; // explicit --player-rider, for harness staging that would otherwise pick its own rider
   private bool BindingsProbe; // --bindings-probe: synthetic TAB-family + order keys through the real _Input path
   private bool StoneShot; // --stone-shot: close capture of the steepest high slope on the mission map (the mountain-stone check)
   private Vector3 StoneCamPos, StoneCamTarget; // --stone-shot: where the stone camera parks and what it faces

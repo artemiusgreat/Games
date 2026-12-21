@@ -176,8 +176,12 @@ public static partial class RiderSpecs
   // Demeter.blend (2026-12-20) on the shared bird-leg rig
   // (knees backward, same bones as Enyo/Theseus). Two
   // missile launchers, one per shoulder, so the old single
-  // 20t left-shoulder missile slot splits 10+10. Caps sum
-  // to 100t.
+  // 20t left-shoulder missile slot splits 10+10. Energy
+  // sits in both arms and the cannons move to the torso
+  // (owner, 2026-12-20 item 3: no rider fires all its
+  // energy from one chest point; Demeter has no chest-
+  // cannon parts, so the torso mount takes the ballistic
+  // pair). Caps sum to 100t.
   public static readonly RiderSpec Demeter = new()
   {
     Id = RiderId.Demeter,
@@ -197,9 +201,9 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
-            new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 24f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 20f, AnchorForward = 2.5f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 20f, AnchorForward = 2.5f },
+            new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Ballistic, MaxWeight = 40f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }
@@ -211,8 +215,11 @@ public static partial class RiderSpecs
   // sculpt is mirrored now: a shoulder cannon per side
   // (the PodL/PodR missile mounts), chest cannons as
   // breakable GunL/GunR parts, arm cannons both sides.
-  // Arms even out at 24+24 and the old 24t right-shoulder
-  // rack becomes 14+14; caps still sum to 95t.
+  // Energy is distributed and symmetric (owner,
+  // 2026-12-20 item 3): an energy slot inside each arm
+  // plus the chest energy slot, so no volley leaves from
+  // a single chest point; the ballistic pair rides the
+  // chest-cannon groups. Caps sum to 95t.
   public static readonly RiderSpec Theseus = new()
   {
     Id = RiderId.Theseus,
@@ -232,9 +239,11 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
-            new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 19f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 15f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 15f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 14f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 14f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 9f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
         }
@@ -284,8 +293,11 @@ public static partial class RiderSpecs
   // (2026-12-20), flat-foot forward-knee Mixamo rig like
   // Ares. Mirrored: arm + chest cannon per side (chest
   // cannons breakable GunL/GunR), shoulder blocks the
-  // PodL/PodR missile mounts. Arms 20+20, chest 15,
-  // shoulders 10+10; caps sum to 75t.
+  // PodL/PodR missile mounts. Energy distributed as on
+  // Theseus (owner, 2026-12-20 item 3): an energy slot
+  // inside each arm plus the chest energy slot, the
+  // ballistic pair on the chest cannons. Caps sum to
+  // 75t.
   public static readonly RiderSpec Hades = new()
   {
     Id = RiderId.Hades,
@@ -305,9 +317,11 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 15f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 15f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 15f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 5f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }

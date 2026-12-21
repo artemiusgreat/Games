@@ -236,6 +236,7 @@ public partial class Titans : Node3D
       out var pr))
     {
       this.PlayerSpec = RiderSpecs.ById(pr);
+      this.PlayerRiderFlag = pr;
     }
 
 
