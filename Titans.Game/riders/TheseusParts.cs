@@ -36,10 +36,10 @@ public static class TheseusParts
     parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName, "Left_Chest_Cannon");
     parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Cannon");
     parts.AddPart(PartId.LegL, "LEFT LEG", 95f, byName, "Left_Foot", "Left_Hip", "Left_Shin", "Left_Shin_001",
-      "Left_Shin_002", "Left_Shin_Joint_001_L", "Left_Shin_Joint_L", "Right_Shin_Joint_001_L", "Right_Shin_Joint_L",
-      "ToeBack1_L", "ToeBack2_L", "ToeFL1_L", "ToeFL2_L", "ToeFR1_L", "ToeFR2_L");
-    parts.AddPart(PartId.LegR, "RIGHT LEG", 95f, byName, "Left_Shin_Joint_001_R", "Left_Shin_Joint_R", "Right_Foot",
-      "Right_Hip", "Right_Shin", "Right_Shin_001", "Right_Shin_002", "Right_Shin_Joint_001_R", "Right_Shin_Joint_R",
-      "ToeBack1_R", "ToeBack2_R", "ToeFL1_R", "ToeFL2_R", "ToeFR1_R", "ToeFR2_R");
+      "Left_Shin_002", "Left_Shin_Joint_001_L", "Left_Shin_Joint_L", "ToeBack1_L", "ToeBack2_L", "ToeFL1_L",
+      "ToeFL2_L", "ToeFR1_L", "ToeFR2_L");
+    parts.AddPart(PartId.LegR, "RIGHT LEG", 95f, byName, "Right_Foot", "Right_Hip", "Right_Shin", "Right_Shin_001",
+      "Right_Shin_002", "Right_Shin_Joint_001_R", "Right_Shin_Joint_R", "ToeBack1_R", "ToeBack2_R", "ToeFL1_R",
+      "ToeFL2_R", "ToeFR1_R", "ToeFR2_R");
   }
 }
