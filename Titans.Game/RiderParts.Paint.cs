@@ -3,7 +3,8 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// RiderParts paint: the house paints (owner, 2026-12-20).
+// RiderParts paint: the house paints (owner, 2026-12-20;
+// material mapping updated 2026-12-21).
 // Scorpions wear navy/cyan, Hounds off-white/orange and
 // Shadows charcoal/gold, all as dashed traces - wave bands
 // gated by noise, the V5 style of the 2026-12-19 palette
@@ -54,10 +55,14 @@ public sealed partial class RiderParts
   // Harpies red camo, her JointDark/Gunmetal staying dark;
   // Hermes carries one HermesBody material on every mesh,
   // so his pod and head meshes are the Cover equivalent
-  // (lined, as Ares' pods and head are Cover), his torso,
-  // shoulders, hips and shins the Camo equivalent (plain
-  // navy), and his cannons, feet and pelvis keep the
-  // authored texture.
+  // (lined) and his torso, shoulders, hips and shins the
+  // Camo equivalent (plain navy), his cannons, feet and
+  // pelvis keeping the authored texture. That equivalence
+  // dates from the 2026-12-20 mapping; the updated
+  // 2026-12-21 blends put Ares' torso, shoulders, hips and
+  // shins on Cover and his pods and head on Camo, so
+  // whether Hermes flips to match is the owner's call -
+  // he is kept as before until then.
   private PaintKind KindFor(string meshName, StandardMaterial3D source)
   {
     var house = RiderSpecs.ById(this.RiderId).House;
