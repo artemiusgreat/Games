@@ -6,16 +6,13 @@ namespace Titans;
 
 // RiderParts paint: the house paints (owner, 2026-12-20;
 // material mapping updated 2026-12-21).
-// Scorpions wear navy/cyan, Hounds off-white/navy and
-// Shadows charcoal/gold, all as Voronoi circuit lines -
-// the angular cell edges of the V1 preview (owner,
-// 2026-12-21, replacing the straight traces; colours are
-// the owner's pulled theme.ini tunings, fee603a).
-// Harpies (bright red, white lines) and Dragons (bright
-// green, pale mint lines) joined the same system
-// 2026-12-21, replacing the red/green camo authored in
-// their blends; their background reds/greens are sampled
-// from that camo (GameTheme.RiderPaint.cs).
+// Only Harpies, Scorpions and Shadows wear Voronoi
+// circuit lines - the angular cell edges of the V1
+// preview (owner, 2026-12-21; colours are the owner's
+// pulled theme.ini tunings, 8a05e21). Hounds and Dragons
+// wear the original camo from their blend files: no
+// palette, so their Camo/Cover surfaces keep the authored
+// camo materials untouched.
 // Only surfaces whose model material is named Cover
 // carry the lines; Camo surfaces wear the same house
 // background (panel-cell variation, no lines) - owner item
