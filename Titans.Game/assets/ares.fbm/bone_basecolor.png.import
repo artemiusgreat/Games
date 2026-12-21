@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drojl1iesfm03"
-path="res://.godot/imported/ares_glass_roughness.jpg-c5b285471f6fcb43bf06eb684c943bd5.ctex"
+uid="uid://mnu7t425nttq"
+path="res://.godot/imported/bone_basecolor.png-184cb583b21b12b368b571fd7ab2e337.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ares.fbm/ares_glass_roughness.jpg"
-dest_files=["res://.godot/imported/ares_glass_roughness.jpg-c5b285471f6fcb43bf06eb684c943bd5.ctex"]
+source_file="res://assets/ares.fbm/bone_basecolor.png"
+dest_files=["res://.godot/imported/bone_basecolor.png-184cb583b21b12b368b571fd7ab2e337.ctex"]
 
 [params]
 
