@@ -1,47 +1,43 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
 
-// Breakable-part layout for this rider - which meshes form which
-// part, the torso carve regions and the per-part HP. One file
-// per rider (owner, 2026-11-27), structured like the maps;
-// RiderParts keeps only the shared part machinery and calls
-// this through the RiderLayouts factory.
+// Enyo: breakable-part layout - which meshes form which
+// part and the per-part HP. One file per rider (owner,
+// 2026-11-27), structured like the maps; RiderParts keeps
+// only the shared part machinery and calls this through
+// the RiderLayouts factory.
 public static class EnyoParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Pod carve floor Y 11.0 (owner bug, 2026-12-14): at
-    // 9.9 the pod region swallowed the shoulder bridge
-    // joining arm to torso, so a destroyed launcher took
-    // the bridge with it and stranded the arm floating.
-    // 11.0 sits above the arm top (Y 10.91): the pod is
-    // the launcher box only and the bridge stays in
-    // TorsoCore (bridge hits are Torso pool-only now).
-    // Z thresholds carry a +0.09 frame shift (2026-11-15):
-    // SplitTorso now classifies in the model's own frame;
-    // these regions were measured in the old walker-relative
-    // frame, whose origin sat 0.09 lower in Z for this model.
-    parts.SplitTorso(byName, new (PartId, Func<Vector3, bool>)[]
-    {
-            (PartId.PodL, p => p.X >= 1.7f && p.Y >= 11.0f && p.Z <= -1.01f),
-            (PartId.PodR, p => p.X <= -1.7f && p.Y >= 11.0f && p.Z <= -1.01f),
-            (PartId.Head, p => Mathf.Abs(p.X) <= 1.4f && p.Y >= 10.1f && p.Z >= 1.09f),
-    });
-    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "TorsoCore", "TorsoPin", "Waist");
-    parts.AddPart(PartId.PodL, "LEFT LRM POD", 45f, byName, "TorsoPod_L");
-    parts.AddPart(PartId.PodR, "RIGHT LRM POD", 45f, byName, "TorsoPod_R");
-    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "TorsoHead", "Antenna");
-    parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName,
-        "UpperArm_L", "ShoulderPad_L", "Elbow_L", "Forearm_L", "HandGun_L", "WeaponERPPC_L");
-    parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName,
-        "UpperArm_R", "ShoulderPad_R", "Elbow_R", "Forearm_R", "HandGun_R", "WeaponERPPC_R");
-    parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName,
-        "Thigh_L", "Shin_L", "FootHub_L", "ToeFL1_L", "ToeFL2_L", "ToeFR1_L", "ToeFR2_L", "ToeBack1_L", "ToeBack2_L");
-    parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName,
-        "Thigh_R", "Shin_R", "FootHub_R", "ToeFL1_R", "ToeFL2_R", "ToeFR1_R", "ToeFR2_R", "ToeBack1_R", "ToeBack2_R");
+    // Grouped replacement from the owner's Enyo.blend
+    // (2026-12-20 archive): the torso carve is gone - pods,
+    // chest cannons and head are their own CTRL+P groups.
+    // The pod and chest-cannon groups are single mirrored
+    // meshes in the file; the export bakes the mirror and
+    // splits each pair by side so PodL/PodR and GunL/GunR
+    // break separately (the shin-joint mirrors split the
+    // same way into their legs). Cabin is the head. Harpies
+    // red camo as authored, baked to a composite texture.
+    // No carving: only existing groups fall off.
+    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "Pelvis_001", "Pelvis_002", "Torso", "TorsoPin");
+    parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Pod_001_L", "Left_Pod_L");
+    parts.AddPart(PartId.PodR, "RIGHT POD", 45f, byName, "Left_Pod_001_R", "Left_Pod_R");
+    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "Cabin");
+    parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName, "Elbow_L", "Left_Cannon", "Left_Shoulder", "ShoulderPad_L",
+      "UpperArm_L", "WeaponERPPC_L");
+    parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName, "Elbow_R", "Right_Cannon", "Right_Shoulder", "ShoulderPad_R",
+      "UpperArm_R", "WeaponERPPC_R");
+    parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName, "Right_Chest_Cannon_L");
+    parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Cannon_R");
+    parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin", "Left_Shin_001",
+      "Left_Shin_002", "Left_Shin_Joint_001_L", "Left_Shin_Joint_L", "Right_Shin_Joint_001_L", "Right_Shin_Joint_L",
+      "ToeBack1_L", "ToeBack2_L", "ToeFL1_L", "ToeFL2_L", "ToeFR1_L", "ToeFR2_L");
+    parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName, "Left_Shin_Joint_001_R", "Left_Shin_Joint_R", "Right_Foot",
+      "Right_Hip", "Right_Shin", "Right_Shin_001", "Right_Shin_002", "Right_Shin_Joint_001_R", "Right_Shin_Joint_R",
+      "ToeBack1_R", "ToeBack2_R", "ToeFL1_R", "ToeFL2_R", "ToeFR1_R", "ToeFR2_R");
   }
 }
