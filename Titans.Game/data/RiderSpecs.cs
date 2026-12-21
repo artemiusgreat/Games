@@ -145,10 +145,12 @@ public static partial class RiderSpecs
         },
     [RiderId.Amadeus] = new[]
       {
-            (PartId.ArmL, new[] { WeaponId.HeavyCannon, WeaponId.MachineGun, WeaponId.MachineGun }),   // 20/22t
-            (PartId.ArmR, new[] { WeaponId.HeavyCannon, WeaponId.MachineGun, WeaponId.MachineGun }),   // 20/22t
-            (PartId.Torso, new[] { WeaponId.Ppc, WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.SmallLaser }),     // 24/24t
-            (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                   // 20/22t
+            (PartId.ArmL, new[] { WeaponId.HeavyCannon, WeaponId.MachineGun, WeaponId.MachineGun }),   // 20/20t
+            (PartId.ArmR, new[] { WeaponId.HeavyCannon, WeaponId.MachineGun, WeaponId.MachineGun }),   // 20/20t
+            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Srm }),                                   // 14/15t
+            (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Srm }),                                   // 14/15t
+            (PartId.GunL, new[] { WeaponId.LargeLaser, WeaponId.LargeLaser }),                     // 10/10t
+            (PartId.GunR, new[] { WeaponId.LargeLaser, WeaponId.LargeLaser }),                     // 10/10t
         },
     [RiderId.Hades] = new[]
       {

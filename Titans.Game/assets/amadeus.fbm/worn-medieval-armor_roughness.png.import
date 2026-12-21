@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qbxj7lshdhed"
-path="res://.godot/imported/Amadeus_basecolor.png-5decb214ec68c2a1164434479f2fc144.ctex"
+uid="uid://pyx02goed4y1"
+path="res://.godot/imported/worn-medieval-armor_roughness.png-5e81667022bf8e201d9ac603a0bd0c08.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/amadeus.fbm/Amadeus_basecolor.png"
-dest_files=["res://.godot/imported/Amadeus_basecolor.png-5decb214ec68c2a1164434479f2fc144.ctex"]
+source_file="res://assets/amadeus.fbm/worn-medieval-armor_roughness.png"
+dest_files=["res://.godot/imported/worn-medieval-armor_roughness.png-5e81667022bf8e201d9ac603a0bd0c08.ctex"]
 
 [params]
 

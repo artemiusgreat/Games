@@ -450,15 +450,12 @@ public static partial class RiderSpecs
         }
   };
 
-  // AMADEUS (Tripo sculpt, 90t Heavy): the file came WITHOUT
-  // a skeleton, so the rig is hand-authored from the sculpt's
-  // measured landmarks (the Medea path) - pelvis at the waist
-  // block, knees bowed 0.28 forward of the hip-ankle line (no
-  // mirror). The sculpt: a boxy assault frame, forearm guns
-  // under both arms, and a sensor box cluster on the RIGHT
-  // shoulder - split out as the missile pod; the cockpit dome
-  // is fused into the torso slab, so the head is carved from
-  // it in RiderParts. Caps sum to 90t.
+  // AMADEUS (90t Heavy): grouped build from Amadeus.blend
+  // (2026-12-20), claw-foot forward-knee rig from the
+  // file. Two back pods, arm cannons, chest cannon plus
+  // chest laser per side. Arms 20+20 ballistic, pods
+  // 15+15 missile, chest groups 10+10 energy; caps sum
+  // to 90t.
   public static readonly RiderSpec Amadeus = new()
   {
     Id = RiderId.Amadeus,
@@ -478,10 +475,12 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 22f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 22f },
-            new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 24f },
-            new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 22f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT POD", Type = WeaponSlotType.Missile, MaxWeight = 15f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT POD", Type = WeaponSlotType.Missile, MaxWeight = 15f },
+            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f },
+            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f },
         }
   };
 
