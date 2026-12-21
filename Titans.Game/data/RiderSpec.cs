@@ -264,13 +264,17 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.Torso, Display = "TURRET", Type = WeaponSlotType.Ballistic, MaxWeight = 26f },
             new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 24f },
             new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 15f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }
   };
 
-  // DEMETER (Dire Wolf / Daishi, 100t Heavy): owner kitbash -
-  // his hand-split Daishi upper body on the Enyo leg rig.
-  // Caps sum to 100t.
+  // DEMETER (100t Heavy): grouped build from the owner's
+  // Demeter.blend (2026-12-20) on the shared bird-leg rig
+  // (knees backward, same bones as Enyo/Theseus). Two
+  // missile launchers, one per shoulder, so the old single
+  // 20t left-shoulder missile slot splits 10+10. Caps sum
+  // to 100t.
   public static readonly RiderSpec Demeter = new()
   {
     Id = RiderId.Demeter,
@@ -293,7 +297,8 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
             new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
             new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 24f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 20f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }
   };
 
