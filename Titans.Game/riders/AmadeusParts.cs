@@ -13,16 +13,15 @@ public static class AmadeusParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped replacement from the owner's Amadeus.blend
-    // (2026-12-20 archive): 215 meshes (20 empty objects in
-    // the file dropped) in CTRL+P groups on the file's own
-    // 13-bone game rig. Two back pods, arm cannons, and a
-    // chest cannon plus chest laser per side grouped as
-    // GunL/GunR; the Cabin group is the head. Shadows
-    // charcoal/gold dashed traces on Cover surfaces, plain
-    // charcoal on Camo (RiderParts.Paint.cs). No carving:
-    // only existing groups fall off, each rigidly bound to
-    // one bone.
+    // Updated Amadeus.blend (2026-12-21 archive): same 235
+    // meshes (20 empty objects dropped), groups and 13-bone
+    // game rig as the 2026-12-20 build; only the material
+    // mapping changed (owner: accent lines only on Cover, Camo
+    // primary only). Torso, shoulders, hips and shins are now
+    // Cover and carry the Shadows gold dashed traces; pods and
+    // insets are Camo and wear the plain charcoal
+    // (RiderParts.Paint.cs). No carving: only existing groups
+    // fall off, each rigidly bound to one bone.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "Torso", "Torso_001", "tripo_part_10",
       "tripo_part_103", "tripo_part_104", "tripo_part_106", "tripo_part_12", "tripo_part_124", "tripo_part_126",
       "tripo_part_141", "tripo_part_144", "tripo_part_147", "tripo_part_148", "tripo_part_169", "tripo_part_179",
