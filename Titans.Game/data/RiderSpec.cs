@@ -377,14 +377,12 @@ public static partial class RiderSpecs
         }
   };
 
-  // HADES (Tripo sculpt, 75t Heavy): its own Mixamo skeleton,
-  // same generic Tripo recipe. The sculpt: a heavy rotary
-  // cannon on the right arm (its muzzle reaches past the fist -
-  // the build's held-weapon reach rule binds it to the forearm),
-  // a slim energy left arm, the left shoulder block as the
-  // missile pod, a small head between two tall antennae (the
-  // antennae ride the torso). Knee pole measured forward of
-  // the hip-ankle line - no mirror. Caps sum to 75t.
+  // HADES (75t Heavy): grouped build from Hades.blend
+  // (2026-12-20), flat-foot forward-knee Mixamo rig like
+  // Ares. Mirrored: arm + chest cannon per side (chest
+  // cannons breakable GunL/GunR), shoulder blocks the
+  // PodL/PodR missile mounts. Arms 20+20, chest 15,
+  // shoulders 10+10; caps sum to 75t.
   public static readonly RiderSpec Hades = new()
   {
     Id = RiderId.Hades,
@@ -404,10 +402,11 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 14f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 12f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 21f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
+            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 15f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }
   };
 

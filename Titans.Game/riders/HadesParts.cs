@@ -5,40 +5,52 @@ using Titans.Definitions;
 namespace Titans;
 
 // Hades: breakable-part layout - which meshes form which
-// part, the torso carve regions and the per-part HP. One file
-// per rider (owner, 2026-11-27), structured like the maps;
-// RiderParts keeps only the shared part machinery and calls
-// this through the RiderLayouts factory.
+// part and the per-part HP. One file per rider (owner,
+// 2026-11-27), structured like the maps; RiderParts keeps
+// only the shared part machinery and calls this through
+// the RiderLayouts factory.
 public static class HadesParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Merged re-import (owner's part-merged FBX, 2026-11-21): 19 meshes instead of
-    // 215, rig transferred from the previous build by vertex-position match (max
-    // deviation 0.08u). Layout claims the merged names; the left-shoulder pod
-    // cluster stays separate, as before.
-    // Owner's own split (Hades.fbx, 2026-11-19), replacing
-    // the Tripo island build: 12 named part groups with
-    // every fragment parented under them; the build binds
-    // each mesh rigidly to its group root's bone (no
-    // skeleton in his file - the rig is authored at his
-    // groups' measured joints). No arm adjustment: his
-    // arm positioning ships as modelled. Two name calls:
-    // the head is the cockpit assembly grouped under
-    // Torso (its own mesh is the fin cap, tripo_part_16
-    // the canopy block, 145/148 the cheek guards, 179
-    // the top cap - isolation-verified), bound to the
-    // head bone; the sculpt has no missile pod, so the
-    // left shoulder's top cap cluster (142 + the small
-    // plates above the pauldron) serves as pod_L - it
-    // binds shoulder_L and rides the arm.
-    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "Torso");
-    parts.AddPart(PartId.PodL, "LEFT SHOULDER", 45f, byName, "tripo_part_142", "tripo_part_4_001");
-    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "Torso_head", "tripo_part_145", "tripo_part_148", "tripo_part_16", "tripo_part_179");
-    parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName, "Left_Cannon", "Left_Shoulder");
-    parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName, "Right_Cannon", "Right_Shoulder");
-    parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin");
-    parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName, "Right_Foot", "Right_Hip", "Right_Shin");
-    parts.AttachDebris(byName);
+    // Grouped replacement from the owner's Hades.blend
+    // (2026-12-20 archive): 110 meshes in CTRL+P groups on the
+    // Mixamo rig renamed to the game bones, leg bones lowered
+    // 0.0253 with the leg groups as on Ares. The shoulder
+    // groups are the pod parts (the sculpt has no missile
+    // pod; the old build's left-shoulder cap cluster served as
+    // pod_L, now both shoulders are pods), the chest-cannon
+    // groups are GunL/GunR and their arm-cannon subgroups the
+    // arms. Dragons green camo as authored in Demeter.blend
+    // (the same Camo tint), baked to a composite texture.
+    // No carving: only existing groups fall off.
+    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cylinder", "Cylinder_001", "Pelvis", "Torso", "tripo_part_111",
+      "tripo_part_124", "tripo_part_13", "tripo_part_135", "tripo_part_138", "tripo_part_147", "tripo_part_159",
+      "tripo_part_169", "tripo_part_171", "tripo_part_172", "tripo_part_190", "tripo_part_206", "tripo_part_208",
+      "tripo_part_209", "tripo_part_210", "tripo_part_211", "tripo_part_216", "tripo_part_217", "tripo_part_218",
+      "tripo_part_219", "tripo_part_223", "tripo_part_224", "tripo_part_225", "tripo_part_226", "tripo_part_227",
+      "tripo_part_228", "tripo_part_229", "tripo_part_230", "tripo_part_231", "tripo_part_232", "tripo_part_236",
+      "tripo_part_243", "tripo_part_244", "tripo_part_245", "tripo_part_246", "tripo_part_247", "tripo_part_248",
+      "tripo_part_249", "tripo_part_35", "tripo_part_40", "tripo_part_40_001", "tripo_part_50", "tripo_part_64",
+      "tripo_part_80", "tripo_part_9");
+    parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Shoulder", "tripo_part_142_002", "tripo_part_154_002",
+      "tripo_part_197_002", "tripo_part_204_002", "tripo_part_24_001", "tripo_part_89_002");
+    parts.AddPart(PartId.PodR, "RIGHT POD", 45f, byName, "Right_Shoulder", "tripo_part_142_001", "tripo_part_154_001",
+      "tripo_part_197_001", "tripo_part_204_001", "tripo_part_24_002", "tripo_part_89_001");
+    parts.AddPart(PartId.Head, "HEAD", 50f, byName, "Head", "Windows");
+    parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName, "Left_Cannon", "Left_Cannon_Barrel", "tripo_part_137_002",
+      "tripo_part_78_002");
+    parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName, "Right_Cannon", "Right_Cannon_Barrel", "tripo_part_137_001",
+      "tripo_part_78_001");
+    parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName, "Left_Chest_Cannon", "tripo_part_45",
+      "tripo_part_55", "tripo_part_57", "tripo_part_62");
+    parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Cannon", "tripo_part_45_001",
+      "tripo_part_55_001", "tripo_part_57_001", "tripo_part_62_001");
+    parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin", "tripo_part_108",
+      "tripo_part_110", "tripo_part_110_001", "tripo_part_163", "tripo_part_175", "tripo_part_178", "tripo_part_179",
+      "tripo_part_24", "tripo_part_26", "tripo_part_53", "tripo_part_66");
+    parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName, "Right_Foot", "Right_Hip", "Right_Shin", "tripo_part_105",
+      "tripo_part_106", "tripo_part_161", "tripo_part_174", "tripo_part_176", "tripo_part_177", "tripo_part_23",
+      "tripo_part_29", "tripo_part_51", "tripo_part_65");
   }
 }

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sqcp1253fofb"
-path="res://.godot/imported/Hades_basecolor.jpg-e6ea94ce03419fe69a8c80d149c9bafe.ctex"
+uid="uid://bwrqhlsxjvv0d"
+path="res://.godot/imported/Seamless_3d_texture_pbr_8k_urban_camo_fabric_with_camouflage_distortion_and_low_sheen_finish_Normal_GL.png-b6e86767f9e078bb6b073d6a5c20d9c7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hades.fbm/Hades_basecolor.jpg"
-dest_files=["res://.godot/imported/Hades_basecolor.jpg-e6ea94ce03419fe69a8c80d149c9bafe.ctex"]
+source_file="res://assets/hades.fbm/Seamless_3d_texture_pbr_8k_urban_camo_fabric_with_camouflage_distortion_and_low_sheen_finish_Normal_GL.png"
+dest_files=["res://.godot/imported/Seamless_3d_texture_pbr_8k_urban_camo_fabric_with_camouflage_distortion_and_low_sheen_finish_Normal_GL.png-b6e86767f9e078bb6b073d6a5c20d9c7.ctex"]
 
 [params]
 
