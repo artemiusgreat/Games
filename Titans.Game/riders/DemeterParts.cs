@@ -13,16 +13,17 @@ public static class DemeterParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped replacement from the owner's Demeter.blend
-    // (2026-12-20 archive): the torso carve is gone - the
-    // head is its own group and the single mirrored
-    // Missile_Launcher group bakes and splits by side into
-    // PodL/PodR (the shin-joint mirrors split into their
-    // legs the same way). The file's armature object sat at
-    // x=-11 with bones authored over the mesh; the export
-    // puts it at the origin. Dragons green camo as authored
-    // in this blend, baked to a composite texture. No
-    // carving: only existing groups fall off.
+    // Updated Demeter.blend (2026-12-21 archive): same 55
+    // meshes, groups and rig as the 2026-12-20 build; only the
+    // material mapping changed. Torso, shoulders, hips and
+    // shins are now Cover, head, launchers and toes Camo; both
+    // carry the Dragons green camo as authored in this blend,
+    // baked to a composite texture. The mirrored
+    // Missile_Launcher group splits by side into PodL/PodR and
+    // the shin-joint mirrors into their legs (the .001 hip
+    // cylinder bound to the hip bone). The armature object
+    // sits at x=-11 in the file; the export puts it at the
+    // origin. No carving.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Back_Bolts", "Back_Plates", "Pelvis", "Pelvis_001",
       "Pelvis_002", "Side_Bolts", "Torso", "Torso_001", "Torso_002", "Torso_003", "Torso_004", "TorsoPin");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Missile_Launcher_001_L", "Missile_Launcher_002_L",
