@@ -13,17 +13,16 @@ public static class TheseusParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped replacement from the owner's Theseus.blend
-    // (2026-12-20 archive): the torso carve is gone - every
-    // upper-body group hangs under Torso in the file and is
-    // claimed by its own name here: shoulder cannons are
-    // PodL/PodR, chest cannons GunL/GunR, Cabin the head,
-    // arm cannons with their shoulders the arms (the
-    // shin-joint mirrors split into their legs). Hounds
-    // off-white/orange paint: this blend has no Cover
-    // material, so no surface carries the orange lines and
-    // Camo wears the plain off-white (owner item 5: only
-    // Cover can have lines). No carving.
+    // Updated Theseus.blend (2026-12-21 archive): same 51
+    // meshes, groups and rig as the 2026-12-20 build; the
+    // material mapping the owner promised arrived - torso,
+    // shoulders, hips and shins are now Cover and carry the
+    // Hounds orange dashed traces, pelvis and toes are Camo
+    // and wear the plain off-white (RiderParts.Paint.cs).
+    // Shoulder cannons are PodL/PodR, chest cannons GunL/GunR,
+    // Cabin the head, arm cannons with their shoulders the
+    // arms; shin-joint mirrors split into their legs, the
+    // .001 hip cylinder bound to the hip bone. No carving.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Chest_Plate", "Chest_Vents", "Large_Turbines", "Pelvis",
       "Pelvis_001", "Pelvis_002", "Shoulder_Vents", "Side_Vents", "Top_Vent", "Torso", "TorsoPin", "Turbines");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Shoulder_Cannon");
