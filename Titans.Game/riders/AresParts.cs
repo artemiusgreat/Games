@@ -13,14 +13,15 @@ public static class AresParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped re-import from the owner's Ares.blend in the
-    // 2026-12-20 Riders-Blends archive: same 135 meshes and
-    // CTRL+P groups as the 2026-12-19 build, re-exported with
-    // the shared pipeline (Mix chains baked to composites,
-    // shared PBR maps downscaled to 1024). Camo surfaces wear
-    // the plain Scorpions navy, Cover surfaces the cyan dashed
-    // traces (RiderParts.Paint.cs). No carving: only existing
-    // groups fall off, each rigidly bound to one bone.
+    // Updated Ares.blend (2026-12-21 archive): same 135
+    // meshes, groups and Mixamo rig as the 2026-12-20 build;
+    // only the material mapping changed (owner: accent lines
+    // only on Cover, Camo primary only). Torso, shoulders, hips
+    // and shins are now Cover and carry the Scorpions cyan
+    // dashed traces; pods, head and insets are Camo and wear
+    // the plain navy (RiderParts.Paint.cs). Right_Foot moved
+    // Weapon to Bone. No carving: only existing groups fall
+    // off, each rigidly bound to one bone.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cube", "Cylinder", "Cylinder_001", "Pelvis", "Torso",
       "tripo_part_0_001", "tripo_part_12", "tripo_part_13", "tripo_part_142", "tripo_part_145", "tripo_part_147",
       "tripo_part_148", "tripo_part_158", "tripo_part_167", "tripo_part_182", "tripo_part_183", "tripo_part_185",
