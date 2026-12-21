@@ -7,9 +7,11 @@ namespace Titans;
 // RiderParts paint: the house paints (owner, 2026-12-20;
 // material mapping updated 2026-12-21).
 // Scorpions wear navy/cyan, Hounds off-white/orange and
-// Shadows charcoal/gold, all as dashed traces - wave bands
-// gated by noise, the V5 style of the 2026-12-19 palette
-// sheet. Only surfaces whose model material is named Cover
+// Shadows charcoal/gold, all as straight continuous
+// traces (owner, 2026-12-21: denser than the dashed V5
+// style of the 2026-12-19 palette sheet, no dash gating,
+// Hounds lines thicker than the other houses).
+// Only surfaces whose model material is named Cover
 // carry the lines; Camo surfaces wear the same house
 // background (panel-cell variation, no lines) - owner item
 // 5, superseding the 2026-12-19 Ares arrangement where Camo
@@ -149,11 +151,11 @@ public sealed partial class RiderParts
     mat.SetShaderParameter("emission_energy", palette.EmissionEnergy);
     mat.SetShaderParameter("pattern_scale",
       GameTheme.RiderPaint.PatternScale * this.Walker.ModelScale);
-    mat.SetShaderParameter("noise_scale",
-      GameTheme.RiderPaint.NoiseScale * this.Walker.ModelScale);
     mat.SetShaderParameter("panel_scale",
       GameTheme.RiderPaint.PanelScale * this.Walker.ModelScale);
-    mat.SetShaderParameter("line_width", palette.LineWidth);
+    // Line width is a world-unit width; the shader
+    // measures distance in raw model units, so convert.
+    mat.SetShaderParameter("line_width", palette.LineWidth / this.Walker.ModelScale);
     mat.SetShaderParameter("line_strength", kind == PaintKind.Lined ? LinesOn : LinesOff);
     mat.SetShaderParameter("roughness_value", palette.Roughness);
     mat.SetShaderParameter("metallic_value", source.Metallic);
@@ -178,10 +180,9 @@ uniform vec4 background_light : source_color;
 uniform vec4 line_color : source_color;
 uniform vec4 emission_color : source_color;
 uniform float emission_energy = 1.6;
-uniform float pattern_scale = 0.35;
-uniform float noise_scale = 0.24;
+uniform float pattern_scale = 2.5;
 uniform float panel_scale = 0.16;
-uniform float line_width = 0.06;
+uniform float line_width = 0.035;
 uniform float line_strength = 1.0;
 uniform float roughness_value = 0.38;
 uniform float metallic_value = 1.0;
@@ -195,22 +196,6 @@ vec3 paint_hash(vec3 cell) {
     dot(cell, vec3(269.5, 183.3, 246.1)),
     dot(cell, vec3(113.5, 271.9, 124.6)));
   return fract(sin(p) * 43758.5453);
-}
-
-float paint_noise(vec3 p) {
-  vec3 cell = floor(p);
-  vec3 f = fract(p);
-  vec3 u = f * f * (3.0 - 2.0 * f);
-  float a = paint_hash(cell).x;
-  float b = paint_hash(cell + vec3(1.0, 0.0, 0.0)).x;
-  float c = paint_hash(cell + vec3(0.0, 1.0, 0.0)).x;
-  float d = paint_hash(cell + vec3(1.0, 1.0, 0.0)).x;
-  float e = paint_hash(cell + vec3(0.0, 0.0, 1.0)).x;
-  float g = paint_hash(cell + vec3(1.0, 0.0, 1.0)).x;
-  float h = paint_hash(cell + vec3(0.0, 1.0, 1.0)).x;
-  float i = paint_hash(cell + vec3(1.0, 1.0, 1.0)).x;
-  return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y),
-    mix(mix(e, g, u.x), mix(h, i, u.x), u.y), u.z);
 }
 
 void vertex() {
@@ -242,15 +227,17 @@ void fragment() {
   }
   float panel = paint_hash(nearest).x;
   vec3 base = mix(background_dark.rgb, background_light.rgb, panel);
-  // Dashed traces: sine wave bands along the lateral axis,
-  // a narrow ramp at the band centre, gated by noise so
-  // each trace breaks into dashes.
-  float wave = 0.5 + 0.5 * sin(6.2831853 * paint_pos.x * pattern_scale);
-  float trace = 1.0 - smoothstep(0.0, line_width, abs(wave - 0.5));
-  float gate_noise = paint_noise(paint_pos * noise_scale) * 0.67
-    + paint_noise(paint_pos * noise_scale * 2.0) * 0.33;
-  float gate = smoothstep(0.48, 0.52, gate_noise);
-  float line = trace * gate * line_strength;
+  // Straight continuous traces: planes of constant
+  // lateral position, pattern_scale lines per world
+  // unit, line_width wide (world units in theme.ini,
+  // converted to raw model units by the material),
+  // antialiased by the screen-space derivative so dense lines do not alias.
+  float phase = fract(paint_pos.x * pattern_scale);
+  float dist = min(phase, 1.0 - phase) / pattern_scale;
+  float aa = fwidth(dist);
+  float trace = 1.0 - smoothstep(line_width * 0.5 - aa,
+    line_width * 0.5 + aa, dist);
+  float line = trace * line_strength;
   ALBEDO = mix(base, line_color.rgb, line);
   EMISSION = emission_color.rgb * line * emission_energy;
   ROUGHNESS = roughness_value;
@@ -325,7 +312,7 @@ void fragment() {
         }
 
         // House paint (RiderParts.Paint.cs): Cover carries
-        // the dashed lines, Camo the plain background;
+        // the straight lines, Camo the plain background;
         // the rest keeps its authored material. A mesh
         // with any painted surface is first swapped for
         // its rest-pose duplicate (RiderParts.RestPose.cs)
