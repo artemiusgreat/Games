@@ -6,11 +6,11 @@ namespace Titans;
 
 // RiderParts paint: the house paints (owner, 2026-12-20;
 // material mapping updated 2026-12-21).
-// Scorpions wear navy/cyan, Hounds off-white/orange and
-// Shadows charcoal/gold, all as straight continuous
-// traces (owner, 2026-12-21: denser than the dashed V5
-// style of the 2026-12-19 palette sheet, no dash gating,
-// Hounds lines thicker than the other houses).
+// Scorpions wear navy/cyan, Hounds off-white/navy and
+// Shadows charcoal/gold, all as Voronoi circuit lines -
+// the angular cell edges of the V1 preview (owner,
+// 2026-12-21, replacing the straight traces; colours are
+// the owner's pulled theme.ini tunings, fee603a).
 // Only surfaces whose model material is named Cover
 // carry the lines; Camo surfaces wear the same house
 // background (panel-cell variation, no lines) - owner item
@@ -180,7 +180,7 @@ uniform vec4 background_light : source_color;
 uniform vec4 line_color : source_color;
 uniform vec4 emission_color : source_color;
 uniform float emission_energy = 1.6;
-uniform float pattern_scale = 2.5;
+uniform float pattern_scale = 1.2;
 uniform float panel_scale = 0.16;
 uniform float line_width = 0.035;
 uniform float line_strength = 1.0;
@@ -227,17 +227,43 @@ void fragment() {
   }
   float panel = paint_hash(nearest).x;
   vec3 base = mix(background_dark.rgb, background_light.rgb, panel);
-  // Straight continuous traces: planes of constant
-  // lateral position, pattern_scale lines per world
-  // unit, line_width wide (world units in theme.ini,
-  // converted to raw model units by the material),
-  // antialiased by the screen-space derivative so dense lines do not alias.
-  float phase = fract(paint_pos.x * pattern_scale);
-  float dist = min(phase, 1.0 - phase) / pattern_scale;
-  float aa = fwidth(dist);
-  float trace = 1.0 - smoothstep(line_width * 0.5 - aa,
-    line_width * 0.5 + aa, dist);
-  float line = trace * line_strength;
+  // Voronoi circuit lines (the V1 preview style): the
+  // angular edges between jittered 3D cells, drawn
+  // where the two nearest cell points are nearly
+  // equidistant. pattern_scale is cells per world unit
+  // (1.2 = one cell every ~0.83 world units; lower is
+  // sparser, larger cells), line_width the full trace
+  // width in world units (converted to raw model units
+  // by the material). The edge distance (F2 - F1) / 2
+  // in cell units converts back through pattern_scale,
+  // and the screen-space derivative antialiases it.
+  float line = 0.0;
+  if (line_strength > 0.0) {
+    vec3 q = paint_pos * pattern_scale;
+    vec3 qcell = floor(q);
+    float f1 = 8.0;
+    float f2 = 8.0;
+    for (int x = -1; x <= 1; x++) {
+      for (int y = -1; y <= 1; y++) {
+        for (int z = -1; z <= 1; z++) {
+          vec3 c = qcell + vec3(float(x), float(y), float(z));
+          vec3 point = c + 0.5 + (paint_hash(c) - 0.5) * 0.85;
+          float d = distance(q, point);
+          if (d < f1) {
+            f2 = f1;
+            f1 = d;
+          } else if (d < f2) {
+            f2 = d;
+          }
+        }
+      }
+    }
+    float dist = (f2 - f1) * 0.5 / pattern_scale;
+    float aa = fwidth(dist);
+    float trace = 1.0 - smoothstep(line_width * 0.5 - aa,
+      line_width * 0.5 + aa, dist);
+    line = trace * line_strength;
+  }
   ALBEDO = mix(base, line_color.rgb, line);
   EMISSION = emission_color.rgb * line * emission_energy;
   ROUGHNESS = roughness_value;
@@ -312,7 +338,7 @@ void fragment() {
         }
 
         // House paint (RiderParts.Paint.cs): Cover carries
-        // the straight lines, Camo the plain background;
+        // the Voronoi lines, Camo the plain background;
         // the rest keeps its authored material. A mesh
         // with any painted surface is first swapped for
         // its rest-pose duplicate (RiderParts.RestPose.cs)
