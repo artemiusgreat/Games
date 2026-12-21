@@ -16,9 +16,11 @@ public static class DemeterParts
     // Updated Demeter.blend (2026-12-21 archive): same 55
     // meshes, groups and rig as the 2026-12-20 build; only the
     // material mapping changed. Torso, shoulders, hips and
-    // shins are now Cover, head, launchers and toes Camo; both
-    // carry the Dragons green camo as authored in this blend,
-    // baked to a composite texture. The mirrored
+    // shins are now Cover, head, launchers and toes Camo;
+    // since 2026-12-21 both wear the Dragons Voronoi paint
+    // (bright green sampled from this blend's camo, pale
+    // mint lines on Cover) instead of the camo texture.
+    // The mirrored
     // Missile_Launcher group splits by side into PodL/PodR and
     // the shin-joint mirrors into their legs (the .001 hip
     // cylinder bound to the hip bone). The armature object

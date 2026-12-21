@@ -11,14 +11,16 @@ namespace Titans;
 // the angular cell edges of the V1 preview (owner,
 // 2026-12-21, replacing the straight traces; colours are
 // the owner's pulled theme.ini tunings, fee603a).
+// Harpies (bright red, white lines) and Dragons (bright
+// green, pale mint lines) joined the same system
+// 2026-12-21, replacing the red/green camo authored in
+// their blends; their background reds/greens are sampled
+// from that camo (GameTheme.RiderPaint.cs).
 // Only surfaces whose model material is named Cover
 // carry the lines; Camo surfaces wear the same house
 // background (panel-cell variation, no lines) - owner item
 // 5, superseding the 2026-12-19 Ares arrangement where Camo
-// carried the lines. Harpies and Dragons keep the camo
-// authored in their blends (Enyo red, Demeter green), baked
-// into composite base-colour textures at export, so their
-// Camo surfaces keep the authored material untouched.
+// carried the lines.
 // The pattern runs in a shader on rest-pose (bind)
 // position at one shared world scale (the walker's
 // normalisation factor
@@ -41,27 +43,27 @@ public sealed partial class RiderParts
   private const float LinesOn = 1.0f;
   private const float LinesOff = 0.0f;
   private static Shader PaintShaderCache;
-  private static Shader CamoShaderCache;
-  private static Texture2D HarpiesCamoTextureCache;
 
   private static Shader PaintShader => PaintShaderCache ??= new Shader { Code = PaintShaderCode };
-  private static Shader CamoShader => CamoShaderCache ??= new Shader { Code = CamoShaderCode };
-  private static Texture2D HarpiesCamoTexture =>
-    HarpiesCamoTextureCache ??= GD.Load<Texture2D>(Paths.HarpiesCamo);
 
   // Which paint one surface wears. The kind is part of the
   // material cache key in MakeMaterialsDoubleSided: one
   // imported material can paint two ways on one rider
   // (Hermes, below).
-  private enum PaintKind { None, Plain, Lined, HarpiesCamo }
+  private enum PaintKind { None, Plain, Lined }
 
   // The paint kind for one mesh surface of this rider.
   // Blend riders name their armour Camo (plain) and Cover
   // (lined). The two riders not in the 2026-12-20 archive
   // keep their existing models and map by equivalent armour
-  // material: Medea's Material.001 (torso, tower, cabin,
-  // cannon, shield) and LimbSlate leg armour wear the
-  // Harpies red camo, her JointDark/Gunmetal staying dark;
+  // material: Medea's Material.001 and LimbSlate leg armour
+  // wear the Harpies paint, split by mesh like the blend
+  // mapping - big plates (Torso, Shield, Thigh, Shin)
+  // are the Cover equivalent and carry the white lines,
+  // head/pod/weapon/toe meshes (Tower, Cabin, Cannon,
+  // toes) the Camo equivalent in plain
+  // red; her JointDark/Gunmetal (FootHub, Pelvis) stay
+  // untouched with their authored textures.
   // Hermes carries one HermesBody material on every mesh,
   // so his pod and head meshes are the Cover equivalent
   // (lined) and his torso, shoulders, hips and shins the
@@ -75,17 +77,18 @@ public sealed partial class RiderParts
   private PaintKind KindFor(string meshName, StandardMaterial3D source)
   {
     var house = RiderSpecs.ById(this.RiderId).House;
-    if (house == House.Harpies)
-    {
-      bool medeaArmour = this.RiderId == RiderId.Medea
-        && (source.ResourceName == "Material.001"
-          || source.ResourceName.StartsWith("LimbSlate", System.StringComparison.Ordinal));
-      return medeaArmour ? PaintKind.HarpiesCamo : PaintKind.None;
-    }
-
     if (GameTheme.RiderPaint.ForHouse(house) == null)
     {
       return PaintKind.None;
+    }
+
+    if (this.RiderId == RiderId.Medea
+      && (source.ResourceName == "Material.001"
+        || source.ResourceName.StartsWith("LimbSlate", System.StringComparison.Ordinal)))
+    {
+      bool linedPlate = meshName is "Torso" or "Shield"
+        or "Thigh_L" or "Thigh_R" or "Shin_L" or "Shin_R";
+      return linedPlate ? PaintKind.Lined : PaintKind.Plain;
     }
 
     if (source.ResourceName == LinedPaintMaterialName)
@@ -119,27 +122,11 @@ public sealed partial class RiderParts
   // the background panel shading matches exactly and only
   // the lines and their emission differ. The imported
   // metallic/normal maps ride along as shader uniforms.
-  private ShaderMaterial PaintMaterial(PaintKind kind, StandardMaterial3D source)
+  private ShaderMaterial PaintMaterial(PaintKind kind, StandardMaterial3D source, float meshScale)
   {
     if (kind == PaintKind.None)
     {
       return null;
-    }
-
-    if (kind == PaintKind.HarpiesCamo)
-    {
-      var camo = new ShaderMaterial { Shader = CamoShader };
-      camo.SetShaderParameter("camo_tex", HarpiesCamoTexture);
-      camo.SetShaderParameter("camo_scale",
-        GameTheme.RiderPaint.CamoScale * this.Walker.ModelScale);
-      camo.SetShaderParameter("roughness_value", GameTheme.RiderPaint.CamoRoughness);
-      camo.SetShaderParameter("metallic_value", source.Metallic);
-      if (source.NormalTexture != null)
-      {
-        camo.SetShaderParameter("normal_tex", source.NormalTexture);
-      }
-
-      return camo;
     }
 
     var palette = GameTheme.RiderPaint.ForHouse(RiderSpecs.ById(this.RiderId).House);
@@ -150,12 +137,12 @@ public sealed partial class RiderParts
     mat.SetShaderParameter("emission_color", palette.EmissionColor);
     mat.SetShaderParameter("emission_energy", palette.EmissionEnergy);
     mat.SetShaderParameter("pattern_scale",
-      GameTheme.RiderPaint.PatternScale * this.Walker.ModelScale);
+      GameTheme.RiderPaint.PatternScale * meshScale);
     mat.SetShaderParameter("panel_scale",
-      GameTheme.RiderPaint.PanelScale * this.Walker.ModelScale);
+      GameTheme.RiderPaint.PanelScale * meshScale);
     // Line width is a world-unit width; the shader
-    // measures distance in raw model units, so convert.
-    mat.SetShaderParameter("line_width", palette.LineWidth / this.Walker.ModelScale);
+    // measures distance in mesh-local units, so convert.
+    mat.SetShaderParameter("line_width", palette.LineWidth / meshScale);
     mat.SetShaderParameter("line_strength", kind == PaintKind.Lined ? LinesOn : LinesOff);
     mat.SetShaderParameter("roughness_value", palette.Roughness);
     mat.SetShaderParameter("metallic_value", source.Metallic);
@@ -273,42 +260,6 @@ void fragment() {
 }
 ";
 
-  // Medea's Harpies red camo: the Enyo.blend camo composite
-  // triplanar-sampled in rest-pose space at one world
-  // scale, so the camo reads the same size on torso and
-  // legs despite her per-part atlas UVs and stays glued
-  // to the plates while limbs move (CUSTOM0 position,
-  // CUSTOM1 normal, written at load).
-  private const string CamoShaderCode = @"
-shader_type spatial;
-render_mode cull_disabled;
-uniform sampler2D camo_tex : filter_linear_mipmap, repeat_enable, source_color;
-uniform float camo_scale = 0.35;
-uniform float roughness_value = 0.5;
-uniform float metallic_value = 0.0;
-uniform sampler2D normal_tex : filter_linear_mipmap, repeat_enable, hint_normal;
-varying vec3 paint_pos;
-varying vec3 paint_normal;
-
-void vertex() {
-  paint_pos = CUSTOM0.xyz;
-  paint_normal = CUSTOM1.xyz;
-}
-
-void fragment() {
-  vec3 weights = abs(normalize(paint_normal));
-  weights = weights / (weights.x + weights.y + weights.z);
-  vec3 p = paint_pos * camo_scale;
-  vec3 camo = texture(camo_tex, p.zy).rgb * weights.x
-    + texture(camo_tex, p.xz).rgb * weights.y
-    + texture(camo_tex, p.xy).rgb * weights.z;
-  ALBEDO = camo;
-  ROUGHNESS = roughness_value;
-  METALLIC = metallic_value;
-  NORMAL_MAP = texture(normal_tex, UV).rgb;
-  NORMAL_MAP_DEPTH = 0.25;
-}
-";
   // Every rider's materials render double-sided. The
   // fused-miniature builds are cut from one shell, so
   // their parts have open seams; with backface culling
@@ -326,7 +277,7 @@ void fragment() {
   // array format - and is deleted with this change.)
   private void MakeMaterialsDoubleSided()
   {
-    var dupCache = new Dictionary<(Material, PaintKind), Material>();
+    var dupCache = new Dictionary<(Material, PaintKind, float), Material>();
     foreach (var part in this.Parts.Values)
     {
       foreach (var rec in part.Meshes)
@@ -372,18 +323,33 @@ void fragment() {
           }
 
           // The cache keys on paint kind too (Hermes
-          // paints two ways).
-          var kind = kinds[si];
-          if (!dupCache.TryGetValue((sm, kind), out var dup))
+          // paints two ways) and on mesh scale: CUSTOM0 is
+          // mesh-local position, so the world-unit pattern
+          // converts through each mesh's global basis scale,
+          // not the walker's normalisation factor alone -
+          // Medea's import hierarchy scales her centimetre
+          // mesh units up ~100x inside the model, and with
+          // ModelScale only her cells came out body-sized
+          // and no lines showed (2026-12-21).
+          float meshScale = rec.Mi.IsInsideTree()
+            ? rec.Mi.GlobalTransform.Basis.Scale.X
+            : this.Walker.ModelScale;
+          if (meshScale <= 0f)
           {
-            dup = this.PaintMaterial(kind, sm);
+            meshScale = this.Walker.ModelScale;
+          }
+
+          var kind = kinds[si];
+          if (!dupCache.TryGetValue((sm, kind, meshScale), out var dup))
+          {
+            dup = this.PaintMaterial(kind, sm, meshScale);
             if (dup == null)
             {
               dup = (StandardMaterial3D)sm.Duplicate();
               ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
             }
 
-            dupCache[(sm, kind)] = dup;
+            dupCache[(sm, kind, meshScale)] = dup;
           }
           rec.Mi.SetSurfaceOverrideMaterial(si, dup);
         }

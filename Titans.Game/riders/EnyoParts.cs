@@ -21,9 +21,10 @@ public static class EnyoParts
     // separately (shin-joint mirrors split into their legs,
     // the .001 hip cylinder bound to the hip bone). Cabin is
     // the head. Torso, shoulders, upper arms, hips and shins
-    // are now Cover, pods and toes Camo; both carry the
-    // Harpies red camo as authored in this blend, baked to a
-    // composite texture. No carving.
+    // are now Cover, pods and toes Camo; since 2026-12-21
+    // both wear the Harpies Voronoi paint (bright red
+    // sampled from this blend's camo, white lines on Cover)
+    // instead of the authored camo texture. No carving.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Back_Plates", "Pelvis", "Pelvis_001", "Pelvis_002", "Torso",
       "TorsoPin");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Pod_001_L", "Left_Pod_002_L", "Left_Pod_L");

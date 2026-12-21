@@ -78,11 +78,6 @@ public static class Paths
   public const string HadesModel = "res://assets/hades.fbx";
   public const string AresModel = "res://assets/ares.fbx";
   public const string AmadeusModel = "res://assets/amadeus.fbx";
-  // Harpies red camo composite (the Enyo.blend Camo chain
-  // baked to one texture, owner 2026-12-20): Medea's armour
-  // wears it triplanar in the paint shader; Enyo's own model
-  // carries the same composite in its .fbm folder.
-  public const string HarpiesCamo = "res://assets/medea.fbm/harpies_camo_basecolor.png";
 
   // Mission selector bar interior (owner's Baranco-Mexico
   // futuristic v2, 2026-12-17): GLB plus the PBR material

@@ -17,10 +17,11 @@ public static class HadesParts
     // meshes, groups and Mixamo rig as the 2026-12-20 build;
     // only the material mapping changed. Shoulders, hips and
     // shins are now Cover, torso and head Camo; Right_Foot
-    // moved Weapon to Bone. Dragons green camo as authored in
-    // the updated Demeter.blend (Camo and Cover carry the same
-    // camo chain there), baked to a composite texture. No
-    // carving: only existing groups fall off.
+    // moved Weapon to Bone. Since 2026-12-21 Cover/Camo wear
+    // the Dragons Voronoi paint (bright green sampled from
+    // the Demeter.blend camo, pale mint lines on Cover)
+    // instead of the authored camo texture. No carving:
+    // only existing groups fall off.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cylinder", "Cylinder_001", "Pelvis", "Torso", "tripo_part_111",
       "tripo_part_124", "tripo_part_13", "tripo_part_135", "tripo_part_138", "tripo_part_147", "tripo_part_159",
       "tripo_part_169", "tripo_part_171", "tripo_part_172", "tripo_part_190", "tripo_part_206", "tripo_part_208",

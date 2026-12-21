@@ -13,7 +13,7 @@ namespace Titans;
 // painted surface carries its bind-pose (rest) vertex
 // position in the CUSTOM0 channel and its rest normal in
 // CUSTOM1, written once at load by duplicating the mesh;
-// the paint and Medea camo shaders evaluate the pattern
+// the paint shader evaluates the pattern
 // on those, so lines are glued to the plates exactly as
 // a texture bake would look, including on debris that
 // has fallen off (the mesh, and its rest data, travels
