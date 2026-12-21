@@ -302,10 +302,14 @@ public static partial class RiderSpecs
         }
   };
 
-  // THESEUS (Hauptmann HA1-O, 95t Heavy): owner kitbash -
-  // his hand-split Hauptmann upper body on the Enyo leg rig.
-  // The sculpt carries its LRM rack on the RIGHT shoulder.
-  // Caps sum to 95t.
+  // THESEUS (95t Heavy): grouped build from the owner's
+  // Theseus.blend (2026-12-20) on the shared bird-leg rig
+  // (knees backward, same bones as Enyo/Demeter). The
+  // sculpt is mirrored now: a shoulder cannon per side
+  // (the PodL/PodR missile mounts), chest cannons as
+  // breakable GunL/GunR parts, arm cannons both sides.
+  // Arms even out at 24+24 and the old 24t right-shoulder
+  // rack becomes 14+14; caps still sum to 95t.
   public static readonly RiderSpec Theseus = new()
   {
     Id = RiderId.Theseus,
@@ -325,10 +329,11 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 28f },
             new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
             new SlotDef { Id = PartId.Torso, Display = "TORSO", Type = WeaponSlotType.Energy, MaxWeight = 19f },
-            new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 24f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
         }
   };
 
