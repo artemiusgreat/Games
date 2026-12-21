@@ -13,19 +13,21 @@ public static class EnyoParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Grouped replacement from the owner's Enyo.blend
-    // (2026-12-20 archive): the torso carve is gone - pods,
-    // chest cannons and head are their own CTRL+P groups.
-    // The pod and chest-cannon groups are single mirrored
-    // meshes in the file; the export bakes the mirror and
-    // splits each pair by side so PodL/PodR and GunL/GunR
-    // break separately (the shin-joint mirrors split the
-    // same way into their legs). Cabin is the head. Harpies
-    // red camo as authored, baked to a composite texture.
-    // No carving: only existing groups fall off.
-    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "Pelvis_001", "Pelvis_002", "Torso", "TorsoPin");
-    parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Pod_001_L", "Left_Pod_L");
-    parts.AddPart(PartId.PodR, "RIGHT POD", 45f, byName, "Left_Pod_001_R", "Left_Pod_R");
+    // Updated Enyo.blend (2026-12-21 archive): the pod group
+    // gained Left_Pod.002 (Weapon) and the torso Back_Plates
+    // (Bone), Left_Pod and Torso reshaped; the pod and
+    // chest-cannon groups are single mirrored meshes, baked
+    // and split by side so PodL/PodR and GunL/GunR break
+    // separately (shin-joint mirrors split into their legs,
+    // the .001 hip cylinder bound to the hip bone). Cabin is
+    // the head. Torso, shoulders, upper arms, hips and shins
+    // are now Cover, pods and toes Camo; both carry the
+    // Harpies red camo as authored in this blend, baked to a
+    // composite texture. No carving.
+    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Back_Plates", "Pelvis", "Pelvis_001", "Pelvis_002", "Torso",
+      "TorsoPin");
+    parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Pod_001_L", "Left_Pod_002_L", "Left_Pod_L");
+    parts.AddPart(PartId.PodR, "RIGHT POD", 45f, byName, "Left_Pod_001_R", "Left_Pod_002_R", "Left_Pod_R");
     parts.AddPart(PartId.Head, "HEAD", 50f, byName, "Cabin");
     parts.AddPart(PartId.ArmL, "LEFT ARM", 90f, byName, "Elbow_L", "Left_Cannon", "Left_Shoulder", "ShoulderPad_L",
       "UpperArm_L", "WeaponERPPC_L");
