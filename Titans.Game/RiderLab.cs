@@ -27,7 +27,7 @@ public partial class RiderLab : Control
   public RiderLab()
   {
     this.PlayerSpecId = RiderSpecs.AvailableRiders[0].Id;
-    this.EnemySpecId = RiderId.Hector;
+    this.EnemySpecId = RiderId.Demeter;
   }
   public Action OnSelectionChanged { get; set; }
 

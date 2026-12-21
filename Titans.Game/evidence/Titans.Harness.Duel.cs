@@ -232,12 +232,12 @@ public partial class Titans
         + $")"); this.GetTree().Quit(1); return;
       }
       this.SelStage = SelectionStage.HoldingSwap; this.SelHoldT = 0f;
-      Dbg.Print("LABTEST SELECTION swapped to Hector player; holding across live frames (HUD must survive a pod-less chassis)");
+      Dbg.Print("LABTEST SELECTION swapped to Demeter player; holding across live frames (HUD must survive a pod-less chassis)");
     }
     // Keep the swapped chassis deployed across many real
     // frames before restoring: swapping forth and back
     // inside one call never lets UpdateHud run against
-    // the Hector parts - which is exactly how the pod_L
+    // the Demeter parts - which is exactly how the pod_L
     // KeyNotFound crash shipped (it froze the player's
     // camera in the live game while this test stayed
     // green). If UpdateHud throws now, the frame aborts
@@ -254,7 +254,7 @@ public partial class Titans
             || this.DefEnergy?.Id != WeaponId.LargeLaser)
         { Dbg.Err("DUEL FAIL: rider selection restore wrong"); this.GetTree().Quit(1); return; }
         this.SelStage = SelectionStage.Restored;
-        Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Hector player survived 1.2s of live HUD frames; defaults "
+        Dbg.Print("LABTEST SELECTION PASS chassis swap rebuilds walkers, parts, pools and defs; Demeter player survived 1.2s of live HUD frames; defaults "
           + "restored");
       }
     }
@@ -275,7 +275,7 @@ public partial class Titans
         this.CurrentStrideShot = StrideShot.Contact;
         Dbg.Print($"DUEL {this.EnemySpec.Name} CONTACT analytic {this.Enemy.FootReport(false)}");
         Dbg.Print($"DUEL {this.EnemySpec.Name} CONTACT engine   {this.Enemy.FootReport(true)}");
-        this.QueueCapture(ProofDir + "duel_hector_stride.png", CaptureTags.Stride, CamMode.EnemySide);
+        this.QueueCapture(ProofDir + "duel_demeter_stride.png", CaptureTags.Stride, CamMode.EnemySide);
       }
       else if (this.CurrentStrideShot == StrideShot.Contact)
       {

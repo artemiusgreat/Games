@@ -16,11 +16,11 @@ public partial class Titans
     if (this.CurrentLrmCase < LrmCase.FlatControl)
     {
       this.CurrentLrmCase = LrmCase.FlatControl;
-      // AOT_HECTOR=1: run the same cases with a Hector
+      // AOT_HEAVY=1: run the same cases with a Demeter
       // player - its pod_L is folded into the shoulder
       // mesh (no volumes of its own), the case that
       // salvoed into its own feet (owner, 2026-11-23).
-      if (EnvVars.IsSet(EnvVars.Hector))
+      if (EnvVars.IsSet(EnvVars.Heavy))
       { this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id); this.ApplyLoadout(); }
       this.LrmStage(LrmCase.FlatControl);
       return;
@@ -269,7 +269,7 @@ public partial class Titans
       var eSpot = home + new Vector3(0f, 0f, FfEnemyAheadZ); eSpot.Y = Main.HeightAt(eSpot.X, eSpot.Z);
       this.Enemy.Teleport(eSpot, Mathf.Pi);
       var mSpot = home + new Vector3(0f, 0f, FfMateBehindZ); mSpot.Y = Main.HeightAt(mSpot.X, mSpot.Z);
-      this.FfMate = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "FF", 50, 0, mSpot, 0f, "FFMate");
+      this.FfMate = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[1]), Roles.AllyPrefix + "FF", 50, 0, mSpot, 0f, "FFMate");
       this.FfMate.Hp = InvulnerableHp;
       this.Allies.Add(this.FfMate);
       this.RefreshHitCaps(); // a hand-made ally needs its hit capsule registered, like the roster-built ones

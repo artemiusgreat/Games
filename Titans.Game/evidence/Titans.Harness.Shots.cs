@@ -131,7 +131,7 @@ public partial class Titans
 
   // ---------- Beam shot ----------
   // Owner (2026-11-24): lasers yellow, the PPC a white
-  // lightning bolt. Stage it: swap the player to Hector
+  // lightning bolt. Stage it: swap the player to Demeter
   // (his rack carries the PPC) by the lab ritual, park
   // the enemy 70u ahead, fire one PPC volley and one
   // laser volley, and save the frame after each.

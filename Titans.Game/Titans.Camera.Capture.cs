@@ -273,7 +273,7 @@ public partial class Titans
 
     else if (this.CamMode == CamMode.WpnHud)
     {
-      // Rear three-quarter: player rider in frame, Hector visible past it.
+      // Rear three-quarter: player rider in frame, Demeter visible past it.
       var torsoYaw = this.Player.TorsoYawWorld;
       var fwd = RiderWalker.HeadingVec(torsoYaw);
       var right = new Vector3(-fwd.Z, 0f, fwd.X);

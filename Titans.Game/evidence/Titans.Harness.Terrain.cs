@@ -73,7 +73,7 @@ public partial class Titans
                   float md = this.Player.MaxPlantedDiff();
                   Dbg.Print($"TERRAIN STRIDE maxPlantedDiff={md:F3}");
                   if (md > TPlantedDiffMax) { this.TFail($"planted diff {md:F3} > 0.08 on arena slope"); return; }
-                  // Ground-level duel shot: Hector 30u ahead of the player.
+                  // Ground-level duel shot: Demeter 30u ahead of the player.
                   var fwd = RiderWalker.HeadingVec(this.Player.LegsYaw);
                   var epos = this.Player.RootPos + fwd * TDuelAheadDistance;
                   epos.X = Mathf.Clamp(epos.X, -TDuelClamp, TDuelClamp);

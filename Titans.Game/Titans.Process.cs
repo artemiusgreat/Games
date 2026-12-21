@@ -32,10 +32,10 @@ public partial class Titans : Node3D
 
   private void ProcessProbesAndLab(double delta)
   {
-    if (this.PointTest && this.PointHectorFirst && !this.PointSwapDone && this.Player != null && this.Player.IsReady)
+    if (this.PointTest && this.PointHeavyFirst && !this.PointSwapDone && this.Player != null && this.Player.IsReady)
     {
-      // Select Hector the way the owner does - in the lab,
-      // before the duel starts (hectorcam's ritual). A
+      // Select Demeter the way the owner does - in the lab,
+      // before the duel starts (heavycam's ritual). A
       // MID-RUN swap is invalid measurement: a stale scorch
       // entry from the old walker makes UpdateCombat throw
       // every frame and freezes the reticle/camera updates
@@ -56,8 +56,8 @@ public partial class Titans : Node3D
         this.FeedLabel.Visible = true;
       }
 
-      this.PointHector = true;
-      Dbg.Print("POINTTEST selected Hector at start (lab path)");
+      this.PointHeavy = true;
+      Dbg.Print("POINTTEST selected Demeter at start (lab path)");
     }
     if (this.LeaveShot && !this.LeaveShotDone && this.Player != null && this.Player.IsReady)
     {
@@ -83,9 +83,9 @@ public partial class Titans : Node3D
         this.GetTree().Quit();
       }
     }
-    if (this.HectorCam && !this.HectorCamDone && this.Player != null && this.Player.IsReady)
+    if (this.HeavyCam && !this.HeavyCamDone && this.Player != null && this.Player.IsReady)
     {
-      this.HectorCamDone = true;
+      this.HeavyCamDone = true;
       this.SetRiderSelection(RiderSpecs.AvailableRiders[1].Id, RiderSpecs.AvailableRiders[0].Id);
       this.ApplyLoadout();
       if (this.Lab != null) { this.Lab.QueueFree(); this.Lab = null; }
@@ -101,26 +101,26 @@ public partial class Titans : Node3D
         this.FeedLabel.Visible = true;
       }
 
-      Dbg.Print("HECTORCAM swapped player to Hector and deployed");
+      Dbg.Print("HEAVYCAM swapped player to Demeter and deployed");
     }
-    if (this.HectorCam && this.HectorCamDone && !this.LabOpen)
+    if (this.HeavyCam && this.HeavyCamDone && !this.LabOpen)
     {
-      this.HectorCamT += (float)delta;
-      if (!this.HectorCamFired && this.HectorCamT > 1.2f)
+      this.HeavyCamT += (float)delta;
+      if (!this.HeavyCamFired && this.HeavyCamT > 1.2f)
       {
-        this.HectorCamFired = true;
-        Dbg.Print($"HECTORCAM defs energy={this.DefEnergy?.Id} ballistic={this.DefBallistic?.Id} podL={this.DefPodL?.Id} podR={this.DefPodR?.Id}");
+        this.HeavyCamFired = true;
+        Dbg.Print($"HEAVYCAM defs energy={this.DefEnergy?.Id} ballistic={this.DefBallistic?.Id} podL={this.DefPodL?.Id} podR={this.DefPodR?.Id}");
         this.FireLaser(this.Enemy.RootPos + Vector3.Up * 6f);
         this.FireLrmSalvo(this.Enemy.RootPos);
       }
-      if (this.HectorCamT > 2.5f && this.CamMode == CamMode.Chase)
+      if (this.HeavyCamT > 2.5f && this.CamMode == CamMode.Chase)
       {
         var back = -RiderWalker.HeadingVec(this.Player.TorsoYawWorld);
         var camRel = this.Cam.GlobalPosition - this.Player.RootPos;
-        Dbg.Print($"HECTORCAM legsYaw={this.Player.LegsYaw:F2} torsoWorld={this.Player.TorsoYawWorld:F2} engineTorso={this.Player.EngineTorsoYaw():F2}"
+        Dbg.Print($"HEAVYCAM legsYaw={this.Player.LegsYaw:F2} torsoWorld={this.Player.TorsoYawWorld:F2} engineTorso={this.Player.EngineTorsoYaw():F2}"
           + $" camBehind={camRel.Dot(back):F2} camSide={camRel.Dot(new Vector3(-back.Z, 0f, back.X)):F2}");
-        this.QueueCapture(HectorChaseCapture, "hectorP", CamMode.Chase, () => this.GetTree().Quit());
-        this.HectorCamT = -999f;
+        this.QueueCapture(HeavyChaseCapture, "heavyP", CamMode.Chase, () => this.GetTree().Quit());
+        this.HeavyCamT = -999f;
       }
     }
 
@@ -134,11 +134,11 @@ public partial class Titans : Node3D
 
   private void ProcessLabShots()
   {
-    if (this.HectorLab && this.LabOpen && this.Lab != null)
+    if (this.HeavyLab && this.LabOpen && this.Lab != null)
     {
-      this.HectorLab = false;
-      this.SetRiderSelection(RiderId.Hector, this.EnemySpec.Id);
-      Dbg.Print("HECTORLAB lab reopened on the Hector");
+      this.HeavyLab = false;
+      this.SetRiderSelection(RiderId.Demeter, this.EnemySpec.Id);
+      Dbg.Print("HEAVYLAB lab reopened on the Demeter");
     }
 
     if (this.LabRiderId != null && this.LabOpen && this.Lab != null)

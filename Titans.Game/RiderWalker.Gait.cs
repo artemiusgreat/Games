@@ -352,7 +352,7 @@ public partial class RiderWalker : Node3D
     {
       // Braking (owner, 2026-10-31): no inertia - a stop from
       // ANY speed completes within one second, whatever the
-      // chassis weighs (the spec Accel made the 100t Hector
+      // chassis weighs (the spec Accel made the 100t Demeter
       // glide 5+ seconds from a run). The brake rate is the
       // episode's peak speed, captured and held, so the stop
       // is linear at >= 1x speed per second - not an

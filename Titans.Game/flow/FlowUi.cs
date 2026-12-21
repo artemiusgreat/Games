@@ -204,8 +204,8 @@ public static partial class FlowUi
   }
 
   // Sentence case for display: spec and planet names are
-  // stored all-caps ('PROMETHEUS'); most screens read
-  // 'Prometheus'. (The lab title is the standing exception.)
+  // stored all-caps ('AMADEUS'); most screens read
+  // 'Amadeus'. (The lab title is the standing exception.)
   // Every word is capitalized (owner's report: 'New York'
   // read 'New york' - the old form lowered everything
   // after the first letter of the whole string).

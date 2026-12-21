@@ -150,7 +150,7 @@ public partial class Titans
   // at spawn. When that weapon's mount is shot away (or the
   // slot never had a weapon), the record used to go silent
   // forever: the shared gunnery returns on the dead mount and
-  // nothing ever re-picked, so a disarmed Hector stood inert
+  // nothing ever re-picked, so a disarmed Demeter stood inert
   // at point blank (owner, 2026-11-22). Re-pick any other
   // fitted cannon on a living part; only a rider with no live
   // cannon mount at all is truly disarmed.

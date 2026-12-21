@@ -13,7 +13,7 @@ public sealed class LoadoutState
 {
   // A hardpoint fits as many weapons of its type as its tonnage
   // cap allows (owner, 2026-10-31: with one weapon per slot, the
-  // 3-slot Hector fielded less than the 4-slot Enyo despite
+  // 3-slot Demeter fielded less than the 4-slot Enyo despite
   // the bigger budget - slot count beat tonnage). The tonnage is
   // the real limit now, exactly like the MW4 lab.
   public Dictionary<PartId, List<WeaponId>> Equipped { get; }

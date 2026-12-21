@@ -153,7 +153,7 @@ public partial class FlowMain : Node3D
         TeamRoster.Tourney.Clear();
         TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.AvailableRiders[0]), TeamRoster.Make(RiderSpecs.AvailableRiders[1]) });
         TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Demeter) });
-        TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Prometheus) });
+        TeamRoster.Tourney.Add(new List<TeamMember> { TeamRoster.Make(RiderSpecs.Amadeus) });
         TeamRoster.TourneyTeam = 2;
         this.GoTeams();
         break;
@@ -164,7 +164,7 @@ public partial class FlowMain : Node3D
       case "storyteam2": // harness seed: two riders (active + removable)
         WorldConfig.Mode = WorldConfig.MapMode.Mission;
         TeamRoster.EnsureStory();
-        TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.Hector));
+        TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.Demeter));
         this.GoStoryTeam();
         break;
       case "bar":

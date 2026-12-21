@@ -47,7 +47,7 @@ public sealed partial class RiderParts
       var pivot = rec.Mi.Mesh.GetAabb().GetCenter();
       var d = new Transform3D(rs, pivot - rs * pivot);
       // Audit (owner report, 2026-11-23: a chunk of a
-      // wrecked Hector leg hung in the air beside it):
+      // wrecked Demeter leg hung in the air beside it):
       // the deformation must move a mesh's skinned centre
       // by centimetres, not metres - measure it in the
       // same skinning chain BreakPart uses and log any

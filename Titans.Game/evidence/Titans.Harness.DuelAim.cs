@@ -126,7 +126,7 @@ public partial class Titans
       return; // sweep failed above; Quit(1) already queued
     }
     // The synthesis contract, tested through the REAL
-    // weapon: cursor low on the Hector => the laser
+    // weapon: cursor low on the Demeter => the laser
     // HITS him; cursor raised above him => it MISSES
     this.AimPitchSweep();
     this.AimBeamEndCheck(aimDown, aimUp, dxz);
@@ -147,7 +147,7 @@ public partial class Titans
     this.EnemyDmgEvents = 0;
     this.CdLaser = 0f;
     // Round 27: hunt the pitch that puts the center
-    // crosshair on the Hector, the way a player
+    // crosshair on the Demeter, the way a player
     // does - the fixed -0.10 fixture belonged to
     // the old free-reticle geometry.
     bool onFoe = false;
@@ -159,15 +159,15 @@ public partial class Titans
       if (this.AimTarget == Roles.Enemy) { onFoe = true; break; }
     }
     if (!onFoe)
-    { Dbg.Err("DUEL FAIL: no pitch puts the crosshair on the Hector"); this.GetTree().Quit(1); return; }
+    { Dbg.Err("DUEL FAIL: no pitch puts the crosshair on the Demeter"); this.GetTree().Quit(1); return; }
     this.FireLaser(this.AimPoint);
     if (this.EnemyDmgEvents < 1)
-    { Dbg.Err("DUEL FAIL: cursor low on the Hector but the laser missed him"); this.GetTree().Quit(1); return; }
+    { Dbg.Err("DUEL FAIL: cursor low on the Demeter but the laser missed him"); this.GetTree().Quit(1); return; }
     int evAfterHit = this.EnemyDmgEvents;
     this.CdLaser = 0f;
     // 1.0 rad, not the old 0.30: on the domed map
     // (round 25) the test pair stands on the center
-    // hill, and the crest behind the Hector is higher
+    // hill, and the crest behind the Demeter is higher
     // than his head - a 0.30 line to the crest point
     // legitimately clips his torso box on the way.
     // The phase's contract is "cursor clearly above
@@ -177,7 +177,7 @@ public partial class Titans
     this.AimPoint = this.TorsoAimPoint();
     this.FireLaser(this.AimPoint);
     if (this.EnemyDmgEvents > evAfterHit)
-    { Dbg.Err("DUEL FAIL: cursor above the Hector but a shot still hit him"); this.GetTree().Quit(1); }
+    { Dbg.Err("DUEL FAIL: cursor above the Demeter but a shot still hit him"); this.GetTree().Quit(1); }
     // Beam length on a miss (owner, 2026-11-25,
   }
 
@@ -235,7 +235,7 @@ public partial class Titans
     { Dbg.Err($"DUEL FAIL: rendered torso does not pitch DOWN with -pitch (facingY={fDn.Y:F3})"); this.GetTree().Quit(1); return; }
     Dbg.Print($"DUEL AIM RENDER PASS rendered torso follows the pitch: up facingY={this.AimUpY:F3}, down facingY={fDn.Y:F3}");
     // Rocket-lob check (round 7): pitch up at the sky
-    // over the Hector and loose a salvo - the first
+    // over the Demeter and loose a salvo - the first
     // rocket's launch elevation must track the
     // pointer (bounded lob), not mortar vertically.
     this.Player.TorsoTwist = 0f;
@@ -294,7 +294,7 @@ public partial class Titans
       this.PlayerYaw = this.AimLegs0;
       this.Player.SetDrive(this.PlayerYaw, 0f);
       // Proof frame: torso pitched up - the reticle
-      // sits on the true aim point above the Hector.
+      // sits on the true aim point above the Demeter.
       this.Player.TorsoTwist = 0f;
       this.Player.TorsoPitch = CaptureProofPitch;
       this.AimPoint = this.TorsoAimPoint();

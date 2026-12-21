@@ -30,7 +30,7 @@ public partial class Titans
   private static Vector3 MuzzleFor(RiderWalker w, RiderParts parts, PartId slot)
   {
     // A slot with anchor data fires from its mount
-    // point (Hector's waist cannons, handguns, chest
+    // point (Demeter's waist cannons, handguns, chest
     // rack, under-chest PPC - owner, 2026-12-12), the
     // pushed a touch
     // forward so the shot clears the mount.
@@ -54,9 +54,9 @@ public partial class Titans
     return ElbowMuzzle(w, slot != PartId.ArmR);
   }
 
-  // Torso gun (the Hector's waist gun): torso bone origin plus a
+  // Torso gun (the Demeter's waist gun): torso bone origin plus a
   // right/up/forward offset in the torso frame. Used by whichever
-  // seat pilots an Hector - its shells leave from the waist gun,
+  // seat pilots a Demeter - its shells leave from the waist gun,
   // not the fist.
   private static Vector3 TorsoGunMuzzle(RiderWalker w)
   {
@@ -297,7 +297,7 @@ public partial class Titans
   // Functional fallout of losing a part. Weapon mounts are gated live at
   // the fire/gunnery checks - every mount answers to its own part
   // (arm_L -> lasers, the waist gun -> its cannons, pods -> salvo
-  // size, Hector head -> spread + tracking lag), so
+  // size, Demeter head -> spread + tracking lag), so
   // the stateful consequences latched here are the legs and the player's
   // head (HUD disturbance timer; the sway itself is applied in the HUD
   // step from part state).

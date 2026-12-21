@@ -218,7 +218,7 @@ public static class MissionCatalog
     M(thalassa, "Rochester", "Monroe", 0.10f, 0.52f,
         "Duel Challenge", "Rochester Yards", House.Hounds, 350000, 3,
         "The Combine settles salvage claims the old way: one rider against theirs, in the yards, at noon. " +
-        "Their champion rides a Hector-class frame and has never lost a claim. The purse says that changes today.",
+        "Their champion rides a hundred-ton frame and has never lost a claim. The purse says that changes today.",
         "Fixer known as 'Ledger'", "No armies, no ambush. One machine against one machine. My money is flexible.", WorldConfig.BiomeKind.City);
     M(thalassa, "Buffalo", "Erie", 0.58f, -0.42f,
         "Base Assault", "House Asterion", House.Shadows, 560000, 5,

@@ -127,7 +127,7 @@ public partial class Titans
     // A part with no volumes has no centre of its own:
     // PartCenterWorld falls back to the rider's ROOT - the
     // ground at its feet - and rockets spawned there die on
-    // the first rise of ground (owner, 2026-11-23: a Hector,
+    // the first rise of ground (owner, 2026-11-23: a Demeter,
     // whose pod_L is folded into the shoulder mesh, salvoed
     // into the slope at its own feet). The torso-bone
     // fallback below is the sane shoulder spot for such pods.

@@ -22,37 +22,37 @@ public partial class Titans
       if (!this.BracketActive) { this.BracketFail("bracket not active"); return; }
       if (this.PlayerSpec.Id != RiderSpecs.AvailableRiders[0].Id || this.EnemySpec.Id != RiderSpecs.AvailableRiders[1].Id)
       { this.BracketFail($"seats wrong: player={this.PlayerSpec.Id} enemy={this.EnemySpec.Id}"); return; }
-      if (this.Foe0 == null || this.Foe0.Spec.Id != RiderId.Prometheus)
-      { this.BracketFail($"foe seat should host Prometheus, got {this.Foe0?.Spec.Id.ToString() ?? "none"}"); return; }
+      if (this.Foe0 == null || this.Foe0.Spec.Id != RiderSpecs.AvailableRiders[2].Id)
+      { this.BracketFail($"foe seat should host the second team-2 rider, got {this.Foe0?.Spec.Id.ToString() ?? "none"}"); return; }
       if (this.Allies.Count != 2)
       { this.BracketFail($"expected 2 NPC records, got {this.Allies.Count}"); return; }
       foreach (var a in this.Allies)
       {
-        if (a.Spec.Id == RiderId.Demeter)
+        if (a.Spec.Id == RiderSpecs.AvailableRiders[4].Id)
         {
           this.BracketFriend = a;
         }
 
-        if (a.Spec.Id == RiderId.Medea)
+        if (a.Spec.Id == RiderSpecs.AvailableRiders[3].Id)
         {
           this.BracketNpc = a;
         }
       }
       if (this.BracketFriend == null || this.BracketFriend.Team != 0)
-      { this.BracketFail("Demeter should be a team-1 NPC record"); return; }
+      { this.BracketFail("the [4] rider should be a team-1 NPC record"); return; }
       if (this.BracketNpc == null || this.BracketNpc.Team != 2)
-      { this.BracketFail("Medea should be a team-3 NPC record"); return; }
+      { this.BracketFail("the [3] rider should be a team-3 NPC record"); return; }
       // Muster check: every bracket rider stands at its
       // own team's anchor, not on a fixed pad - the foe
-      // seat (Prometheus, team 2) included.
+      // seat (team 2) included.
       if (FlatDist(this.Foe0.Walker.RootPos, TeamAnchor(1)) > BracketAnchorTolerance)
       { this.BracketFail($"foe seat musters off its team anchor: {FlatDist(this.Foe0.Walker.RootPos, TeamAnchor(1)):F1}u"); return; }
       if (FlatDist(this.BracketNpc.Walker.RootPos, TeamAnchor(2)) > BracketAnchorTolerance)
-      { this.BracketFail("Medea musters off the team-3 anchor"); return; }
+      { this.BracketFail("team-3 NPC musters off its anchor"); return; }
       if (FlatDist(this.BracketFriend.Walker.RootPos, TeamAnchor(0)) > BracketAnchorTolerance)
-      { this.BracketFail("Demeter musters off the team-1 anchor"); return; }
+      { this.BracketFail("team-1 NPC musters off its anchor"); return; }
       Dbg.Print("BRACKETTEST STAGE PASS seats host members; NPC records carry teams; musters are per-team");
-      // Stage the fight: Medea 30u from the driven rider.
+      // Stage the fight: the team-3 NPC 30u from the driven rider.
       var s = PadPos(Main.SpawnPads[0]);
       var mp = s + new Vector3(BracketNpcOffsetX, 0f, 0f);
       mp.Y = Main.HeightAt(mp.X, mp.Z);
@@ -74,9 +74,9 @@ public partial class Titans
 
     if (this.CurrentBracketPhase == BracketPhase.Fight)
     {
-      // The team filter, checked live: Prometheus's
-      // nearest rider is his own teammate Hector (~12u);
-      // he must never pick him.
+      // The team filter, checked live: the foe seat's
+      // nearest rider is its own teammate (~12u); it must
+      // never pick him.
       if (this.FoeTargetW == this.Enemy) { this.BracketFail("foe seat targeted its own teammate"); return; }
       if (this.BracketT > BracketFightSeconds)
       {
@@ -96,7 +96,7 @@ public partial class Titans
     {
       // Last team standing: kill team 2's seats - teams
       // 1 and 3 remain, so no decision yet. Then kill
-      // Medea: team 1 alone remains and the arena is
+      // the team-3 NPC: team 1 alone remains and the arena is
       // announced decided.
       if (!this.EnemyDead)
       {

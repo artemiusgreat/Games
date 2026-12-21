@@ -15,8 +15,6 @@ public static class RiderLayouts
   private static readonly Dictionary<RiderId, Action<RiderParts, Dictionary<string, MeshInstance3D>>> All = new()
     {
         { RiderId.Enyo, EnyoParts.Build },
-        { RiderId.Hector, HectorParts.Build },
-        { RiderId.Prometheus, PrometheusParts.Build },
         { RiderId.Medea, MedeaParts.Build },
         { RiderId.Demeter, DemeterParts.Build },
         { RiderId.Theseus, TheseusParts.Build },

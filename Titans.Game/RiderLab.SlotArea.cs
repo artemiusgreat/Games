@@ -29,9 +29,9 @@ public partial class RiderLab : Control
   // pods sit on their own shoulder, arms at their own
   // hand, the torso mount at the chest, paired chest
   // cannons at their own side of the chest row. A
-  // further centre mount (Hector's waist cannons) takes
+  // further centre mount (Demeter's waist cannons) takes
   // the first free position in fallback order - for
-  // Hector that is the right shoulder, his chest rack
+  // Demeter that is the right shoulder, his chest rack
   // holding the left.
   private static SlotPosition? PreferredPosition(PartId id) => id switch
   {

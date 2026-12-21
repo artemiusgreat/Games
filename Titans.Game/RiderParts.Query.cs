@@ -26,9 +26,9 @@ public sealed partial class RiderParts
   public bool Has(PartId id) => this.Parts.ContainsKey(id);
   public bool PartHasVolumes(PartId id) => this.Parts.TryGetValue(id, out var p) && p.Volumes.Count > 0;
   // Tolerant lookups: a chassis may simply not HAVE a part (the
-  // Hector has no missile pods). Absent reads as destroyed / 0 HP /
+  // Demeter has no missile pods). Absent reads as destroyed / 0 HP /
   // null rather than throwing - a hard dictionary lookup here
-  // crashed every frame for an Hector player and froze the camera
+  // crashed every frame for a Demeter player and froze the camera
   // mid-duel (owner's report, 2026-10-30).
   public Part GetPart(PartId id) => this.Parts.TryGetValue(id, out var p) ? p : null;
   public bool Alive(PartId id) => this.Parts.TryGetValue(id, out var p) && !p.Destroyed;

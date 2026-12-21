@@ -111,7 +111,7 @@ public partial class Titans
 
     switch (this.BPhase)
     {
-      case BreakPhase.Settle: // settle on the lane: TW (0,18) vs Hector (0,-12)
+      case BreakPhase.Settle: // settle on the lane: TW (0,18) vs Demeter (0,-12)
         this.BreakSettle();
         break;
       case BreakPhase.Pod: // POD: part HP depletes per hit, breaks at <= 0, debris
@@ -120,19 +120,19 @@ public partial class Titans
       case BreakPhase.Salvo: // SALVO: one pod gone -> 4 rockets; both gone -> denied
         this.BreakSalvo();
         break;
-      case BreakPhase.Gun: // GUN (Hector): real AC fire breaks the waist gun; its cannons stop
+      case BreakPhase.Gun: // GUN (Demeter): real AC fire breaks the waist gun; its cannons stop
         this.BreakGun();
         break;
       case BreakPhase.PlayerArm: // PLAYER ARM: arm-break gate first, then laser denied; HUD frame
         this.BreakPlayerArm();
         break;
-      case BreakPhase.Leg: // LEG (Hector): baseline speed, break leg_L, then the
+      case BreakPhase.Leg: // LEG (Demeter): baseline speed, break leg_L, then the
         this.BreakLeg();
         break;
       case BreakPhase.BothLegs: // BOTH LEGS WRECKED: crawl at 25% - alive, upright, attached
         this.BreakBothLegs();
         break;
-      case BreakPhase.Head: // HEAD (Hector): pool rule + tracking lag; player reticle stays centred
+      case BreakPhase.Head: // HEAD (Demeter): pool rule + tracking lag; player reticle stays centred
         this.BreakHead(dt);
         break;
       case BreakPhase.Reset: // RESET: everything restored, salvo back to 8, rebind real
@@ -319,7 +319,7 @@ public partial class Titans
       }
       else if (this.BPhaseT > BGunPreBreakSeconds)
       {
-        this.BFail($"hector fired only {this.EnemyShots} shots pre-break");
+        this.BFail($"demeter fired only {this.EnemyShots} shots pre-break");
       }
     }
     else if (this.CurrentBStep == BreakStep.Second)
@@ -332,13 +332,13 @@ public partial class Titans
 
       if (!this.PartsEnemy.Alive(PartId.Gun))
       {
-        Dbg.Print($"BRKTEST GUNBREAK PASS hector waist gun destroyed by real AC fire (partHp logs above), hectorShots so far={this.EnemyShots}");
+        Dbg.Print($"BRKTEST GUNBREAK PASS demeter waist gun destroyed by real AC fire (partHp logs above), demeterShots so far={this.EnemyShots}");
         this.SetBStep(BreakStep.Third);
         this.BCount1 = this.EnemyShots;
       }
       else if (this.BStepT > BGunBreakTimeoutSeconds)
       {
-        this.BFail("hector waist gun never broke under AC fire");
+        this.BFail("demeter waist gun never broke under AC fire");
       }
     }
     else if (this.CurrentBStep == BreakStep.Third)
@@ -347,16 +347,16 @@ public partial class Titans
       if (this.BStepT > BGunSilenceStageSeconds && !this.BFlag1)
       {
         this.BFlag1 = true;
-        this.QueueCapture(ProofDir + "break_hector_nogun.png", CaptureTags.BNoGun, CamMode.BrkTarget);
+        this.QueueCapture(ProofDir + "break_demeter_nogun.png", CaptureTags.BNoGun, CamMode.BrkTarget);
       }
       if (this.BStepT > BGunSilenceSeconds)
       {
         if (this.EnemyShots != this.BCount1)
         {
-          this.BFail($"hector waist gun fired after its loss: {this.BCount1} -> {this.EnemyShots}");
+          this.BFail($"demeter waist gun fired after its loss: {this.BCount1} -> {this.EnemyShots}");
         }
 
-        Dbg.Print($"BRKTEST GUNPASS PASS hector waist gun silent for 5.5s after its loss (shots flat at {this.EnemyShots})");
+        Dbg.Print($"BRKTEST GUNPASS PASS demeter waist gun silent for 5.5s after its loss (shots flat at {this.EnemyShots})");
         this.EnemyMayFire = false;
         this.ResetDuel();
         this.BSetup(TestMarkPlayer, TestMarkEnemy);

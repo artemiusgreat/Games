@@ -108,9 +108,9 @@ public partial class Titans : Node3D
       this.GaitShot = true;
     }
 
-    if (arg == "--hector-cam")
+    if (arg == "--heavy-cam")
     {
-      this.HectorCam = true;
+      this.HeavyCam = true;
     }
 
     if (arg == "--multifit-shot")
@@ -118,9 +118,9 @@ public partial class Titans : Node3D
       this.MultiShot = true;
     }
 
-    if (arg == "--hector-lab")
+    if (arg == "--heavy-lab")
     {
-      this.HectorLab = true;
+      this.HeavyLab = true;
     }
 
 
@@ -281,9 +281,9 @@ public partial class Titans : Node3D
       this.PointTest = true;
     }
 
-    if (arg == "--point-hector")
+    if (arg == "--point-heavy")
     {
-      this.PointHectorFirst = true;
+      this.PointHeavyFirst = true;
     }
 
     if (arg == "--point-center")

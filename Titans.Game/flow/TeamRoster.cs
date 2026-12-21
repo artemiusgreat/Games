@@ -67,7 +67,7 @@ public static class TeamRoster
     if (Tourney.Count == 0)
     {
       Tourney.Add(new List<TeamMember> { Make(RiderSpecs.AvailableRiders[0]) });
-      Tourney.Add(new List<TeamMember> { Make(RiderSpecs.Hector) });
+      Tourney.Add(new List<TeamMember> { Make(RiderSpecs.Demeter) });
     }
     foreach (var t in Tourney)
     {

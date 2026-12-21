@@ -33,7 +33,7 @@ public static class EnvVars
   public const string Lunar = "AOT_LUNAR";
   public const string Sniper = "AOT_SNIPER";
   public const string TerraTest = "AOT_TERRATEST";
-  public const string Hector = "AOT_HECTOR";
+  public const string Heavy = "AOT_HEAVY";
   public const string Slope = "AOT_SLOPE";
 
   // The variable's raw text, or null when unset.

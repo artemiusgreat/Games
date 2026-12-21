@@ -81,7 +81,7 @@ public partial class Titans
   private void UpdateWeaponsTest(float dt)
   {
     this.WPhaseT += dt;
-    // Hector torso tracks the player in every phase (gunnery muzzle and
+    // Demeter torso tracks the player in every phase (gunnery muzzle and
     // visuals stay honest); both walkers otherwise hold position.
     var toP = this.Player.RootPos - this.Enemy.RootPos;
     if (toP.LengthSquared() > 0.01f)
@@ -105,25 +105,25 @@ public partial class Titans
     }
     switch (this.WPhase)
     {
-      case WeaponsPhase.Settle: // settle at the open lane: TW (0,18) vs Hector (0,-12), 30u
+      case WeaponsPhase.Settle: // settle at the open lane: TW (0,18) vs Demeter (0,-12), 30u
         this.WpnSettle();
         break;
-      case WeaponsPhase.Laser: // one laser volley at a stationary Hector: 3 beams land, each its budget share
+      case WeaponsPhase.Laser: // one laser volley at a stationary Demeter: 3 beams land, each its budget share
         this.WpnLaser();
         break;
       case WeaponsPhase.Autocannon: // autocannon x2 volleys: 2 shells, each its budget share. ROUTING DELTA
         this.WpnAutocannon();
         break;
-      case WeaponsPhase.Lrm: // LRM salvo: count rockets that damage the Hector (of 8)
+      case WeaponsPhase.Lrm: // LRM salvo: count rockets that damage the Demeter (of 8)
         this.WpnLrm();
         break;
       case WeaponsPhase.Blocked: // laser with a tree on the line, 9u in front of the enemy: zero damage
         this.WpnBlocked();
         break;
-      case WeaponsPhase.ReturnFire: // Hector return fire vs a strafing player.
+      case WeaponsPhase.ReturnFire: // Demeter return fire vs a strafing player.
         this.WpnReturnFire(dt);
         break;
-      case WeaponsPhase.Kill: // sustained fire -> Hector destroyed, banner, slump frame
+      case WeaponsPhase.Kill: // sustained fire -> Demeter destroyed, banner, slump frame
         this.WpnKill();
         break;
       case WeaponsPhase.PlayerDeath: // player death banner + R reset restores everything
@@ -214,7 +214,7 @@ public partial class Titans
         this.WFail($"ac legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F1} (want 90 = untouched, shells routed to torso)");
       }
 
-      if (this.WJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Hector (jolt env peak {this.WJoltSeen:F2})"); return; }
+      if (this.WJoltSeen < WJoltMin) { this.WFail($"cannon hits barely rocked the Demeter (jolt env peak {this.WJoltSeen:F2})"); return; }
       Dbg.Print($"WPNTEST AC PASS events=2 dmg={this.WAcExpectedDamage:F2} pool={this.EnemyPoolNow:F0} legL partHp={this.PartsEnemy.HpOf(PartId.LegL):F0}"
         + $" (shells routed to torso; reaction: jolt {this.WJoltSeen:F2})");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
@@ -237,7 +237,7 @@ public partial class Titans
         this.WFail($"lrm damaging rockets={this.EnemyDmgEvents}/8 dmg={this.EnemyDmgTotal:F1}");
       }
 
-      Dbg.Print($"WPNTEST LRM PASS rocketsDamaging={this.EnemyDmgEvents}/8 dmg={this.EnemyDmgTotal:F1} hectorHp={this.HpEnemy:F1}");
+      Dbg.Print($"WPNTEST LRM PASS rocketsDamaging={this.EnemyDmgEvents}/8 dmg={this.EnemyDmgTotal:F1} enemyHp={this.HpEnemy:F1}");
       this.EnemyDmgEvents = 0; this.EnemyDmgTotal = 0f;
       this.WSetup(LrmFlatPlayerPos, LrmFlatEnemyPos);
       // The blocker on the line (owner, 2026-11-27:
@@ -269,7 +269,7 @@ public partial class Titans
         this.WFail($"blocked laser leaked dmg={this.EnemyDmgTotal:F1} hp {this.WHpSnapshot:F1}->{this.HpEnemy:F1}");
       }
 
-      Dbg.Print("WPNTEST BLOCKED PASS tree stopped the beam, hectorHp unchanged");
+      Dbg.Print("WPNTEST BLOCKED PASS tree stopped the beam, enemyHp unchanged");
       // Phase 5 engages at 45u, not 30u: at 30u the shell
       // TOF (0.6s) is shorter than the strafe reversal and
       // the lead error stays inside the part-box volume
@@ -304,16 +304,16 @@ public partial class Titans
     {
       this.WDeathLogged = true;
       this.WDeathT = this.WPhaseT;
-      Dbg.Print($"WPNTEST KILL hector destroyed at phaseT={this.WPhaseT:F2}");
+      Dbg.Print($"WPNTEST KILL demeter destroyed at phaseT={this.WPhaseT:F2}");
     }
     if (this.EnemyDead && this.WPhaseT > this.WDeathT + WKillVerdictDelay && !this.WDeadShotQueued)
     {
       // Death comes only from the HP pool now (owner):
       // wrecked legs limp, they never kill - so a dead
-      // Hector must show hp == 0 exactly.
+      // Demeter must show hp == 0 exactly.
       if (!Mathf.IsZeroApprox(this.HpEnemy - 0f))
-      { this.WFail($"dead hector hp={this.HpEnemy:F1} (want pool kill, hp 0)"); return; }
-      if (!this.Enemy.Halted) { this.WFail("dead hector walker not halted"); return; }
+      { this.WFail($"dead demeter hp={this.HpEnemy:F1} (want pool kill, hp 0)"); return; }
+      if (!this.Enemy.Halted) { this.WFail("dead demeter walker not halted"); return; }
       // No centre banner for a destruction (owner,
       // round 4 - the game's current contract: the
       // wreck, the feed and the target readout
@@ -325,7 +325,7 @@ public partial class Titans
       { this.WFail($"target readout does not carry the kill: '{this.LblRange.Text}'"); return; }
       Dbg.Print($"WPNTEST KILL PASS death certified (hp={this.HpEnemy:F0}), walker halted, no banner, readout '{this.LblRange.Text}'");
       this.WDeadShotQueued = true;
-      this.QueueCapture(ProofDir + "weapons_hector_dead.png", CaptureTags.WDead, CamMode.WpnDead, () => this.SetWPhase(WeaponsPhase.PlayerDeath));
+      this.QueueCapture(ProofDir + "weapons_demeter_dead.png", CaptureTags.WDead, CamMode.WpnDead, () => this.SetWPhase(WeaponsPhase.PlayerDeath));
     }
     if (this.WPhaseT > WKillTimeoutSeconds)
     {
@@ -412,11 +412,11 @@ public partial class Titans
   private const int WReturnFireShots = 6;
   private const double WReturnFireSettleSeconds = 1.4;
   private const int WReturnFireMinHits = 5;
-  // the Heavy Cannon's damage (WeaponDef): Hector's waist gun since the AC/20 was deleted (2026-11-25) - the 18 this held was the AC/20's
+  // the Heavy Cannon's damage (WeaponDef): Demeter's waist gun since the AC/20 was deleted (2026-11-25) - the 18 this held was the AC/20's
   private const double WReturnFireTimeoutSeconds = 35;
   private const double WKillCaptureSeconds = 0.9;
   private const double WKillVerdictDelay = 1.8;
-  // Sized for Hector's class-10 pool (1800 shield+hull on the
+  // Sized for Demeter's class-10 pool (1800 shield+hull on the
   // ladder); the old 30 s was sized for the pre-ladder 940.
   private const double WKillTimeoutSeconds = 60;
   private const double WDeathShotSeconds = 0.3;

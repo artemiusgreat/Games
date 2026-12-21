@@ -113,8 +113,8 @@ public partial class RiderLab : Control
   }
 
   // Sentence case for display (owner, 2026-11-14): spec
-  // names are stored all-caps ('PROMETHEUS'); everywhere
-  // except the lab title they read 'Prometheus'.
+  // names are stored all-caps ('AMADEUS'); everywhere
+  // except the lab title they read 'Amadeus'.
 
   // The weapon TILE (owner): the small square icon is the drag
   // handle and the click target - the row's text is inert.

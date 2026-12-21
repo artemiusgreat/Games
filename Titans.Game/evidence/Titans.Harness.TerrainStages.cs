@@ -42,11 +42,11 @@ public partial class Titans
     { this.TFail($"FLYTEST timeout in stage {(int)this.TJumpStage} (charge {this.Player.JumpCharge:F2}, h {this.Player.JumpHeight:F1})"); return; }
     switch (this.TJumpStage)
     {
-      case FlyStage.Settle: // settle; the unfitted Hector must not lift even with thrust commanded
+      case FlyStage.Settle: // settle; the unfitted Demeter must not lift even with thrust commanded
         this.Enemy.SetThrust(true);
         if (this.TPhaseT > TFlySettleSeconds)
         {
-          if (this.Enemy.JumpHeight > TFlyUnfittedLiftMax) { this.TFail("Hector lifted without jets"); return; }
+          if (this.Enemy.JumpHeight > TFlyUnfittedLiftMax) { this.TFail("Demeter lifted without jets"); return; }
           this.Enemy.SetThrust(false);
           this.TJumpGround = this.Player.RootPos.Y;
           this.TFlyStart = new Vector2(this.Player.RootPos.X, this.Player.RootPos.Z);

@@ -71,8 +71,6 @@ public static class Paths
   // Rider models (RiderSpec's ModelPath fields reference
   // these - the path is a reference, not spec data)
   public const string EnyoModel = "res://assets/enyo.fbx";
-  public const string HectorModel = "res://assets/hector.fbx";
-  public const string PrometheusModel = "res://assets/prometheus.fbx";
   public const string MedeaModel = "res://assets/medea.fbx";
   public const string DemeterModel = "res://assets/demeter.fbx";
   public const string TheseusModel = "res://assets/theseus.fbx";
@@ -108,8 +106,6 @@ public static class Paths
   // so the shading is grey and the [hud]
   // rider_icon_tint theme key sets the cyan.
   public const string EnyoIcon = "res://assets/ui/rider_icons/enyo";
-  public const string HectorIcon = "res://assets/ui/rider_icons/hector";
-  public const string PrometheusIcon = "res://assets/ui/rider_icons/prometheus";
   public const string MedeaIcon = "res://assets/ui/rider_icons/medea";
   public const string DemeterIcon = "res://assets/ui/rider_icons/demeter";
   public const string TheseusIcon = "res://assets/ui/rider_icons/theseus";

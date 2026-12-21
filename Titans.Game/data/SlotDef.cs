@@ -9,7 +9,7 @@ public sealed class SlotDef
   // Anchor offset from the part's centre, in the torso
   // frame (owner, 2026-12-12): where the mount actually
   // sits on the model when the part centre is not it -
-  // Hector's handguns are below his arm centres, his
+  // Demeter's handguns are below his arm centres, his
   // waist cannons below the cannon housings' centre,
   // his missile rack is in his chest though the pod
   // part claims no mesh (its centre falls back to the

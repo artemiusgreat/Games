@@ -50,14 +50,6 @@ public static partial class RiderSpecs
       "Built for the Harpies' hit-and-run contracts, Enyo trades heavy plating for speed, jump jets, and a pilot's nerve. "
       + "Freelancers who earn her house's trust get a rider that arrives from above, finishes fast, and is gone before an outpost can answer. "
       + "If you like choosing the moment of the fight, she is your opening move.",
-    [RiderId.Hector] =
-      "Hector is the Hounds' wall on legs, a hundred tons of patience built to hold a gate while lighter riders do the running. "
-      + "His crews swear he has never left a contract early, even when the pay was thin and the odds were worse. "
-      + "Take him when the job says stand here, and mean it.",
-    [RiderId.Prometheus] =
-      "The lightest rider on the roster, Prometheus belongs to the Shadows and to no one else for long. "
-      + "His jump jets let him cross ground other riders have to fight through, which makes him a favourite for quiet work around hostile outposts. "
-      + "He will not win a slugging match, but he rarely has to fight one.",
     [RiderId.Medea] =
       "Medea is what the Harpies send when a contract needs both grace and consequences. "
       + "At eighty-five tons she carries enough armour to stay in the fight and enough speed to leave it on her own terms. "
@@ -102,21 +94,6 @@ public static partial class RiderSpecs
             (PartId.Torso, new[] { WeaponId.Autocannon }),                                      // 12/13t
             (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/21t
             (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/21t
-        },
-    [RiderId.Hector] = new[]
-      {
-            (PartId.ArmL, new[] { WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.MediumLaser }),             // 17/18t
-            (PartId.Gun, new[] { WeaponId.HeavyCannon, WeaponId.Autocannon }),                               // 28/30t
-            (PartId.ArmR, new[] { WeaponId.LargeLaser, WeaponId.LargeLaser, WeaponId.MediumLaser }),     // 13/14t
-            (PartId.Torso, new[] { WeaponId.Ppc }),                                            // 9/10t
-            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm, WeaponId.Srm, WeaponId.Srm }),                       // 28/28t
-        },
-    [RiderId.Prometheus] = new[]
-      {
-            (PartId.ArmL, new[] { WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.LargeLaser, WeaponId.SmallLaser }), // 20/20t
-            (PartId.ArmR, new[] { WeaponId.Ppc, WeaponId.Ppc, WeaponId.MediumLaser }),                        // 21/21t
-            (PartId.Torso, new[] { WeaponId.Autocannon, WeaponId.MachineGun }),                         // 14/14t
-            (PartId.PodL, new[] { WeaponId.Lrm }),                                               // 10/10t
         },
     [RiderId.Medea] = new[]
       {

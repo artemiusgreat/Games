@@ -435,7 +435,7 @@ public partial class Titans
       this.PointBest = PointBestUnmeasured;
       this.PointBestPitch = 0f;
       this.PointT = 0f;
-      Dbg.Print($"POINTTEST staged {(this.PointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this.LabOpen}"
+      Dbg.Print($"POINTTEST staged {(this.PointHeavy ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} r={r:F0} labOpen={this.LabOpen}"
         + $" camMode={this.CamMode} frozen={this.Frozen} playerSpec={this.PlayerSpec.Id}");
       return;
     }
@@ -479,7 +479,7 @@ public partial class Titans
       {
         int idx = this.PointStage;
         float r = this.ActivePointRanges[idx];
-        Dbg.Print($"POINTTEST {(this.PointHector ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0}"
+        Dbg.Print($"POINTTEST {(this.PointHeavy ? RiderSpecs.AvailableRiders[1].Id : RiderSpecs.AvailableRiders[0].Id)} stand r={r:F0}"
           + $" bestCenterMiss={this.PointBest:F0}px at pitch {this.PointBestPitch:F2} " +
             (this.PointBest <= PointReachableTolerance ? "REACHABLE" : "UNREACHABLE - the crosshair never lands on the hilltop chest"));
         this.PointNext = idx + 1;

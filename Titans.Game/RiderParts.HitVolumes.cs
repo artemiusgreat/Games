@@ -15,8 +15,8 @@ namespace Titans;
 // the visible torso mesh protrudes past the capsule - shoulders,
 // backpack, the uncarved base of a shoulder missile launcher -
 // and shots through those protrusions registered nothing
-// (owner, 2026-12-11: "Cannon shoots through Prometheus'
-// missile launcher without impact"). Measured on Prometheus:
+// (owner, 2026-12-11: "Cannon shoots through Amadeus'
+// missile launcher without impact"). Measured on Amadeus:
 // 386 of 8,424 front-facing TorsoCore triangles were
 // pass-through, the worst at radial 2.8u against a 2.2u
 // capsule. The launcher pod mesh itself was fully covered;

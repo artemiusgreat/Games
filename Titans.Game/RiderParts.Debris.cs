@@ -87,7 +87,7 @@ public sealed partial class RiderParts
   }
   // Probe dump: every debris piece's rest state against the
   // terrain under its own box (owner report, 2026-11-23: a
-  // chunk hanging in the air beside a walking Hector).
+  // chunk hanging in the air beside a walking Demeter).
   public void DumpDebris(string tag)
   {
     foreach (var d in this.DebrisItems)

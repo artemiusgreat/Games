@@ -86,7 +86,6 @@ public static partial class RiderSpecs
   // is one of these named constants of this class. The two
   // 3.2 entries round to AccelStandard per the rounding
   // rule.)
-  private const float AccelLow = 2.4f;
   private const float AccelStandard = 3f;
   private const float AccelBrisk = 3.4f;
   private const float AccelNimble = 4.2f;
@@ -116,8 +115,8 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     // Three types on every rider (owner, 2026-11-12):
     // Energy, Cannons, Rockets. Enyo's cannons ride a
-    // chest mount (pool-owned torso part, like Hector's
-    // chest slot). And because the chassis reads
+    // chest mount (pool-owned torso part). And because
+    // the chassis reads
     // naturally symmetrical, its slot tonnage splits
     // EQUALLY left/right (owner): arms 10 + 10, pods
     // 21 + 21, the 13t chest mount on the centreline -
@@ -136,106 +135,10 @@ public static partial class RiderSpecs
   // weapon symmetry binds the body's own mounts - arms,
   // legs, waist - so both arms of a rider carry the SAME
   // type and no weapon type fires from a single arm. The
-  // other type lives on the centre mounts (waist gun,
-  // turret, torso rack) or pairs on both arms itself
-  // (Demeter / Theseus cannons). Pods sit outside the
-  // rule, with one constraint: a rider whose rocket pods
-  // exist on one side only uses them as rockets - every
-  // pod on the roster is a missile mount. Every rider
-  // also carries all three types (owner, same day):
-  // Enyo mirrors energy on both arms and mounts its
-  // cannon in the chest; Prometheus's rockets return on
-  // the fused SRM housing (see its spec).
-  public static readonly RiderSpec Hector = new()
-  {
-    Id = RiderId.Hector,
-    Name = "HECTOR",
-    Tonnage = 100f,
-    House = House.Hounds,
-    JumpCapable = false,
-    ModelPath = Paths.HectorModel,
-    IconPath = Paths.HectorIcon,
-    Height = 14f,
-    Radius = 1.90f,
-    StepTime = 0.62f,
-    StepThreshold = 1.6f,
-    StepLift = 1.0f,
-    Accel = AccelLow,
-    BaseSpeed = 50f / 9f,
-    // Radius 1.90 for the Hector-Front sculpt (2026-11-15):
-    // the model is AABB-centred on its own axis and the
-    // skull's face sits 2.03 from it; 1.90 lets the face
-    // stand proud of the hit capsule so aimed fire can
-    // attribute the head part. (Earlier builds: 2.4 Atlas,
-    // 2.2 stride-posed Tripo, 1.55 re-posed Tripo - the
-    // value tracks each sculpt's face distance.)
-    // The segmented Tripo build (2026-11-15) rests with its
-    // knees forward of the hip-ankle line (builder-measured
-    // +0.65), unlike the old Atlas rig's backward-sitting
-    // knees - no pole mirror.
-    FlipKneePole = false,
-    // Firepower DISTRIBUTED across the body (owner, 2026-10-31):
-    // heavier riders get MORE hardpoints, not just fatter ones -
-    // with everything on one arm, losing the arm disarms the
-    // rider. Five mounts: both arms, the waist gun, a chest
-    // mount, and the SRM rack. Caps sum to the 100t budget.
-    // Mount positions (owner, 2026-12-12): the two
-    // ballistic cannons are the guns around his waist,
-    // the handguns are the energy weapons, missiles
-    // come out of his chest, and the PPC is the hole
-    // under the chest. Anchor offsets put each mount
-    // on that place; the part centres alone sat at the
-    // shoulders / chest / feet.
-    Slots = new[]
-      {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT HANDGUN",
-              Type = WeaponSlotType.Energy, MaxWeight = 18f, AnchorUp = -4.5f, AnchorSide = -2f, AnchorForward = 1f },
-            new SlotDef { Id = PartId.Gun, Display = "WAIST CANNONS",
-              Type = WeaponSlotType.Ballistic, MaxWeight = 30f, AnchorUp = -5f, AnchorSide = 1f, AnchorForward = 1f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT HANDGUN",
-              Type = WeaponSlotType.Energy, MaxWeight = 14f, AnchorUp = -4.5f, AnchorSide = 2f, AnchorForward = 1f },
-            new SlotDef { Id = PartId.Torso, Display = "UNDER CHEST",
-              Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorUp = -2f, AnchorSide = 1f, AnchorForward = 1f },
-            new SlotDef { Id = PartId.PodL, Display = "CHEST RACK",
-              Type = WeaponSlotType.Missile, MaxWeight = 28f, AnchorUp = 10f, AnchorSide = 1.5f, AnchorForward = 1f },
-        }
-  };
-
-  // PROMETHEUS (Hellbringer kit, 65t Heavy): three mounts -
-  // Four mounts: mirrored energy arms, a ballistic torso
-  // rack, and the missile pod on the left shoulder (fused
-  // into the torso mesh; RiderParts carves it out as a
-  // real pod part from the measured census region). The
-  // pod restores Prometheus's rockets under the owner's
-  // three-types rule (Energy, Cannons, Rockets on every
-  // rider, 2026-11-12) after the mirrored-arm pass had
-  // left it with two. Caps sum to the 65t budget.
-  public static readonly RiderSpec Prometheus = new()
-  {
-    Id = RiderId.Prometheus,
-    Name = "PROMETHEUS",
-    Tonnage = 65f,
-    House = House.Shadows,
-    JumpCapable = true,
-    ModelPath = Paths.PrometheusModel,
-    IconPath = Paths.PrometheusIcon,
-    Height = 12.5f,
-    Radius = 2.2f,
-    StepTime = 0.54f,
-    StepThreshold = 1.7f,
-    StepLift = 0.9f,
-    Accel = AccelStandard,
-    BaseSpeed = 50f / 9f,
-    FlipKneePole = false,
-    Slots = new[]
-      {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 20f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 21f },
-            new SlotDef { Id = PartId.Torso, Display = "TORSO RACK", Type = WeaponSlotType.Ballistic, MaxWeight = 14f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT POD", Type = WeaponSlotType.Missile, MaxWeight = 10f },
-        }
-  };
-
+  // other type lives on the centre mounts or pairs on
+  // both arms itself. Pods sit outside the rule, with one
+  // constraint: every pod on the roster is a missile
+  // mount. Every rider also carries all three types.
   // Every chassis the lab can offer. Adding a rider = one new
   // RiderSpec + one entry here (+ its RiderParts layout and model).
   // AJAX (shield mech, original design, 85t Heavy): the wall -
@@ -343,7 +246,7 @@ public static partial class RiderSpecs
   // joints are the game's joints, renamed to the game bone
   // vocabulary; fragments were split into loose islands and
   // bound rigidly, one bone per island, by surface-area
-  // majority across the joint planes (the Hector shin rule).
+  // majority across the joint planes (the Demeter shin rule).
   // The sculpt: autocannon right arm, laser left arm, the
   // LRM honeycomb on the left shoulder (its own pod part),
   // recessed cockpit between the shoulders (Radius 2.0 is the
@@ -484,14 +387,14 @@ public static partial class RiderSpecs
         }
   };
 
-  public static readonly RiderSpec[] AvailableRiders = { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Hades, Ares, Amadeus };
+  public static readonly RiderSpec[] AvailableRiders = { Enyo, Demeter, Medea, Theseus, Hermes, Hades, Ares, Amadeus };
 
   // The free-for-all's third rider is drawn from this
   // priority list: the first entry that is not already the
   // enemy. Roster data (the two original chassis, in
   // seniority order) - extending the rotation is a data
   // edit, never an engine branch.
-  public static readonly RiderSpec[] FfaPartnerPriority = { Hector, Enyo };
+  public static readonly RiderSpec[] FfaPartnerPriority = { Demeter, Enyo };
 
 }
 

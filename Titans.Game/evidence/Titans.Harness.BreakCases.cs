@@ -36,7 +36,7 @@ public partial class Titans
       {
         var d = new Vector2(this.Enemy.RootPos.X - this.BVec1.X, this.Enemy.RootPos.Z - this.BVec1.Z).Length();
         this.BV1 = d / this.BStepT;
-        Dbg.Print($"BRKTEST BASESPEED hector baseline={this.BV1:F2} u/s (cmd 2.2; unified clock - the walker now covers the full commanded speed)");
+        Dbg.Print($"BRKTEST BASESPEED demeter baseline={this.BV1:F2} u/s (cmd 2.2; unified clock - the walker now covers the full commanded speed)");
         if (this.BV1 < BBaselineSpeedMin)
         {
           this.BFail($"baseline speed implausible: {this.BV1:F2}");
@@ -55,7 +55,7 @@ public partial class Titans
         this.CraftHit(this.Enemy, PartId.LegL, BLegHitDamage);
         if (this.PartsEnemy.Alive(PartId.LegL))
         {
-          this.BFail("hector leg_L alive after 90 damage");
+          this.BFail("demeter leg_L alive after 90 damage");
         }
 
         if (!this.Enemy.LegDisabled(true))
@@ -119,7 +119,7 @@ public partial class Titans
         var d = new Vector2(this.Enemy.RootPos.X - this.BVec1.X, this.Enemy.RootPos.Z - this.BVec1.Z).Length();
         float v2 = d / this.BStepT;
         float ratio = this.BV1 > BLimpBaselineMinSpeed ? v2 / this.BV1 : 0f;
-        Dbg.Print($"BRKTEST LIMP hector limpSpeed={v2:F2} baseline={this.BV1:F2} ratio={ratio:F2}");
+        Dbg.Print($"BRKTEST LIMP demeter limpSpeed={v2:F2} baseline={this.BV1:F2} ratio={ratio:F2}");
         if (ratio < BLimpRatioMin || ratio > BLimpRatioMax) { this.BFail($"limp speed ratio {ratio:F2} (want ~0.55 of baseline)"); return; }
         if (!this.BSawWreckSwing) { this.BFail("wrecked leg never left the ground while limping - it must keep stepping, not drag"); return; }
         Dbg.Print("BRKTEST LIMP PASS wrecked leg -> rider keeps walking at ~55% speed, leg attached AND still stepping");
@@ -144,13 +144,13 @@ public partial class Titans
       this.CraftRayHit(this.Enemy, PartId.Head, BHeadHitDamage);
       if (this.PartsEnemy.Alive(PartId.Head))
       {
-        this.BFail("hector head alive after 50 damage");
+        this.BFail("demeter head alive after 50 damage");
       }
 
       float headPoolWant = this.EnemySpec.MaxHp - 2f * BHeadHitDamage;
       if (Mathf.Abs(this.HpEnemy - headPoolWant) > BTolerance)
       {
-        this.BFail($"head->pool rule: hectorHp={this.HpEnemy:F1} (want {headPoolWant:F1} = {this.EnemySpec.MaxHp:F0} - {2f * BHeadHitDamage:F0})");
+        this.BFail($"head->pool rule: enemyHp={this.HpEnemy:F1} (want {headPoolWant:F1} = {this.EnemySpec.MaxHp:F0} - {2f * BHeadHitDamage:F0})");
       }
 
       Dbg.Print($"BRKTEST HEADPOOL PASS head hits burned head HP and pool ({this.EnemySpec.MaxHp:F0} -> {headPoolWant:F0})");
@@ -158,8 +158,8 @@ public partial class Titans
       // neck, charred and lolled in place (owner,
       // 2026-11-15: pieces sank/floated when the wreck
       // deformation pivoted on the model origin).
-      this.QueueCapture(ProofDir + "break_hector_head.png", CaptureTags.BHead, CamMode.BrkTarget);
-      // Move the player to the Hector's flank: desired twist ~1 rad.
+      this.QueueCapture(ProofDir + "break_demeter_head.png", CaptureTags.BHead, CamMode.BrkTarget);
+      // Move the player to the Demeter's flank: desired twist ~1 rad.
       this.Player.Teleport(new Vector3(BHeadFlankX, Main.HeightAt(BHeadFlankX, BHeadFlankZ), BHeadFlankZ), 0f);
       this.SetBStep(BreakStep.Second);
     }
@@ -247,12 +247,12 @@ public partial class Titans
       this.CraftHit(this.Enemy, PartId.LegR, BLegHitDamage);
       if (this.EnemyDead)
       {
-        this.BFail("hector DIED from leg damage - legs never kill (owner)");
+        this.BFail("demeter DIED from leg damage - legs never kill (owner)");
       }
 
       if (this.Enemy.Halted)
       {
-        this.BFail("hector walker halted by leg damage");
+        this.BFail("demeter walker halted by leg damage");
       }
 
       if (this.Banner.Visible)
@@ -294,7 +294,7 @@ public partial class Titans
     }
     else if (this.CurrentBStep == BreakStep.Second && this.BStepT > BDisabledCaptureSeconds)
     {
-      this.QueueCapture(ProofDir + "break_hector_disabled.png", CaptureTags.BDisabled, CamMode.BrkTarget);
+      this.QueueCapture(ProofDir + "break_demeter_disabled.png", CaptureTags.BDisabled, CamMode.BrkTarget);
       this.SetBStep(BreakStep.Third);
     }
     else if (this.CurrentBStep == BreakStep.Third && this.PendingPath == null && !this.Capturing)
@@ -323,7 +323,7 @@ public partial class Titans
       {
         if (p.Destroyed)
         {
-          this.BFail($"hector part {p.Id} still destroyed after reset");
+          this.BFail($"demeter part {p.Id} still destroyed after reset");
         }
       }
 
@@ -389,7 +389,7 @@ public partial class Titans
         this.BFail("weapon impacts toppled a rider (retired knockdown)");
       }
 
-      Dbg.Print("KNOCKTEST NO-TOPPLE PASS 36t of impacts - the Hector stands (no knockdown rule remains)");
+      Dbg.Print("KNOCKTEST NO-TOPPLE PASS 36t of impacts - the Demeter stands (no knockdown rule remains)");
       this.PartsEnemy.DamagePart(PartId.LegR, LimpWreckDamage);
       this.SetBStep(BreakStep.Third);
     }

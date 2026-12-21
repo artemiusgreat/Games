@@ -24,7 +24,7 @@ public class ReputationTests
   {
     Assert.Equal(1, ReputationMath.RiderLoss(1));
     Assert.Equal(5, ReputationMath.RiderLoss(5)); // Enyo, Hermes, Hades
-    Assert.Equal(10, ReputationMath.RiderLoss(10)); // Hector, Demeter
+    Assert.Equal(10, ReputationMath.RiderLoss(10)); // Demeter, Demeter
   }
 
   [Fact]

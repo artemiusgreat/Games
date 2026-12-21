@@ -103,14 +103,14 @@ public enum FirePath { Energy, Cannon, PodL, PodR }
 /// data that must match the model files.</summary>
 // GunL/GunR appended (owner, 2026-12-17): Ares carries
 // two separate chest cannons, each its own existing group
-// and slot; Gun stays for single centre mounts (Hector).
+// and slot; Gun stays for single centre mounts (Demeter).
 public enum PartId { None, ArmL, ArmR, Gun, Torso, PodL, PodR, Head, LegL, LegR, GunL, GunR }
 
 // Rider identities (owner, 2026-11-27: an enum, not name
 // strings - specs, part layouts and rider selections key on
 // this; the string form survives only where a name is parsed
 // at a boundary, e.g. the --player-rider harness flag).
-public enum RiderId { Enyo, Hector, Prometheus, Medea, Demeter, Theseus, Hermes, Hades, Ares, Amadeus }
+public enum RiderId { Enyo, Demeter, Medea, Theseus, Hermes, Hades, Ares, Amadeus }
 
 /// <summary>
 /// Skeleton bone names. Every rider rig carries the same

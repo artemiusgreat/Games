@@ -102,7 +102,7 @@ public sealed partial class RiderParts
 
     // Rider paint lives in the textures, never in vertex colours.
     // An export that carries a stray colour layer (the owner's
-    // 2026-11-21 Hector Torso: near-black values, the only mesh in
+    // 2026-11-21 Demeter Torso: near-black values, the only mesh in
     // the file with a colour slot) turns the importer's
     // vertex-colour-as-albedo flag into a black part in-game while
     // Blender shows the texture fine. Neutralise the flag on every
@@ -157,7 +157,7 @@ public sealed partial class RiderParts
   // part-loss wounds: a carved pod leaves an opening in
   // the hollow torso shell, and with culling on the
   // player sees straight through the rider (owner
-  // report, 2026-12-14, Enyo's pod; Prometheus shared
+  // report, 2026-12-14, Enyo's pod; Amadeus shared
   // the single-sided path, the other eight riders were
   // already double-sided). Double-sided, a seam or wound
   // shows the part's dark interior instead of the sky.
@@ -379,7 +379,7 @@ public sealed partial class RiderParts
   // Segmented builds ship their small fragments as separate
   // meshes named Debris_<partId>_N: sweep them into the named
   // part so each fragment breaks and flies on its own. (Only
-  // the segmented Hector build uses the convention today.)
+  // no current build uses the convention.)
   // Debris mesh names embed the part's string name
   // (Debris_arm_L_37_small) - model-file data, resolved
   // through this map, the same exception bone names get.

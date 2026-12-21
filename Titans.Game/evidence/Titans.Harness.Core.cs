@@ -388,8 +388,8 @@ public partial class Titans
     }
     if (this.GaitT > GaitCaptureSeconds && this.CamMode != CamMode.EnemySide && this.CamMode != CamMode.EnemyFront)
     {
-      this.QueueCapture(ProofDir + "gait_hector.png", CaptureTags.Gait, CamMode.EnemySide, () =>
-                this.QueueCapture(ProofDir + "gait_hector_front.png", CaptureTags.GaitF, CamMode.EnemyFront, () => this.GetTree().Quit()));
+      this.QueueCapture(ProofDir + "gait_demeter.png", CaptureTags.Gait, CamMode.EnemySide, () =>
+                this.QueueCapture(ProofDir + "gait_demeter_front.png", CaptureTags.GaitF, CamMode.EnemyFront, () => this.GetTree().Quit()));
     }
   }
 

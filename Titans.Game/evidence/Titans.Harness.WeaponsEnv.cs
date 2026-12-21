@@ -134,14 +134,14 @@ public partial class Titans
     // a proof pose, which disables TorsoAimPoint's
     // camera-ray branch - every ENV hunt before this
     // line silently ran on the chest fallback (the
-    // far Hector passed through it, masking the fact).
+    // far Demeter passed through it, masking the fact).
     // Live play is always chase; restore it here.
     this.CamMode = CamMode.Chase;
     // FAR TARGET (owner, round 13): at 85u the old
     // 60u convergence cap rejected the cursor's hit
     // and shots fell back to the free point - in the
     // sky. Hunt the pitch until the cursor sits on
-    // the Hector, then require exact laser damage.
+    // the Demeter, then require exact laser damage.
     // The bearing search starts on the SE valley
     // lane: the old z-line crosses the centre dome, and since
     // the per-gun beam model (2026-11-25) the
@@ -166,11 +166,11 @@ public partial class Titans
     // owner's accepted trade-off of the physical-
     // beam model. The far shot is certified the way
     // live play works: a bearing and pitch where
-    // the cursor is on the Hector AND at least one
+    // the cursor is on the Demeter AND at least one
     // gun's own cast reaches him. The valley lane
     // is tried first; if its muzzle line is crest-
     // eaten the search walks the whole 85u circle
-    // around the Hector and keeps the first clear
+    // around the Demeter and keeps the first clear
     // bearing - the same searched staging the FAR
     // HILL step below runs for its hillside.
     for (int k = 0; k < BearingSweepSteps && !onFar; k++)
@@ -220,7 +220,7 @@ public partial class Titans
         }
       }
     }
-    if (!onFar) { this.WFail("no bearing on the 85u circle gives the cursor and a gun a clear line to the far Hector"); return; }
+    if (!onFar) { this.WFail("no bearing on the 85u circle gives the cursor and a gun a clear line to the far Demeter"); return; }
     this.CdLaser = 0f;
     this.FireLaser(convF);
     float farDmg = (this.EnemySpec.MaxHp - this.HpEnemy) + (this.EnemySpec.ShieldCapacity - this.ShieldEnemy);
@@ -232,12 +232,12 @@ public partial class Titans
         WeaponCatalog.LargeLaser.VolleyFamily, this.PlayerSpec.Class, WeaponCatalog.LargeLaser.Cooldown, this.GunsEnergy.Count)
       * CombatMath.Multiplier(WeaponSlotType.Energy, this.EnemySpec.House);
     if (farDmg < wantFarDmg - WTolerance)
-    { this.WFail($"far cursor shot did not damage the Hector (hp={this.HpEnemy:F0})"); return; }
+    { this.WFail($"far cursor shot did not damage the Demeter (hp={this.HpEnemy:F0})"); return; }
     Dbg.Print($"ENVTEST FAR-TARGET PASS cursor convergence at 85u: laser hit the enemy for {farDmg:F0}");
     // FAR HILL (owner, round 13): the cursor on a
     // distant hillside with a clear line must
     // converge on the hill itself, not the sky. The
-    // Hector steps aside. Staging is searched, not
+    // Demeter steps aside. Staging is searched, not
     // assumed, so the harness tries pads x facings
     // with the game's own aim math and keeps the
     // first setup where a pitch hunt finds a far
@@ -253,11 +253,11 @@ public partial class Titans
     // original 50 u/s shell the 0.9s flight let a reversal
     // land inside the lead window - strafing genuinely
     // dodged. Since 2026-10-29 enemy shells fly at the unified cannon speed
-    // (owner: Hector matches the player's cannon changes,
+    // (owner: Demeter matches the player's cannon changes,
     // symmetric rules), flight is ~0.3s, the strafe
     // displaces ~1.2u - inside the target's own radius -
     // so return fire is RELIABLE now, by design. The
-    // owner flagged this as provisional: if Hector feels
+    // owner flagged this as provisional: if Demeter feels
     // unfair in his visual test, the speed reverts.
     this.WStrafeT += dt;
     if (this.Player.IsKnockedDown)
@@ -277,7 +277,7 @@ public partial class Titans
       int misses = this.EnemyShots - hits;
       if (hits < 1)
       {
-        this.WFail($"hector return fire: 0 hits in {this.EnemyShots} shots");
+        this.WFail($"demeter return fire: 0 hits in {this.EnemyShots} shots");
       }
       // Pass band at 150 u/s: 5..6 hits. The one
       // allowed miss is the seeded ±1.2° cone at long
@@ -290,17 +290,17 @@ public partial class Titans
       // tolerance games there).
       if (hits < WReturnFireMinHits)
       {
-        this.WFail($"hector return fire unreliable at matched speed: {hits} hits in {this.EnemyShots} shots");
+        this.WFail($"demeter return fire unreliable at matched speed: {hits} hits in {this.EnemyShots} shots");
       }
 
       float perHit = CombatMath.ShotDamage(
         this.DefEnemyBallistic.VolleyFamily, this.EnemyWeapon?.Class ?? this.EnemySpec.Class, this.DefEnemyBallistic.Cooldown, 1);
       if (Mathf.Abs(this.PlayerDmgTotal - hits * perHit) > WTolerance)
       {
-        this.WFail($"hector dmg total={this.PlayerDmgTotal:F1} != hits*{perHit:F1} ({hits * perHit:F1})");
+        this.WFail($"demeter dmg total={this.PlayerDmgTotal:F1} != hits*{perHit:F1} ({hits * perHit:F1})");
       }
 
-      Dbg.Print($"WPNTEST HECTORFIRE PASS shots={this.EnemyShots} hits={hits} misses={misses} playerHp={this.HpPlayer:F0}");
+      Dbg.Print($"WPNTEST HEAVYFIRE PASS shots={this.EnemyShots} hits={hits} misses={misses} playerHp={this.HpPlayer:F0}");
       this.EnemyMayFire = false;
       this.Player.TorsoTwist = 0f;
       this.ResetDuel();
@@ -309,7 +309,7 @@ public partial class Titans
     }
     if (this.WPhaseT > WReturnFireTimeoutSeconds)
     {
-      this.WFail($"hector return fire timeout shots={this.EnemyShots}");
+      this.WFail($"demeter return fire timeout shots={this.EnemyShots}");
     }
   }
 

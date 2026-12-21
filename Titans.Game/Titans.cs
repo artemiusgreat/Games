@@ -33,7 +33,7 @@ namespace Titans;
 public partial class Titans : Node3D
 {
   private const float EnemyMaxSpeed = 2.2f; // AI tactical pace cap; the chassis cap is RiderSpec.MaxSpeed
-  private const string HectorChaseCapture = "res://proof/hector_player_chase.png"; // harness capture output
+  private const string HeavyChaseCapture = "res://proof/heavy_player_chase.png"; // harness capture output
   private float EnemyPace => Mathf.Min(this.EnemySpec.MaxSpeed, EnemyMaxSpeed);
   // Mission fronts: beyond engagement range the AI MARCHES at full
   // chassis speed toward its target instead of creeping at the
@@ -75,13 +75,13 @@ public partial class Titans : Node3D
   private string LabRightTab; // dev flag: --lab-right=<view> opens the lab capture on that right-column view
   private bool LabGroupCycle; // dev flag: --lab-group-cycle presses the first Installed group selector before the lab capture
   private int LabWeaponClass; // dev flag: --lab-class=<n> opens the lab capture on that weapon class tab (0 = rider's own)
-  private bool HectorCam; // dev flag: swap player to Hector, force-deploy, capture the chase view
+  private bool HeavyCam; // dev flag: swap player to Demeter, force-deploy, capture the chase view
   private bool MultiShot; // dev flag: multi-fit the lab loadout before the --lab-shot capture
-  private bool HectorLab; // dev flag: open the lab on the Hector for the --lab-shot capture
+  private bool HeavyLab; // dev flag: open the lab on the Demeter for the --lab-shot capture
   private RiderId? LabRiderId; // dev flag: --lab-rider=<id> opens the lab on that rider for the --lab-shot capture
   private bool LayoutDumped;
   private int LabShotFrames;
-  private bool HectorCamDone; private float HectorCamT; private bool HectorCamFired;
+  private bool HeavyCamDone; private float HeavyCamT; private bool HeavyCamFired;
   // Set by the photoreal scene itself (Duel.tscn
   // carries PhotoMode = true in its root's scene data): the
   // scene declares what it is, the engine never sniffs names.
@@ -225,7 +225,7 @@ public partial class Titans : Node3D
   private bool LrmProbe; // --lrm-probe: staged rocket-impact measurement
   private bool BoneProbe; // --bone-probe: per-rider torso-bone local offsets (the obstruction origin audit)
   private bool PpcProbe; // --ppc-probe: PPC damage at a staged 910u lane (owner report 2026-11-23)
-  private bool DebrisProbe; // --debris-probe: break a Hector on a steep slope, walk him off, dump the debris rest state
+  private bool DebrisProbe; // --debris-probe: break a Demeter on a steep slope, walk him off, dump the debris rest state
   private bool GuardProbe; // --guard-probe: stage the player (then a teammate) beside a village guard, print its target
   private bool FfProbe; // --ff-probe: teammate behind the player on the camera axis, salvo fired forward - does he get hit?
   private bool SfxProbe; // --sfx-probe: burst of pool sounds after a laser shot - does the laser's player get stolen mid-clip?
@@ -233,14 +233,14 @@ public partial class Titans : Node3D
   private bool FeedProbe; // --feed-probe: after an R reset (and with the whole wing dead) do team orders still announce in the feed?
   private bool AmbientProbe; // --ambient-probe: wind bed at level in the field, servo bed silent at rest and up at walk speed?
   private bool BeamTrackProbe; // --beam-track-probe: running Ares fires lasers, beam origin vs live muzzle measured while still moving
-  private bool BeamShot; // --beam-shot: Hector player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
+  private bool BeamShot; // --beam-shot: Demeter player fires a PPC volley and a laser volley at a staged enemy, one frame captured after each
   private bool BindingsProbe; // --bindings-probe: synthetic TAB-family + order keys through the real _Input path
   private bool StoneShot; // --stone-shot: close capture of the steepest high slope on the mission map (the mountain-stone check)
   private Vector3 StoneCamPos, StoneCamTarget; // --stone-shot: where the stone camera parks and what it faces
   private bool ControlsShot; // --controls-shot: open the F1 controls popup and capture it
   private bool ViewShot; // --view-shot: hilltop view-pitch proof frames
   private bool PointTest; // --point-test: can the reticle be put ON a hilltop foe, per range?
-  private bool PointHectorFirst; // --point-hector: select Hector at start (the lab path)
+  private bool PointHeavyFirst; // --point-demeter: select Demeter at start (the lab path)
   private bool PointCenter; // --point-center: the foe stands at the mesa top CENTER
   private bool PointWalk; // --point-walk: the player walks at the hill during the sweep
   private bool PointClose; // --point-close: close-steep stands just under the rim (the owner's screenshot position, 2026-11-01)
@@ -248,7 +248,7 @@ public partial class Titans : Node3D
   private int PointStage = -1;
   private float PointPitch, PointBest, PointBestPitch, PointT;
   private float PointDbgNext;
-  private bool PointHector;
+  private bool PointHeavy;
   private bool BrakeTest; // --brake-test: stop-within-1s measurement, both chassis
   private readonly List<(string Target, Vector3 Point)> LrmImpacts = new();
   private Vector3 EnemyVel;
@@ -257,7 +257,7 @@ public partial class Titans : Node3D
   private float Foe0ThinkT;
   // Which rider each side fields (round 22: chosen in the lab).
   private RiderSpec PlayerSpec = RiderSpecs.AvailableRiders[0];
-  private RiderSpec EnemySpec = RiderSpecs.Hector;
+  private RiderSpec EnemySpec = RiderSpecs.Demeter;
   private WeaponDef DefEnergy, DefBallistic, DefPodL, DefPodR, DefEnemyBallistic;
   private PartId? EnemyBallisticSlot;
   private readonly List<(PartId Slot, WeaponDef Def, int Class)> GunsEnergy = new(), GunsBallistic = new(), PodGunsL = new(),

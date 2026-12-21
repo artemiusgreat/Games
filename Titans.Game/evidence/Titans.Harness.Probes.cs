@@ -88,7 +88,7 @@ public partial class Titans
       this.Player.Teleport(home, 0f);
       var s1 = home + new Vector3(BpMate1OffsetX, 0f, 0f); s1.Y = Main.HeightAt(s1.X, s1.Z);
       var s2 = home + new Vector3(BpMate2OffsetX, 0f, 0f); s2.Y = Main.HeightAt(s2.X, s2.Z);
-      this.BpMate1 = this.MakeAlly(TeamRoster.Make(RiderSpecs.ById(RiderId.Hector)), Roles.AllyPrefix + "BP1", 60, 0, s1, 0f, "BPMate1");
+      this.BpMate1 = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[1]), Roles.AllyPrefix + "BP1", 60, 0, s1, 0f, "BPMate1");
       this.BpMate2 = this.MakeAlly(TeamRoster.Make(RiderSpecs.AvailableRiders[0]), Roles.AllyPrefix + "BP2", 61, 0, s2, 0f, "BPMate2");
       this.Allies.Add(this.BpMate1); this.Allies.Add(this.BpMate2);
       var living = this.CompanionList().FindAll(a => !a.Dead);
@@ -205,9 +205,9 @@ public partial class Titans
 
 
   // ---------- Debris-on-a-slope probe ----------
-  // Owner report (2026-11-23): after shooting a Hector's
+  // Owner report (2026-11-23): after shooting a Demeter's
   // leg, a chunk hung in the air beside him. Stage it: a
-  // Hector on the steepest slope near the home pad, break
+  // Demeter on the steepest slope near the home pad, break
   // everything that detaches, wreck a leg, walk him away
   // for five seconds, then dump every debris piece's rest
   // state against the terrain under its own box and take
@@ -287,7 +287,7 @@ public partial class Titans
 
 
   // ---------- Bone probe ----------
-  // Owner (2026-11-25, Prometheus screenshot): on the
+  // Owner (2026-11-25, Amadeus screenshot): on the
   // centre-line build a laser still appeared to cross the
   // hill and the impact sat off the reticle vertical. The
   // centre line's origin is the rider's TORSO BONE - if a
