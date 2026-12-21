@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
@@ -16,13 +17,19 @@ namespace Titans;
 // authored in their blends (Enyo red, Demeter green), baked
 // into composite base-colour textures at export, so their
 // Camo surfaces keep the authored material untouched.
-// The pattern runs in a shader on model-space position at
-// one shared world scale (the walker's normalisation factor
+// The pattern runs in a shader on rest-pose (bind)
+// position at one shared world scale (the walker's
+// normalisation factor
 // converts), so line spacing is identical on arms, torso
 // and legs and across model files of different raw size -
 // never per-object Generated coordinates (owner correction,
 // 2026-12-19) and never the shared tiling UVs, which would
-// cut every line at a UV seam. Values are [rider_paint] in
+// cut every line at a UV seam. Rest position and normal
+// ride in the CUSTOM0 / CUSTOM1 vertex channels, written
+// at load (RiderParts.RestPose.cs), so the pattern is
+// glued to the plates and does not swim across moving
+// limbs (owner pick, 2026-12-21). Values are
+// [rider_paint] in
 // theme.ini. Bone, Weapon, Tube and Glass surfaces keep
 // their authored materials untouched.
 public sealed partial class RiderParts
@@ -207,7 +214,10 @@ float paint_noise(vec3 p) {
 }
 
 void vertex() {
-  paint_pos = VERTEX;
+  // Rest-pose position (CUSTOM0, written at load), not
+  // the skinned VERTEX: the traces stay glued to the
+  // plates while limbs move.
+  paint_pos = CUSTOM0.xyz;
 }
 
 void fragment() {
@@ -251,9 +261,11 @@ void fragment() {
 ";
 
   // Medea's Harpies red camo: the Enyo.blend camo composite
-  // triplanar-sampled in model space at one world scale, so
-  // the camo reads the same size on torso and legs despite
-  // her per-part atlas UVs.
+  // triplanar-sampled in rest-pose space at one world
+  // scale, so the camo reads the same size on torso and
+  // legs despite her per-part atlas UVs and stays glued
+  // to the plates while limbs move (CUSTOM0 position,
+  // CUSTOM1 normal, written at load).
   private const string CamoShaderCode = @"
 shader_type spatial;
 render_mode cull_disabled;
@@ -266,8 +278,8 @@ varying vec3 paint_pos;
 varying vec3 paint_normal;
 
 void vertex() {
-  paint_pos = VERTEX;
-  paint_normal = NORMAL;
+  paint_pos = CUSTOM0.xyz;
+  paint_normal = CUSTOM1.xyz;
 }
 
 void fragment() {
@@ -284,4 +296,92 @@ void fragment() {
   NORMAL_MAP_DEPTH = 0.25;
 }
 ";
+  // Every rider's materials render double-sided. The
+  // fused-miniature builds are cut from one shell, so
+  // their parts have open seams; with backface culling
+  // on, a seam reads as a see-through hole (owner report,
+  // 2026-11-01). The kit builds have the same problem at
+  // part-loss wounds: a carved pod leaves an opening in
+  // the hollow torso shell, and with culling on the
+  // player sees straight through the rider (owner
+  // report, 2026-12-14, Enyo's pod; Amadeus shared
+  // the single-sided path, the other eight riders were
+  // already double-sided). Double-sided, a seam or wound
+  // shows the part's dark interior instead of the sky.
+  // (The old socket-plug cap for carved pods never
+  // rendered - its surface was rejected as an invalid
+  // array format - and is deleted with this change.)
+  private void MakeMaterialsDoubleSided()
+  {
+    var dupCache = new Dictionary<(Material, PaintKind), Material>();
+    foreach (var part in this.Parts.Values)
+    {
+      foreach (var rec in part.Meshes)
+      {
+        var mesh = rec.Mi.Mesh;
+        if (mesh == null)
+        {
+          continue;
+        }
+
+        // House paint (RiderParts.Paint.cs): Cover carries
+        // the dashed lines, Camo the plain background;
+        // the rest keeps its authored material. A mesh
+        // with any painted surface is first swapped for
+        // its rest-pose duplicate (RiderParts.RestPose.cs)
+        // so the pattern is glued to the plates instead of
+        // swimming across moving limbs.
+        var kinds = new PaintKind[mesh.GetSurfaceCount()];
+        var painted = new bool[mesh.GetSurfaceCount()];
+        bool anyPainted = false;
+        for (int si = 0; si < mesh.GetSurfaceCount(); si++)
+        {
+          var mat = rec.Mi.GetSurfaceOverrideMaterial(si) ?? mesh.SurfaceGetMaterial(si);
+          kinds[si] = mat is StandardMaterial3D sm
+            ? this.KindFor(rec.Mi.Name, sm)
+            : PaintKind.None;
+          painted[si] = kinds[si] != PaintKind.None;
+          anyPainted |= painted[si];
+        }
+
+        if (anyPainted)
+        {
+          mesh = this.RestPoseMesh(mesh, painted);
+          rec.Mi.Mesh = mesh;
+        }
+
+        for (int si = 0; si < mesh.GetSurfaceCount(); si++)
+        {
+          var mat = rec.Mi.GetSurfaceOverrideMaterial(si) ?? mesh.SurfaceGetMaterial(si);
+          if (mat is not StandardMaterial3D sm)
+          {
+            continue;
+          }
+
+          // The cache keys on paint kind too (Hermes
+          // paints two ways).
+          var kind = kinds[si];
+          if (!dupCache.TryGetValue((sm, kind), out var dup))
+          {
+            dup = this.PaintMaterial(kind, sm);
+            if (dup == null)
+            {
+              dup = (StandardMaterial3D)sm.Duplicate();
+              ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+            }
+
+            dupCache[(sm, kind)] = dup;
+          }
+          rec.Mi.SetSurfaceOverrideMaterial(si, dup);
+        }
+      }
+    }
+
+    if (this.RestPaintedMeshes > 0)
+    {
+      Dbg.Print($"PAINT {this.RiderId} rest-pose meshes={this.RestPaintedMeshes}"
+        + $" paintedVerts={this.RestPaintedVerts}");
+    }
+  }
+
 }

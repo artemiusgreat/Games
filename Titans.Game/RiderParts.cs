@@ -149,64 +149,6 @@ public sealed partial class RiderParts
     this.Walker.Host?.BuildMounts(this, RiderSpecs.ById(this.RiderId));
   }
 
-  // Every rider's materials render double-sided. The
-  // fused-miniature builds are cut from one shell, so
-  // their parts have open seams; with backface culling
-  // on, a seam reads as a see-through hole (owner report,
-  // 2026-11-01). The kit builds have the same problem at
-  // part-loss wounds: a carved pod leaves an opening in
-  // the hollow torso shell, and with culling on the
-  // player sees straight through the rider (owner
-  // report, 2026-12-14, Enyo's pod; Amadeus shared
-  // the single-sided path, the other eight riders were
-  // already double-sided). Double-sided, a seam or wound
-  // shows the part's dark interior instead of the sky.
-  // (The old socket-plug cap for carved pods never
-  // rendered - its surface was rejected as an invalid
-  // array format - and is deleted with this change.)
-  private void MakeMaterialsDoubleSided()
-  {
-    var dupCache = new Dictionary<(Material, PaintKind), Material>();
-    foreach (var part in this.Parts.Values)
-    {
-      foreach (var rec in part.Meshes)
-      {
-        var mesh = rec.Mi.Mesh;
-        if (mesh == null)
-        {
-          continue;
-        }
-
-        for (int si = 0; si < mesh.GetSurfaceCount(); si++)
-        {
-          var mat = rec.Mi.GetSurfaceOverrideMaterial(si) ?? mesh.SurfaceGetMaterial(si);
-          if (mat is not StandardMaterial3D sm)
-          {
-            continue;
-          }
-
-          // House paint (RiderParts.Paint.cs): Cover carries
-          // the dashed lines, Camo the plain background;
-          // the rest keeps its authored material. The cache
-          // keys on paint kind too (Hermes paints two ways).
-          var kind = this.KindFor(rec.Mi.Name, sm);
-          if (!dupCache.TryGetValue((sm, kind), out var dup))
-          {
-            dup = this.PaintMaterial(kind, sm);
-            if (dup == null)
-            {
-              dup = (StandardMaterial3D)sm.Duplicate();
-              ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
-            }
-
-            dupCache[(sm, kind)] = dup;
-          }
-          rec.Mi.SetSurfaceOverrideMaterial(si, dup);
-        }
-      }
-    }
-  }
-
   // Safety net: EVERY mesh must belong to a part. A mesh
   // no layout claimed never detaches - it stays skinned to
   // the dead rider's skeleton and floats at the death
