@@ -9,7 +9,7 @@ namespace Titans;
 // and the offer rows - every available mission with its own
 // Accept button (the old "Command center" top button is gone).
 // Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, name-labelled and
+// people offering the missions on the left, ring-highlighted and
 // CLICKABLE - clicking a patron selects their mission in the
 // slider, exactly like clicking the offer row. Accept signs
 // the mission and advances to the Rider Lab.
@@ -22,7 +22,7 @@ public partial class MissionScreen : Control
   private VBoxContainer Offers;
   private MeshInstance3D Holo;
   private readonly List<Node3D> Figures = new();
-  private readonly List<(Label3D Name, MeshInstance3D Ring, int Mission)> PatronUi = new();
+  private readonly List<(MeshInstance3D Ring, int Mission)> PatronUi = new();
   // Figure slots in assignment order: the near counter
   // stool first, then the far one (one person per contract
   // shown, two at most).
@@ -298,29 +298,16 @@ public partial class MissionScreen : Control
   }
 
   // Map the unlocked missions onto the bar's figures (in
-  // FigureOrder), (re)labelling each patron and showing the
-  // selection ring under the selected mission's patron.
+  // FigureOrder) and show the selection ring under the
+  // selected mission's patron (owner, 2026-12-22: no name
+  // text over the characters, the highlighted ring is
+  // enough).
   private void BuildPatronUi(Node3D root)
   {
     foreach (int fi in FigureOrder)
     {
       var holder = this.Figures[fi];
       var hp = holder.Position;
-      var label = new Label3D
-      {
-        Text = "",
-        PixelSize = GameTheme.MissionScreen.PatronLabelPixelSize,
-        FontSize = GameTheme.MissionScreen.PatronLabelFontSize,
-        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-        Shaded = false,
-        Modulate = GameTheme.FlowUi.Ink,
-        OutlineSize = GameTheme.MissionScreen.PatronLabelOutlineSize,
-        OutlineModulate = GameTheme.MissionScreen.PatronLabelOutlineColor,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronLabelHeight,
-        Visible = false
-      };
-      root.AddChild(label);
       var ring = new MeshInstance3D
       {
         Mesh = new TorusMesh
@@ -363,7 +350,7 @@ public partial class MissionScreen : Control
       area.MouseEntered += () => this.MouseDefaultCursorShape = CursorShape.PointingHand;
       area.MouseExited += () => this.MouseDefaultCursorShape = CursorShape.Arrow;
       root.AddChild(area);
-      this.PatronUi.Add((label, ring, -1));
+      this.PatronUi.Add((ring, -1));
     }
   }
 

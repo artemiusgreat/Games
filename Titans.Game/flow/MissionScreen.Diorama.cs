@@ -9,7 +9,7 @@ namespace Titans;
 // and the offer rows - every available mission with its own
 // Accept button (the old "Command center" top button is gone).
 // Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, name-labelled and
+// people offering the missions on the left, ring-highlighted and
 // CLICKABLE - clicking a patron selects their mission in the
 // slider, exactly like clicking the offer row. Accept signs
 // the mission and advances to the Rider Lab.

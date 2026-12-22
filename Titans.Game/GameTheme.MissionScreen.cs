@@ -39,11 +39,6 @@ public static partial class GameTheme
     public static float PendantLightRange => GameTheme.Config.GetValue("mission_screen", "pendant_light_range", 9f).AsSingle();
     public static float CeilingFillEnergy => GameTheme.Config.GetValue("mission_screen", "ceiling_fill_energy", 2.52f).AsSingle();
     public static float SeatingFillEnergy => GameTheme.Config.GetValue("mission_screen", "seating_fill_energy", 1.8f).AsSingle();
-    public static float PatronLabelPixelSize => GameTheme.Config.GetValue("mission_screen", "patron_label_pixel_size", 0.0042f).AsSingle();
-    public static int PatronLabelFontSize => GameTheme.Config.GetValue("mission_screen", "patron_label_font_size", 52).AsInt32();
-    public static int PatronLabelOutlineSize => GameTheme.Config.GetValue("mission_screen", "patron_label_outline_size", 10).AsInt32();
-    public static Color PatronLabelOutlineColor =>
-      GameTheme.Config.GetValue("mission_screen", "patron_label_outline_color", new Color(0f, 0f, 0f, 0.85f)).AsColor();
     public static float PatronRingInnerRadius => GameTheme.Config.GetValue("mission_screen", "patron_ring_inner_radius", 0.44f).AsSingle();
     public static float PatronRingOuterRadius => GameTheme.Config.GetValue("mission_screen", "patron_ring_outer_radius", 0.56f).AsSingle();
     public static int PatronRingSegments => GameTheme.Config.GetValue("mission_screen", "patron_ring_segments", 24).AsInt32();
@@ -54,7 +49,6 @@ public static partial class GameTheme
     public static int MissionSelectorFontSize => GameTheme.Config.GetValue("mission_screen", "mission_selector_font_size", 15).AsInt32();
     public static float OfferRowPanelAlpha => GameTheme.Config.GetValue("mission_screen", "offer_row_panel_alpha", 0.9f).AsSingle();
     public static int OfferTextSeparation => GameTheme.Config.GetValue("mission_screen", "offer_text_separation", 2).AsInt32();
-    public static float PatronLabelHeight => GameTheme.Config.GetValue("mission_screen", "patron_label_height", 2.12f).AsSingle();
     public static float PatronRingHeight => GameTheme.Config.GetValue("mission_screen", "patron_ring_height", 0.04f).AsSingle();
     public static float PatronClickHeight => GameTheme.Config.GetValue("mission_screen", "patron_click_height", 1.15f).AsSingle();
   }
