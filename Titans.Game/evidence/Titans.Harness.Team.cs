@@ -27,8 +27,8 @@ public partial class Titans
   private BracketPhase CurrentBracketPhase;
   private bool BracketStaged;
   private Vector3 BracketNpcHome;
-  private Ally BracketNpc;   // Medea, team 3 (index 2)
-  private Ally BracketFriend; // Demeter, team 1 (index 0)
+  private Ally BracketNpc;   // roster [3], team 3 (index 2)
+  private Ally BracketFriend; // roster [4], team 1 (index 0)
 
   private void BracketFail(string why)
   {

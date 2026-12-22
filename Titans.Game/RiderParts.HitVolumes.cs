@@ -144,7 +144,7 @@ public sealed partial class RiderParts
   {
     var aabb = rec.Mi.GetAabb();
     // A mesh whose dominant bind names a bone the skeleton
-    // does not carry (Hermes's skin binds do this) resolves
+    // does not carry resolves
     // Bone to -1: the volume then comes from the skin's own
     // bind pose - the same transform the detach path below
     // uses - instead of querying the skeleton with -1,

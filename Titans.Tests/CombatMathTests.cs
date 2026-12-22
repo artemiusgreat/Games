@@ -13,8 +13,8 @@ public class CombatMathTests
   public void ClassOfMatchesTheSpecRoster()
   {
     Assert.Equal(3, CombatMath.ClassOf(65f));   // Amadeus
-    Assert.Equal(5, CombatMath.ClassOf(75f));   // Enyo, Hermes, Hades
-    Assert.Equal(7, CombatMath.ClassOf(85f));   // Medea, Ares
+    Assert.Equal(5, CombatMath.ClassOf(75f));   // Enyo, Hades
+    Assert.Equal(7, CombatMath.ClassOf(85f));   // Ares
     Assert.Equal(8, CombatMath.ClassOf(90f));   // Amadeus
     Assert.Equal(9, CombatMath.ClassOf(95f));   // Theseus
     Assert.Equal(10, CombatMath.ClassOf(100f)); // Demeter, Demeter
@@ -57,8 +57,8 @@ public class CombatMathTests
   {
     Assert.Equal(300f, CombatMath.HullCapacity(1));
     Assert.Equal(500f, CombatMath.HullCapacity(3));   // Amadeus
-    Assert.Equal(700f, CombatMath.HullCapacity(5));   // Enyo, Hermes, Hades
-    Assert.Equal(900f, CombatMath.HullCapacity(7));   // Medea, Ares
+    Assert.Equal(700f, CombatMath.HullCapacity(5));   // Enyo, Hades
+    Assert.Equal(900f, CombatMath.HullCapacity(7));   // Ares
     Assert.Equal(1000f, CombatMath.HullCapacity(8));  // Amadeus
     Assert.Equal(1100f, CombatMath.HullCapacity(9));  // Theseus
     Assert.Equal(1200f, CombatMath.HullCapacity(10)); // Demeter, Demeter

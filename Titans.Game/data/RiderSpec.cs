@@ -141,37 +141,6 @@ public static partial class RiderSpecs
   // mount. Every rider also carries all three types.
   // Every chassis the lab can offer. Adding a rider = one new
   // RiderSpec + one entry here (+ its RiderParts layout and model).
-  // AJAX (shield mech, original design, 85t Heavy): the wall -
-  // a turret cannon up top, a twin-AC gun arm, a missile rack
-  // on the left shoulder, and a small energy mount in the
-  // shield arm. Caps sum to the 85t budget.
-  public static readonly RiderSpec Medea = new()
-  {
-    Id = RiderId.Medea,
-    Name = "MEDEA",
-    Tonnage = 85f,
-    House = House.Harpies,
-    JumpCapable = false,
-    ModelPath = Paths.MedeaModel,
-    IconPath = Paths.MedeaIcon,
-    Height = 12.0f,
-    Radius = 2.2f,
-    StepTime = 0.56f,
-    StepThreshold = 1.7f,
-    StepLift = 0.95f,
-    Accel = AccelStandard,
-    BaseSpeed = 50f / 9f,
-    FlipKneePole = false,
-    Slots = new[]
-      {
-            new SlotDef { Id = PartId.Torso, Display = "TURRET", Type = WeaponSlotType.Ballistic, MaxWeight = 26f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 24f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 15f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
-            new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
-        }
-  };
-
   // DEMETER (100t Heavy): grouped build from the owner's
   // Demeter.blend (2026-12-20) on the shared bird-leg rig
   // (knees backward, same bones as Enyo/Theseus). Two
@@ -246,46 +215,6 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 9f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER CANNON", Type = WeaponSlotType.Missile, MaxWeight = 14f },
-        }
-  };
-
-  // HERMES (Orion, 75t Heavy): Tripo sculpt with its own
-  // Mixamo skeleton, adopted 2026-11-16 at the owner's word
-  // ("it should already contain rigs, use them") - the file's
-  // joints are the game's joints, renamed to the game bone
-  // vocabulary; fragments were split into loose islands and
-  // bound rigidly, one bone per island, by surface-area
-  // majority across the joint planes (the Demeter shin rule).
-  // The sculpt: autocannon right arm, laser left arm, the
-  // LRM honeycomb on the left shoulder (its own pod part),
-  // recessed cockpit between the shoulders (Radius 2.0 is the
-  // torso's honest half-width; the head sits back, hard to
-  // snipe from the front - sculpt-true). Knee pole measured
-  // +0.58 forward of the hip-ankle line - no mirror. Caps
-  // sum to the 75t budget; all three types aboard.
-  public static readonly RiderSpec Hermes = new()
-  {
-    Id = RiderId.Hermes,
-    Name = "HERMES",
-    Tonnage = 75f,
-    House = House.Scorpions,
-    JumpCapable = false,
-    ModelPath = Paths.HermesModel,
-    IconPath = Paths.HermesIcon,
-    Height = 13f,
-    Radius = 2.0f,
-    StepTime = 0.46f,
-    StepThreshold = 1.7f,
-    StepLift = 0.9f,
-    Accel = AccelNimble,
-    BaseSpeed = 50f / 9f,
-    FlipKneePole = false,
-    Slots = new[]
-      {
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 24f },
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 16f },
-            new SlotDef { Id = PartId.PodL, Display = "LRM RACK", Type = WeaponSlotType.Missile, MaxWeight = 21f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 14f },
         }
   };
 
@@ -401,7 +330,7 @@ public static partial class RiderSpecs
         }
   };
 
-  public static readonly RiderSpec[] AvailableRiders = { Enyo, Demeter, Medea, Theseus, Hermes, Hades, Ares, Amadeus };
+  public static readonly RiderSpec[] AvailableRiders = { Enyo, Demeter, Theseus, Hades, Ares, Amadeus };
 
   // The free-for-all's third rider is drawn from this
   // priority list: the first entry that is not already the

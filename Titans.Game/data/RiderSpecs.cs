@@ -50,10 +50,6 @@ public static partial class RiderSpecs
       "Built for the Harpies' hit-and-run contracts, Enyo trades heavy plating for speed, jump jets, and a pilot's nerve. "
       + "Freelancers who earn her house's trust get a rider that arrives from above, finishes fast, and is gone before an outpost can answer. "
       + "If you like choosing the moment of the fight, she is your opening move.",
-    [RiderId.Medea] =
-      "Medea is what the Harpies send when a contract needs both grace and consequences. "
-      + "At eighty-five tons she carries enough armour to stay in the fight and enough speed to leave it on her own terms. "
-      + "Pilots who keep their reputation clean with her house find her loyal, precise, and quietly unforgiving.",
     [RiderId.Demeter] =
       "Demeter does not hurry. The Dragons built her to outlast sieges, bad weather, and worse employers, "
       + "and her hundred-ton frame shrugs off punishment that would cripple lighter riders. "
@@ -62,10 +58,6 @@ public static partial class RiderSpecs
       "Theseus earned his name the Hounds' way, by going into places other riders would not and coming back with the contract done. "
       + "He is heavy enough to brawl, quick enough to reposition, and steady under fire when an outpost turns hostile. "
       + "A reliable choice for pilots who want one rider for almost any job.",
-    [RiderId.Hermes] =
-      "Hermes is the Scorpions' messenger, and the message is usually bad news delivered at speed. "
-      + "He favours short contracts, fast strikes, and exits planned before the first shot is fired. "
-      + "Keep your standing with his house in good shape and he will get you in, get you paid, and get you out.",
     [RiderId.Hades] =
       "Do not let the name fool you into expecting drama. Hades is a cold, methodical Dragons rider built for night work, "
       + "ambushes, and contracts where nobody is meant to know you were there. "
@@ -94,14 +86,6 @@ public static partial class RiderSpecs
             (PartId.Torso, new[] { WeaponId.Autocannon }),                                      // 12/13t
             (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/21t
             (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/21t
-        },
-    [RiderId.Medea] = new[]
-      {
-            (PartId.Torso, new[] { WeaponId.Autocannon, WeaponId.Autocannon, WeaponId.MachineGun }),       // 26/26t
-            (PartId.ArmR, new[] { WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.LargeLaser, WeaponId.MediumLaser, WeaponId.SmallLaser, WeaponId.SmallLaser }),
-              // 24/24t
-            (PartId.ArmL, new[] { WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.SmallLaser }),              // 15/15t
-            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/20t
         },
     [RiderId.Demeter] = new[]
       {
@@ -149,13 +133,6 @@ public static partial class RiderSpecs
             (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Srm }),             // 14/14t
             (PartId.GunL, new[] { WeaponId.Autocannon, WeaponId.MachineGun }), // 14/14t
             (PartId.GunR, new[] { WeaponId.Autocannon, WeaponId.MachineGun }), // 14/14t
-        },
-    [RiderId.Hermes] = new[]
-      {
-            (PartId.ArmR, new[] { WeaponId.HeavyCannon, WeaponId.MachineGun, WeaponId.MachineGun }),             // 20/24t
-            (PartId.ArmL, new[] { WeaponId.Ppc, WeaponId.LargeLaser, WeaponId.SmallLaser }),              // 15/16t
-            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm }),                                     // 20/21t
-            (PartId.Torso, new[] { WeaponId.LargeLaser, WeaponId.LargeLaser, WeaponId.MediumLaser, WeaponId.SmallLaser }), // 14/14t
         },
   };
 }

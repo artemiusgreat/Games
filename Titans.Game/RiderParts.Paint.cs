@@ -44,48 +44,18 @@ public sealed partial class RiderParts
   private static Shader PaintShader => PaintShaderCache ??= new Shader { Code = PaintShaderCode };
 
   // Which paint one surface wears. The kind is part of the
-  // material cache key in MakeMaterialsDoubleSided: one
-  // imported material can paint two ways on one rider
-  // (Hermes, below).
+  // material cache key in MakeMaterialsDoubleSided.
   private enum PaintKind { None, Plain, Lined }
 
-  // The paint kind for one mesh surface of this rider.
-  // Blend riders name their armour Camo (plain) and Cover
-  // (lined). The two riders not in the 2026-12-20 archive
-  // keep their existing models and map by equivalent armour
-  // material: Medea's Material.001 and LimbSlate leg armour
-  // wear the Harpies paint, split by mesh like the blend
-  // mapping - big plates (Torso, Shield, Thigh, Shin)
-  // are the Cover equivalent and carry the white lines,
-  // head/pod/weapon/toe meshes (Tower, Cabin, Cannon,
-  // toes) the Camo equivalent in plain
-  // red; her JointDark/Gunmetal (FootHub, Pelvis) stay
-  // untouched with their authored textures.
-  // Hermes carries one HermesBody material on every mesh,
-  // so his pod and head meshes are the Cover equivalent
-  // (lined) and his torso, shoulders, hips and shins the
-  // Camo equivalent (plain navy), his cannons, feet and
-  // pelvis keeping the authored texture. That equivalence
-  // dates from the 2026-12-20 mapping; the updated
-  // 2026-12-21 blends put Ares' torso, shoulders, hips and
-  // shins on Cover and his pods and head on Camo, so
-  // whether Hermes flips to match is the owner's call -
-  // he is kept as before until then.
-  private PaintKind KindFor(string meshName, StandardMaterial3D source)
+  // The paint kind for one mesh surface of this rider:
+  // blend riders name their armour Camo (plain) and Cover
+  // (lined); every other material keeps its authored look.
+  private PaintKind KindFor(StandardMaterial3D source)
   {
     var house = RiderSpecs.ById(this.RiderId).House;
     if (GameTheme.RiderPaint.ForHouse(house) == null)
     {
       return PaintKind.None;
-    }
-
-    if (this.RiderId == RiderId.Medea
-      && (source.ResourceName == "Material.001"
-        || source.ResourceName.StartsWith("LimbSlate", System.StringComparison.Ordinal)))
-    {
-      bool linedPlate = meshName is "Torso" or "Shield"
-        or "Thigh_L" or "Thigh_R" or "Shin_L" or "Shin_R";
-      return linedPlate ? PaintKind.Lined : PaintKind.Plain;
     }
 
     if (source.ResourceName == LinedPaintMaterialName)
@@ -96,18 +66,6 @@ public sealed partial class RiderParts
     if (source.ResourceName == PlainPaintMaterialName)
     {
       return PaintKind.Plain;
-    }
-
-    if (this.RiderId == RiderId.Hermes && source.ResourceName == "HermesBody")
-    {
-      if (meshName is "tripo_part_34" or "tripo_part_4")
-      {
-        return PaintKind.Lined;
-      }
-
-      bool unpainted = meshName is "Left_Cannon" or "Right_Cannon"
-        or "Left_Foot" or "Right_Foot" or "Pelvis";
-      return unpainted ? PaintKind.None : PaintKind.Plain;
     }
 
     return PaintKind.None;
@@ -266,7 +224,7 @@ void fragment() {
   // the hollow torso shell, and with culling on the
   // player sees straight through the rider (owner
   // report, 2026-12-14, Enyo's pod; Amadeus shared
-  // the single-sided path, the other eight riders were
+  // the single-sided path, the other riders were
   // already double-sided). Double-sided, a seam or wound
   // shows the part's dark interior instead of the sky.
   // (The old socket-plug cap for carved pods never
@@ -299,7 +257,7 @@ void fragment() {
         {
           var mat = rec.Mi.GetSurfaceOverrideMaterial(si) ?? mesh.SurfaceGetMaterial(si);
           kinds[si] = mat is StandardMaterial3D sm
-            ? this.KindFor(rec.Mi.Name, sm)
+            ? this.KindFor(sm)
             : PaintKind.None;
           painted[si] = kinds[si] != PaintKind.None;
           anyPainted |= painted[si];
@@ -319,15 +277,14 @@ void fragment() {
             continue;
           }
 
-          // The cache keys on paint kind too (Hermes
-          // paints two ways) and on mesh scale: CUSTOM0 is
-          // mesh-local position, so the world-unit pattern
-          // converts through each mesh's global basis scale,
-          // not the walker's normalisation factor alone -
-          // Medea's import hierarchy scales her centimetre
-          // mesh units up ~100x inside the model, and with
-          // ModelScale only her cells came out body-sized
-          // and no lines showed (2026-12-21).
+          // The cache keys on paint kind too and on mesh
+          // scale: CUSTOM0 is mesh-local position, so the
+          // world-unit pattern converts through each mesh's
+          // global basis scale, not the walker's
+          // normalisation factor alone - an import hierarchy
+          // can scale mesh units inside the model, and with
+          // ModelScale only the cells would come out
+          // body-sized and no lines would show (2026-12-21).
           float meshScale = rec.Mi.IsInsideTree()
             ? rec.Mi.GlobalTransform.Basis.Scale.X
             : this.Walker.ModelScale;
