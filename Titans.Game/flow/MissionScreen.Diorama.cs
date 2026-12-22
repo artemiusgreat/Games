@@ -127,15 +127,19 @@ public partial class MissionScreen : Control
     bar.Position = BarModelOffset;
     root.AddChild(bar);
     ApplyBarMaterials(bar);
-    // Patrons: capsule bodies + heads, one bartender behind
-    // the counter. Holders are recorded in creation order
-    // and mapped to missions by FigureOrder in
-    // RefreshPatrons.
-    this.Patron(root, new Vector3(2.0f, 0f, -1.0f), PatronShirts[0], 0f);           // 0 bartender
-    this.Patron(root, new Vector3(-1.1f, -0.42f, 5.5f), PatronShirts[1], 3.14f);   // 1 seated at the counter
-    this.Patron(root, new Vector3(-1.1f, -0.42f, 2.5f), PatronShirts[2], 3.14f);   // 2 seated
-    this.Patron(root, new Vector3(-4.2f, 0f, -3.0f), PatronShirts[3], 1.35f);      // 3 standing by the booths
-    this.Patron(root, new Vector3(0.2f, 0f, -7.5f), PatronShirts[4], -0.7f);       // 4 standing at the counter end
+    // Patrons: human characters seated at the counter, one
+    // per contract the selector shows (owner, 2026-12-21;
+    // two at most, so two figures - the old bartender and
+    // standing capsule primitives are gone). The models are
+    // posed seated with the hips at standing height, so the
+    // holder drops PatronSeatDrop to put them on the stools,
+    // feet near the floor; yaw turns them from the counter
+    // toward the camera so their faces read. Holders are
+    // recorded in creation order and mapped to missions by
+    // FigureOrder in RefreshPatrons; a figure with no
+    // contract is hidden there.
+    this.Patron(root, new Vector3(-1.05f, PatronSeatDrop, 5.5f), Paths.PatronWomanModel, PatronWomanYaw);
+    this.Patron(root, new Vector3(-1.3f, PatronSeatDrop, 2.5f), Paths.PatronCyberModel, PatronCyberYaw);
     this.BuildPatronUi(root);
     // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D

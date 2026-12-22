@@ -22,6 +22,7 @@ public partial class MissionScreen : Control
     for (int s = 0; s < this.PatronUi.Count; s++)
     {
       var (label, ring, _) = this.PatronUi[s];
+      this.Figures[FigureOrder[s]].Visible = s < un.Count;
       if (s < un.Count)
       {
         var mm = Planet.Missions[un[s]];
@@ -41,6 +42,6 @@ public partial class MissionScreen : Control
     }
   }
 
-  // ---- the diorama: a port bar from primitives in a SubViewport ----
+  // ---- the diorama: the port bar in a SubViewport ----
 
 }

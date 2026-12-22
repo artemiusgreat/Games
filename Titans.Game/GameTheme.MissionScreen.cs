@@ -50,15 +50,6 @@ public static partial class GameTheme
     public static int PatronRingSegmentSides => GameTheme.Config.GetValue("mission_screen", "patron_ring_segment_sides", 6).AsInt32();
     public static float PatronRingEmissionEnergy => GameTheme.Config.GetValue("mission_screen", "patron_ring_emission_energy", 1.4f).AsSingle();
     public static float PatronClickRadius => GameTheme.Config.GetValue("mission_screen", "patron_click_radius", 1.0f).AsSingle();
-    public static float PatronBodyRadius => GameTheme.Config.GetValue("mission_screen", "patron_body_radius", 0.30f).AsSingle();
-    public static float PatronBodyHeight => GameTheme.Config.GetValue("mission_screen", "patron_body_height", 1.45f).AsSingle();
-    public static int PatronBodySegments => GameTheme.Config.GetValue("mission_screen", "patron_body_segments", 10).AsInt32();
-    public static float PatronSuitRoughness => GameTheme.Config.GetValue("mission_screen", "patron_suit_roughness", 0.9f).AsSingle();
-    public static float PatronHeadRadius => GameTheme.Config.GetValue("mission_screen", "patron_head_radius", 0.20f).AsSingle();
-    public static int PatronHeadSegments => GameTheme.Config.GetValue("mission_screen", "patron_head_segments", 12).AsInt32();
-    public static int PatronHeadRings => GameTheme.Config.GetValue("mission_screen", "patron_head_rings", 8).AsInt32();
-    public static Color PatronSkinColor => GameTheme.Config.GetValue("mission_screen", "patron_skin_color", new Color(0.78f, 0.62f, 0.50f)).AsColor();
-    public static float PatronSkinRoughness => GameTheme.Config.GetValue("mission_screen", "patron_skin_roughness", 0.7f).AsSingle();
     public static float ContractsStretchRatio => GameTheme.Config.GetValue("mission_screen", "contracts_stretch_ratio", 1.0f).AsSingle();
     public static int MissionSelectorFontSize => GameTheme.Config.GetValue("mission_screen", "mission_selector_font_size", 15).AsInt32();
     public static float OfferRowPanelAlpha => GameTheme.Config.GetValue("mission_screen", "offer_row_panel_alpha", 0.9f).AsSingle();
@@ -66,7 +57,5 @@ public static partial class GameTheme
     public static float PatronLabelHeight => GameTheme.Config.GetValue("mission_screen", "patron_label_height", 2.12f).AsSingle();
     public static float PatronRingHeight => GameTheme.Config.GetValue("mission_screen", "patron_ring_height", 0.04f).AsSingle();
     public static float PatronClickHeight => GameTheme.Config.GetValue("mission_screen", "patron_click_height", 1.15f).AsSingle();
-    public static float PatronBodyHeightOffset => GameTheme.Config.GetValue("mission_screen", "patron_body_height_offset", 0.78f).AsSingle();
-    public static float PatronHeadHeightOffset => GameTheme.Config.GetValue("mission_screen", "patron_head_height_offset", 1.68f).AsSingle();
   }
 }

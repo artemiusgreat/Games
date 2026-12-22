@@ -23,9 +23,10 @@ public partial class MissionScreen : Control
   private MeshInstance3D Holo;
   private readonly List<Node3D> Figures = new();
   private readonly List<(Label3D Name, MeshInstance3D Ring, int Mission)> PatronUi = new();
-  // Figure slots in assignment order: the two bar stools, the
-  // table guest, the counter end, and the bartender last.
-  private static readonly int[] FigureOrder = { 1, 2, 3, 4, 0 };
+  // Figure slots in assignment order: the near counter
+  // stool first, then the far one (one person per contract
+  // shown, two at most).
+  private static readonly int[] FigureOrder = { 0, 1 };
 
   // The Baranco bar model (owner, 2026-12-17): room
   // centre sits at z = -24.4 in model space, so the
@@ -48,13 +49,13 @@ public partial class MissionScreen : Control
   // down the counter (owner's model, 2026-12-17).
   private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
   private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
-  // The bar patrons' shirt colors, in creation order
-  // (0 bartender, 1-2 seated, 3-4 standing).
-  private static readonly Color[] PatronShirts =
-  {
-        new(0.55f, 0.48f, 0.40f), new(0.20f, 0.30f, 0.55f), new(0.45f, 0.20f, 0.16f),
-        new(0.25f, 0.38f, 0.28f), new(0.38f, 0.33f, 0.45f)
-    };
+  // Seated patron placement (picks, 2026-12-21): the GLBs
+  // are posed seated at standing hip height, so the holder
+  // drops this far to seat them on the counter stools;
+  // the yaws turn them from the counter toward the camera.
+  private const float PatronSeatDrop = -0.32f;
+  private const float PatronWomanYaw = 0.35f;
+  private const float PatronCyberYaw = 0.2f;
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];
@@ -362,42 +363,12 @@ public partial class MissionScreen : Control
     }
   }
 
-  private void Patron(Node3D root, Vector3 pos, Color suit, float yaw)
+  private void Patron(Node3D root, Vector3 pos, string modelPath, float yaw)
   {
     var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f) };
     root.AddChild(holder);
     this.Figures.Add(holder);
-    var body = new MeshInstance3D
-    {
-      Mesh = new CapsuleMesh
-      {
-        Radius = GameTheme.MissionScreen.PatronBodyRadius,
-        Height = GameTheme.MissionScreen.PatronBodyHeight,
-        RadialSegments =
-        GameTheme.MissionScreen.PatronBodySegments
-      },
-      MaterialOverride = new StandardMaterial3D { AlbedoColor = suit, Roughness = GameTheme.MissionScreen.PatronSuitRoughness },
-      Position = Vector3.Up * GameTheme.MissionScreen.PatronBodyHeightOffset
-    };
-    holder.AddChild(body);
-    var head = new MeshInstance3D
-    {
-      Mesh = new SphereMesh
-      {
-        Radius = GameTheme.MissionScreen.PatronHeadRadius,
-        Height = GameTheme.MissionScreen.PatronHeadRadius * 2f,
-        RadialSegments =
-        GameTheme.MissionScreen.PatronHeadSegments,
-        Rings = GameTheme.MissionScreen.PatronHeadRings
-      },
-      MaterialOverride = new StandardMaterial3D
-      {
-        AlbedoColor = GameTheme.MissionScreen.PatronSkinColor,
-        Roughness =
-        GameTheme.MissionScreen.PatronSkinRoughness
-      },
-      Position = Vector3.Up * GameTheme.MissionScreen.PatronHeadHeightOffset
-    };
-    holder.AddChild(head);
+    var scene = GD.Load<PackedScene>(modelPath);
+    holder.AddChild(scene.Instantiate<Node3D>());
   }
 }
