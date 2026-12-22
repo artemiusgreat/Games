@@ -49,11 +49,23 @@ public partial class MissionScreen : Control
   // down the counter (owner's model, 2026-12-17).
   private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
   private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
-  // Seated patron placement (picks, 2026-12-21): the GLBs
-  // are posed seated at standing hip height, so the holder
-  // drops this far to seat them on the counter stools;
-  // the yaws turn them from the counter toward the camera.
-  private const float PatronSeatDrop = -0.32f;
+  // Seated patron placement (owner, 2026-12-22): holder
+  // origins sit on the measured stool-seat centres in the
+  // bar model (x = -1.5, seat top y = 0.882, stools every
+  // 2 units along z). Each GLB's lowest seat-contact point
+  // is measured from its posed geometry (woman jeans
+  // y = 0.909, cyber pants y = 0.826), so the holder height
+  // is seat top minus that contact height: the hips rest
+  // on the seat and the feet dangle at the stool's foot
+  // rails instead of reaching the floor. The yaws turn
+  // them from the counter toward the camera.
+  private const float PatronStoolSeatTop = 0.882f;
+  private const float PatronWomanSeatContact = 0.909f;
+  private const float PatronCyberSeatContact = 0.826f;
+  private static readonly Vector3 PatronWomanPosition =
+    new(-1.5f, PatronStoolSeatTop - PatronWomanSeatContact, 5.9f);
+  private static readonly Vector3 PatronCyberPosition =
+    new(-1.5f, PatronStoolSeatTop - PatronCyberSeatContact, 1.9f);
   private const float PatronWomanYaw = 0.35f;
   private const float PatronCyberYaw = 0.2f;
 
