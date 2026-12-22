@@ -59,13 +59,22 @@ public partial class MissionScreen : Control
   // on the seat and the feet dangle at the stool's foot
   // rails instead of reaching the floor. The yaws turn
   // them from the counter toward the camera.
+  // PatronScale (owner, 2026-12-22): at model scale the
+  // figures read small against the bar's oversized props
+  // (stool seat top 0.882, counter top ~1.19, counter
+  // bottles 0.44-0.52 tall); 1.4x makes a bottle
+  // noticeably smaller than the elbow-to-wrist length in
+  // frame while the hips still sit on the stool seat.
+  // Seat-contact heights scale with the holder, so the
+  // reseat below multiplies them by PatronScale.
+  private const float PatronScale = 1.4f;
   private const float PatronStoolSeatTop = 0.882f;
   private const float PatronWomanSeatContact = 0.909f;
   private const float PatronCyberSeatContact = 0.826f;
   private static readonly Vector3 PatronWomanPosition =
-    new(-1.5f, PatronStoolSeatTop - PatronWomanSeatContact, 5.9f);
+    new(-1.5f, PatronStoolSeatTop - PatronWomanSeatContact * PatronScale, 5.9f);
   private static readonly Vector3 PatronCyberPosition =
-    new(-1.5f, PatronStoolSeatTop - PatronCyberSeatContact, 1.9f);
+    new(-1.5f, PatronStoolSeatTop - PatronCyberSeatContact * PatronScale, 1.9f);
   private const float PatronWomanYaw = 0.35f;
   private const float PatronCyberYaw = 0.2f;
 
@@ -329,7 +338,7 @@ public partial class MissionScreen : Control
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
       };
       root.AddChild(ring);
-      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight };
+      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight * PatronScale };
       var shape = new CollisionShape3D
       {
         Shape = new SphereShape3D { Radius = GameTheme.MissionScreen.PatronClickRadius }
@@ -364,7 +373,7 @@ public partial class MissionScreen : Control
 
   private void Patron(Node3D root, Vector3 pos, string modelPath, float yaw)
   {
-    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f) };
+    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * PatronScale };
     root.AddChild(holder);
     this.Figures.Add(holder);
     var scene = GD.Load<PackedScene>(modelPath);
