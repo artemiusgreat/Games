@@ -118,7 +118,7 @@ public static class WorldConfig
 
   // Sphere sky container (owner, 2026-12-24): the painted
   // panorama rides an inverted sphere mesh centred on the
-  // camera, with a pole fade, instead of the Environment
+  // camera, with an inpainted pole cap, instead of the Environment
   // sky dome. EnterLab copies the contract's flag here;
   // AOT_SKYSPHERE=1 forces it for harnesses. Babylon only.
   public static bool SkySphere { get; set; } = InitSkySphere();

@@ -101,7 +101,7 @@ public sealed class MissionDef
   public bool LunarDay { get; set; }
   // Sphere sky container (owner, 2026-12-24): SkyTex rides
   // an inverted sphere mesh centred on the camera, with a
-  // pole fade for the equirect zenith pinch, instead of
+  // inpainted pole cap for the equirect zenith pinch, instead of
   // the Environment sky dome. Babylon only.
   public bool SkySphere { get; set; }
   public PlanetDef Planet { get; set; }

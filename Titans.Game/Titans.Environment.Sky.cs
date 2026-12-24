@@ -31,8 +31,8 @@ public partial class Titans
   // for the zenith pinch spot. The panorama rides this
   // inverted sphere, centred on the camera every frame
   // (UpdateCamera), sampled by direction in
-  // sky_sphere.gdshader with a pole fade - the fade is
-  // what dissolves the pinch; direction-only sampling
+  // sky_sphere.gdshader with an inpainted pole cap - the
+  // cap is what removes the pinch; direction-only sampling
   // pinches identically on any container shape. Radius
   // 3900 sits just inside the camera far plane (4000)
   // and past every gameplay surface; depth is never
@@ -79,7 +79,7 @@ public partial class Titans
     if (tex == null) { Dbg.Err($"SKY texture missing: {path}"); return; }
     // Sphere container (owner, 2026-12-24, Babylon): the
     // panorama on an inverted sphere mesh with a pole
-    // fade, instead of the Environment dome. The dome
+    // cap, instead of the Environment dome. The dome
     // sky resource stays set for reflected light; the
     // background itself is a flat fallback colour the
     // sphere always covers. Procedural stars stay
@@ -114,7 +114,7 @@ public partial class Titans
       // tuned sky energy rides the shader instead, so
       // theme.ini lunar_sky_energy keeps its meaning.
       sm.SetShaderParameter("energy", env.BackgroundEnergyMultiplier);
-      Dbg.Print($"SKY sphere container applied: {path} (pole fade {GameTheme.World.SkySpherePoleBlendStart}-{GameTheme.World.SkySpherePoleBlendEnd})");
+      Dbg.Print($"SKY sphere container applied: {path} (pole cap {GameTheme.World.SkySpherePoleBlendStart}-{GameTheme.World.SkySpherePoleBlendEnd})");
       return;
     }
     // Hybrid sky (owner's pick, 2026-11-13): where the
