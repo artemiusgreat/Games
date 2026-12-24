@@ -92,6 +92,9 @@ public partial class Titans
       sm.SetShaderParameter("pole_cap_enabled", WorldConfig.SkyPoleCap);
       sm.SetShaderParameter("pole_blend_start", GameTheme.World.SkySpherePoleBlendStart);
       sm.SetShaderParameter("pole_blend_end", GameTheme.World.SkySpherePoleBlendEnd);
+      sm.SetShaderParameter("horizon_haze_color", GameTheme.World.SkySphereHorizonHazeColor);
+      sm.SetShaderParameter("horizon_band", GameTheme.World.SkySphereHorizonBand);
+      sm.SetShaderParameter("horizon_strength", GameTheme.World.SkySphereHorizonStrength);
       this.SkySphere = new MeshInstance3D
       {
         Mesh = new SphereMesh

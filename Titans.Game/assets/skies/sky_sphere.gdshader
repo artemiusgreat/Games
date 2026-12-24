@@ -43,6 +43,20 @@ uniform float energy : hint_range(0.0, 3.0) = 1.0;
 uniform bool pole_cap_enabled = false;
 uniform float pole_blend_start : hint_range(0.0, 1.0) = 0.80;
 uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
+// Horizon haze (owner, 2026-12-24): the nebula panorama
+// has no horizon line of its own, so the colourful sky
+// met the white snow in one sharp switch. Inside a band
+// of direction.y around the horizon the sky blends
+// toward a pale snow haze colour - full strength at and
+// below the horizon, fading out at horizon_band (0.10
+// is about 6 degrees up) - which puts back the bright
+// horizon glow the previous skybox was painted with.
+// Above the band the panorama is untouched; strength 0
+// turns the haze off. theme.ini [world]
+// sky_sphere_horizon_haze_color / _band / _strength.
+uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
+uniform float horizon_band : hint_range(0.0, 0.5) = 0.10;
+uniform float horizon_strength : hint_range(0.0, 1.0) = 0.9;
 
 varying vec3 dir;
 
@@ -132,5 +146,12 @@ void fragment() {
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}
+	// Horizon haze: smoothstep over the band above the
+	// horizon; at and below direction.y 0 the factor is
+	// the full strength, so the sky meets the snow (and
+	// the backdrop apron ring) in near-snow colour.
+	float haze = horizon_strength
+		* (1.0 - smoothstep(0.0, horizon_band, d.y));
+	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }

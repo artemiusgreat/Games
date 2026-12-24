@@ -94,6 +94,10 @@ public static partial class GameTheme
     public static float LunarSdfgiEnergy => GameTheme.Config.GetValue("world", "lunar_sdfgi_energy", 0.3f).AsSingle();
     public static float SkySpherePoleBlendStart => GameTheme.Config.GetValue("world", "sky_sphere_pole_blend_start", 0.85f).AsSingle();
     public static float SkySpherePoleBlendEnd => GameTheme.Config.GetValue("world", "sky_sphere_pole_blend_end", 0.98f).AsSingle();
+    public static Color SkySphereHorizonHazeColor =>
+        GameTheme.Config.GetValue("world", "sky_sphere_horizon_haze_color", new Color(0.82f, 0.88f, 1.0f)).AsColor();
+    public static float SkySphereHorizonBand => GameTheme.Config.GetValue("world", "sky_sphere_horizon_band", 0.10f).AsSingle();
+    public static float SkySphereHorizonStrength => GameTheme.Config.GetValue("world", "sky_sphere_horizon_strength", 0.9f).AsSingle();
     public static float TreeBurstHeightFraction => GameTheme.Config.GetValue("world", "tree_burst_height_fraction", 0.7f).AsSingle();
     public static Color TreeFlashColor => GameTheme.Config.GetValue("world", "tree_flash_color", new Color(1f, 0.5f, 0.16f)).AsColor();
     public static float TreeFlashRadius => GameTheme.Config.GetValue("world", "tree_flash_radius", 1.1f).AsSingle();
