@@ -412,21 +412,21 @@ public partial class FlowMain : Node3D
 
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkyTile)))
     {
-      WorldConfig.SkyTile = WorldConfig.IsMission
-                ? WorldConfig.SelectedMission.SkyTile
-                : "";
+      WorldConfig.SkyTile = WorldConfig.IsMission ? WorldConfig.SelectedMission.SkyTile : "";
     }
 
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Stars)))
     {
-      WorldConfig.SkyStars = WorldConfig.IsMission
-                && WorldConfig.SelectedMission.ProceduralStars;
+      WorldConfig.SkyStars = WorldConfig.IsMission && WorldConfig.SelectedMission.ProceduralStars;
     }
 
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkySphere)))
     {
-      WorldConfig.SkySphere = WorldConfig.IsMission
-                && WorldConfig.SelectedMission.SkySphere;
+      WorldConfig.SkySphere = WorldConfig.IsMission && WorldConfig.SelectedMission.SkySphere;
+    }
+    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkyPoleCap)))
+    {
+      WorldConfig.SkyPoleCap = WorldConfig.IsMission && WorldConfig.SelectedMission.SkyPoleCap;
     }
 
     // Selections final: the world caches build for THIS

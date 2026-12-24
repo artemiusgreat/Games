@@ -44,8 +44,8 @@ public partial class Titans
   private const int SkySphereRadialSegments = 64;
   private const int SkySphereRings = 32;
   // Behind-sphere fallback if the mesh is ever culled:
-  // the Babylon panorama's pole colour, near enough.
-  private static readonly Color SkySphereFallbackColor = new(0.05f, 0.04f, 0.12f);
+  // the Babylon panorama's dark pole colour, near enough.
+  private static readonly Color SkySphereFallbackColor = new(0.04f, 0.04f, 0.05f);
 
   private void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
@@ -89,6 +89,7 @@ public partial class Titans
     {
       var sm = new ShaderMaterial { Shader = sphereShader };
       sm.SetShaderParameter("panorama", tex);
+      sm.SetShaderParameter("pole_cap_enabled", WorldConfig.SkyPoleCap);
       sm.SetShaderParameter("pole_blend_start", GameTheme.World.SkySpherePoleBlendStart);
       sm.SetShaderParameter("pole_blend_end", GameTheme.World.SkySpherePoleBlendEnd);
       this.SkySphere = new MeshInstance3D
@@ -114,7 +115,7 @@ public partial class Titans
       // tuned sky energy rides the shader instead, so
       // theme.ini lunar_sky_energy keeps its meaning.
       sm.SetShaderParameter("energy", env.BackgroundEnergyMultiplier);
-      Dbg.Print($"SKY sphere container applied: {path} (pole cap {GameTheme.World.SkySpherePoleBlendStart}-{GameTheme.World.SkySpherePoleBlendEnd})");
+      Dbg.Print($"SKY sphere container applied: {path} (pole cap {(WorldConfig.SkyPoleCap ? "on" : "off")})");
       return;
     }
     // Hybrid sky (owner's pick, 2026-11-13): where the

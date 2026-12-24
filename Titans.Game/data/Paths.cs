@@ -118,11 +118,12 @@ public static class Paths
   public const string AmadeusIcon = "res://assets/ui/rider_icons/amadeus";
 
   // Mission skies (MissionDef's sky/tile fields reference these)
-  // Babylon night skybox test (owner, 2026-12-24): Skybox 17
-  // from freestylized.com, Royalty Free for commercial and
-  // non-commercial use; the supplied 2K equirect panorama
-  // (2048x1024), not the 512px cubemap faces.
-  public const string SkyBabylonNight = SkiesDir + "sky_babylon_night.png";
+  // Babylon nebula skybox (owner, 2026-12-24): "Alien Space
+  // Nebula 1 (Skybox)" by Jungle Jim on Sketchfab, CC BY 4.0
+  // (attribution required); supplied 7680x3840 equirect,
+  // shipped at 4096x2048, seam-healed and rolled so the
+  // bright core faces the direction of advance.
+  public const string SkyBabylonNebula = SkiesDir + "sky_babylon_nebula.jpg";
   public const string SkyGalaxy = SkiesDir + "sky_galaxy.jpg";
   public const string SkyCoast = SkiesDir + "sky_coast.jpg";
   public const string SkyIce = SkiesDir + "sky_ice.jpg";

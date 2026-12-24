@@ -38,6 +38,9 @@ uniform float energy : hint_range(0.0, 3.0) = 1.0;
 // sky_sphere_pole_blend_start/end): 0.80 is about 37
 // degrees from the pole, 0.92 about 23 degrees. Inside
 // the band the inpainted cap takes over fully.
+// Off when the source pole is authored clean: real
+// texels at the zenith, no cap.
+uniform bool pole_cap_enabled = false;
 uniform float pole_blend_start : hint_range(0.0, 1.0) = 0.80;
 uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 
@@ -111,7 +114,7 @@ void fragment() {
 	grad_x.x -= round(grad_x.x);
 	grad_y.x -= round(grad_y.x);
 	vec3 col = textureGrad(panorama, uv, grad_x, grad_y).rgb;
-	float pole = smoothstep(pole_blend_start, pole_blend_end, abs(d.y));
+	float pole = pole_cap_enabled ? smoothstep(pole_blend_start, pole_blend_end, abs(d.y)) : 0.0;
 	if (pole > 0.0) {
 		// Inpainted cap: the panorama's low-frequency
 		// colour at this direction (coarse mip, so the
@@ -123,7 +126,7 @@ void fragment() {
 		vec3 cap = textureLod(panorama, uv, 6.0).rgb;
 		vec2 cap_p = vec2(d.x, d.z);
 		float neb = nebula(cap_p * 6.0 + 3.0) - 0.5;
-		cap += neb * 0.16 * vec3(0.55, 0.45, 1.0);
+		cap += neb * 0.35 * cap; // variation in the sky's own tint
 		float stars = star_layer(cap_p, 90.0, 0.55, 0.85)
 			+ star_layer(cap_p, 170.0, 0.35, 0.5);
 		cap += stars * vec3(0.9, 0.92, 1.0);

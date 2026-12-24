@@ -100,10 +100,15 @@ public sealed class MissionDef
   // carry the fine fracture detail layer. Babylon only.
   public bool LunarDay { get; set; }
   // Sphere sky container (owner, 2026-12-24): SkyTex rides
-  // an inverted sphere mesh centred on the camera, with a
-  // inpainted pole cap for the equirect zenith pinch, instead of
+  // an inverted sphere mesh centred on the camera instead of
   // the Environment sky dome. Babylon only.
   public bool SkySphere { get; set; }
+  // Inpainted pole cap over the sphere sky's zenith pinch
+  // (owner, 2026-12-24): needed when the equirect source has
+  // the pinch baked in. The nebula skybox's pinch is only
+  // the central few degrees, so Babylon keeps the cap with
+  // a narrow theme.ini band and real texels elsewhere.
+  public bool SkyPoleCap { get; set; }
   public PlanetDef Planet { get; set; }
 }
 
@@ -116,7 +121,7 @@ public static class MissionCatalog
       string patron, string pitch, WorldConfig.BiomeKind biome, int cityKit = -1,
       bool flat = false, string sky = "", bool snow = false,
       bool stars = false, MapKind map = MapKind.Standard, bool alwaysAvailable = false,
-      bool photoreal = false, string tile = "", bool lunarDay = false, bool skySphere = false)
+      bool photoreal = false, string tile = "", bool lunarDay = false, bool skySphere = false, bool skyPoleCap = false)
   {
     var m = new MissionDef
     {
@@ -144,6 +149,7 @@ public static class MissionCatalog
       Photoreal = photoreal,
       LunarDay = lunarDay,
       SkySphere = skySphere,
+      SkyPoleCap = skyPoleCap,
     };
     p.Missions.Add(m);
     return m;
@@ -209,7 +215,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyBabylonNight, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true, lunarDay: true, skySphere: true);
+          flat: false, sky: Paths.SkyBabylonNebula, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true, lunarDay: true, skySphere: true, skyPoleCap: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", House.Dragons, 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +

@@ -126,6 +126,15 @@ public static class WorldConfig
   private static bool InitSkySphere() =>
       EnvVars.Flag(EnvVars.SkySphere);
 
+  // Pole cap over the sphere sky (owner, 2026-12-24): only
+  // for equirect sources with the zenith pinch baked in.
+  // EnterLab copies the contract's flag here; AOT_SKYCAP=1
+  // forces it for harnesses.
+  public static bool SkyPoleCap { get; set; } = InitSkyPoleCap();
+
+  private static bool InitSkyPoleCap() =>
+      EnvVars.Flag(EnvVars.SkyPoleCap);
+
   // Flat maps (owner): a contract whose streets must all be
   // level - The Harbor Stacks - skips the height map entirely;
   // its world builds at height 0 everywhere. EnterLab copies
@@ -175,6 +184,7 @@ public static class WorldConfig
     Photoreal = InitPhotoreal();
     LunarDay = InitLunarDay();
     SkySphere = InitSkySphere();
+    SkyPoleCap = InitSkyPoleCap();
   }
 
   // Tournament: the 260u arena. Mission: a 1900u front - bases sit

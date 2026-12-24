@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6tou40p0dmct"
-path.bptc="res://.godot/imported/sky_babylon_night.png-3f0be7723941594571d484493fbf881a.bptc.ctex"
+uid="uid://bygw7chpnysr4"
+path.bptc="res://.godot/imported/sky_babylon_nebula.jpg-89a6accb522aae47f83ac6e175621ddb.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/skies/sky_babylon_night.png"
-dest_files=["res://.godot/imported/sky_babylon_night.png-3f0be7723941594571d484493fbf881a.bptc.ctex"]
+source_file="res://assets/skies/sky_babylon_nebula.jpg"
+dest_files=["res://.godot/imported/sky_babylon_nebula.jpg-89a6accb522aae47f83ac6e175621ddb.bptc.ctex"]
 
 [params]
 
