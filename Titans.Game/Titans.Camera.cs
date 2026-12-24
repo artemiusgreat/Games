@@ -95,6 +95,10 @@ public partial class Titans
   // north rim looking outward across the backdrop
   // apron - the tracks screenshot staged head-on.
   private const float ApronCamX = 0f, ApronCamZ = -500f, ApronCamHeight = 70f;
+  // Sky zenith (owner, 2026-12-24): straight up from the
+  // slope vista's camera spot - the panorama pole pinch
+  // staged head-on, same spot the horizon frames use.
+  private const float SkyZenithCamHeight = 30f; // over the sampled terrain, matching SlopeVistaCamHeight
   private const float ApronLookX = 0f, ApronLookY = -3f, ApronLookZ = -950f;
   private static readonly Vector3 CanyonVistaLookPos = new(-268f, 26f, 155f);
   private static readonly Vector3 WpnBlockedCamPos = new(43f, 9.5f, 17f), WpnBlockedLookPos = new(22f, 5.5f, 3f);
@@ -115,6 +119,7 @@ public partial class Titans
     public const string SlopeVista = "slopeVista";
     public const string SlopeClose = "slopeClose";
     public const string ApronVista = "apronVista";
+    public const string SkyZenith = "skyZenith";
     public const string Stride = "stride";
     public const string Main = "main";
     public const string Rider = "rider";

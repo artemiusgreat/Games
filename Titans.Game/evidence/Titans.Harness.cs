@@ -78,7 +78,8 @@ public partial class Titans
     this.QueueCapture(ProofDir + "slope_vista.png", CaptureTags.SlopeVista, CamMode.SlopeVista, () =>
             this.QueueCapture(ProofDir + "slope_close.png", CaptureTags.SlopeClose, CamMode.SlopeClose, () =>
             this.QueueCapture(ProofDir + "apron_vista.png", CaptureTags.ApronVista, CamMode.ApronVista, () =>
-            { Dbg.Print("SLOPE SHOTS DONE"); this.GetTree().Quit(0); })));
+            this.QueueCapture(ProofDir + "sky_zenith.png", CaptureTags.SkyZenith, CamMode.SkyZenith, () =>
+            { Dbg.Print("SLOPE SHOTS DONE"); this.GetTree().Quit(0); }))));
   }
 
 

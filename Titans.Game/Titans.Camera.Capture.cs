@@ -106,6 +106,12 @@ public partial class Titans
       return true;
     }
 
+    else if (this.CamMode == CamMode.SkyZenith)
+    {
+      this.PlaceSkyZenithCamera();
+      return true;
+    }
+
     else if (this.CamMode == CamMode.Stone)
     {
       // The mountain-stone check (--stone-shot): the
@@ -177,6 +183,17 @@ public partial class Titans
     }
 
     return false;
+  }
+
+  // Straight up (owner, 2026-12-24): the skybox pole
+  // pinch spot staged head-on. LookAt cannot aim at the
+  // vertical (up-vector singularity), so the basis is set
+  // directly: camera -Z (forward) is world +Y, camera +X
+  // stays world +X, camera +Y is world +Z.
+  private void PlaceSkyZenithCamera()
+  {
+    var pos = new Vector3(SlopeVistaCamX, Main.HeightAt(SlopeVistaCamX, SlopeVistaCamZ) + SkyZenithCamHeight, SlopeVistaCamZ);
+    this.Cam.GlobalTransform = new Transform3D(new Basis(Vector3.Right, Vector3.Back, Vector3.Down), pos);
   }
 
   private bool UpdateDetailCamera()
