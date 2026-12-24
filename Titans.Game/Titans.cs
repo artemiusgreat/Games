@@ -62,7 +62,7 @@ public partial class Titans : Node3D
 
   private RiderWalker Player;
   private RiderWalker Enemy;
-  private Camera3D Cam;
+  private Camera3D Cam; private MeshInstance3D SkySphere; // sphere sky container (Babylon); null on dome-sky maps
   private DirectionalLight3D LabLight; // lab-only fill: the rider must read as the centerpiece, not a silhouette
   private DirectionalLight3D LabKeyLight; // second lab-only key: dark paint must read in the showroom (owner, 2026-12-12)
   private OmniLight3D HeroLight; // soft shadowless pool over the player rider: it must stay readable in ANY shadow (owner, 2026-11-11)

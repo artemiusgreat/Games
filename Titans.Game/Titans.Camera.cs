@@ -188,15 +188,31 @@ public partial class Titans
     // the chase view that was actually rendered.
     if (this.LabOpen)
     {
+      this.FollowSkySphere();
       return;
     }
 
     if (this.UpdateCaptureCamera() || this.UpdateDetailCamera() || this.UpdateVistaCamera() || this.UpdateGroundCamera())
     {
+      this.FollowSkySphere();
       return;
     }
 
     this.UpdateChaseCamera(delta);
+    this.FollowSkySphere();
+  }
+
+  // The sphere sky container (Babylon) centres on the
+  // camera every frame, whichever camera path placed it,
+  // so the panorama has no parallax and never clips the
+  // far plane. No rotation: the shader samples by local
+  // direction, which must stay world-aligned.
+  private void FollowSkySphere()
+  {
+    if (this.SkySphere != null && this.Cam != null)
+    {
+      this.SkySphere.GlobalPosition = this.Cam.GlobalPosition;
+    }
   }
 
 

@@ -116,6 +116,16 @@ public static class WorldConfig
     return string.IsNullOrEmpty(f) ? "" : Paths.SkiesDir + f;
   }
 
+  // Sphere sky container (owner, 2026-12-24): the painted
+  // panorama rides an inverted sphere mesh centred on the
+  // camera, with a pole fade, instead of the Environment
+  // sky dome. EnterLab copies the contract's flag here;
+  // AOT_SKYSPHERE=1 forces it for harnesses. Babylon only.
+  public static bool SkySphere { get; set; } = InitSkySphere();
+
+  private static bool InitSkySphere() =>
+      EnvVars.Flag(EnvVars.SkySphere);
+
   // Flat maps (owner): a contract whose streets must all be
   // level - The Harbor Stacks - skips the height map entirely;
   // its world builds at height 0 everywhere. EnterLab copies
@@ -164,6 +174,7 @@ public static class WorldConfig
     Map = InitMap();
     Photoreal = InitPhotoreal();
     LunarDay = InitLunarDay();
+    SkySphere = InitSkySphere();
   }
 
   // Tournament: the 260u arena. Mission: a 1900u front - bases sit

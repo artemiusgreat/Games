@@ -26,7 +26,28 @@ public partial class Titans
   // true to re-enable both exactly as before.
   private const bool ProceduralStarsEnabled = false;
 
-  private static void ApplyMapSky(Environment env, DirectionalLight3D sun)
+  // Sphere sky container (owner, 2026-12-24): "use sphere
+  // as a skybox container instead of boxes or triangles"
+  // for the zenith pinch spot. The panorama rides this
+  // inverted sphere, centred on the camera every frame
+  // (UpdateCamera), sampled by direction in
+  // sky_sphere.gdshader with a pole fade - the fade is
+  // what dissolves the pinch; direction-only sampling
+  // pinches identically on any container shape. Radius
+  // 3900 sits just inside the camera far plane (4000)
+  // and past every gameplay surface; depth is never
+  // written, and the backdrop apron ring beyond the
+  // radius is about a pixel tall at the horizon edge.
+  // 64x32 segments (~2k triangles) keep the direction
+  // interpolation error far below a pixel.
+  private const float SkySphereRadius = 3900f;
+  private const int SkySphereRadialSegments = 64;
+  private const int SkySphereRings = 32;
+  // Behind-sphere fallback if the mesh is ever culled:
+  // the Babylon panorama's pole colour, near enough.
+  private static readonly Color SkySphereFallbackColor = new(0.05f, 0.04f, 0.12f);
+
+  private void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
 
     // Tiled sky (owner, 2026-11-25): Babylon trials his
@@ -56,6 +77,46 @@ public partial class Titans
 
     var tex = ResourceLoader.Load<Texture2D>(path);
     if (tex == null) { Dbg.Err($"SKY texture missing: {path}"); return; }
+    // Sphere container (owner, 2026-12-24, Babylon): the
+    // panorama on an inverted sphere mesh with a pole
+    // fade, instead of the Environment dome. The dome
+    // sky resource stays set for reflected light; the
+    // background itself is a flat fallback colour the
+    // sphere always covers. Procedural stars stay
+    // disabled above - this path never adds them.
+    if (WorldConfig.SkySphere
+        && ResourceLoader.Load<Shader>(Paths.SkySphereShader) is Shader sphereShader)
+    {
+      var sm = new ShaderMaterial { Shader = sphereShader };
+      sm.SetShaderParameter("panorama", tex);
+      sm.SetShaderParameter("pole_blend_start", GameTheme.World.SkySpherePoleBlendStart);
+      sm.SetShaderParameter("pole_blend_end", GameTheme.World.SkySpherePoleBlendEnd);
+      this.SkySphere = new MeshInstance3D
+      {
+        Mesh = new SphereMesh
+        {
+          Radius = Titans.SkySphereRadius,
+          Height = Titans.SkySphereRadius * 2f,
+          RadialSegments = Titans.SkySphereRadialSegments,
+          Rings = Titans.SkySphereRings
+        },
+        MaterialOverride = sm,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+        IgnoreOcclusionCulling = true
+      };
+      this.AddChild(this.SkySphere);
+      env.Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = tex } };
+      env.BackgroundMode = Environment.BGMode.Color;
+      env.BackgroundColor = Titans.SkySphereFallbackColor;
+      TunePaintedSky(env, sun);
+      // A mesh gets no BackgroundEnergyMultiplier: the
+      // tuned sky energy rides the shader instead, so
+      // theme.ini lunar_sky_energy keeps its meaning.
+      sm.SetShaderParameter("energy", env.BackgroundEnergyMultiplier);
+      Dbg.Print($"SKY sphere container applied: {path} (pole fade {GameTheme.World.SkySpherePoleBlendStart}-{GameTheme.World.SkySpherePoleBlendEnd})");
+      return;
+    }
     // Hybrid sky (owner's pick, 2026-11-13): where the
     // contract asks for it, the painted panorama is sampled
     // by a sky shader that adds a procedural star layer -

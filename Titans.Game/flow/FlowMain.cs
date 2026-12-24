@@ -423,6 +423,12 @@ public partial class FlowMain : Node3D
                 && WorldConfig.SelectedMission.ProceduralStars;
     }
 
+    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkySphere)))
+    {
+      WorldConfig.SkySphere = WorldConfig.IsMission
+                && WorldConfig.SelectedMission.SkySphere;
+    }
+
     // Selections final: the world caches build for THIS
     // match, never a previous match's world.
     WorldConfig.InvalidateWorldCaches();

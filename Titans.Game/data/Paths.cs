@@ -47,6 +47,7 @@ public static class Paths
   public const string SkyJungle = SkiesDir + "sky_jungle.jpg";
   public const string TiledSkyShader = SkiesDir + "tiled_sky.gdshader";
   public const string StarLayerShader = SkiesDir + "star_layer.gdshader";
+  public const string SkySphereShader = SkiesDir + "sky_sphere.gdshader";
 
   // Sound effects and order voices
   public const string SfxLaser = "res://assets/sfx/laser.mp3";
