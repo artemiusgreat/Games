@@ -19,6 +19,13 @@ public partial class Titans
   // while zooming - the sky now magnifies with the scope
   // like everything else in it.)
 
+  // Skybox test (owner, 2026-12-24): hide the procedural
+  // stars while Babylon trials the supplied night skybox,
+  // without deleting the star layer, the tiled star sky, or
+  // Babylon's mission flags. Flip this one constant back to
+  // true to re-enable both exactly as before.
+  private const bool ProceduralStarsEnabled = false;
+
   private static void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
 
@@ -29,7 +36,7 @@ public partial class Titans
     // Takes precedence over the painted panorama; the
     // lighting tune below is shared by both paths.
     var tilePath = WorldConfig.SkyTile;
-    if (!string.IsNullOrEmpty(tilePath)
+    if (Titans.ProceduralStarsEnabled && !string.IsNullOrEmpty(tilePath)
         && ResourceLoader.Load<Texture2D>(tilePath) is Texture2D tileTex
         && ResourceLoader.Load<Shader>(Paths.TiledSkyShader) is Shader tileShader)
     {
@@ -56,7 +63,7 @@ public partial class Titans
     // other painted sky keeps the plain panorama material.
     bool starsOn = false;
     Material skyMat;
-    if (WorldConfig.SkyStars && ResourceLoader.Load<Shader>(Paths.StarLayerShader) is Shader starShader)
+    if (Titans.ProceduralStarsEnabled && WorldConfig.SkyStars && ResourceLoader.Load<Shader>(Paths.StarLayerShader) is Shader starShader)
     {
       var sm = new ShaderMaterial { Shader = starShader };
       sm.SetShaderParameter("panorama", tex);
