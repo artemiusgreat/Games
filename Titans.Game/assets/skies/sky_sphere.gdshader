@@ -46,14 +46,15 @@ uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 // Horizon haze (owner, 2026-12-24): the nebula panorama
 // has no horizon line of its own, so the colourful sky
 // met the white snow in one sharp switch. The sky blends
-// toward a pale snow haze colour over a band in
-// direction.y (0.05 is about 3 degrees). The fade starts
-// immediately above the horizon line - a power curve,
-// not smoothstep/exponential, whose flat top read as an
-// opaque plateau that only turned transparent above it
-// (owner, 2026-12-24 late) - and reaches zero at the
-// band top with zero slope, so there is no stopping
-// edge. Strength 0 turns the haze off. theme.ini
+// toward a pale snow haze colour as a simple LINEAR
+// gradient in elevation angle (owner, 2026-12-25: not
+// radial, not band, no power/smoothstep/exponential
+// curve - the earlier power curve read as most opaque
+// at the centre of the gradient, fading above and
+// below). Maximum at and below the horizon line,
+// fading linearly to full transparency at the top of
+// the band (horizon_band 0.05 is sin of about 3
+// degrees). Strength 0 turns the haze off. theme.ini
 // [world] sky_sphere_horizon_haze_color / _band /
 // _strength.
 uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
@@ -148,14 +149,14 @@ void fragment() {
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}
-	// Horizon haze: power-curve fade over the band above
-	// the horizon. At and below direction.y 0 the factor
-	// is the full strength, so the sky meets the snow in
-	// near-snow colour; the moment direction.y rises the
-	// factor drops (slope is steepest at the horizon),
-	// and it eases to zero at the band top.
-	float haze_t = clamp(1.0 - max(d.y, 0.0) / horizon_band, 0.0, 1.0);
-	float haze = horizon_strength * pow(haze_t, 1.5);
+	// Horizon haze: simple linear gradient in elevation
+	// angle. Maximum (full strength) at and below the
+	// horizon line, fading linearly to zero at the band
+	// top - no curve, no centre peak.
+	float elevation = asin(clamp(d.y, -1.0, 1.0));
+	float band_angle = asin(clamp(horizon_band, 0.001, 1.0));
+	float haze = horizon_strength
+		* clamp(1.0 - elevation / band_angle, 0.0, 1.0);
 	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }
