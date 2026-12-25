@@ -96,7 +96,7 @@ public static partial class GameTheme
     public static float SkySpherePoleBlendEnd => GameTheme.Config.GetValue("world", "sky_sphere_pole_blend_end", 0.98f).AsSingle();
     public static Color SkySphereHorizonHazeColor =>
         GameTheme.Config.GetValue("world", "sky_sphere_horizon_haze_color", new Color(0.82f, 0.88f, 1.0f)).AsColor();
-    public static float SkySphereHorizonFalloff => GameTheme.Config.GetValue("world", "sky_sphere_horizon_falloff", 0.03f).AsSingle();
+    public static float SkySphereHorizonBand => GameTheme.Config.GetValue("world", "sky_sphere_horizon_band", 0.05f).AsSingle();
     public static float LunarFogDensity => GameTheme.Config.GetValue("world", "lunar_fog_density", 0.00018f).AsSingle();
     public static Color LunarFogColor =>
         GameTheme.Config.GetValue("world", "lunar_fog_color", new Color(0.58f, 0.64f, 0.78f)).AsColor();

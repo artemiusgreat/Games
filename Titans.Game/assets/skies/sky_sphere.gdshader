@@ -46,17 +46,18 @@ uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 // Horizon haze (owner, 2026-12-24): the nebula panorama
 // has no horizon line of its own, so the colourful sky
 // met the white snow in one sharp switch. The sky blends
-// toward a pale snow haze colour with an exponential
-// falloff in direction.y - full strength at and below
-// the horizon, e-folding every horizon_falloff (0.03 is
-// about 1.7 degrees, so the glow hugs the snowline and
-// its tail thins out gradually with no top edge where
-// it stops; the earlier smoothstep band ended at a
-// visible line and read too high). Strength 0 turns
-// the haze off. theme.ini [world]
-// sky_sphere_horizon_haze_color / _falloff / _strength.
+// toward a pale snow haze colour over a band in
+// direction.y (0.05 is about 3 degrees). The fade starts
+// immediately above the horizon line - a power curve,
+// not smoothstep/exponential, whose flat top read as an
+// opaque plateau that only turned transparent above it
+// (owner, 2026-12-24 late) - and reaches zero at the
+// band top with zero slope, so there is no stopping
+// edge. Strength 0 turns the haze off. theme.ini
+// [world] sky_sphere_horizon_haze_color / _band /
+// _strength.
 uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
-uniform float horizon_falloff : hint_range(0.001, 0.5) = 0.03;
+uniform float horizon_band : hint_range(0.001, 0.5) = 0.05;
 uniform float horizon_strength : hint_range(0.0, 1.0) = 0.9;
 
 varying vec3 dir;
@@ -147,13 +148,14 @@ void fragment() {
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}
-	// Horizon haze: exponential falloff above the
-	// horizon; at and below direction.y 0 the factor is
-	// the full strength, so the sky meets the snow (and
-	// the backdrop apron ring) in near-snow colour, and
-	// above it the glow thins without a stopping edge.
-	float haze = horizon_strength
-		* exp(-max(d.y, 0.0) / horizon_falloff);
+	// Horizon haze: power-curve fade over the band above
+	// the horizon. At and below direction.y 0 the factor
+	// is the full strength, so the sky meets the snow in
+	// near-snow colour; the moment direction.y rises the
+	// factor drops (slope is steepest at the horizon),
+	// and it eases to zero at the band top.
+	float haze_t = clamp(1.0 - max(d.y, 0.0) / horizon_band, 0.0, 1.0);
+	float haze = horizon_strength * pow(haze_t, 1.5);
 	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }
