@@ -109,6 +109,7 @@ public partial class Titans
         GIMode = GeometryInstance3D.GIModeEnum.Disabled,
         IgnoreOcclusionCulling = true
       };
+      this.SkySphereMaterial = sm;
       this.AddChild(this.SkySphere);
       env.Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = tex } };
       env.BackgroundMode = Environment.BGMode.Color;

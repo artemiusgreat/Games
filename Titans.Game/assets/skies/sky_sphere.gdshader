@@ -51,15 +51,27 @@ uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 // radial, not band, no power/smoothstep/exponential
 // curve - the earlier power curve read as most opaque
 // at the centre of the gradient, fading above and
-// below). Maximum at and below the horizon line,
-// fading linearly to full transparency at the top of
-// the band (horizon_band 0.05 is sin of about 3
-// degrees). Strength 0 turns the haze off. theme.ini
-// [world] sky_sphere_horizon_haze_color / _band /
-// _strength.
+// below). The band is the TOTAL gradient height above
+// the VISIBLE horizon line: bottom opaque at the
+// snowline, fading linearly to full transparency at
+// the band top, so decreasing the band compresses the
+// whole gradient into a smaller area. Anchoring the
+// bottom at the true horizon (elevation 0) instead
+// left a flat full-strength plateau between the
+// visible snowline and eye level - the backdrop apron
+// edge sits below eye level by the dip angle, and that
+// plateau's height did not depend on the band at all,
+// so a smaller band only lowered the top edge and cut
+// the gradient off (owner, 2026-12-25). horizon_dip
+// (radians, set per frame from camera height over the
+// apron) shifts the gradient bottom down to the
+// visible snowline. Strength 0 turns the haze off.
+// theme.ini [world] sky_sphere_horizon_haze_color /
+// _band / _strength.
 uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
 uniform float horizon_band : hint_range(0.001, 0.5) = 0.05;
 uniform float horizon_strength : hint_range(0.0, 1.0) = 0.9;
+uniform float horizon_dip : hint_range(0.0, 0.2) = 0.0;
 
 varying vec3 dir;
 
@@ -150,13 +162,16 @@ void fragment() {
 		col = mix(col, cap, pole);
 	}
 	// Horizon haze: simple linear gradient in elevation
-	// angle. Maximum (full strength) at and below the
-	// horizon line, fading linearly to zero at the band
-	// top - no curve, no centre peak.
+	// angle, anchored at the visible horizon line
+	// (elevation -horizon_dip, the apron-edge snowline).
+	// Maximum (full strength) at that line, fading
+	// linearly to zero one band above it - the band is
+	// the whole gradient height, so a smaller band
+	// compresses the gradient instead of cutting it.
 	float elevation = asin(clamp(d.y, -1.0, 1.0));
 	float band_angle = asin(clamp(horizon_band, 0.001, 1.0));
 	float haze = horizon_strength
-		* clamp(1.0 - elevation / band_angle, 0.0, 1.0);
+		* clamp(1.0 - (elevation + horizon_dip) / band_angle, 0.0, 1.0);
 	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }

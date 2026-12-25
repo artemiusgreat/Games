@@ -11,6 +11,8 @@ public partial class Titans
   // Sniper view state (RMB toggles; see the chase branch of
   // UpdateCamera and the mouse-look scaling in Player input).
   private bool Sniper;
+  private ShaderMaterial SkySphereMaterial; // sphere sky material, cached for the per-frame horizon dip update
+  private float SkyHorizonDip; // last dip sent to the shader (radians); resent only when it moves
   private const float SniperFov = 16f;
   private const string DuelChaseCapture = "res://proof/duel_chase.png"; // harness capture output
   private const float BaseFov = 70f;               // the chase camera's normal field of view
@@ -207,11 +209,42 @@ public partial class Titans
   // so the panorama has no parallax and never clips the
   // far plane. No rotation: the shader samples by local
   // direction, which must stay world-aligned.
+  private static readonly StringName HorizonDipParam = new("horizon_dip");
+  private const float HorizonDipEpsilon = 0.0001f; // resend the dip only when it moves this much (radians)
+  private const float HorizonEdgeMinDistance = 500f; // dip geometry floor: never treat the apron edge as closer
+
   private void FollowSkySphere()
   {
     if (this.SkySphere != null && this.Cam != null)
     {
       this.SkySphere.GlobalPosition = this.Cam.GlobalPosition;
+      // Horizon gradient anchor (owner, 2026-12-25): the
+      // visible snowline is the backdrop apron edge, which
+      // sits below eye level by the dip angle - camera
+      // height over the apron plane over the edge
+      // distance. The shader starts the linear haze
+      // gradient at that line, so the band is the whole
+      // gradient height above the snowline and shrinking
+      // it compresses the gradient instead of cutting it
+      // off above a flat plateau. Edge distance is the
+      // apron half extent less the camera's offset from
+      // the centre (nearest edge), capped at the far
+      // plane where the apron clips anyway.
+      if (this.SkySphereMaterial != null)
+      {
+        Vector3 camPos = this.Cam.GlobalPosition;
+        float apronHalf = GameTheme.PhotoEnv.BackdropPlaneSize
+            * (Main.TerrainSize / GameTheme.PhotoEnv.BackdropArenaReference) * 0.5f;
+        float camOffset = Mathf.Sqrt(camPos.X * camPos.X + camPos.Z * camPos.Z);
+        float edgeDistance = Mathf.Clamp(apronHalf - camOffset, Titans.HorizonEdgeMinDistance, this.Cam.Far);
+        float height = Mathf.Max(camPos.Y + GameTheme.PhotoEnv.ApronDrop, 0f);
+        float dip = Mathf.Atan(height / edgeDistance);
+        if (Mathf.Abs(dip - this.SkyHorizonDip) > Titans.HorizonDipEpsilon)
+        {
+          this.SkyHorizonDip = dip;
+          this.SkySphereMaterial.SetShaderParameter(Titans.HorizonDipParam, dip);
+        }
+      }
     }
   }
 
