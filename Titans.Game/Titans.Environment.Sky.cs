@@ -155,8 +155,8 @@ public partial class Titans
   // Lunar day (owner, 2026-12-06, after the Tripo lunar
   // shooter's look): airless noon - one hard sun, ambient
   // down to a whisper so shade goes truly black, no
-  // atmosphere (volumetric fog off, a whisper of distance
-  // haze since 2026-12-24), SDFGI bounce
+  // atmosphere (no fog at all - owner, 2026-12-25:
+  // horizon fog removed, airless), SDFGI bounce
   // cut to ground-bounce strength, and the star sky held
   // dark against the bright ground. Applied last in
   // TunePaintedSky, over both the moonlight tune above and
@@ -195,31 +195,15 @@ public partial class Titans
       env.TonemapExposure = GameTheme.World.LunarExposure;
       env.BackgroundEnergyMultiplier = GameTheme.World.LunarSkyEnergy;
       env.SdfgiEnergy = GameTheme.World.LunarSdfgiEnergy;
-      // Procedural depth fog (owner, 2026-12-25): the
-      // sky-shader horizon gradient alone cannot blur the
-      // horizon LINE, because that line is geometry - the
-      // backdrop apron ends (far-plane clip) against the
-      // sky in one pixel step, whatever the gradient above
-      // it does. Depth fog fades the far terrain and apron
-      // themselves into the horizon colour over distance,
-      // so by the edge there is no contrast left to draw a
-      // line with; the sky gradient then only has to carry
-      // that same colour upward. This replaces the earlier
-      // exponential whisper (2026-12-24), which at any
-      // density that spared the mid-ground left the apron
-      // edge mostly unfogged. Fog is a per-fragment mix in
-      // the standard material pipeline - no volumetric
-      // pass (that stays off), no extra draw calls, so the
-      // cost is negligible. FogSkyAffect stays 0 so the
-      // panorama itself is never fogged. Begin past the
-      // bound restores the airless look.
-      env.FogMode = Environment.FogModeEnum.Depth;
-      env.FogDepthBegin = GameTheme.World.LunarFogDepthBegin;
-      env.FogDepthEnd = GameTheme.World.LunarFogDepthEnd;
-      env.FogDepthCurve = GameTheme.World.LunarFogDepthCurve;
-      env.FogLightColor = GameTheme.World.LunarFogColor;
+      // No fog on the lunar map (owner, 2026-12-25:
+      // horizon fog removed): airless - both the plain
+      // fog the build enables and PhotoEnv.Tune's
+      // volumetric fog are switched off here, last, so
+      // nothing hazes the terrain at any distance.
+      // Other maps keep their fog untouched.
+      env.FogEnabled = false;
       env.VolumetricFogEnabled = false;
-      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, depth fog to horizon");
+      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, no fog");
     }
   }
 
