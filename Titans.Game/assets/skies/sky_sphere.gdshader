@@ -25,8 +25,8 @@ shader_type spatial;
 // the sphere normally. Its radius sits just inside the
 // camera far plane, so the only fragments it can win
 // against are backdrop apron past that radius - a ring
-// about a pixel tall at the horizon edge (measured:
-// at radius 2000 the apron horizon visibly curved).
+// about a pixel tall at the apron edge (measured:
+// at radius 2000 the apron edge visibly curved).
 render_mode unshaded, cull_front, depth_draw_never, fog_disabled;
 
 uniform sampler2D panorama : source_color, filter_linear_mipmap, repeat_enable;
@@ -43,48 +43,6 @@ uniform float energy : hint_range(0.0, 3.0) = 1.0;
 uniform bool pole_cap_enabled = false;
 uniform float pole_blend_start : hint_range(0.0, 1.0) = 0.80;
 uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
-// Horizon haze (owner, 2026-12-24): the nebula panorama
-// has no horizon line of its own, so the colourful sky
-// met the white snow in one sharp switch. The sky blends
-// toward a pale snow haze colour as a simple LINEAR
-// gradient in elevation angle (owner, 2026-12-25: not
-// radial, not band, no power/smoothstep/exponential
-// curve - the earlier power curve read as most opaque
-// at the centre of the gradient, fading above and
-// below). The band is the TOTAL gradient height above
-// the VISIBLE horizon line: bottom opaque at the
-// snowline, fading linearly to full transparency at
-// the band top, so decreasing the band compresses the
-// whole gradient into a smaller area. Anchoring the
-// bottom at the true horizon (elevation 0) instead
-// left a flat full-strength plateau between the
-// visible snowline and eye level - the backdrop apron
-// edge sits below eye level by the dip angle, and that
-// plateau's height did not depend on the band at all,
-// so a smaller band only lowered the top edge and cut
-// the gradient off (owner, 2026-12-25). horizon_dip
-// (radians, set per frame from camera height over the
-// apron) shifts the gradient bottom down to the
-// visible snowline. Strength 0 turns the haze off.
-// theme.ini [world] sky_sphere_horizon_haze_color /
-// _band / _strength.
-uniform vec3 horizon_haze_color : source_color = vec3(0.70, 0.76, 0.90);
-uniform float horizon_band : hint_range(0.001, 0.5) = 0.05;
-uniform float horizon_strength : hint_range(0.0, 1.0) = 1.0;
-uniform float horizon_dip : hint_range(0.0, 0.2) = 0.0;
-// Shapeless fog cover (owner, 2026-12-25): a uniform
-// linear band still ends in a straight primitive line
-// where it meets the black starfield - other maps hide
-// this because their sky at the horizon is already
-// pale and close to the fog/terrain colour, and they
-// run volumetric fog. Here the band HEIGHT and its
-// density near the top vary with azimuth by fbm noise
-// glued to sky direction, so the fog top edge is an
-// irregular, wispy cover instead of a ruled line.
-// Amount 0 restores the straight band. theme.ini
-// [world] sky_sphere_horizon_noise_amount / _scale.
-uniform float horizon_noise_amount : hint_range(0.0, 1.0) = 0.9;
-uniform float horizon_noise_scale : hint_range(0.5, 8.0) = 3.5;
 
 varying vec3 dir;
 
@@ -174,36 +132,5 @@ void fragment() {
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}
-	// Horizon haze: simple linear gradient in elevation
-	// angle, anchored at the visible horizon line
-	// (elevation -horizon_dip, the apron-edge snowline).
-	// Maximum (full strength) at that line, fading
-	// linearly to zero one band above it - the band is
-	// the whole gradient height, so a smaller band
-	// compresses the gradient instead of cutting it.
-	float elevation = asin(clamp(d.y, -1.0, 1.0));
-	float band_angle = asin(clamp(horizon_band, 0.001, 1.0));
-	float above = elevation + horizon_dip;
-	float haze = 0.0;
-	if (above < band_angle * 2.0) {
-		// Azimuth noise on the unit circle: seamless all
-		// the way around, glued to the sky. Two samples
-		// at different scales break both the top edge
-		// height and the density just under it.
-		vec2 az = normalize(d.xz + vec2(0.0001));
-		float n_edge = nebula(az * horizon_noise_scale + 11.0);
-		float n_wisp = nebula(az * horizon_noise_scale * 2.7
-			+ vec2(above * 18.0, 4.0));
-		float local_band = band_angle
-			* (1.0 + horizon_noise_amount * (n_edge - 0.5) * 2.0);
-		float t = clamp(above / max(local_band, 0.0001), 0.0, 1.0);
-		haze = horizon_strength * (1.0 - t);
-		// Wispy density toward the top, solid at the
-		// snowline (t=0 keeps full strength so the fog
-		// colour still meets the fogged apron).
-		haze *= mix(1.0, 0.30 + 0.95 * n_wisp,
-			horizon_noise_amount * t);
-	}
-	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }

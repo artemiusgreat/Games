@@ -37,7 +37,7 @@ public partial class Titans
   // 3900 sits just inside the camera far plane (4000)
   // and past every gameplay surface; depth is never
   // written, and the backdrop apron ring beyond the
-  // radius is about a pixel tall at the horizon edge.
+  // radius is about a pixel tall at the apron edge.
   // 64x32 segments (~2k triangles) keep the direction
   // interpolation error far below a pixel.
   private const float SkySphereRadius = 3900f;
@@ -92,11 +92,6 @@ public partial class Titans
       sm.SetShaderParameter("pole_cap_enabled", WorldConfig.SkyPoleCap);
       sm.SetShaderParameter("pole_blend_start", GameTheme.World.SkySpherePoleBlendStart);
       sm.SetShaderParameter("pole_blend_end", GameTheme.World.SkySpherePoleBlendEnd);
-      sm.SetShaderParameter("horizon_haze_color", GameTheme.World.SkySphereHorizonHazeColor);
-      sm.SetShaderParameter("horizon_band", GameTheme.World.SkySphereHorizonBand);
-      sm.SetShaderParameter("horizon_strength", GameTheme.World.SkySphereHorizonStrength);
-      sm.SetShaderParameter("horizon_noise_amount", GameTheme.World.SkySphereHorizonNoiseAmount);
-      sm.SetShaderParameter("horizon_noise_scale", GameTheme.World.SkySphereHorizonNoiseScale);
       this.SkySphere = new MeshInstance3D
       {
         Mesh = new SphereMesh
@@ -111,7 +106,6 @@ public partial class Titans
         GIMode = GeometryInstance3D.GIModeEnum.Disabled,
         IgnoreOcclusionCulling = true
       };
-      this.SkySphereMaterial = sm;
       this.AddChild(this.SkySphere);
       env.Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = tex } };
       env.BackgroundMode = Environment.BGMode.Color;
