@@ -72,6 +72,19 @@ uniform vec3 horizon_haze_color : source_color = vec3(0.70, 0.76, 0.90);
 uniform float horizon_band : hint_range(0.001, 0.5) = 0.05;
 uniform float horizon_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float horizon_dip : hint_range(0.0, 0.2) = 0.0;
+// Shapeless fog cover (owner, 2026-12-25): a uniform
+// linear band still ends in a straight primitive line
+// where it meets the black starfield - other maps hide
+// this because their sky at the horizon is already
+// pale and close to the fog/terrain colour, and they
+// run volumetric fog. Here the band HEIGHT and its
+// density near the top vary with azimuth by fbm noise
+// glued to sky direction, so the fog top edge is an
+// irregular, wispy cover instead of a ruled line.
+// Amount 0 restores the straight band. theme.ini
+// [world] sky_sphere_horizon_noise_amount / _scale.
+uniform float horizon_noise_amount : hint_range(0.0, 1.0) = 0.9;
+uniform float horizon_noise_scale : hint_range(0.5, 8.0) = 3.5;
 
 varying vec3 dir;
 
@@ -170,8 +183,27 @@ void fragment() {
 	// compresses the gradient instead of cutting it.
 	float elevation = asin(clamp(d.y, -1.0, 1.0));
 	float band_angle = asin(clamp(horizon_band, 0.001, 1.0));
-	float haze = horizon_strength
-		* clamp(1.0 - (elevation + horizon_dip) / band_angle, 0.0, 1.0);
+	float above = elevation + horizon_dip;
+	float haze = 0.0;
+	if (above < band_angle * 2.0) {
+		// Azimuth noise on the unit circle: seamless all
+		// the way around, glued to the sky. Two samples
+		// at different scales break both the top edge
+		// height and the density just under it.
+		vec2 az = normalize(d.xz + vec2(0.0001));
+		float n_edge = nebula(az * horizon_noise_scale + 11.0);
+		float n_wisp = nebula(az * horizon_noise_scale * 2.7
+			+ vec2(above * 18.0, 4.0));
+		float local_band = band_angle
+			* (1.0 + horizon_noise_amount * (n_edge - 0.5) * 2.0);
+		float t = clamp(above / max(local_band, 0.0001), 0.0, 1.0);
+		haze = horizon_strength * (1.0 - t);
+		// Wispy density toward the top, solid at the
+		// snowline (t=0 keeps full strength so the fog
+		// colour still meets the fogged apron).
+		haze *= mix(1.0, 0.30 + 0.95 * n_wisp,
+			horizon_noise_amount * t);
+	}
 	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }

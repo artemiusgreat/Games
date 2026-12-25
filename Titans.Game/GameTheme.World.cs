@@ -103,6 +103,8 @@ public static partial class GameTheme
     public static Color LunarFogColor =>
         GameTheme.Config.GetValue("world", "lunar_fog_color", new Color(0.58f, 0.64f, 0.78f)).AsColor();
     public static float SkySphereHorizonStrength => GameTheme.Config.GetValue("world", "sky_sphere_horizon_strength", 1f).AsSingle();
+    public static float SkySphereHorizonNoiseAmount => GameTheme.Config.GetValue("world", "sky_sphere_horizon_noise_amount", 0.9f).AsSingle();
+    public static float SkySphereHorizonNoiseScale => GameTheme.Config.GetValue("world", "sky_sphere_horizon_noise_scale", 3.5f).AsSingle();
     public static float TreeBurstHeightFraction => GameTheme.Config.GetValue("world", "tree_burst_height_fraction", 0.7f).AsSingle();
     public static Color TreeFlashColor => GameTheme.Config.GetValue("world", "tree_flash_color", new Color(1f, 0.5f, 0.16f)).AsColor();
     public static float TreeFlashRadius => GameTheme.Config.GetValue("world", "tree_flash_radius", 1.1f).AsSingle();

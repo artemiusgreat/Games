@@ -95,6 +95,8 @@ public partial class Titans
       sm.SetShaderParameter("horizon_haze_color", GameTheme.World.SkySphereHorizonHazeColor);
       sm.SetShaderParameter("horizon_band", GameTheme.World.SkySphereHorizonBand);
       sm.SetShaderParameter("horizon_strength", GameTheme.World.SkySphereHorizonStrength);
+      sm.SetShaderParameter("horizon_noise_amount", GameTheme.World.SkySphereHorizonNoiseAmount);
+      sm.SetShaderParameter("horizon_noise_scale", GameTheme.World.SkySphereHorizonNoiseScale);
       this.SkySphere = new MeshInstance3D
       {
         Mesh = new SphereMesh
