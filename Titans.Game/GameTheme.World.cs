@@ -76,8 +76,6 @@ public static partial class GameTheme
     public static int PadGroveTrees => GameTheme.Config.GetValue("world", "pad_grove_trees", 12).AsInt32();
     public static float WildGroveRadius => GameTheme.Config.GetValue("world", "wild_grove_radius", 700f).AsSingle();
     public static int WildGroveTrees => GameTheme.Config.GetValue("world", "wild_grove_trees", 26).AsInt32();
-    public static float TiledSkyRepeats => GameTheme.Config.GetValue("world", "tiled_sky_repeats", 3f).AsSingle();
-    public static float StarLayerBaseScale => GameTheme.Config.GetValue("world", "star_layer_base_scale", 1f).AsSingle();
     public static float PaintedSkyEnergy => GameTheme.Config.GetValue("world", "painted_sky_energy", 0.48f).AsSingle();
     public static Color MoonAmbientColor => GameTheme.Config.GetValue("world", "moon_ambient_color", new Color(0.62f, 0.72f, 0.95f)).AsColor();
     public static float PaintedSkyExposure => GameTheme.Config.GetValue("world", "painted_sky_exposure", 1.25f).AsSingle();

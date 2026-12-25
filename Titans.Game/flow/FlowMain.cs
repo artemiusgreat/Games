@@ -410,16 +410,6 @@ public partial class FlowMain : Node3D
                 : ArenaCatalog.Arenas[ArenaIndex].SkyTex;
     }
 
-    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkyTile)))
-    {
-      WorldConfig.SkyTile = WorldConfig.IsMission ? WorldConfig.SelectedMission.SkyTile : "";
-    }
-
-    if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.Stars)))
-    {
-      WorldConfig.SkyStars = WorldConfig.IsMission && WorldConfig.SelectedMission.ProceduralStars;
-    }
-
     if (string.IsNullOrEmpty(EnvVars.Value(EnvVars.SkySphere)))
     {
       WorldConfig.SkySphere = WorldConfig.IsMission && WorldConfig.SelectedMission.SkySphere;

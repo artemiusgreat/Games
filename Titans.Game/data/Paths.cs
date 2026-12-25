@@ -45,8 +45,6 @@ public static class Paths
   // full path is built from the directory constant)
   public const string SkiesDir = "res://assets/skies/";
   public const string SkyJungle = SkiesDir + "sky_jungle.jpg";
-  public const string TiledSkyShader = SkiesDir + "tiled_sky.gdshader";
-  public const string StarLayerShader = SkiesDir + "star_layer.gdshader";
   public const string SkySphereShader = SkiesDir + "sky_sphere.gdshader";
 
   // Sound effects and order voices
@@ -117,7 +115,7 @@ public static class Paths
   public const string AresIcon = "res://assets/ui/rider_icons/ares";
   public const string AmadeusIcon = "res://assets/ui/rider_icons/amadeus";
 
-  // Mission skies (MissionDef's sky/tile fields reference these)
+  // Mission skies (MissionDef's sky field references these)
   // Babylon nebula skybox (owner, 2026-12-24): "Alien Space
   // Nebula 1 (Skybox)" by Jungle Jim on Sketchfab, CC BY 4.0
   // (attribution required); supplied 7680x3840 equirect,
@@ -127,7 +125,6 @@ public static class Paths
   public const string SkyGalaxy = SkiesDir + "sky_galaxy.jpg";
   public const string SkyCoast = SkiesDir + "sky_coast.jpg";
   public const string SkyIce = SkiesDir + "sky_ice.jpg";
-  public const string SkyTileStars = SkiesDir + "sky_tile_stars.png";
 
   // World assets
   public const string BabylonHillsScene = "res://assets/babylon_hills.fbx";

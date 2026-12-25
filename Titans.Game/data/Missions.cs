@@ -56,14 +56,6 @@ public sealed class MissionDef
   // darker/colder ones) as a res:// path to an equirect
   // texture in assets/skies/. "" = the procedural sky.
   public string SkyTex { get; set; }
-  // A seamless sky TILE (owner, 2026-11-25) repeated over
-  // the dome by the triplanar tiled-sky shader; when set
-  // it takes precedence over SkyTex. "" = no tile.
-  public string SkyTile { get; set; }
-  // Procedural star layer over the painted sky (owner:
-  // hybrid sky - the photo carries the nebula, a sky shader
-  // adds resolution-independent stars). Atlantis only.
-  public bool ProceduralStars { get; set; }
   // Flat maps (owner): the contract's world builds with no
   // height map at all - every street level. The Harbor Stacks.
   public bool FlatTerrain { get; set; }
@@ -81,7 +73,6 @@ public sealed class MissionDef
   {
     this.CityKit = -1;
     this.SkyTex = "";
-    this.SkyTile = "";
     this.Map = MapKind.Standard;
   }
   // Always on the offers list, regardless of story
@@ -120,8 +111,8 @@ public static class MissionCatalog
       string type, string employer, House house, long pay, int threat, string briefing,
       string patron, string pitch, WorldConfig.BiomeKind biome, int cityKit = -1,
       bool flat = false, string sky = "", bool snow = false,
-      bool stars = false, MapKind map = MapKind.Standard, bool alwaysAvailable = false,
-      bool photoreal = false, string tile = "", bool lunarDay = false, bool skySphere = false, bool skyPoleCap = false)
+      MapKind map = MapKind.Standard, bool alwaysAvailable = false,
+      bool photoreal = false, bool lunarDay = false, bool skySphere = false, bool skyPoleCap = false)
   {
     var m = new MissionDef
     {
@@ -140,10 +131,8 @@ public static class MissionCatalog
       CityKit = cityKit,
       FlatTerrain = flat,
       SkyTex = sky,
-      SkyTile = tile,
       SnowGround = snow,
       Planet = p,
-      ProceduralStars = stars,
       Map = map,
       AlwaysAvailable = alwaysAvailable,
       Photoreal = photoreal,
@@ -215,7 +204,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyBabylonNebula, snow: true, stars: true, photoreal: true, map: MapKind.Babylon, tile: Paths.SkyTileStars, alwaysAvailable: true, lunarDay: true, skySphere: true, skyPoleCap: true);
+          flat: false, sky: Paths.SkyBabylonNebula, snow: true, photoreal: true, map: MapKind.Babylon, alwaysAvailable: true, lunarDay: true, skySphere: true, skyPoleCap: true);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", House.Dragons, 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +

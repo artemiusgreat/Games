@@ -8,24 +8,6 @@ namespace Titans;
 // stays one partial class - see Titans.cs for the field block.
 public partial class Titans
 {
-  // The tiled sky's base repeat count (the shader's own
-  // default is also 3.0): set explicitly on the material
-  // at build, because an unset shader parameter reads
-  // back as 0, not as the shader default. The star layer's
-  // base scale is set the same way, for the same reason.
-  // (A sniper-zoom counter-scale on these values lived
-  // here 2026-11-30..12-05; the owner removed it: the
-  // per-frame rescale cost frames and made the sky swim
-  // while zooming - the sky now magnifies with the scope
-  // like everything else in it.)
-
-  // Skybox test (owner, 2026-12-24): hide the procedural
-  // stars while Babylon trials the supplied night skybox,
-  // without deleting the star layer, the tiled star sky, or
-  // Babylon's mission flags. Flip this one constant back to
-  // true to re-enable both exactly as before.
-  private const bool ProceduralStarsEnabled = false;
-
   // Sphere sky container (owner, 2026-12-24): "use sphere
   // as a skybox container instead of boxes or triangles"
   // for the zenith pinch spot. The panorama rides this
@@ -49,26 +31,6 @@ public partial class Titans
 
   private void ApplyMapSky(Environment env, DirectionalLight3D sun)
   {
-
-    // Tiled sky (owner, 2026-11-25): Babylon trials his
-    // seamless star tile - the triplanar tiled-sky shader
-    // repeats it over the dome at one uniform scale, so
-    // nothing stretches and the zenith does not streak.
-    // Takes precedence over the painted panorama; the
-    // lighting tune below is shared by both paths.
-    var tilePath = WorldConfig.SkyTile;
-    if (Titans.ProceduralStarsEnabled && !string.IsNullOrEmpty(tilePath)
-        && ResourceLoader.Load<Texture2D>(tilePath) is Texture2D tileTex
-        && ResourceLoader.Load<Shader>(Paths.TiledSkyShader) is Shader tileShader)
-    {
-      var tm = new ShaderMaterial { Shader = tileShader };
-      tm.SetShaderParameter("tile", tileTex);
-      tm.SetShaderParameter("repeats", GameTheme.World.TiledSkyRepeats);
-      env.Sky = new Sky { SkyMaterial = tm };
-      TunePaintedSky(env, sun);
-      Dbg.Print($"SKY tiled sky applied: {tilePath}");
-      return;
-    }
     var path = WorldConfig.SkyTex;
     if (string.IsNullOrEmpty(path))
     {
@@ -82,8 +44,7 @@ public partial class Titans
     // cap, instead of the Environment dome. The dome
     // sky resource stays set for reflected light; the
     // background itself is a flat fallback colour the
-    // sphere always covers. Procedural stars stay
-    // disabled above - this path never adds them.
+    // sphere always covers.
     if (WorldConfig.SkySphere
         && ResourceLoader.Load<Shader>(Paths.SkySphereShader) is Shader sphereShader)
     {
@@ -118,36 +79,12 @@ public partial class Titans
       Dbg.Print($"SKY sphere container applied: {path} (pole cap {(WorldConfig.SkyPoleCap ? "on" : "off")})");
       return;
     }
-    // Hybrid sky (owner's pick, 2026-11-13): where the
-    // contract asks for it, the painted panorama is sampled
-    // by a sky shader that adds a procedural star layer -
-    // the photo keeps the nebula, the stars go sharp. Any
-    // other painted sky keeps the plain panorama material.
-    bool starsOn = false;
-    Material skyMat;
-    if (Titans.ProceduralStarsEnabled && WorldConfig.SkyStars && ResourceLoader.Load<Shader>(Paths.StarLayerShader) is Shader starShader)
-    {
-      var sm = new ShaderMaterial { Shader = starShader };
-      sm.SetShaderParameter("panorama", tex);
-      sm.SetShaderParameter("star_scale", GameTheme.World.StarLayerBaseScale);
-      skyMat = sm;
-      starsOn = true;
-    }
-    else
-    {
-      skyMat = new PanoramaSkyMaterial { Panorama = tex };
-    }
-
-    env.Sky = new Sky { SkyMaterial = skyMat };
+    env.Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = tex } };
     TunePaintedSky(env, sun);
     Dbg.Print($"SKY map panorama applied: {path}");
-    if (starsOn)
-    {
-      Dbg.Print("SKY star layer: procedural stars over the photo (hybrid)");
-    }
   }
 
-  // The lighting tune every painted/tiled sky shares:
+  // The lighting tune every painted sky shares:
   // darker sky than the lit scene, ambient decoupled from
   // the sky, moonlight sun, fog kept off the sky itself.
   // Painted-sky lighting tune (naming pass, 2026-11-27).
@@ -157,8 +94,8 @@ public partial class Titans
   // down to a whisper so shade goes truly black, no
   // atmosphere (no fog at all - owner, 2026-12-25:
   // horizon fog removed, airless), SDFGI bounce
-  // cut to ground-bounce strength, and the star sky held
-  // dark against the bright ground. Applied last in
+  // cut to ground-bounce strength, and the nebula sky
+  // held against the bright ground. Applied last in
   // TunePaintedSky, over both the moonlight tune above and
   // PhotoEnv.Tune's biome fog, for LunarDay contracts only.
 

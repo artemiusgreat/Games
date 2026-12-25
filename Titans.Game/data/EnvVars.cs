@@ -24,10 +24,8 @@ public static class EnvVars
   public const string Biome = "AOT_BIOME";
   public const string CityKit = "AOT_CITYKIT";
   public const string Sky = "AOT_SKY";
-  public const string SkyTile = "AOT_SKYTILE";
   public const string SkySphere = "AOT_SKYSPHERE";
   public const string SkyPoleCap = "AOT_SKYCAP";
-  public const string Stars = "AOT_STARS";
   public const string Snow = "AOT_SNOW";
   public const string Ascent = "AOT_ASCENT";
   public const string Photoreal = "AOT_PHOTOREAL";

@@ -17,7 +17,7 @@ shader_type spatial;
 // equirect is an inpainted pole cap: inside the blend
 // band the streaked texels are replaced by the panorama's
 // own low-frequency colour (galaxy glow continuity) plus
-// sharp procedural nebula and star detail at screen
+// sharp inpainted nebula and star detail at screen
 // resolution - no blur blob, no convergence point.
 // Away from the poles the panorama is sampled untouched.
 
@@ -81,7 +81,7 @@ float nebula(vec2 p) {
 // Radius is in cap-planar units (about 0.14 degrees), so
 // stars stay a few pixels wide at normal FOV and magnify
 // with the scope like the painted ones.
-float star_layer(vec2 p, float scale, float density, float brightness) {
+float pole_star_speckle(vec2 p, float scale, float density, float brightness) {
 	vec2 grid = p * scale;
 	vec2 cell = floor(grid);
 	if (hash12(cell + 13.0) >= density) {
@@ -101,8 +101,8 @@ void fragment() {
 	// correlation 0.99, frame mean-abs-diff about 1):
 	// the built-in panorama material under
 	// TunePaintedSky's 180-degree SkyRotation nets out
-	// to -atan(x, z) + 53 degrees, not the star-layer
-	// shader's atan(x, -z). The 53-degree offset is the
+	// to -atan(x, z) + 53 degrees, not the plain
+	// atan(x, -z) form. The 53-degree offset is the
 	// fitted value that reproduces the dome headings.
 	vec2 uv = vec2(fract(-atan(d.x, d.z) / 6.2831853 + 0.1472),
 			acos(clamp(d.y, -1.0, 1.0)) / 3.1415927);
@@ -127,8 +127,8 @@ void fragment() {
 		vec2 cap_p = vec2(d.x, d.z);
 		float neb = nebula(cap_p * 6.0 + 3.0) - 0.5;
 		cap += neb * 0.35 * cap; // variation in the sky's own tint
-		float stars = star_layer(cap_p, 90.0, 0.55, 0.85)
-			+ star_layer(cap_p, 170.0, 0.35, 0.5);
+		float stars = pole_star_speckle(cap_p, 90.0, 0.55, 0.85)
+			+ pole_star_speckle(cap_p, 170.0, 0.35, 0.5);
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}

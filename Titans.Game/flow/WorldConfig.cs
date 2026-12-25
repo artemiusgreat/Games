@@ -54,14 +54,6 @@ public static class WorldConfig
   // one for harnesses. "" = the procedural sky.
   public static string SkyTex { get; set; } = InitSky();
 
-  // Procedural star layer over the painted sky (owner: hybrid
-  // sky). EnterLab copies the contract's flag here;
-  // AOT_STARS=1 forces it for harnesses.
-  public static bool SkyStars { get; set; } = InitStars();
-
-  private static bool InitStars() =>
-      EnvVars.Flag(EnvVars.Stars);
-
   // Snow-covered ground (owner): the terrain wears snow
   // where the map's painted sky is a snowscape. EnterLab
   // copies the contract's flag here; AOT_SNOW=1 forces it.
@@ -101,18 +93,6 @@ public static class WorldConfig
   private static string InitSky()
   {
     var f = EnvVars.Value(EnvVars.Sky);
-    return string.IsNullOrEmpty(f) ? "" : Paths.SkiesDir + f;
-  }
-
-  // Tiled sky (owner, 2026-11-25): a seamless tile repeated
-  // over the dome by the triplanar sky shader instead of a
-  // stretched panorama. EnterLab copies the contract's
-  // SkyTile here; AOT_SKYTILE=<file name> forces one.
-  public static string SkyTile { get; set; } = InitSkyTile();
-
-  private static string InitSkyTile()
-  {
-    var f = EnvVars.Value(EnvVars.SkyTile);
     return string.IsNullOrEmpty(f) ? "" : Paths.SkiesDir + f;
   }
 
@@ -176,8 +156,6 @@ public static class WorldConfig
     SelectedMission = null;
     CityKit = InitCityKit();
     SkyTex = InitSky();
-    SkyTile = InitSkyTile();
-    SkyStars = InitStars();
     SnowGround = InitSnow();
     FlatWorld = InitFlat();
     Map = InitMap();
