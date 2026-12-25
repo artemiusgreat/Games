@@ -45,17 +45,18 @@ uniform float pole_blend_start : hint_range(0.0, 1.0) = 0.80;
 uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 // Horizon haze (owner, 2026-12-24): the nebula panorama
 // has no horizon line of its own, so the colourful sky
-// met the white snow in one sharp switch. Inside a band
-// of direction.y around the horizon the sky blends
-// toward a pale snow haze colour - full strength at and
-// below the horizon, fading out at horizon_band (0.10
-// is about 6 degrees up) - which puts back the bright
-// horizon glow the previous skybox was painted with.
-// Above the band the panorama is untouched; strength 0
-// turns the haze off. theme.ini [world]
-// sky_sphere_horizon_haze_color / _band / _strength.
+// met the white snow in one sharp switch. The sky blends
+// toward a pale snow haze colour with an exponential
+// falloff in direction.y - full strength at and below
+// the horizon, e-folding every horizon_falloff (0.03 is
+// about 1.7 degrees, so the glow hugs the snowline and
+// its tail thins out gradually with no top edge where
+// it stops; the earlier smoothstep band ended at a
+// visible line and read too high). Strength 0 turns
+// the haze off. theme.ini [world]
+// sky_sphere_horizon_haze_color / _falloff / _strength.
 uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
-uniform float horizon_band : hint_range(0.0, 0.5) = 0.10;
+uniform float horizon_falloff : hint_range(0.001, 0.5) = 0.03;
 uniform float horizon_strength : hint_range(0.0, 1.0) = 0.9;
 
 varying vec3 dir;
@@ -146,12 +147,13 @@ void fragment() {
 		cap += stars * vec3(0.9, 0.92, 1.0);
 		col = mix(col, cap, pole);
 	}
-	// Horizon haze: smoothstep over the band above the
+	// Horizon haze: exponential falloff above the
 	// horizon; at and below direction.y 0 the factor is
 	// the full strength, so the sky meets the snow (and
-	// the backdrop apron ring) in near-snow colour.
+	// the backdrop apron ring) in near-snow colour, and
+	// above it the glow thins without a stopping edge.
 	float haze = horizon_strength
-		* (1.0 - smoothstep(0.0, horizon_band, d.y));
+		* exp(-max(d.y, 0.0) / horizon_falloff);
 	col = mix(col, horizon_haze_color, haze);
 	ALBEDO = col * energy;
 }

@@ -93,7 +93,7 @@ public partial class Titans
       sm.SetShaderParameter("pole_blend_start", GameTheme.World.SkySpherePoleBlendStart);
       sm.SetShaderParameter("pole_blend_end", GameTheme.World.SkySpherePoleBlendEnd);
       sm.SetShaderParameter("horizon_haze_color", GameTheme.World.SkySphereHorizonHazeColor);
-      sm.SetShaderParameter("horizon_band", GameTheme.World.SkySphereHorizonBand);
+      sm.SetShaderParameter("horizon_falloff", GameTheme.World.SkySphereHorizonFalloff);
       sm.SetShaderParameter("horizon_strength", GameTheme.World.SkySphereHorizonStrength);
       this.SkySphere = new MeshInstance3D
       {
@@ -158,7 +158,8 @@ public partial class Titans
   // Lunar day (owner, 2026-12-06, after the Tripo lunar
   // shooter's look): airless noon - one hard sun, ambient
   // down to a whisper so shade goes truly black, no
-  // atmosphere (fog and volumetric fog off), SDFGI bounce
+  // atmosphere (volumetric fog off, a whisper of distance
+  // haze since 2026-12-24), SDFGI bounce
   // cut to ground-bounce strength, and the star sky held
   // dark against the bright ground. Applied last in
   // TunePaintedSky, over both the moonlight tune above and
@@ -197,9 +198,19 @@ public partial class Titans
       env.TonemapExposure = GameTheme.World.LunarExposure;
       env.BackgroundEnergyMultiplier = GameTheme.World.LunarSkyEnergy;
       env.SdfgiEnergy = GameTheme.World.LunarSdfgiEnergy;
-      env.FogDensity = 0f;
+      // A whisper of distance haze in the horizon colour
+      // (owner, 2026-12-24): distant hill silhouettes met
+      // the light sky in one sharp carved-out edge. At
+      // the tuned density a hill a few hundred units out
+      // blends a few percent toward the horizon haze, so
+      // the rim softens into the sky; near ground and
+      // riders are untouched, and FogSkyAffect stays 0
+      // so the panorama itself is never fogged. Density
+      // 0 in theme.ini restores the airless look.
+      env.FogDensity = GameTheme.World.LunarFogDensity;
+      env.FogLightColor = GameTheme.World.LunarFogColor;
       env.VolumetricFogEnabled = false;
-      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, no atmosphere");
+      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, slight horizon haze");
     }
   }
 

@@ -33,3 +33,9 @@ theme/custom="res://assets/fonts/game_theme.tres"
 [rendering]
 
 occlusion_culling/use_occlusion_culling=true
+; 4x MSAA (2026-12-24): no anti-aliasing was set, so
+; terrain silhouettes against the light sky stair-stepped
+; in one sharp carved-out edge. 2 = 4x (1 = 2x, 3 = 8x,
+; 0 = off). MSAA only smooths geometry edges; it does
+; not blur textures or the HUD like FXAA would.
+anti_aliasing/quality/msaa_3d=2
