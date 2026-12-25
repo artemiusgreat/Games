@@ -68,9 +68,9 @@ uniform float pole_blend_end : hint_range(0.0, 1.0) = 0.92;
 // visible snowline. Strength 0 turns the haze off.
 // theme.ini [world] sky_sphere_horizon_haze_color /
 // _band / _strength.
-uniform vec3 horizon_haze_color : source_color = vec3(0.82, 0.88, 1.0);
+uniform vec3 horizon_haze_color : source_color = vec3(0.70, 0.76, 0.90);
 uniform float horizon_band : hint_range(0.001, 0.5) = 0.05;
-uniform float horizon_strength : hint_range(0.0, 1.0) = 0.9;
+uniform float horizon_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float horizon_dip : hint_range(0.0, 0.2) = 0.0;
 
 varying vec3 dir;

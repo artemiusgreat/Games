@@ -199,19 +199,31 @@ public partial class Titans
       env.TonemapExposure = GameTheme.World.LunarExposure;
       env.BackgroundEnergyMultiplier = GameTheme.World.LunarSkyEnergy;
       env.SdfgiEnergy = GameTheme.World.LunarSdfgiEnergy;
-      // A whisper of distance haze in the horizon colour
-      // (owner, 2026-12-24): distant hill silhouettes met
-      // the light sky in one sharp carved-out edge. At
-      // the tuned density a hill a few hundred units out
-      // blends a few percent toward the horizon haze, so
-      // the rim softens into the sky; near ground and
-      // riders are untouched, and FogSkyAffect stays 0
-      // so the panorama itself is never fogged. Density
-      // 0 in theme.ini restores the airless look.
-      env.FogDensity = GameTheme.World.LunarFogDensity;
+      // Procedural depth fog (owner, 2026-12-25): the
+      // sky-shader horizon gradient alone cannot blur the
+      // horizon LINE, because that line is geometry - the
+      // backdrop apron ends (far-plane clip) against the
+      // sky in one pixel step, whatever the gradient above
+      // it does. Depth fog fades the far terrain and apron
+      // themselves into the horizon colour over distance,
+      // so by the edge there is no contrast left to draw a
+      // line with; the sky gradient then only has to carry
+      // that same colour upward. This replaces the earlier
+      // exponential whisper (2026-12-24), which at any
+      // density that spared the mid-ground left the apron
+      // edge mostly unfogged. Fog is a per-fragment mix in
+      // the standard material pipeline - no volumetric
+      // pass (that stays off), no extra draw calls, so the
+      // cost is negligible. FogSkyAffect stays 0 so the
+      // panorama itself is never fogged. Begin past the
+      // bound restores the airless look.
+      env.FogMode = Environment.FogModeEnum.Depth;
+      env.FogDepthBegin = GameTheme.World.LunarFogDepthBegin;
+      env.FogDepthEnd = GameTheme.World.LunarFogDepthEnd;
+      env.FogDepthCurve = GameTheme.World.LunarFogDepthCurve;
       env.FogLightColor = GameTheme.World.LunarFogColor;
       env.VolumetricFogEnabled = false;
-      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, slight horizon haze");
+      Dbg.Print("SKY lunar day: hard sun, near-zero ambient, depth fog to horizon");
     }
   }
 
