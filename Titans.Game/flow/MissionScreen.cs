@@ -52,29 +52,34 @@ public partial class MissionScreen : Control
   // Bar characters (owner, 2026-12-26): Tripo models
   // replace the People.zip patrons. The standing
   // bartender is always visible behind the counter; the
-  // two visitors sit on the counter stools, one per
-  // contract shown. Models are normalised to height 1
-  // with their own stools posed in, so each scale is
-  // picked against the bar props (stool seat top 0.882,
-  // counter top ~1.19, bottles 0.44-0.52 tall - a bottle
-  // stays noticeably smaller than an elbow-to-wrist
-  // length) and each holder height is seat top minus
-  // the model's measured seat-contact height times its
-  // scale, so hips rest on the bar stool seat.
+  // two visitors sit on the bar chairs, one per contract
+  // shown. The visitors' own FBX stools are removed at
+  // export and each mesh is translated so its seat
+  // centre is the origin, so a holder placed on a bar
+  // chair centre seats the hips on that chair at any
+  // yaw. Models are normalised to height 1 seated, so
+  // visitor scale is picked by head/torso size against
+  // the standing bartender (2.4), not by matching the
+  // high bar seat: at 2.0/1.95 the heads match his and
+  // the feet dangle above the floor instead of dipping
+  // into it. Holder height is seat top minus the
+  // model's measured hip-contact height times scale.
+  // Yaws turn the visitors' faces toward the diorama
+  // camera at (-2.5, 2.2, 11.5).
   private const float PatronStoolSeatTop = 0.882f;
   private const float BartenderScale = 2.4f;
   private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
   private const float BartenderYaw = -1.2f;
-  private const float VisitorWomanScale = 2.7f;
-  private const float VisitorWomanSeatContact = 0.565f;
+  private const float VisitorWomanScale = 2.0f;
+  private const float VisitorWomanSeatContact = 0.34f;
   private static readonly Vector3 VisitorWomanPosition =
-    new(-1.62f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
-  private const float VisitorWomanYaw = 0.35f;
-  private const float VisitorManScale = 2.4f;
-  private const float VisitorManSeatContact = 0.34f;
+    new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
+  private const float VisitorWomanYaw = -0.4f;
+  private const float VisitorManScale = 1.95f;
+  private const float VisitorManSeatContact = 0.32f;
   private static readonly Vector3 VisitorManPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
-  private const float VisitorManYaw = 0.2f;
+  private const float VisitorManYaw = -0.1f;
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];

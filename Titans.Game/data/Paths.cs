@@ -89,8 +89,10 @@ public static class Paths
   // bartender behind the counter plus two seated visitors,
   // one per contract shown (two at most). Static posed
   // models as supplied, decimated to about 25k tris each
-  // with 1024px base-colour maps, exported as GLBs. No
-  // licence file in the archive - confirm before release.
+  // with 1024px base-colour maps, exported as GLBs; the
+  // visitors' own FBX stools are removed so they sit on
+  // the bar chairs. No licence file in the archive -
+  // confirm before release.
   public const string PatronBartenderModel = "res://assets/flow/bar/patron_bartender.glb";
   public const string PatronVisitorManModel = "res://assets/flow/bar/patron_visitor_man.glb";
   public const string PatronVisitorWomanModel = "res://assets/flow/bar/patron_visitor_woman.glb";
