@@ -127,19 +127,15 @@ public partial class MissionScreen : Control
     bar.Position = BarModelOffset;
     root.AddChild(bar);
     ApplyBarMaterials(bar);
-    // Patrons: human characters seated at the counter, one
-    // per contract the selector shows (owner, 2026-12-21;
-    // two at most, so two figures - the old bartender and
-    // standing capsule primitives are gone). Holder origins
-    // are the measured stool-seat centres, raised so each
-    // model's seat contact rests on the seat top (see
-    // PatronWomanPosition); yaw turns them from the counter
-    // toward the camera so their faces read. Holders are
-    // recorded in creation order and mapped to missions by
-    // FigureOrder in RefreshPatrons; a figure with no
-    // contract is hidden there.
-    this.Patron(root, PatronWomanPosition, Paths.PatronWomanModel, PatronWomanYaw);
-    this.Patron(root, PatronCyberPosition, Paths.PatronCyberModel, PatronCyberYaw);
+    // Bar characters (owner, 2026-12-26): standing
+    // bartender behind the counter, always visible; two
+    // seated visitors on the counter stools, one per
+    // contract shown, mapped to missions by FigureOrder
+    // in RefreshPatrons - a visitor with no contract is
+    // hidden there. Ring highlight only, no name text.
+    Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
+    this.Figures.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
+    this.Figures.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
     this.BuildPatronUi(root);
     // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D

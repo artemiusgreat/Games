@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c075y8yi3b1qc"
-path="res://.godot/imported/patron_woman_Rolled_sleeves_shirt_Diffuse.jpg-d99003abf743d273474e8e11b013fe9f.ctex"
+uid="uid://d1pfe6qktncsv"
+path="res://.godot/imported/patron_visitor_woman_db4c4299_8dee_45b6_bee7_18714d500c7e_base_color.jpg-5297669c18dd120854c092160f81cc57.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "52988d2bce2ccedf5b3a360ed75b2e82"
+"md5": "d7c3816c76aae532dd102dfbbfdfb1fb"
 }
 
 [deps]
 
-source_file="res://assets/flow/bar/patron_woman_Rolled_sleeves_shirt_Diffuse.jpg"
-dest_files=["res://.godot/imported/patron_woman_Rolled_sleeves_shirt_Diffuse.jpg-d99003abf743d273474e8e11b013fe9f.ctex"]
+source_file="res://assets/flow/bar/patron_visitor_woman_db4c4299_8dee_45b6_bee7_18714d500c7e_base_color.jpg"
+dest_files=["res://.godot/imported/patron_visitor_woman_db4c4299_8dee_45b6_bee7_18714d500c7e_base_color.jpg-5297669c18dd120854c092160f81cc57.ctex"]
 
 [params]
 

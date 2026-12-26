@@ -49,34 +49,32 @@ public partial class MissionScreen : Control
   // down the counter (owner's model, 2026-12-17).
   private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
   private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
-  // Seated patron placement (owner, 2026-12-22): holder
-  // origins sit on the measured stool-seat centres in the
-  // bar model (x = -1.5, seat top y = 0.882, stools every
-  // 2 units along z). Each GLB's lowest seat-contact point
-  // is measured from its posed geometry (woman jeans
-  // y = 0.909, cyber pants y = 0.826), so the holder height
-  // is seat top minus that contact height: the hips rest
-  // on the seat and the feet dangle at the stool's foot
-  // rails instead of reaching the floor. The yaws turn
-  // them from the counter toward the camera.
-  // PatronScale (owner, 2026-12-22): at model scale the
-  // figures read small against the bar's oversized props
-  // (stool seat top 0.882, counter top ~1.19, counter
-  // bottles 0.44-0.52 tall); 1.4x makes a bottle
-  // noticeably smaller than the elbow-to-wrist length in
-  // frame while the hips still sit on the stool seat.
-  // Seat-contact heights scale with the holder, so the
-  // reseat below multiplies them by PatronScale.
-  private const float PatronScale = 1.4f;
+  // Bar characters (owner, 2026-12-26): Tripo models
+  // replace the People.zip patrons. The standing
+  // bartender is always visible behind the counter; the
+  // two visitors sit on the counter stools, one per
+  // contract shown. Models are normalised to height 1
+  // with their own stools posed in, so each scale is
+  // picked against the bar props (stool seat top 0.882,
+  // counter top ~1.19, bottles 0.44-0.52 tall - a bottle
+  // stays noticeably smaller than an elbow-to-wrist
+  // length) and each holder height is seat top minus
+  // the model's measured seat-contact height times its
+  // scale, so hips rest on the bar stool seat.
   private const float PatronStoolSeatTop = 0.882f;
-  private const float PatronWomanSeatContact = 0.909f;
-  private const float PatronCyberSeatContact = 0.826f;
-  private static readonly Vector3 PatronWomanPosition =
-    new(-1.5f, PatronStoolSeatTop - PatronWomanSeatContact * PatronScale, 5.9f);
-  private static readonly Vector3 PatronCyberPosition =
-    new(-1.5f, PatronStoolSeatTop - PatronCyberSeatContact * PatronScale, 1.9f);
-  private const float PatronWomanYaw = 0.35f;
-  private const float PatronCyberYaw = 0.2f;
+  private const float BartenderScale = 2.4f;
+  private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
+  private const float BartenderYaw = -1.2f;
+  private const float VisitorWomanScale = 2.7f;
+  private const float VisitorWomanSeatContact = 0.565f;
+  private static readonly Vector3 VisitorWomanPosition =
+    new(-1.62f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
+  private const float VisitorWomanYaw = 0.35f;
+  private const float VisitorManScale = 2.4f;
+  private const float VisitorManSeatContact = 0.34f;
+  private static readonly Vector3 VisitorManPosition =
+    new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
+  private const float VisitorManYaw = 0.2f;
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];
@@ -338,7 +336,7 @@ public partial class MissionScreen : Control
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
       };
       root.AddChild(ring);
-      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight * PatronScale };
+      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight * VisitorManScale };
       var shape = new CollisionShape3D
       {
         Shape = new SphereShape3D { Radius = GameTheme.MissionScreen.PatronClickRadius }
@@ -371,12 +369,12 @@ public partial class MissionScreen : Control
     }
   }
 
-  private void Patron(Node3D root, Vector3 pos, string modelPath, float yaw)
+  private static Node3D Patron(Node3D root, Vector3 pos, string modelPath, float yaw, float scale)
   {
-    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * PatronScale };
+    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * scale };
     root.AddChild(holder);
-    this.Figures.Add(holder);
     var scene = GD.Load<PackedScene>(modelPath);
     holder.AddChild(scene.Instantiate<Node3D>());
+    return holder;
   }
 }

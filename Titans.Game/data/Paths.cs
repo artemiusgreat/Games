@@ -85,15 +85,15 @@ public static class Paths
   public const string BarMaterials = "res://assets/flow/bar/materials/";
 
   // Bar patrons (owner, 2026-12-21): human characters from
-  // the owner's People.zip replacing the capsule primitives,
-  // one per contract shown on the selector screen (two at
-  // most). Lowest-poly first, then polish: the woman
-  // (84k tris as supplied) and the hooded cyberpunk figure
-  // (162k), both rigged, posed seated on the counter stools
-  // in Blender, decimated to about 26k/36k tris with 512px
-  // base-colour maps, exported as static GLBs.
-  public const string PatronWomanModel = "res://assets/flow/bar/patron_woman.glb";
-  public const string PatronCyberModel = "res://assets/flow/bar/patron_cyber.glb";
+  // Tripo bar characters (owner, 2026-12-26): standing
+  // bartender behind the counter plus two seated visitors,
+  // one per contract shown (two at most). Static posed
+  // models as supplied, decimated to about 25k tris each
+  // with 1024px base-colour maps, exported as GLBs. No
+  // licence file in the archive - confirm before release.
+  public const string PatronBartenderModel = "res://assets/flow/bar/patron_bartender.glb";
+  public const string PatronVisitorManModel = "res://assets/flow/bar/patron_visitor_man.glb";
+  public const string PatronVisitorWomanModel = "res://assets/flow/bar/patron_visitor_woman.glb";
 
   // Rider HUD icons (owner, 2026-12-14): front-on
   // silhouette renders of each model above, drawn in

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://clws2lrt3jh4r"
-path="res://.godot/imported/patron_cyber_mask_combined.png-f6b7f3277120159ed3ae8c7a8f8af7d2.ctex"
+uid="uid://cc4s74i742ruu"
+path="res://.godot/imported/patron_bartender_af071a6b_dba2_4cd7_890e_15ac461f21ba_base_color.jpg-dad1aea93115f23d648ddb0e0cb22057.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "69cd69c116e4c1c5f524b76ffdb6a204"
+"md5": "93b6dcea976f5bf5ef9f691b4ebd4edb"
 }
 
 [deps]
 
-source_file="res://assets/flow/bar/patron_cyber_mask_combined.png"
-dest_files=["res://.godot/imported/patron_cyber_mask_combined.png-f6b7f3277120159ed3ae8c7a8f8af7d2.ctex"]
+source_file="res://assets/flow/bar/patron_bartender_af071a6b_dba2_4cd7_890e_15ac461f21ba_base_color.jpg"
+dest_files=["res://.godot/imported/patron_bartender_af071a6b_dba2_4cd7_890e_15ac461f21ba_base_color.jpg-dad1aea93115f23d648ddb0e0cb22057.ctex"]
 
 [params]
 

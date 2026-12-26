@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bfiqblaopv76j"
-path="res://.godot/imported/patron_cyber.glb-cf7f4cdc77389af5514a4413d892f26d.scn"
+uid="uid://dmaro4uj4cp2c"
+path="res://.godot/imported/patron_bartender.glb-c3ee62334fd0e63813c75e35ee236002.scn"
 
 [deps]
 
-source_file="res://assets/flow/bar/patron_cyber.glb"
-dest_files=["res://.godot/imported/patron_cyber.glb-cf7f4cdc77389af5514a4413d892f26d.scn"]
+source_file="res://assets/flow/bar/patron_bartender.glb"
+dest_files=["res://.godot/imported/patron_bartender.glb-c3ee62334fd0e63813c75e35ee236002.scn"]
 
 [params]
 

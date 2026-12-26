@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dp7eylb6thl5w"
-path="res://.godot/imported/patron_woman.glb-608e05840a16fc0a1e64293cc3a61773.scn"
+uid="uid://yri0opy1yrhm"
+path="res://.godot/imported/patron_visitor_man.glb-0ba19751913a7e5e2e898d9aef86b874.scn"
 
 [deps]
 
-source_file="res://assets/flow/bar/patron_woman.glb"
-dest_files=["res://.godot/imported/patron_woman.glb-608e05840a16fc0a1e64293cc3a61773.scn"]
+source_file="res://assets/flow/bar/patron_visitor_man.glb"
+dest_files=["res://.godot/imported/patron_visitor_man.glb-0ba19751913a7e5e2e898d9aef86b874.scn"]
 
 [params]
 
