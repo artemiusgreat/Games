@@ -41,6 +41,20 @@ public partial class MissionScreen : Control
   private static readonly Color CeilingFillColor = new(1f, 0.85f, 0.68f);
   private static readonly Color SeatingFillColor = new(1f, 0.88f, 0.74f);
 
+  // Hanging-plant curtains in the bar model (owner,
+  // 2026-12-26): the four identical planter meshes whose
+  // leaf curtains hang into the camera's top-left and
+  // across the mid-background railing. Removed whole
+  // (planter, light strip and leaves are one mesh, so
+  // nothing is left floating) to clean the view; the
+  // potted plants and wall planters stay. Names are
+  // external data baked into the GLB, sanitized by the
+  // glTF importer (Cube.081 in the file).
+  private static readonly HashSet<string> BarHangingPlants = new()
+  {
+    "Cube_081", "Cube_083", "Cube_084", "Cube_085"
+  };
+
   // glTF material name -> v2 PBR material file. The names
   // are external data baked into the GLB (the defended
   // string exception, like bone names); floor, ceiling,
@@ -126,6 +140,7 @@ public partial class MissionScreen : Control
     var bar = barScene.Instantiate<Node3D>();
     bar.Position = BarModelOffset;
     root.AddChild(bar);
+    RemoveBarHangingPlants(bar);
     ApplyBarMaterials(bar);
     // Bar characters (owner, 2026-12-26): standing
     // bartender behind the counter, always visible; two
@@ -163,6 +178,25 @@ public partial class MissionScreen : Control
     root.AddChild(holo);
     this.Holo = holo;
     BuildBarLights(root);
+  }
+
+  // Remove the hanging-plant curtains (see
+  // BarHangingPlants) from the instantiated bar model.
+  // Runs once at build, not a hot path.
+  private static void RemoveBarHangingPlants(Node3D bar)
+  {
+    int removed = 0;
+    foreach (var node in bar.FindChildren("*", "MeshInstance3D", true, false))
+    {
+      if (BarHangingPlants.Contains(node.Name))
+      {
+        node.GetParent().RemoveChild(node);
+        node.QueueFree();
+        removed++;
+      }
+    }
+
+    Dbg.Print($"Bar hanging plants removed: {removed}");
   }
 
   // Assign the v2 PBR material set to every bar surface,
