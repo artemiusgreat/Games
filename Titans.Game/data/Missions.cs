@@ -95,10 +95,11 @@ public sealed class MissionDef
   // the Environment sky dome. Babylon only.
   public bool SkySphere { get; set; }
   // Inpainted pole cap over the sphere sky's zenith pinch
-  // (owner, 2026-12-24): needed when the equirect source has
-  // the pinch baked in. The nebula skybox's pinch is only
-  // the central few degrees, so Babylon keeps the cap with
-  // a narrow theme.ini band and real texels elsewhere.
+  // (owner, 2026-12-24): needed only when the equirect
+  // source has the pinch baked in. The ringed-planet
+  // skybox (2026-12-26) has near-uniform pole rows, so
+  // Babylon flies with the cap off and real texels at the
+  // zenith.
   public bool SkyPoleCap { get; set; }
   public PlanetDef Planet { get; set; }
 }
@@ -204,7 +205,7 @@ public static class MissionCatalog
         "drive straight up the road: the contract pays when the summit falls and your team " +
         "still stands.",
         "Portmaster Selene Kallis", "The whole valley, rider, from the storm water to the summit camp. Bring me the top.", WorldConfig.BiomeKind.City, 4,
-          flat: false, sky: Paths.SkyBabylonNebula, snow: true, photoreal: true, map: MapKind.Babylon, alwaysAvailable: true, lunarDay: true, skySphere: true, skyPoleCap: true);
+          flat: false, sky: Paths.SkyBabylonRinged, snow: true, photoreal: true, map: MapKind.Babylon, alwaysAvailable: true, lunarDay: true, skySphere: true, skyPoleCap: false);
     M(thalassa, "Boston", "Middlesex", -0.30f, -0.34f,
         "Convoy Escort", "Meridian Combine", House.Dragons, 275000, 3,
         "The Boston light is the only thing the fuel barges steer by on the night run, and raiders " +
