@@ -42,7 +42,12 @@ public partial class MissionScreen : Control
         new(-0.6f, 2.5f, 2.8f), new(-0.6f, 2.5f, 0.8f),
         new(1.4f, 2.5f, -0.9f), new(1.4f, 2.5f, 8.3f)
     };
-  private static readonly Vector3 CeilingFillPosition = new(0.3f, 4.2f, 0f);
+  // Inside the room, below the 4.0 ceiling plane: at the
+  // v2 scene's 4.2 the fill shone through the ceiling,
+  // which worked only while it cast no shadow - with
+  // shadows on (2026-12-26) the ceiling blocked it
+  // entirely and the floor pools halved in brightness.
+  private static readonly Vector3 CeilingFillPosition = new(0.3f, 3.6f, 0f);
   private static readonly Vector3 SeatingFillPosition = new(-4.0f, 3.2f, 6.4f);
   private static readonly Vector3 ProbePosition = new(0.3f, 2.2f, 0f);
   // Diorama camera inside the bar's south end, looking

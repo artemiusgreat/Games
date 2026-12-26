@@ -30,8 +30,19 @@ public partial class MissionScreen : Control
   private const float DioramaAdjustmentContrast = 1.04f;
   private const float DioramaAdjustmentSaturation = 1.18f;
   private const float PendantAttenuation = 1.35f;
-  private const float PendantShadowNormalBias = 2.0f;
-  private const float PendantShadowBlur = 1.5f;
+  // Shadow normal bias is in world units (metres here):
+  // the v2 scene's 2.0 offset the shadow lookup 2m along
+  // the surface normal, above the characters and counter,
+  // so no light cast a visible shadow - hands and legs
+  // floated shadowless on the counter and floor (owner,
+  // 2026-12-26). 0.05 keeps contact shadows while staying
+  // clear of acne on the normal-mapped PBR surfaces.
+  private const float BarShadowNormalBias = 0.05f;
+  private const float PendantShadowBlur = 1.0f;
+  // Fill shadows are softer than pendant shadows so
+  // enabling them does not darken the whole room:
+  // measured frame mean fell 38 to 28 at full opacity.
+  private const float FillShadowOpacity = 0.7f;
   private const float CeilingFillRange = 20.0f;
   private const float CeilingFillAttenuation = 0.7f;
   private const float SeatingFillRange = 16.0f;
@@ -247,18 +258,28 @@ public partial class MissionScreen : Control
         OmniRange = GameTheme.MissionScreen.PendantLightRange,
         OmniAttenuation = PendantAttenuation,
         ShadowEnabled = true,
-        ShadowNormalBias = PendantShadowNormalBias,
+        ShadowNormalBias = BarShadowNormalBias,
         ShadowBlur = PendantShadowBlur
       });
     }
 
+    // The warm fills cast shadows too (owner, 2026-12-26:
+    // lights on the left and right, none casting) - the
+    // seating fill is what throws the visitors' leg
+    // shadows, the ceiling fill the hand-on-counter one.
+    // Eight shadow-casting omni lights in one small room
+    // is the whole bar's shadow budget; nothing else in
+    // the diorama casts.
     root.AddChild(new OmniLight3D
     {
       Position = CeilingFillPosition,
       LightColor = CeilingFillColor,
       LightEnergy = GameTheme.MissionScreen.CeilingFillEnergy,
       OmniRange = CeilingFillRange,
-      OmniAttenuation = CeilingFillAttenuation
+      OmniAttenuation = CeilingFillAttenuation,
+      ShadowEnabled = true,
+      ShadowNormalBias = BarShadowNormalBias,
+      ShadowOpacity = FillShadowOpacity
     });
     root.AddChild(new OmniLight3D
     {
@@ -266,6 +287,9 @@ public partial class MissionScreen : Control
       LightColor = SeatingFillColor,
       LightEnergy = GameTheme.MissionScreen.SeatingFillEnergy,
       OmniRange = SeatingFillRange,
+      ShadowEnabled = true,
+      ShadowNormalBias = BarShadowNormalBias,
+      ShadowOpacity = FillShadowOpacity,
       OmniAttenuation = SeatingFillAttenuation
     });
     root.AddChild(new ReflectionProbe
