@@ -71,9 +71,11 @@ public partial class MissionScreen : Control
   // The woman went 1.8 -> 1.55 -> 1.7 the same day: at
   // 1.8 her 90-degree shins read as reaching the floor,
   // 1.55 was too much; at the owner's 1.7 her shins are
-  // bent back at the knees in the export (32 degrees,
-  // feet tucked under the chair like the man's), so the
-  // boots dangle clear instead of dropping to the floor.
+  // bent back at the knees in the export (46 degrees,
+  // knee angle well under 90 like the man's, spread leg
+  // rolled inward), so the boots rest on the chair's
+  // lower footrest platform (top 0.479) instead of
+  // floating in the air (owner, 2026-12-27).
   // into it. Holder height is seat top minus the
   // model's measured hip-contact height times scale.
   // Yaws turn the visitors' faces toward the diorama
