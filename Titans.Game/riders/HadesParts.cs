@@ -13,15 +13,19 @@ public static class HadesParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Corrected Hades.blend (owner, 2026-12-27): grouping
-    // fix only - tripo_part_110_001 was a right-leg piece
-    // grouped under the left leg, so it floated with the
-    // left leg while running; it now sits in LegR on knee_R.
-    // Everything else unchanged: same 110 meshes, Mixamo
-    // rig, Cover shoulders/hips/shins, Camo torso/head and
-    // Dragons camo textures. No carving: only existing
-    // groups fall off.
-    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cylinder", "Cylinder_001", "Pelvis", "Torso", "tripo_part_111",
+    // Updated Hades.blend (owner, 2026-12-27): new pelvis
+    // shape with Camo material reference (the blend carries
+    // no Cover material, so all plates wear the Dragons
+    // camo as referenced); two new Bone sphere joints
+    // (Sphere_001/Sphere_002) are children of the Pelvis
+    // group and ride the pelvis bone in Torso, replacing
+    // Cylinder_001 and tripo_part_80. Cylinder lost its
+    // Pelvis parent in the blend and is claimed explicitly
+    // on the pelvis bone. The earlier grouping fix stands:
+    // tripo_part_110_001 sits in LegR on knee_R. Moving
+    // parts and Mixamo rig unchanged. No carving: only
+    // existing groups fall off.
+    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cylinder", "Pelvis", "Sphere_001", "Sphere_002", "Torso", "tripo_part_111",
       "tripo_part_124", "tripo_part_13", "tripo_part_135", "tripo_part_138", "tripo_part_147", "tripo_part_159",
       "tripo_part_169", "tripo_part_171", "tripo_part_172", "tripo_part_190", "tripo_part_206", "tripo_part_208",
       "tripo_part_209", "tripo_part_210", "tripo_part_211", "tripo_part_216", "tripo_part_217", "tripo_part_218",
@@ -29,7 +33,7 @@ public static class HadesParts
       "tripo_part_228", "tripo_part_229", "tripo_part_230", "tripo_part_231", "tripo_part_232", "tripo_part_236",
       "tripo_part_243", "tripo_part_244", "tripo_part_245", "tripo_part_246", "tripo_part_247", "tripo_part_248",
       "tripo_part_249", "tripo_part_35", "tripo_part_40", "tripo_part_40_001", "tripo_part_50", "tripo_part_64",
-      "tripo_part_80", "tripo_part_9");
+      "tripo_part_9");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Shoulder", "tripo_part_142_002", "tripo_part_154_002",
       "tripo_part_197_002", "tripo_part_204_002", "tripo_part_24_001", "tripo_part_89_002");
     parts.AddPart(PartId.PodR, "RIGHT POD", 45f, byName, "Right_Shoulder", "tripo_part_142_001", "tripo_part_154_001",
