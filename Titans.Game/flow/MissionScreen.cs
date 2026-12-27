@@ -86,10 +86,10 @@ public partial class MissionScreen : Control
   private static readonly Vector3 VisitorManPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
   private const float VisitorManYaw = -0.1f;
-  private static readonly Vector3 WindowFixtureLightPosition = new(-5.0f, 3.45f, 4.6f);
+  private static readonly Vector3 WindowFixtureLightPosition = new(-4.7f, 3.45f, 4.6f);
   private static readonly Color WindowFixtureLightColor = new(1f, 0.95f, 0.88f);
-  private const float WindowFixtureLightEnergy = 1.2f;
-  private const float WindowFixtureLightRange = 5.0f;
+  private const float WindowFixtureLightEnergy = 0.55f;
+  private const float WindowFixtureLightRange = 3.2f;
   private const float WindowFixtureLightAttenuation = 1.2f;
   private static readonly Vector3 FaceFillPosition = new(-3.4f, 2.6f, 9.5f);
   private static readonly Vector3 FaceFillTarget = new(-1.5f, 1.7f, 5.9f);

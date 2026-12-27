@@ -107,7 +107,11 @@ public partial class MissionScreen : Control
   private static readonly HashSet<string> BarDimWallMeshes = new()
   {
     "Plane_025", "Plane_031", "Plane_032",
-    "Plane_041", "Plane_042", "Cube_033"
+    "Plane_041", "Plane_042", "Cube_033",
+    // Left wall and window surround (owner,
+    // 2026-12-27): same shiny atlas, lit hard by the
+    // window fixture strip - matte like other walls.
+    "Plane_043", "Plane_054"
   };
 
   private const string BarWallMaterialFile = "bar_wall.tres";
@@ -115,8 +119,12 @@ public partial class MissionScreen : Control
   // Left-wall window (owner, 2026-12-27): shared glass
   // (atlas alpha 0.22, roughness 0.03, refraction), no
   // light behind it, only an emissive strip above - a
-  // flat grey "disabled" slab. Night-glass variant, no
-  // shadow casting, real light at the strip below. The
+  // flat grey "disabled" slab. A near-transparent dark
+  // pane instead (owner, 2026-12-27: the emissive blue
+  // variant read as a Photoshop mask) - the arch and
+  // brick behind it show through, mullion bars built in
+  // BuildWindowMullions break the pane up, and a weak
+  // real light sits at the strip. The
   // counter top is glass too (Circle_051/052/053): the
   // pendants blew it white while her face stayed in her
   // hair's shadow - matte counter glass + face fill.
@@ -215,6 +223,8 @@ public partial class MissionScreen : Control
     root.AddChild(bar);
     RemoveBarHangingPlants(bar);
     ApplyBarMaterials(bar);
+    BuildWindowMullions(root);
+    BuildBottleContactShadows(root);
     // Bar characters (owner, 2026-12-26): standing
     // bartender behind the counter, always visible; two
     // seated visitors on the counter stools, one per
@@ -226,8 +236,8 @@ public partial class MissionScreen : Control
     Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
     this.Figures.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
     this.Figures.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
-    this.ContactShadows.Add(ContactShadow(root, VisitorWomanPosition));
-    this.ContactShadows.Add(ContactShadow(root, VisitorManPosition));
+    this.ContactShadows.Add(ContactShadow(root, VisitorWomanPosition + ContactShadowOffset));
+    this.ContactShadows.Add(ContactShadow(root, VisitorManPosition + ContactShadowOffset));
     this.BuildPatronClickAreas(root);
     // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D
@@ -433,55 +443,6 @@ public partial class MissionScreen : Control
       Intensity = ProbeIntensity,
       Size = ProbeSize
     });
-  }
-
-  // Soft contact shadow under a seated visitor (owner,
-  // 2026-12-27: legs without visible shadows). Nine
-  // positional shadow maps share one atlas and every
-  // light fills in the others' shadows, so the real
-  // leg shadow never reads on the floor; this radial
-  // dark ellipse grounds the boots and stool. It is
-  // offset back-left, away from the visitor key light,
-  // and hides with its visitor in RefreshPatrons.
-  private static readonly Vector2 ContactShadowSize = new(1.7f, 1.25f);
-  private static readonly Vector3 ContactShadowOffset = new(-0.18f, 0f, -0.12f);
-  private const float ContactShadowHeight = 0.015f;
-  private const float ContactShadowYaw = 0.45f;
-  private const float ContactShadowAlpha = 0.8f;
-
-  private static MeshInstance3D ContactShadow(Node3D root, Vector3 figurePos)
-  {
-    var gradient = new Gradient
-    {
-      Colors = new[] { new Color(0f, 0f, 0f, ContactShadowAlpha), new Color(0f, 0f, 0f, 0f) },
-      Offsets = new[] { 0.35f, 1.0f }
-    };
-    var shadow = new MeshInstance3D
-    {
-      Mesh = new PlaneMesh { Size = ContactShadowSize },
-      Position = new Vector3(figurePos.X, ContactShadowHeight, figurePos.Z) + ContactShadowOffset,
-      Rotation = new Vector3(0f, ContactShadowYaw, 0f),
-      CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-    };
-    shadow.MaterialOverride = new StandardMaterial3D
-    {
-      Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-      AlbedoTexture = new GradientTexture2D
-      {
-        Gradient = gradient,
-        Width = 256,
-        Height = 256,
-        Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.5f),
-        FillTo = new Vector2(1.0f, 0.5f)
-      },
-      ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-      DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
-      CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-      RenderPriority = 1
-    };
-    root.AddChild(shadow);
-    return shadow;
   }
 
   // Click area for every figure slot (in FigureOrder);
