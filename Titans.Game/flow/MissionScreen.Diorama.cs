@@ -70,6 +70,24 @@ public partial class MissionScreen : Control
     "Cube_081", "Cube_083", "Cube_084", "Cube_085"
   };
 
+  // Right wall and the bulkhead band over the counter
+  // (owner, 2026-12-26): these meshes carry the shared
+  // bar_atlas material, whose metallic/low-roughness
+  // finish made their brick read as a bright reflective
+  // surface under the pendants - the matte brick/ceiling
+  // fix never touched them. They get the dim matte
+  // bar_wall variant instead; bottles, counter and
+  // fixtures keep bar_atlas. Names are external data
+  // baked into the GLB, sanitized by the glTF importer
+  // (Plane.025 in the file), like BarHangingPlants.
+  private static readonly HashSet<string> BarDimWallMeshes = new()
+  {
+    "Plane_025", "Plane_031", "Plane_032",
+    "Plane_041", "Plane_042", "Cube_033"
+  };
+
+  private const string BarWallMaterialFile = "bar_wall.tres";
+
   // glTF material name -> v2 PBR material file. The names
   // are external data baked into the GLB (the defended
   // string exception, like bone names); floor, ceiling,
@@ -226,7 +244,9 @@ public partial class MissionScreen : Control
       loaded[entry.Key] = GD.Load<Material>(Paths.BarMaterials + entry.Value);
     }
 
+    var dimWall = GD.Load<Material>(Paths.BarMaterials + BarWallMaterialFile);
     int applied = 0;
+    int dimmed = 0;
     foreach (var node in bar.FindChildren("*", "MeshInstance3D", true, false))
     {
       var mi = (MeshInstance3D)node;
@@ -235,13 +255,19 @@ public partial class MissionScreen : Control
         var mat = mi.Mesh.SurfaceGetMaterial(s);
         if (mat != null && loaded.TryGetValue(mat.ResourceName, out var pbr))
         {
+          if (BarDimWallMeshes.Contains(node.Name))
+          {
+            pbr = dimWall;
+            dimmed++;
+          }
+
           mi.SetSurfaceOverrideMaterial(s, pbr);
           applied++;
         }
       }
     }
 
-    Dbg.Print($"Bar PBR materials applied to {applied} surfaces");
+    Dbg.Print($"Bar PBR materials applied to {applied} surfaces, dim wall {dimmed}");
   }
 
   // V2 lighting: neon pendants at the model's lamp
