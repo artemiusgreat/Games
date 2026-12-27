@@ -38,11 +38,15 @@ public partial class MissionScreen : Control
   // 2026-12-26). 0.05 keeps contact shadows while staying
   // clear of acne on the normal-mapped PBR surfaces.
   private const float BarShadowNormalBias = 0.05f;
-  private const float PendantShadowBlur = 1.0f;
-  // Fill shadows are softer than pendant shadows so
-  // enabling them does not darken the whole room:
-  // measured frame mean fell 38 to 28 at full opacity.
-  private const float FillShadowOpacity = 0.7f;
+  private const float PendantShadowBlur = 0.6f;
+  // Full-opacity shadows (owner, 2026-12-26): both the
+  // left seating fill and the right pendants are bright,
+  // so the characters' shadows on the floor and counter
+  // should read heavy, not washed out. The ambient
+  // energy in theme.ini was lowered and the light
+  // energies raised to match, so lit faces stay readable
+  // while shadowed areas go properly dark.
+  private const float FillShadowOpacity = 1.0f;
   private const float CeilingFillRange = 20.0f;
   private const float CeilingFillAttenuation = 0.7f;
   private const float SeatingFillRange = 16.0f;
