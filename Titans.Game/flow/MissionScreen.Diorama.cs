@@ -222,9 +222,10 @@ public partial class MissionScreen : Control
     bar.Position = BarModelOffset;
     root.AddChild(bar);
     RemoveBarHangingPlants(bar);
+    RemoveRightFrontBottles(bar);
     ApplyBarMaterials(bar);
     BuildWindowMullions(root);
-    BuildBottleContactShadows(root);
+    BuildBottleContactShadow(root);
     // Bar characters (owner, 2026-12-26): standing
     // bartender behind the counter, always visible; two
     // seated visitors on the counter stools, one per
@@ -308,7 +309,7 @@ public partial class MissionScreen : Control
       var mi = (MeshInstance3D)node;
       // Props (bottles, stools, fixtures) cast; glass
       // panes and the window do not (owner, 2026-12-27:
-      // front bottles cast no shadow).
+      // the front bottle casts no shadow).
       bool glassy = BarWindowMeshes.Contains(node.Name) || BarCounterGlassMeshes.Contains(node.Name);
       mi.CastShadow = glassy
         ? GeometryInstance3D.ShadowCastingSetting.Off
