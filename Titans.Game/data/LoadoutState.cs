@@ -180,7 +180,7 @@ public sealed class LoadoutState
     float left = slot.MaxWeight - this.SlotWeight(slotId);
     if (weapon.Weight > left)
     {
-      return $"{weapon.Name} weighs {weapon.Weight:F0}t - only {left:F0}t left in the {slot.Display} hardpoint ({slot.MaxWeight:F0}t max)";
+      return $"{weapon.Name} weighs {weapon.Weight:F0} - only {left:F0} left in the {slot.Display} hardpoint ({slot.MaxWeight:F0} max)";
     }
 
     return null;

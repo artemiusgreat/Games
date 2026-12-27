@@ -40,7 +40,7 @@ public partial class RiderLab : Control
   private static string ShieldStats(int shieldClass)
   {
     float capacity = CombatMath.ShieldCapacity(shieldClass);
-    return $"{CombatMath.ShieldWeight(shieldClass):F0}t · {capacity:F0} capacity"
+    return $"{CombatMath.ShieldWeight(shieldClass):F0} · {capacity:F0} capacity"
       + $" · regen {capacity * CombatMath.RegenRatePerSecond:0.0}/s";
   }
 
@@ -91,7 +91,7 @@ public partial class RiderLab : Control
   // format: tonnage, climb power, burn, recharge.
   // Tonnage is display only, like the shield's.
   private static string ThrusterStats(int thrusterClass) =>
-    $"{CombatMath.ThrusterWeight(thrusterClass):F0}t · climb {CombatMath.ThrusterClimbSpeed(thrusterClass):0.0}"
+    $"{CombatMath.ThrusterWeight(thrusterClass):F0} · climb {CombatMath.ThrusterClimbSpeed(thrusterClass):0.0}"
     + $" · burn {CombatMath.ThrusterBurnSeconds:0.0}s"
     + $" · recharge {CombatMath.ThrusterRechargeSeconds(thrusterClass):0.0}s";
 

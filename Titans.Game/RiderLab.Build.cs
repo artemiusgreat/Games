@@ -309,7 +309,7 @@ public partial class RiderLab : Control
       // panel instead of the title forcing it over the
       // side columns; measured row need sizes it wider
       // whenever the column has room.
-      var head = new Label { Text = $"{TypeLabel(slot.Type)} · max {slot.MaxWeight:F0}t", ClipText = true }; // slot names removed (owner): type + capacity only
+      var head = new Label { Text = $"{TypeLabel(slot.Type)} · max {slot.MaxWeight:F0}", ClipText = true }; // slot names removed (owner): type + capacity only
       panel.HeadLabel = head;
       head.AddThemeFontSizeOverride("font_size", GameTheme.RiderLab.SlotHeadFontSize); // smaller head: the panel's width is no longer forced by its title
       head.AddThemeColorOverride("font_color", GameTheme.RiderLab.SlotHeadText);

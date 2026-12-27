@@ -250,8 +250,8 @@ public partial class RiderLab : Control
     var cdPart = withCd ? $" · cd {d.Cooldown:0.00}s" : "";
     float shot = CombatMath.ShotDamage(d.VolleyFamily, atClass, d.Cooldown, 1);
     return d.Type == WeaponSlotType.Missile
-      ? $"{d.Weight:F0}t · {shot / d.Rockets:F0} dmg ×{d.Rockets}{cdPart}{rangePart}"
-      : $"{d.Weight:F0}t · dmg {shot:F0}{cdPart}{rangePart}";
+      ? $"{d.Weight:F0} · {shot / d.Rockets:F0} dmg ×{d.Rockets}{cdPart}{rangePart}"
+      : $"{d.Weight:F0} · dmg {shot:F0}{cdPart}{rangePart}";
   }
 
   // Fitted rows drop the cooldown segment: the centre
@@ -341,7 +341,7 @@ public partial class RiderLab : Control
     this.StaticSlots?.Layout();
     if (this.Tonnage != null)
     {
-      this.Tonnage.Text = $"{this.Loadout.TotalWeaponWeight:F0}t of {this.Spec.Tonnage:F0}t chassis";
+      this.Tonnage.Text = $"{this.Loadout.TotalWeaponWeight:F0} of {this.Spec.Tonnage:F0} chassis";
     }
 
     if (this.Speed != null)
@@ -359,7 +359,7 @@ public partial class RiderLab : Control
     {
       var ids = this.Loadout.WeaponsIn(id);
       var slotDef = this.Spec.Slot(id);
-      panel.HeadLabel.Text = $"{(slotDef == null ? "" : TypeLabel(slotDef.Type))} · {this.Loadout.SlotWeight(id):F0}/{slotDef?.MaxWeight:F0}t";
+      panel.HeadLabel.Text = $"{(slotDef == null ? "" : TypeLabel(slotDef.Type))} · {this.Loadout.SlotWeight(id):F0}/{slotDef?.MaxWeight:F0}";
       // Fitted weapons as a list (owner): each row carries
       // the weapon's icon tile with its abbreviation, the
       // name, and slash-separated metrics - the same visual

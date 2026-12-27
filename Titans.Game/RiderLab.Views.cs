@@ -241,7 +241,7 @@ public partial class RiderLab : Control
     var page = InfoPage(box);
     this.PageMetrics = page;
     MetricRow(page, "Class", InfoLabel($"{this.Spec.Class}"), separator: false);
-    MetricRow(page, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}t"), separator: true);
+    MetricRow(page, "Tonnage", InfoLabel($"{this.Spec.Tonnage:F0}"), separator: true);
     MetricRow(page, "House", InfoLabel($"{this.Spec.House}"), separator: true);
     this.Speed = InfoLabel("");
     MetricRow(page, "Speed", this.Speed, separator: true);
