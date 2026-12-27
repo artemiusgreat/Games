@@ -13,21 +13,23 @@ public static class AresParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Updated Ares.blend (2026-12-21 archive): same 135
-    // meshes, groups and Mixamo rig as the 2026-12-20 build;
-    // only the material mapping changed (owner: accent lines
-    // only on Cover, Camo primary only). Torso, shoulders, hips
-    // and shins are now Cover and carry the Scorpions cyan
-    // dashed traces; pods, head and insets are Camo and wear
-    // the plain navy (RiderParts.Paint.cs). Right_Foot moved
-    // Weapon to Bone. No carving: only existing groups fall
-    // off, each rigidly bound to one bone.
-    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cube", "Cylinder", "Cylinder_001", "Pelvis", "Torso",
+    // Updated Ares.blend (owner, 2026-12-27): new pelvis
+    // shape with Cover material reference, so the pelvis
+    // carries the Scorpions Voronoi lines; two new Bone
+    // sphere joints (Sphere_001/Sphere_002) are children of
+    // the Pelvis group and ride the pelvis bone in Torso,
+    // replacing Cylinder_001 and tripo_part_80. Cylinder
+    // lost its Pelvis parent in the blend and is claimed
+    // explicitly on the pelvis bone. Moving parts, Mixamo
+    // rig and all other meshes unchanged. No carving: only
+    // existing groups fall off, each rigidly bound to one
+    // bone.
+    parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cube", "Cylinder", "Pelvis", "Sphere_001", "Sphere_002", "Torso",
       "tripo_part_0_001", "tripo_part_12", "tripo_part_13", "tripo_part_142", "tripo_part_145", "tripo_part_147",
       "tripo_part_148", "tripo_part_158", "tripo_part_167", "tripo_part_182", "tripo_part_183", "tripo_part_185",
       "tripo_part_186", "tripo_part_190", "tripo_part_210", "tripo_part_210_001", "tripo_part_211", "tripo_part_212",
       "tripo_part_35", "tripo_part_36", "tripo_part_37", "tripo_part_38", "tripo_part_41", "tripo_part_50",
-      "tripo_part_69", "tripo_part_70", "tripo_part_71", "tripo_part_80");
+      "tripo_part_69", "tripo_part_70", "tripo_part_71");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Pod", "Right_Pod_004", "Right_Pod_005",
       "tripo_part_118_002", "tripo_part_170_001", "tripo_part_194_002", "tripo_part_202_002", "tripo_part_33_003",
       "tripo_part_34_002", "tripo_part_35_001", "tripo_part_36_001", "tripo_part_37_001", "tripo_part_38_001",
