@@ -325,8 +325,8 @@ public static partial class RiderSpecs
             new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Ballistic, MaxWeight = 20f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT POD", Type = WeaponSlotType.Missile, MaxWeight = 15f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT POD", Type = WeaponSlotType.Missile, MaxWeight = 15f },
-            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f },
-            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f },
+            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 0.5f },
         }
   };
 

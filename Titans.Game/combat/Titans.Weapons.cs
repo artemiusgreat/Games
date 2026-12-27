@@ -41,7 +41,19 @@ public partial class Titans
         + RiderWalker.HeadingVec(w.TorsoYawWorld) * AnchorMuzzleForward;
     }
 
-    if (slot is PartId.Gun or PartId.GunL or PartId.GunR)
+    // Paired chest guns fire from their own side's part
+    // centre (owner, 2026-12-27: Amadeus shot all its
+    // lasers from one side - GunL/GunR fell through to
+    // the single right-offset torso gun below, so both
+    // chest slots shared one muzzle). The legacy single
+    // Gun keeps the torso-gun point.
+    if (slot is PartId.GunL or PartId.GunR && parts != null && parts.Has(slot))
+    {
+      return parts.PartCenterWorld(slot)
+        + RiderWalker.HeadingVec(w.TorsoYawWorld) * AnchorMuzzleForward;
+    }
+
+    if (slot == PartId.Gun)
     {
       return TorsoGunMuzzle(w);
     }
