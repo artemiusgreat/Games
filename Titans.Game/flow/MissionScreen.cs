@@ -9,9 +9,8 @@ namespace Titans;
 // and the offer rows - every available mission with its own
 // Accept button (the old "Command center" top button is gone).
 // Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, ring-highlighted and
-// CLICKABLE - clicking a patron selects their mission in the
-// slider, exactly like clicking the offer row. Accept signs
+// people offering the missions on the left, CLICKABLE -
+// clicking a patron selects their mission in the slider, exactly like clicking the offer row. Accept signs
 // the mission and advances to the Rider Lab.
 public partial class MissionScreen : Control
 {
@@ -22,7 +21,8 @@ public partial class MissionScreen : Control
   private VBoxContainer Offers;
   private MeshInstance3D Holo;
   private readonly List<Node3D> Figures = new();
-  private readonly List<(MeshInstance3D Ring, int Mission)> PatronUi = new();
+  private readonly List<int> PatronMissions = new();
+  private readonly List<MeshInstance3D> ContactShadows = new();
   // Figure slots in assignment order: the near counter
   // stool first, then the far one (one person per contract
   // shown, two at most).
@@ -314,50 +314,29 @@ public partial class MissionScreen : Control
     this.RefreshPatrons();
   }
 
-  // Map the unlocked missions onto the bar's figures (in
-  // FigureOrder) and show the selection ring under the
-  // selected mission's patron (owner, 2026-12-22: no name
-  // text over the characters, the highlighted ring is
-  // enough).
-  private void BuildPatronUi(Node3D root)
+  // Click area for every figure slot (in FigureOrder):
+  // clicking a visitor selects their mission, hovering
+  // shows the pointing hand. No ring or name text over
+  // the characters (owner, 2026-12-27) - the selected
+  // contract reads from the offer row on the left.
+  private void BuildPatronClickAreas(Node3D root)
   {
     foreach (int fi in FigureOrder)
     {
       var holder = this.Figures[fi];
       var hp = holder.Position;
-      var ring = new MeshInstance3D
-      {
-        Mesh = new TorusMesh
-        {
-          InnerRadius = GameTheme.MissionScreen.PatronRingInnerRadius,
-          OuterRadius = GameTheme.MissionScreen.PatronRingOuterRadius,
-          Rings = GameTheme.MissionScreen.PatronRingSegments,
-          RingSegments = GameTheme.MissionScreen.PatronRingSegmentSides
-        },
-        Position = new Vector3(hp.X, GameTheme.MissionScreen.PatronRingHeight, hp.Z),
-        Visible = false
-      };
-      ring.MaterialOverride = new StandardMaterial3D
-      {
-        AlbedoColor = GameTheme.FlowUi.Gold,
-        EmissionEnabled = true,
-        Emission = GameTheme.FlowUi.Gold,
-        EmissionEnergyMultiplier = GameTheme.MissionScreen.PatronRingEmissionEnergy,
-        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
-      };
-      root.AddChild(ring);
       var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight * VisitorManScale };
       var shape = new CollisionShape3D
       {
         Shape = new SphereShape3D { Radius = GameTheme.MissionScreen.PatronClickRadius }
       };
       area.AddChild(shape);
-      int slot = this.PatronUi.Count;
+      int slot = this.PatronMissions.Count;
       area.InputEvent += (cam, ev, pos, normal, shapeIdx) =>
       {
         if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-          int mi = this.PatronUi[slot].Mission;
+          int mi = this.PatronMissions[slot];
           if (mi >= 0)
           {
             this.Select(mi);
@@ -367,7 +346,7 @@ public partial class MissionScreen : Control
       area.MouseEntered += () => this.MouseDefaultCursorShape = CursorShape.PointingHand;
       area.MouseExited += () => this.MouseDefaultCursorShape = CursorShape.Arrow;
       root.AddChild(area);
-      this.PatronUi.Add((ring, -1));
+      this.PatronMissions.Add(-1);
     }
   }
 
@@ -384,7 +363,16 @@ public partial class MissionScreen : Control
     var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * scale };
     root.AddChild(holder);
     var scene = GD.Load<PackedScene>(modelPath);
-    holder.AddChild(scene.Instantiate<Node3D>());
+    var model = scene.Instantiate<Node3D>();
+    holder.AddChild(model);
+    // Cast explicitly (owner, 2026-12-27: legs without
+    // visible shadows) - do not rely on the GLB import
+    // default surviving a re-export.
+    foreach (var node in model.FindChildren("*", "MeshInstance3D", true, false))
+    {
+      ((MeshInstance3D)node).CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+    }
+
     return holder;
   }
 }

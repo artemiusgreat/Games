@@ -39,17 +39,11 @@ public static partial class GameTheme
     public static float PendantLightRange => GameTheme.Config.GetValue("mission_screen", "pendant_light_range", 9f).AsSingle();
     public static float CeilingFillEnergy => GameTheme.Config.GetValue("mission_screen", "ceiling_fill_energy", 2.52f).AsSingle();
     public static float SeatingFillEnergy => GameTheme.Config.GetValue("mission_screen", "seating_fill_energy", 1.8f).AsSingle();
-    public static float PatronRingInnerRadius => GameTheme.Config.GetValue("mission_screen", "patron_ring_inner_radius", 0.44f).AsSingle();
-    public static float PatronRingOuterRadius => GameTheme.Config.GetValue("mission_screen", "patron_ring_outer_radius", 0.56f).AsSingle();
-    public static int PatronRingSegments => GameTheme.Config.GetValue("mission_screen", "patron_ring_segments", 24).AsInt32();
-    public static int PatronRingSegmentSides => GameTheme.Config.GetValue("mission_screen", "patron_ring_segment_sides", 6).AsInt32();
-    public static float PatronRingEmissionEnergy => GameTheme.Config.GetValue("mission_screen", "patron_ring_emission_energy", 1.4f).AsSingle();
     public static float PatronClickRadius => GameTheme.Config.GetValue("mission_screen", "patron_click_radius", 1.0f).AsSingle();
     public static float ContractsStretchRatio => GameTheme.Config.GetValue("mission_screen", "contracts_stretch_ratio", 1.0f).AsSingle();
     public static int MissionSelectorFontSize => GameTheme.Config.GetValue("mission_screen", "mission_selector_font_size", 15).AsInt32();
     public static float OfferRowPanelAlpha => GameTheme.Config.GetValue("mission_screen", "offer_row_panel_alpha", 0.9f).AsSingle();
     public static int OfferTextSeparation => GameTheme.Config.GetValue("mission_screen", "offer_text_separation", 2).AsInt32();
-    public static float PatronRingHeight => GameTheme.Config.GetValue("mission_screen", "patron_ring_height", 0.04f).AsSingle();
     public static float PatronClickHeight => GameTheme.Config.GetValue("mission_screen", "patron_click_height", 1.15f).AsSingle();
   }
 }

@@ -9,9 +9,8 @@ namespace Titans;
 // and the offer rows - every available mission with its own
 // Accept button (the old "Command center" top button is gone).
 // Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, ring-highlighted and
-// CLICKABLE - clicking a patron selects their mission in the
-// slider, exactly like clicking the offer row. Accept signs
+// people offering the missions on the left, CLICKABLE -
+// clicking a patron selects their mission in the slider, exactly like clicking the offer row. Accept signs
 // the mission and advances to the Rider Lab.
 public partial class MissionScreen : Control
 {
@@ -35,10 +34,14 @@ public partial class MissionScreen : Control
   // the surface normal, above the characters and counter,
   // so no light cast a visible shadow - hands and legs
   // floated shadowless on the counter and floor (owner,
-  // 2026-12-26). 0.05 keeps contact shadows while staying
-  // clear of acne on the normal-mapped PBR surfaces.
+  // 2026-12-26). 0.05 stays: at 0.02 the normal-mapped
+  // floor self-shadowed at grazing angles and the light
+  // pools died (measured floor mean 45 to 3, 2026-12-27).
+  // Thin leg shadows are kept by the visitor key light
+  // below and the tighter shadow blur, not by bias.
   private const float BarShadowNormalBias = 0.05f;
-  private const float PendantShadowBlur = 0.6f;
+  private const float PendantShadowBlur = 0.35f;
+  private const float FillShadowBlur = 0.35f;
   // Full-opacity shadows (owner, 2026-12-26): both the
   // left seating fill and the right pendants are bright,
   // so the characters' shadows on the floor and counter
@@ -51,6 +54,27 @@ public partial class MissionScreen : Control
   private const float CeilingFillAttenuation = 0.7f;
   private const float SeatingFillRange = 16.0f;
   private const float SeatingFillAttenuation = 0.8f;
+  // Visitor key light (owner, 2026-12-27): with eight
+  // omni lights plus ambient, every light fills in the
+  // others' shadows, so a leg shadow removes only a
+  // small share of the floor light and reads as nothing
+  // - and the left seating fill throws the visitors'
+  // shadows right, under the counter. One strong warm
+  // spot at the counter's near end, aimed at the seated
+  // visitors, dominates the floor light there and throws
+  // leg/boot shadows back-left onto the open floor (a
+  // first try over the counter mid-way was blocked by
+  // the counter itself). Narrow cone, so
+  // the rest of the room keeps its lighting.
+  private static readonly Vector3 VisitorKeyPosition = new(1.0f, 3.6f, 8.6f);
+  private static readonly Vector3 VisitorKeyTarget = new(-1.5f, 0.2f, 4.0f);
+  private static readonly Color VisitorKeyColor = new(1f, 0.9f, 0.78f);
+  private const float VisitorKeyEnergy = 10.0f;
+  private const float VisitorKeyRange = 12.0f;
+  private const float VisitorKeyAttenuation = 1.1f;
+  private const float VisitorKeyAngle = 38.0f;
+  private const float VisitorKeyPenumbra = 0.35f;
+  private const float VisitorKeyShadowBlur = 0.3f;
   private const float ProbeIntensity = 0.7f;
   private static readonly Vector3 ProbeSize = new(22f, 5f, 26f);
   private static readonly Color CeilingFillColor = new(1f, 0.85f, 0.68f);
@@ -180,11 +204,15 @@ public partial class MissionScreen : Control
     // seated visitors on the counter stools, one per
     // contract shown, mapped to missions by FigureOrder
     // in RefreshPatrons - a visitor with no contract is
-    // hidden there. Ring highlight only, no name text.
+    // hidden there. No name text over the characters
+    // (owner, 2026-12-27: no ring highlight either -
+    // the selected contract reads from the offer row).
     Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
     this.Figures.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
     this.Figures.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
-    this.BuildPatronUi(root);
+    this.ContactShadows.Add(ContactShadow(root, VisitorWomanPosition));
+    this.ContactShadows.Add(ContactShadow(root, VisitorManPosition));
+    this.BuildPatronClickAreas(root);
     // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D
     {
@@ -297,7 +325,7 @@ public partial class MissionScreen : Control
     // lights on the left and right, none casting) - the
     // seating fill is what throws the visitors' leg
     // shadows, the ceiling fill the hand-on-counter one.
-    // Eight shadow-casting omni lights in one small room
+    // Nine shadow-casting lights in one small room
     // is the whole bar's shadow budget; nothing else in
     // the diorama casts.
     root.AddChild(new OmniLight3D
@@ -309,6 +337,7 @@ public partial class MissionScreen : Control
       OmniAttenuation = CeilingFillAttenuation,
       ShadowEnabled = true,
       ShadowNormalBias = BarShadowNormalBias,
+      ShadowBlur = FillShadowBlur,
       ShadowOpacity = FillShadowOpacity
     });
     root.AddChild(new OmniLight3D
@@ -319,9 +348,26 @@ public partial class MissionScreen : Control
       OmniRange = SeatingFillRange,
       ShadowEnabled = true,
       ShadowNormalBias = BarShadowNormalBias,
+      ShadowBlur = FillShadowBlur,
       ShadowOpacity = FillShadowOpacity,
       OmniAttenuation = SeatingFillAttenuation
     });
+    var visitorKey = new SpotLight3D
+    {
+      Position = VisitorKeyPosition,
+      LightColor = VisitorKeyColor,
+      LightEnergy = VisitorKeyEnergy,
+      SpotRange = VisitorKeyRange,
+      SpotAttenuation = VisitorKeyAttenuation,
+      SpotAngle = VisitorKeyAngle,
+      SpotAngleAttenuation = VisitorKeyPenumbra,
+      ShadowEnabled = true,
+      ShadowNormalBias = BarShadowNormalBias,
+      ShadowBlur = VisitorKeyShadowBlur,
+      ShadowOpacity = FillShadowOpacity
+    };
+    root.AddChild(visitorKey);
+    visitorKey.LookAt(VisitorKeyTarget, Vector3.Up);
     root.AddChild(new ReflectionProbe
     {
       Position = ProbePosition,
@@ -331,8 +377,56 @@ public partial class MissionScreen : Control
     });
   }
 
-  // Name label, selection ring and click area for every
-  // figure slot (in FigureOrder). Labels/rings start hidden;
+  // Soft contact shadow under a seated visitor (owner,
+  // 2026-12-27: legs without visible shadows). Nine
+  // positional shadow maps share one atlas and every
+  // light fills in the others' shadows, so the real
+  // leg shadow never reads on the floor; this radial
+  // dark ellipse grounds the boots and stool. It is
+  // offset back-left, away from the visitor key light,
+  // and hides with its visitor in RefreshPatrons.
+  private static readonly Vector2 ContactShadowSize = new(1.7f, 1.25f);
+  private static readonly Vector3 ContactShadowOffset = new(-0.18f, 0f, -0.12f);
+  private const float ContactShadowHeight = 0.015f;
+  private const float ContactShadowYaw = 0.45f;
+  private const float ContactShadowAlpha = 0.8f;
+
+  private static MeshInstance3D ContactShadow(Node3D root, Vector3 figurePos)
+  {
+    var gradient = new Gradient
+    {
+      Colors = new[] { new Color(0f, 0f, 0f, ContactShadowAlpha), new Color(0f, 0f, 0f, 0f) },
+      Offsets = new[] { 0.35f, 1.0f }
+    };
+    var shadow = new MeshInstance3D
+    {
+      Mesh = new PlaneMesh { Size = ContactShadowSize },
+      Position = new Vector3(figurePos.X, ContactShadowHeight, figurePos.Z) + ContactShadowOffset,
+      Rotation = new Vector3(0f, ContactShadowYaw, 0f),
+      CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+    };
+    shadow.MaterialOverride = new StandardMaterial3D
+    {
+      Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+      AlbedoTexture = new GradientTexture2D
+      {
+        Gradient = gradient,
+        Width = 256,
+        Height = 256,
+        Fill = GradientTexture2D.FillEnum.Radial,
+        FillFrom = new Vector2(0.5f, 0.5f),
+        FillTo = new Vector2(1.0f, 0.5f)
+      },
+      ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+      DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
+      CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+      RenderPriority = 1
+    };
+    root.AddChild(shadow);
+    return shadow;
+  }
+
+  // Click area for every figure slot (in FigureOrder);
   // RefreshPatrons assigns them to the unlocked missions.
 
 }

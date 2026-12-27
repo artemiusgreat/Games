@@ -7,9 +7,14 @@
 [resource]
 resource_name = "floor"
 texture_filter = 5
+; Darker than the walls (owner, 2026-12-27): brick
+; albedo is untinted and bar_wall tints 0.65, so the
+; floor tints well below both. Matte, so the leg
+; shadows read on it instead of specular pools.
+albedo_color = Color(0.55, 0.52, 0.5, 1)
 albedo_texture = ExtResource("1")
 metallic = 0.0
-roughness = 0.9
+roughness = 0.92
 normal_enabled = true
 normal_texture = ExtResource("2")
 normal_scale = 0.8
@@ -17,4 +22,4 @@ ao_enabled = true
 ao_texture = ExtResource("3")
 ao_texture_channel = 0
 ao_light_affect = 0.6
-metallic_specular = 0.15
+metallic_specular = 0.12
