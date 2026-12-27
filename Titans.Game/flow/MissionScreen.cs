@@ -65,7 +65,8 @@ public partial class MissionScreen : Control
   // yaw. Models are normalised to height 1 seated, so
   // visitor scale is picked by head/torso size against
   // the standing bartender (2.4), not by matching the
-  // high bar seat: at 2.0/1.95 the heads match his and
+  // high bar seat: at 1.8/1.95 seated heads sit below
+  // his standing head (owner, 2026-12-27) and
   // the feet dangle above the floor instead of dipping
   // into it. Holder height is seat top minus the
   // model's measured hip-contact height times scale.
@@ -75,7 +76,7 @@ public partial class MissionScreen : Control
   private const float BartenderScale = 2.4f;
   private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
   private const float BartenderYaw = -1.2f;
-  private const float VisitorWomanScale = 2.0f;
+  private const float VisitorWomanScale = 1.8f;
   private const float VisitorWomanSeatContact = 0.34f;
   private static readonly Vector3 VisitorWomanPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
@@ -85,6 +86,20 @@ public partial class MissionScreen : Control
   private static readonly Vector3 VisitorManPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
   private const float VisitorManYaw = -0.1f;
+  private static readonly Vector3 WindowFixtureLightPosition = new(-5.0f, 3.45f, 4.6f);
+  private static readonly Color WindowFixtureLightColor = new(1f, 0.95f, 0.88f);
+  private const float WindowFixtureLightEnergy = 1.2f;
+  private const float WindowFixtureLightRange = 5.0f;
+  private const float WindowFixtureLightAttenuation = 1.2f;
+  private static readonly Vector3 FaceFillPosition = new(-3.4f, 2.6f, 9.5f);
+  private static readonly Vector3 FaceFillTarget = new(-1.5f, 1.7f, 5.9f);
+  private static readonly Color FaceFillColor = new(1f, 0.9f, 0.8f);
+  private const float FaceFillEnergy = 4.5f;
+  private const float FaceFillRange = 10.0f;
+  private const float FaceFillAttenuation = 1.1f;
+  private const float FaceFillAngle = 25.0f;
+  private const float FaceFillPenumbra = 0.6f;
+
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];

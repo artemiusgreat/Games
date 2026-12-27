@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "bar_counter_glass"
+transparency = 1
+albedo_color = Color(0.55, 0.62, 0.68, 0.4)
+metallic = 0.0
+roughness = 0.38
+metallic_specular = 0.25

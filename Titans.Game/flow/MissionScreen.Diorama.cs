@@ -112,6 +112,22 @@ public partial class MissionScreen : Control
 
   private const string BarWallMaterialFile = "bar_wall.tres";
 
+  // Left-wall window (owner, 2026-12-27): shared glass
+  // (atlas alpha 0.22, roughness 0.03, refraction), no
+  // light behind it, only an emissive strip above - a
+  // flat grey "disabled" slab. Night-glass variant, no
+  // shadow casting, real light at the strip below. The
+  // counter top is glass too (Circle_051/052/053): the
+  // pendants blew it white while her face stayed in her
+  // hair's shadow - matte counter glass + face fill.
+  private static readonly HashSet<string> BarWindowMeshes = new() { "Plane_055" };
+  private static readonly HashSet<string> BarCounterGlassMeshes = new()
+  {
+    "Circle_051", "Circle_052", "Circle_053"
+  };
+
+  private const string BarWindowMaterialFile = "bar_window.tres";
+  private const string BarCounterGlassMaterialFile = "bar_counter_glass.tres";
   // glTF material name -> v2 PBR material file. The names
   // are external data baked into the GLB (the defended
   // string exception, like bone names); floor, ceiling,
@@ -273,11 +289,21 @@ public partial class MissionScreen : Control
     }
 
     var dimWall = GD.Load<Material>(Paths.BarMaterials + BarWallMaterialFile);
+    var window = GD.Load<Material>(Paths.BarMaterials + BarWindowMaterialFile);
+    var counterGlass = GD.Load<Material>(Paths.BarMaterials + BarCounterGlassMaterialFile);
     int applied = 0;
     int dimmed = 0;
     foreach (var node in bar.FindChildren("*", "MeshInstance3D", true, false))
     {
       var mi = (MeshInstance3D)node;
+      // Props (bottles, stools, fixtures) cast; glass
+      // panes and the window do not (owner, 2026-12-27:
+      // front bottles cast no shadow).
+      bool glassy = BarWindowMeshes.Contains(node.Name) || BarCounterGlassMeshes.Contains(node.Name);
+      mi.CastShadow = glassy
+        ? GeometryInstance3D.ShadowCastingSetting.Off
+        : GeometryInstance3D.ShadowCastingSetting.On;
+
       for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
       {
         var mat = mi.Mesh.SurfaceGetMaterial(s);
@@ -287,6 +313,14 @@ public partial class MissionScreen : Control
           {
             pbr = dimWall;
             dimmed++;
+          }
+          else if (BarWindowMeshes.Contains(node.Name))
+          {
+            pbr = window;
+          }
+          else if (BarCounterGlassMeshes.Contains(node.Name))
+          {
+            pbr = counterGlass;
           }
 
           mi.SetSurfaceOverrideMaterial(s, pbr);
@@ -368,6 +402,30 @@ public partial class MissionScreen : Control
     };
     root.AddChild(visitorKey);
     visitorKey.LookAt(VisitorKeyTarget, Vector3.Up);
+    // Real light at the window's emissive strip (above).
+    root.AddChild(new OmniLight3D
+    {
+      Position = WindowFixtureLightPosition,
+      LightColor = WindowFixtureLightColor,
+      LightEnergy = WindowFixtureLightEnergy,
+      OmniRange = WindowFixtureLightRange,
+      OmniAttenuation = WindowFixtureLightAttenuation,
+      ShadowEnabled = false
+    });
+    // Soft shadowless face fill from the camera side.
+    var faceFill = new SpotLight3D
+    {
+      Position = FaceFillPosition,
+      LightColor = FaceFillColor,
+      LightEnergy = FaceFillEnergy,
+      SpotRange = FaceFillRange,
+      SpotAttenuation = FaceFillAttenuation,
+      SpotAngle = FaceFillAngle,
+      SpotAngleAttenuation = FaceFillPenumbra,
+      ShadowEnabled = false
+    };
+    root.AddChild(faceFill);
+    faceFill.LookAt(FaceFillTarget, Vector3.Up);
     root.AddChild(new ReflectionProbe
     {
       Position = ProbePosition,
