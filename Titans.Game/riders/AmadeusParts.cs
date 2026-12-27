@@ -13,15 +13,15 @@ public static class AmadeusParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Updated Amadeus.blend (2026-12-21 archive): same 235
-    // meshes (20 empty objects dropped), groups and 13-bone
-    // game rig as the 2026-12-20 build; only the material
-    // mapping changed (owner: accent lines only on Cover, Camo
-    // primary only). Torso, shoulders, hips and shins are now
-    // Cover and carry the Shadows gold dashed traces; pods and
-    // insets are Camo and wear the plain charcoal
-    // (RiderParts.Paint.cs). No carving: only existing groups
-    // fall off, each rigidly bound to one bone.
+    // Updated Amadeus.blend (owner, 2026-12-27): geometry,
+    // groups and 13-bone game rig identical to the shipped
+    // build (235 meshes, 20 empty objects dropped); only the
+    // Pelvis material reference changed Bone to Cover, so the
+    // pelvis now carries the Shadows Voronoi lines like the
+    // torso, shoulders, hips and shins. Camo pods and insets
+    // wear the plain charcoal (RiderParts.Paint.cs). No
+    // carving: only existing groups fall off, each rigidly
+    // bound to one bone.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Pelvis", "Torso", "Torso_001", "tripo_part_10",
       "tripo_part_103", "tripo_part_104", "tripo_part_106", "tripo_part_12", "tripo_part_124", "tripo_part_126",
       "tripo_part_141", "tripo_part_144", "tripo_part_147", "tripo_part_148", "tripo_part_169", "tripo_part_179",
