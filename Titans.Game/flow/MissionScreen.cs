@@ -65,9 +65,14 @@ public partial class MissionScreen : Control
   // yaw. Models are normalised to height 1 seated, so
   // visitor scale is picked by head/torso size against
   // the standing bartender (2.4), not by matching the
-  // high bar seat: at 1.8/1.95 seated heads sit below
+  // high bar seat: at 1.55/1.95 seated heads sit below
   // his standing head (owner, 2026-12-27) and
-  // the feet dangle above the floor instead of dipping
+  // the feet dangle above the floor instead of dipping.
+  // The woman went 1.8 -> 1.55 the same day: at 1.8 her
+  // 90-degree shins dropped 0.61 of the 0.88 seat height
+  // and read as reaching the floor, near the man's whole
+  // leg; at 1.55 the drop is 0.53 and the boots dangle
+  // 0.36 clear, like his.
   // into it. Holder height is seat top minus the
   // model's measured hip-contact height times scale.
   // Yaws turn the visitors' faces toward the diorama
@@ -76,7 +81,7 @@ public partial class MissionScreen : Control
   private const float BartenderScale = 2.4f;
   private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
   private const float BartenderYaw = -1.2f;
-  private const float VisitorWomanScale = 1.8f;
+  private const float VisitorWomanScale = 1.55f;
   private const float VisitorWomanSeatContact = 0.34f;
   private static readonly Vector3 VisitorWomanPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
