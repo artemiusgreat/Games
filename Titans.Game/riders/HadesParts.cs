@@ -13,15 +13,14 @@ public static class HadesParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Updated Hades.blend (2026-12-21 archive): same 110
-    // meshes, groups and Mixamo rig as the 2026-12-20 build;
-    // only the material mapping changed. Shoulders, hips and
-    // shins are now Cover, torso and head Camo; Right_Foot
-    // moved Weapon to Bone. Since 2026-12-21 Cover/Camo wear
-    // the Dragons Voronoi paint (bright green sampled from
-    // the Demeter.blend camo, pale mint lines on Cover)
-    // instead of the authored camo texture. No carving:
-    // only existing groups fall off.
+    // Corrected Hades.blend (owner, 2026-12-27): grouping
+    // fix only - tripo_part_110_001 was a right-leg piece
+    // grouped under the left leg, so it floated with the
+    // left leg while running; it now sits in LegR on knee_R.
+    // Everything else unchanged: same 110 meshes, Mixamo
+    // rig, Cover shoulders/hips/shins, Camo torso/head and
+    // Dragons camo textures. No carving: only existing
+    // groups fall off.
     parts.AddPart(PartId.Torso, "TORSO", 0f, byName, "Cylinder", "Cylinder_001", "Pelvis", "Torso", "tripo_part_111",
       "tripo_part_124", "tripo_part_13", "tripo_part_135", "tripo_part_138", "tripo_part_147", "tripo_part_159",
       "tripo_part_169", "tripo_part_171", "tripo_part_172", "tripo_part_190", "tripo_part_206", "tripo_part_208",
@@ -45,10 +44,10 @@ public static class HadesParts
     parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Cannon", "tripo_part_45_001",
       "tripo_part_55_001", "tripo_part_57_001", "tripo_part_62_001");
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin", "tripo_part_108",
-      "tripo_part_110", "tripo_part_110_001", "tripo_part_163", "tripo_part_175", "tripo_part_178", "tripo_part_179",
-      "tripo_part_24", "tripo_part_26", "tripo_part_53", "tripo_part_66");
+      "tripo_part_110", "tripo_part_163", "tripo_part_175", "tripo_part_178", "tripo_part_179", "tripo_part_24",
+      "tripo_part_26", "tripo_part_53", "tripo_part_66");
     parts.AddPart(PartId.LegR, "RIGHT LEG", 90f, byName, "Right_Foot", "Right_Hip", "Right_Shin", "tripo_part_105",
-      "tripo_part_106", "tripo_part_161", "tripo_part_174", "tripo_part_176", "tripo_part_177", "tripo_part_23",
-      "tripo_part_29", "tripo_part_51", "tripo_part_65");
+      "tripo_part_106", "tripo_part_110_001", "tripo_part_161", "tripo_part_174", "tripo_part_176",
+      "tripo_part_177", "tripo_part_23", "tripo_part_29", "tripo_part_51", "tripo_part_65");
   }
 }
