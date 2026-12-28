@@ -62,11 +62,20 @@ public sealed class LoadoutState
   }
   public const int MaxGroup = 6;
 
-  public static int DefaultGroupFor(WeaponDef def) =>
-      def == null ? 1
-      : def.Type == WeaponSlotType.Energy ? 1
-      : def.Type == WeaponSlotType.Ballistic ? 2
-      : def.Id == WeaponId.Lrm ? 4 : 3;
+  public static int DefaultGroupFor(WeaponDef def)
+  {
+    switch (def?.Type)
+    {
+      case WeaponSlotType.Energy:
+        return 1;
+      case WeaponSlotType.Ballistic:
+        return 2;
+      case WeaponSlotType.Missile:
+        return def.Id == WeaponId.Lrm ? 4 : 3;
+      default:
+        return 1;
+    }
+  }
 
   public int GroupAt(PartId slotId, int index)
   {
@@ -98,7 +107,7 @@ public sealed class LoadoutState
 
       this.GroupMap[slotId] = g;
     }
-    g[index] = group < 1 ? 1 : group > MaxGroup ? MaxGroup : group;
+    g[index] = Math.Clamp(group, 1, MaxGroup);
   }
 
   public int ClassAt(PartId slotId, int index, RiderSpec spec)
