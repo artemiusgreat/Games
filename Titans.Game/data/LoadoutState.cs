@@ -24,11 +24,19 @@ public sealed class LoadoutState
   // volley and the HUD lists groups, not weapon types.
   // Stored parallel to Equipped (same slot, same index).
   // A weapon fitted without
-  // an explicit pick takes the type default, which reproduces
-  // the old type grouping (energy 1, ballistic 2) with the
-  // missiles split short/long by default (owner, 2026-12-27:
-  // SRM 3, LRM 4 - separate groups, regroupable in the lab).
+  // an explicit pick takes the compact category default:
+  // energy, ballistic, SRM and LRM in that order, numbered
+  // sequentially over only the categories actually fitted
+  // (owner, 2026-12-28: Enyo has no SRM, so its LRM is
+  // group 3, not 4). Missiles stay split short/long
+  // (owner, 2026-12-27), regroupable in the lab.
   public Dictionary<PartId, List<int>> GroupMap { get; }
+
+  // Which GroupMap entries the player picked explicitly,
+  // stored parallel to GroupMap exactly like it. Compact
+  // renumbering after a fit/remove touches only the
+  // entries still on their default, never an explicit pick.
+  private Dictionary<PartId, List<bool>> ExplicitGroupMap { get; }
 
   // Fitted classes (owner's ruling, 2026-12-07): every
   // fitted weapon carries its own class, at most its
@@ -58,22 +66,102 @@ public sealed class LoadoutState
   {
     this.Equipped = new();
     this.GroupMap = new();
+    this.ExplicitGroupMap = new();
     this.ClassMap = new();
   }
   public const int MaxGroup = 6;
 
-  public static int DefaultGroupFor(WeaponDef def)
+  // The default-group categories in their fixed order.
+  // A category's group number is its rank among the
+  // categories present in this loadout, so an absent
+  // category leaves no gap in the numbering.
+  private enum DefaultCategory { Energy, Ballistic, Srm, Lrm }
+
+  private const int DefaultCategoryCount = 4;
+
+  private static DefaultCategory CategoryFor(WeaponDef def)
   {
     switch (def?.Type)
     {
-      case WeaponSlotType.Energy:
-        return 1;
       case WeaponSlotType.Ballistic:
-        return 2;
+        return DefaultCategory.Ballistic;
       case WeaponSlotType.Missile:
-        return def.Id == WeaponId.Lrm ? 4 : 3;
+        return def.Id == WeaponId.Lrm ? DefaultCategory.Lrm : DefaultCategory.Srm;
       default:
-        return 1;
+        return DefaultCategory.Energy;
+    }
+  }
+
+  private bool[] PresentCategories()
+  {
+    var present = new bool[DefaultCategoryCount];
+    foreach (var ids in this.Equipped.Values)
+    {
+      foreach (var id in ids)
+      {
+        present[(int)LoadoutState.CategoryFor(WeaponCatalog.ById(id))] = true;
+      }
+    }
+
+    return present;
+  }
+
+  // The compact default group for a weapon in this
+  // loadout: 1 plus the number of earlier categories
+  // actually fitted. A weapon whose category is not
+  // fitted yet counts its own category, so the answer
+  // is the group it would take if fitted now.
+  public int DefaultGroupFor(WeaponDef def)
+  {
+    var present = this.PresentCategories();
+    int category = (int)LoadoutState.CategoryFor(def);
+    int group = 1;
+    for (int i = 0; i < category; i++)
+    {
+      if (present[i])
+      {
+        group++;
+      }
+    }
+
+    return group;
+  }
+
+  // Renumber every default (non-explicit) group after
+  // the fitted set changes, so the categories present
+  // always occupy groups 1..N with no gaps. Explicit
+  // picks are left exactly as the player set them.
+  private void RefreshDefaultGroups()
+  {
+    foreach (var (slotId, ids) in this.Equipped)
+    {
+      if (!this.GroupMap.TryGetValue(slotId, out var g))
+      {
+        this.GroupMap[slotId] = g = new List<int>();
+      }
+
+      if (!this.ExplicitGroupMap.TryGetValue(slotId, out var explicitPicks))
+      {
+        this.ExplicitGroupMap[slotId] = explicitPicks = new List<bool>();
+      }
+
+      for (int i = 0; i < ids.Count; i++)
+      {
+        while (g.Count <= i)
+        {
+          g.Add(1);
+        }
+
+        while (explicitPicks.Count <= i)
+        {
+          explicitPicks.Add(false);
+        }
+
+        if (!explicitPicks[i])
+        {
+          g[i] = this.DefaultGroupFor(WeaponCatalog.ById(ids[i]));
+        }
+      }
     }
   }
 
@@ -86,7 +174,7 @@ public sealed class LoadoutState
 
     var ids = this.WeaponsIn(slotId);
     return index >= 0 && index < ids.Count
-        ? DefaultGroupFor(WeaponCatalog.ById(ids[index])) : 1;
+        ? this.DefaultGroupFor(WeaponCatalog.ById(ids[index])) : 1;
   }
 
   public void SetGroup(PartId slotId, int index, int group)
@@ -102,12 +190,25 @@ public sealed class LoadoutState
       g = new List<int>();
       for (int i = 0; i < ids.Count; i++)
       {
-        g.Add(DefaultGroupFor(WeaponCatalog.ById(ids[i])));
+        g.Add(this.DefaultGroupFor(WeaponCatalog.ById(ids[i])));
       }
 
       this.GroupMap[slotId] = g;
     }
+
+    if (!this.ExplicitGroupMap.TryGetValue(slotId, out var explicitPicks))
+    {
+      explicitPicks = new List<bool>();
+      this.ExplicitGroupMap[slotId] = explicitPicks;
+    }
+
+    while (explicitPicks.Count < ids.Count)
+    {
+      explicitPicks.Add(false);
+    }
+
     g[index] = Math.Clamp(group, 1, MaxGroup);
+    explicitPicks[index] = true;
   }
 
   public int ClassAt(PartId slotId, int index, RiderSpec spec)
@@ -224,13 +325,20 @@ public sealed class LoadoutState
       this.GroupMap[slotId] = g = new List<int>();
     }
 
-    g.Add(DefaultGroupFor(weapon));
+    g.Add(1);
+    if (!this.ExplicitGroupMap.TryGetValue(slotId, out var explicitPicks))
+    {
+      this.ExplicitGroupMap[slotId] = explicitPicks = new List<bool>();
+    }
+
+    explicitPicks.Add(false);
     if (!this.ClassMap.TryGetValue(slotId, out var c))
     {
       this.ClassMap[slotId] = c = new List<int>();
     }
 
     c.Add(weaponClass);
+    this.RefreshDefaultGroups();
     return null;
   }
 
@@ -250,12 +358,25 @@ public sealed class LoadoutState
       g.RemoveAt(g.Count - 1);
     }
 
+    if (this.ExplicitGroupMap.TryGetValue(slotId, out var explicitPicks) && explicitPicks.Count == l.Count + 1)
+    {
+      explicitPicks.RemoveAt(explicitPicks.Count - 1);
+    }
+
     if (this.ClassMap.TryGetValue(slotId, out var c) && c.Count == l.Count + 1)
     {
       c.RemoveAt(c.Count - 1);
     }
 
-    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
+    if (l.Count == 0)
+    {
+      this.Equipped.Remove(slotId);
+      this.GroupMap.Remove(slotId);
+      this.ExplicitGroupMap.Remove(slotId);
+      this.ClassMap.Remove(slotId);
+    }
+
+    this.RefreshDefaultGroups();
     return true;
   }
 
@@ -275,21 +396,42 @@ public sealed class LoadoutState
       g.RemoveAt(index);
     }
 
+    if (this.ExplicitGroupMap.TryGetValue(slotId, out var explicitPicks) && index < explicitPicks.Count)
+    {
+      explicitPicks.RemoveAt(index);
+    }
+
     if (this.ClassMap.TryGetValue(slotId, out var c) && index < c.Count)
     {
       c.RemoveAt(index);
     }
 
-    if (l.Count == 0) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
+    if (l.Count == 0)
+    {
+      this.Equipped.Remove(slotId);
+      this.GroupMap.Remove(slotId);
+      this.ExplicitGroupMap.Remove(slotId);
+      this.ClassMap.Remove(slotId);
+    }
+
+    this.RefreshDefaultGroups();
     return true;
   }
 
-  public void Clear(PartId slotId) { this.Equipped.Remove(slotId); this.GroupMap.Remove(slotId); this.ClassMap.Remove(slotId); }
+  public void Clear(PartId slotId)
+  {
+    this.Equipped.Remove(slotId);
+    this.GroupMap.Remove(slotId);
+    this.ExplicitGroupMap.Remove(slotId);
+    this.ClassMap.Remove(slotId);
+    this.RefreshDefaultGroups();
+  }
 
   public void Strip()
   {
     this.Equipped.Clear();
     this.GroupMap.Clear();
+    this.ExplicitGroupMap.Clear();
     this.ClassMap.Clear();
   }
 
