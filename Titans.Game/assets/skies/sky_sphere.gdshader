@@ -21,13 +21,18 @@ shader_type spatial;
 // resolution - no blur blob, no convergence point.
 // Away from the poles the panorama is sampled untouched.
 
-// Depth draw off, depth test on: world surfaces occlude
-// the sphere normally. Its radius sits just inside the
-// camera far plane, so the only fragments it can win
-// against are backdrop apron past that radius - a ring
-// about a pixel tall at the apron edge (measured:
-// at radius 2000 the apron edge visibly curved).
-render_mode unshaded, cull_front, depth_draw_never, fog_disabled;
+// Depth draw ON, depth test on: world surfaces occlude
+// the sphere normally, and the sphere's far depth lets
+// transparent FX (laser beams) draw over it in the
+// transparent pass. With depth_draw_never the sphere
+// erased skyward beams entirely (owner, 2026-12-27:
+// flashes showed, no rays against the sky). Its radius
+// sits just inside the camera far plane, so the only
+// fragments it can win against are backdrop apron past
+// that radius - a ring about a pixel tall at the apron
+// edge (measured: at radius 2000 the apron edge
+// visibly curved).
+render_mode unshaded, cull_front, depth_draw_opaque, fog_disabled;
 
 uniform sampler2D panorama : source_color, filter_linear_mipmap, repeat_enable;
 // The Environment background energy the dome path used

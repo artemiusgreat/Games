@@ -268,6 +268,7 @@ public partial class Titans : Node3D
     if (arg == "--feed-probe") { this.FeedProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--ambient-probe") { this.AmbientProbe = true; }
     if (arg == "--beam-shot") { this.BeamShot = true; }
+    if (arg == "--beam-sky") { this.BeamShot = true; this.BeamSkyOnly = true; }
     if (arg == "--beam-track-probe") { this.BeamTrackProbe = true; }
     if (arg == "--bindings-probe") { this.BindingsProbe = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }
     if (arg == "--stone-shot") { this.StoneShot = true; WorldConfig.Mode = WorldConfig.MapMode.Mission; }

@@ -251,7 +251,7 @@ public partial class Titans
       var ahead = this.Player.RootPos + RiderWalker.HeadingVec(this.Player.TorsoYawWorld) * BsEnemyAhead;
       ahead.Y = Main.HeightAt(ahead.X, ahead.Z);
       this.Enemy.Teleport(ahead, this.Player.TorsoYawWorld + Mathf.Pi);
-      this.BsPhase = BeamPhase.PpcFire; this.BsT = 0;
+      this.BsPhase = this.BeamSkyOnly ? BeamPhase.SkyFire : BeamPhase.PpcFire; this.BsT = 0;
     }
     else if (this.BsPhase == BeamPhase.PpcFire && this.BsT > BsFireSeconds)
     {
@@ -307,6 +307,37 @@ public partial class Titans
     else if (this.BsPhase == BeamPhase.LongFrame && this.BsT > BsFrameSeconds)
     {
       this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_long.png");
+      this.BsPhase = BeamPhase.SkyFire; this.BsT = 0;
+    }
+    else if (this.BsPhase == BeamPhase.SkyFire && this.BsT > BsFireSeconds)
+    {
+      // Sky fire (owner, 2026-12-27: lasers can't shoot
+      // in the sky - muzzle flashes show, no rays). Pitch
+      // past the torso clamp through the live chase-camera
+      // aim path, exactly as a player sky shot runs, fire
+      // every energy gun and log the rendered beam state.
+      this.CamMode = CamMode.Chase;
+      this.Player.AimPitchWide = BsSkyPitch;
+      this.Player.TorsoPitch = BsSkyPitch;
+      this.UpdateCamera(0f);
+      var aim = this.TorsoAimPoint();
+      int before = this.BeamsSpawned;
+      this.FireLaserVolley(aim, this.GunsEnergy);
+      Dbg.Print($"BEAMSHOT SKY parallel={this.AimParallel} farConverge={this.FarConverge:F0} aimDir={this.AimDir} "
+        + $"guns={this.GunsEnergy.Count} beamsSpawned={this.BeamsSpawned - before} live={this.LiveBeams.Count} "
+        + $"cam={this.Cam.GlobalPosition} skySphere={(this.SkySphere != null)}");
+      foreach (var live in this.LiveBeams)
+      {
+        var mi = live.Node;
+        Dbg.Print($"BEAMSHOT SKY beam slot={live.Slot} origin={mi.GlobalTransform.Origin} end={live.End} "
+          + $"basisY={mi.GlobalTransform.Basis.Y} visible={mi.IsVisibleInTree()} aabb={mi.GetAabb()} "
+          + $"camDist={this.Cam.GlobalPosition.DistanceTo(mi.GlobalTransform.Origin):F0}");
+      }
+      this.BsPhase = BeamPhase.SkyFrame; this.BsT = 0;
+    }
+    else if (this.BsPhase == BeamPhase.SkyFrame && this.BsT > BsFrameSeconds)
+    {
+      this.GetViewport().GetTexture().GetImage().SavePng(ProofDir + "beam_sky.png");
       Dbg.Print("BEAMSHOT DONE");
       this.GetTree().Quit(0);
     }

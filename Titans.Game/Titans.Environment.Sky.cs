@@ -17,8 +17,10 @@ public partial class Titans
   // cap is what removes the pinch; direction-only sampling
   // pinches identically on any container shape. Radius
   // 3900 sits just inside the camera far plane (4000)
-  // and past every gameplay surface; depth is never
-  // written, and the backdrop apron ring beyond the
+  // and past every gameplay surface; it writes far depth
+  // so transparent beams draw over it (depth_draw_never
+  // erased skyward lasers, owner 2026-12-27), and the
+  // backdrop apron ring beyond the
   // radius is about a pixel tall at the apron edge.
   // 64x32 segments (~2k triangles) keep the direction
   // interpolation error far below a pixel.

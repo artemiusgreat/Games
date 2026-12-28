@@ -135,7 +135,7 @@ public partial class Titans
   // (his rack carries the PPC) by the lab ritual, park
   // the enemy 70u ahead, fire one PPC volley and one
   // laser volley, and save the frame after each.
-  private enum BeamPhase { Stage, PpcFire, PpcFrame, LaserFrameAndLongStage, LongFire, LongFrame }
+  private enum BeamPhase { Stage, PpcFire, PpcFrame, LaserFrameAndLongStage, LongFire, LongFrame, SkyFire, SkyFrame }
   private const double BsStageSeconds = 1.2;
   private const double BsFireSeconds = 0.4;
   private const double BsFrameSeconds = 0.05;
@@ -146,6 +146,7 @@ public partial class Titans
   private const int BsScanBearings = 24;
   private const int BsScanSteps = 20;
   private const float BsClearance = 1f;
+  private const float BsSkyPitch = 0.85f; // sky-fire pitch, well past the torso clamp
   private BeamPhase BsPhase;
   private double BsT;
 
