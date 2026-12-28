@@ -71,6 +71,18 @@ public static class ReticleDraw
     // faintest layer down to the narrowest and darkest;
     // spread is screen px, the same softness in regular
     // and sniper modes. The surround above gets none.
+    // Snap the centre cross to a pixel centre (owner,
+    // 2026-12-28: horizontal line sharp, vertical blurry).
+    // The cross centre is the viewport centre, whose
+    // fraction differs per axis with the window parity:
+    // on a pixel centre the 1 px white line fills one
+    // pixel row/column solid, on a pixel boundary it
+    // splits its coverage over two and antialiasing
+    // blends it into the dark border/shadow under it,
+    // so that axis reads grey with no white core. The
+    // snap moves the cross at most half a pixel; the
+    // surround keeps the true centre.
+    var crossCentre = new Vector2(Mathf.Floor(c.X) + 0.5f, Mathf.Floor(c.Y) + 0.5f);
     var shadow = GameTheme.Reticle.Shadow;
     float spread = GameTheme.Reticle.ShadowSpread;
     for (int layer = ShadowLayers - 1; layer >= 0; layer--)
@@ -78,10 +90,10 @@ public static class ReticleDraw
       float extra = spread * (layer + 1) / ShadowLayers;
       float alpha = shadow.A * ShadowInnerAlphaShare * Mathf.Pow(ShadowAlphaDecay, layer);
       var colour = new Color(shadow.R, shadow.G, shadow.B, alpha);
-      DrawCentreCross(canvas, c, scale, colour, centreWidth + borderExtra + extra, true);
+      DrawCentreCross(canvas, crossCentre, scale, colour, centreWidth + borderExtra + extra, true);
     }
-    DrawCentreCross(canvas, c, scale, border, centreWidth + borderExtra, true);
-    DrawCentreCross(canvas, c, scale, centre, centreWidth, centreAntialiased);
+    DrawCentreCross(canvas, crossCentre, scale, border, centreWidth + borderExtra, true);
+    DrawCentreCross(canvas, crossCentre, scale, centre, centreWidth, centreAntialiased);
   }
 
   private static Vector2 Dir(float deg)
