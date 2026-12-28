@@ -25,7 +25,9 @@ public sealed class LoadoutState
   // Stored parallel to Equipped (same slot, same index).
   // A weapon fitted without
   // an explicit pick takes the type default, which reproduces
-  // the old type grouping (energy 1, ballistic 2, missile 3).
+  // the old type grouping (energy 1, ballistic 2) with the
+  // missiles split short/long by default (owner, 2026-12-27:
+  // SRM 3, LRM 4 - separate groups, regroupable in the lab).
   public Dictionary<PartId, List<int>> GroupMap { get; }
 
   // Fitted classes (owner's ruling, 2026-12-07): every
@@ -63,7 +65,8 @@ public sealed class LoadoutState
   public static int DefaultGroupFor(WeaponDef def) =>
       def == null ? 1
       : def.Type == WeaponSlotType.Energy ? 1
-      : def.Type == WeaponSlotType.Ballistic ? 2 : 3;
+      : def.Type == WeaponSlotType.Ballistic ? 2
+      : def.Id == WeaponId.Lrm ? 4 : 3;
 
   public int GroupAt(PartId slotId, int index)
   {
