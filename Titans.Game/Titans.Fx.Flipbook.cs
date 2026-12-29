@@ -76,7 +76,7 @@ public partial class Titans
     return sf;
   }
 
-  private void SpawnFlipbookFireball(Vector3 point, float size, float seconds)
+  private void SpawnFlipbookFireball(Vector3 point, float size, float seconds, Color? modulate = null, int startFrameMax = -1)
   {
     var frames = GetFlipbookFrames();
     if (frames == null)
@@ -91,7 +91,7 @@ public partial class Titans
       PixelSize = size / GameTheme.Fx.FlipbookCell,
       Shaded = false,
       Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-      Modulate = GameTheme.Fx.FireballModulate,
+      Modulate = modulate ?? GameTheme.Fx.FireballModulate,
       SpeedScale = 1.0f / seconds,
       FlipH = this.FxRng.Randf() < GameTheme.Fx.FlipChance,
       FlipV = this.FxRng.Randf() < GameTheme.Fx.FlipChance,
@@ -99,7 +99,8 @@ public partial class Titans
     this.AddChild(s);
     s.GlobalPosition = point;
     s.Play();
-    s.SetFrameAndProgress(this.FxRng.RandiRange(0, GameTheme.Fx.FlipbookStartFrameMax), 0f);
+    s.SetFrameAndProgress(this.FxRng.RandiRange(0,
+        startFrameMax >= 0 ? startFrameMax : GameTheme.Fx.FlipbookStartFrameMax), 0f);
     this.TimedFx.Add((s, seconds + GameTheme.Fx.FlipbookTailSeconds, false));
   }
 
@@ -160,10 +161,11 @@ public partial class Titans
     // drew the disc again - it is gone too (owner,
     // 2026-12-10). The cannon and laser impact flash spheres
     // are gone the same way (owner, 2026-12-10): both
-    // impacts use this bundle at half size instead. Flash
-    // spheres remain only for the death sequence, which the
-    // owner did not flag. The orange sparkles that used to
-    // spray around the fireballs are gone too (owner,
+    // impacts use this bundle at half size instead. The
+    // death sequence's flash spheres are gone too (owner,
+    // 2026-12-29: one big flat circle). The orange sparkles
+    // that used to spray around the fireballs are gone too
+    // (owner,
     // 2026-12-11: "Remove sparkles, keep only explosion") -
     // the bundle is fireballs only now. The weapon-hit
     // spark sprays and impact particle bursts that used
@@ -271,36 +273,54 @@ public partial class Titans
 
   private void OnDeath(RiderWalker w)
   {
-    // Death is an explosion now, not a gray-out (owner): a flash
-    // sequence at the torso, camera shake, and the whole rider comes
-    // apart - every part, torso core included, becomes debris that
-    // rains down and settles on the terrain.
+    // Death is an explosion now, not a gray-out (owner): a
+    // burst at the torso, camera shake, and the whole rider
+    // comes apart - every part, torso core included, becomes
+    // debris that rains down and settles on the terrain.
     var parts = this.PartsOf(w);
-    // Sized to the rider (owner, 2026-12-29): the fireball
-    // covers at least the torso on every class - diameter is
-    // the larger of the theme size and height x factor (the
-    // flipbook's opaque core is well inside the sprite, so
-    // 1.4x height reads as a torso-covering mass). Flashes,
-    // bundle and centre height scale with it.
-    float fireball = Mathf.Max(GameTheme.Fx.DeathFireballSize,
-        w.Height * GameTheme.Fx.DeathFireballHeightFactor);
-    float scale = fireball / GameTheme.Fx.DeathFireballSize;
-    var center = w.RootPos + Vector3.Up * GameTheme.Fx.DeathFxHeight * scale;
-    this.SpawnFlash(center, GameTheme.Fx.DeathFlashColor, GameTheme.Fx.DeathFlashSize * scale, GameTheme.Fx.DeathFlashLife);
-    this.SpawnFlash(center, GameTheme.Fx.DeathCoreColor, GameTheme.Fx.DeathCoreSize * scale, GameTheme.Fx.DeathCoreLife);
-    this.SpawnFlash(center + Vector3.Up * GameTheme.Fx.DeathLowHeight * scale,
-        GameTheme.Fx.DeathLowColor, GameTheme.Fx.DeathLowSize * scale, GameTheme.Fx.DeathLowLife);
-    this.SpawnExplosionFx(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight * scale, scale);
-    this.SpawnFlipbookFireball(center + Vector3.Up * GameTheme.Fx.DeathExplosionHeight * scale, fireball, GameTheme.Fx.DeathFireballSeconds);
-    this.SpawnImpactLight(center, GameTheme.Fx.DeathFlashColor, GameTheme.Fx.DeathLightEnergy,
+    // Multiple randomly shaped explosions, no large plain
+    // circle (owner, 2026-12-29): the death flash spheres
+    // and the single giant flipbook are gone. Several
+    // flipbook fireballs with random offsets, sizes, flips
+    // and start frames overlap on the torso instead - the
+    // first sits centred on the torso at full size so the
+    // torso is covered on every class, the rest scatter
+    // around it. Centre height is a fraction of rider
+    // height, so the burst stays on the torso (the old
+    // scaled centre sat above the head).
+    var center = w.RootPos + Vector3.Up * w.Height * GameTheme.Fx.DeathCentreHeightFactor;
+    if (this.Cam != null)
+    {
+      // Toward the viewer, as in SpawnExplosionFx, so the
+      // billboards are not buried inside the torso.
+      center += (this.Cam.GlobalPosition - center).Normalized() * GameTheme.Fx.ExplosionViewOffset;
+    }
+    float largest = w.Height * GameTheme.Fx.DeathFireballSizeFactor;
+    float spread = w.Height * GameTheme.Fx.DeathFireballSpreadFactor;
+    for (int i = 0; i < GameTheme.Fx.DeathFireballCount; i++)
+    {
+      var offset = i == 0 ? Vector3.Zero : new Vector3(
+          this.FxRng.RandfRange(-spread, spread),
+          this.FxRng.RandfRange(-spread, spread),
+          this.FxRng.RandfRange(-spread, spread));
+      float size = i == 0 ? largest
+          : largest * this.FxRng.RandfRange(GameTheme.Fx.DeathFireballMinScale, 1f);
+      // Staggered start frames and unboosted modulate, so
+      // the overlapping fireballs read as differently
+      // shaped textured bursts, not identical white discs
+      // (the sheet's early frames are plain white-hot and
+      // the usual 1.5x modulate saturates them flat).
+      this.SpawnFlipbookFireball(center + offset, size, GameTheme.Fx.DeathFireballSeconds,
+          GameTheme.Fx.DeathFireballModulate, GameTheme.Fx.DeathFireballStartFrameMax);
+    }
+    this.SpawnImpactLight(center, GameTheme.Fx.DeathLightColor, GameTheme.Fx.DeathLightEnergy,
         w.Height * GameTheme.Fx.DeathLightRangeFactor, GameTheme.Fx.DeathLightLife);
-    Dbg.Print($"DEATHEXPL {this.TagOf(w)} height={w.Height:F2} fireball={fireball:F2} scale={scale:F2}");
-    this.FxBooms--; // the death bundle is not a rocket hit; keep counters honest
+    Dbg.Print($"DEATHEXPL {this.TagOf(w)} height={w.Height:F2} centreY={center.Y:F2} fireballs={GameTheme.Fx.DeathFireballCount} largest={largest:F2}");
     // No death-burst or burning-wreck sparkle particles
     // (owner, 2026-12-12: destroyed riders still sparkled
     // after the hit-sparkle removal). The explosion
-    // fireballs and flash sequence above carry the death;
-    // the wreck itself stays darkened debris.
+    // fireballs above carry the death; the wreck itself
+    // stays darkened debris.
     this.Exploding = true;
     parts.ExplodeAll();
     this.Exploding = false;

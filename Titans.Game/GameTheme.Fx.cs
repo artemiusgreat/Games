@@ -13,9 +13,7 @@ public static partial class GameTheme
   {
     public static Color FireColor => GameTheme.Config.GetValue("fx", "fire_color", new Color(1f, 1f, 1f, 0.95f)).AsColor();
     public static Color FireballModulate => GameTheme.Config.GetValue("fx", "fireball_modulate", new Color(1.5f, 1.5f, 1.5f, 1f)).AsColor();
-    public static Color DeathFlashColor => GameTheme.Config.GetValue("fx", "death_flash_color", new Color(1f, 0.72f, 0.3f)).AsColor();
-    public static Color DeathCoreColor => GameTheme.Config.GetValue("fx", "death_core_color", new Color(1f, 0.95f, 0.72f)).AsColor();
-    public static Color DeathLowColor => GameTheme.Config.GetValue("fx", "death_low_color", new Color(1f, 0.5f, 0.18f)).AsColor();
+    public static Color DeathLightColor => GameTheme.Config.GetValue("fx", "death_light_color", new Color(1f, 0.72f, 0.3f)).AsColor();
     public static float DenyFlashSeconds => GameTheme.Config.GetValue("fx", "deny_flash_seconds", 0.5f).AsSingle();
     public static float HitSfxThrottleSeconds => GameTheme.Config.GetValue("fx", "hit_sfx_throttle_seconds", 0.06f).AsSingle();
     public static float RocketHitSfxThrottleSeconds => GameTheme.Config.GetValue("fx", "rocket_hit_sfx_throttle_seconds", 1.1f).AsSingle();
@@ -63,18 +61,14 @@ public static partial class GameTheme
     public static float ExplosionFireballExtraSizeMax => GameTheme.Config.GetValue("fx", "explosion_fireball_extra_size_max", 0.75f).AsSingle();
     public static float HitSfxVolumeDb => GameTheme.Config.GetValue("fx", "hit_sfx_volume_db", -2f).AsSingle();
     public static float MinJoltPushSq => GameTheme.Config.GetValue("fx", "min_jolt_push_sq", 0.01f).AsSingle();
-    public static float DeathFxHeight => GameTheme.Config.GetValue("fx", "death_fx_height", 6.5f).AsSingle();
-    public static float DeathFlashSize => GameTheme.Config.GetValue("fx", "death_flash_size", 2.8f).AsSingle();
-    public static float DeathFlashLife => GameTheme.Config.GetValue("fx", "death_flash_life", 0.4f).AsSingle();
-    public static float DeathCoreSize => GameTheme.Config.GetValue("fx", "death_core_size", 1.5f).AsSingle();
-    public static float DeathCoreLife => GameTheme.Config.GetValue("fx", "death_core_life", 0.25f).AsSingle();
-    public static float DeathLowHeight => GameTheme.Config.GetValue("fx", "death_low_height", 2.2f).AsSingle();
-    public static float DeathLowSize => GameTheme.Config.GetValue("fx", "death_low_size", 1.9f).AsSingle();
-    public static float DeathLowLife => GameTheme.Config.GetValue("fx", "death_low_life", 0.55f).AsSingle();
-    public static float DeathExplosionHeight => GameTheme.Config.GetValue("fx", "death_explosion_height", 1.5f).AsSingle();
-    public static float DeathFireballSize => GameTheme.Config.GetValue("fx", "death_fireball_size", 10f).AsSingle();
+    public static float DeathCentreHeightFactor => GameTheme.Config.GetValue("fx", "death_centre_height_factor", 0.65f).AsSingle();
+    public static int DeathFireballCount => GameTheme.Config.GetValue("fx", "death_fireball_count", 6).AsInt32();
+    public static float DeathFireballSizeFactor => GameTheme.Config.GetValue("fx", "death_fireball_size_factor", 0.65f).AsSingle();
+    public static float DeathFireballMinScale => GameTheme.Config.GetValue("fx", "death_fireball_min_scale", 0.55f).AsSingle();
+    public static float DeathFireballSpreadFactor => GameTheme.Config.GetValue("fx", "death_fireball_spread_factor", 0.3f).AsSingle();
     public static float DeathFireballSeconds => GameTheme.Config.GetValue("fx", "death_fireball_seconds", 1.2f).AsSingle();
-    public static float DeathFireballHeightFactor => GameTheme.Config.GetValue("fx", "death_fireball_height_factor", 1.4f).AsSingle();
+    public static Color DeathFireballModulate => GameTheme.Config.GetValue("fx", "death_fireball_modulate", new Color(1f, 1f, 1f, 1f)).AsColor();
+    public static int DeathFireballStartFrameMax => GameTheme.Config.GetValue("fx", "death_fireball_start_frame_max", 24).AsInt32();
     public static float DeathLightEnergy => GameTheme.Config.GetValue("fx", "death_light_energy", 6f).AsSingle();
     public static float DeathLightRangeFactor => GameTheme.Config.GetValue("fx", "death_light_range_factor", 2.5f).AsSingle();
     public static float DeathLightLife => GameTheme.Config.GetValue("fx", "death_light_life", 0.7f).AsSingle();
