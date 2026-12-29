@@ -91,6 +91,18 @@ public static class CombatMath
   public static int ClassOf(float tonnage) =>
     Math.Clamp((int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1, MinClass, MaxClass);
 
+  // Rider height by class (owner, 2026-12-29): class 10
+  // is 15 units (100%), every lower class 5% smaller -
+  // class 1 is 55% (8.25). Sizes are not final; the
+  // owner finalizes them after review.
+  public const float MaxRiderHeight = 15f;
+  public const float RiderHeightPercentBase = 50f;
+  public const float RiderHeightPercentPerClass = 5f;
+  public const float PercentWhole = 100f;
+
+  public static float RiderHeight(int riderClass) =>
+    MaxRiderHeight * (RiderHeightPercentBase + RiderHeightPercentPerClass * Math.Clamp(riderClass, MinClass, MaxClass)) / PercentWhole;
+
   // Capacity keys to the shield's own class (owner,
   // 2026-12-12): a class-8 shield on a class-5 rider
   // holds the class-8 pool. Factory fits carry a

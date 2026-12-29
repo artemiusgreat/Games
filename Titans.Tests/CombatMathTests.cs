@@ -36,6 +36,20 @@ public class CombatMathTests
     Assert.Equal(10, CombatMath.ClassOf(120f)); // above the ladder clamps to 10
   }
 
+  // Owner, 2026-12-29: rider height by class, class
+  // 10 = 15 (100%), -5% per lower class to class 1 =
+  // 55% (8.25). Not final until owner review.
+  [Fact]
+  public void RiderHeightScalesByClass()
+  {
+    Assert.Equal(15f, CombatMath.RiderHeight(10));
+    Assert.Equal(14.25f, CombatMath.RiderHeight(9));
+    Assert.Equal(13.5f, CombatMath.RiderHeight(8));
+    Assert.Equal(12.75f, CombatMath.RiderHeight(7));
+    Assert.Equal(11.25f, CombatMath.RiderHeight(5));
+    Assert.Equal(8.25f, CombatMath.RiderHeight(1));
+  }
+
   // Shield capacity keys to the shield's own class,
   // not the rider carrying it: the full 1..10 shield
   // ladder is 150..600 in steps of 50.
