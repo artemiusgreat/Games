@@ -58,6 +58,12 @@ public sealed partial class RiderParts
       this.AngAxisW = Vector3.Up;
     }
     public float AngSpeed { get; set; }
+    // Death topple (legs only): rotate about the foot contact
+    // until lying, instead of settling upright on first touch.
+    public bool Toppling { get; set; }
+    public float ToppleAngle { get; set; }
+    public Vector3 TopplePivot { get; set; }
+    public Vector3 ToppleDir { get; set; }
     public bool Settled { get; set; }
     public float RestMinY { get; set; }
     public float RestGroundY { get; set; }

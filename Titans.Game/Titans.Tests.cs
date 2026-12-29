@@ -66,6 +66,11 @@ public partial class Titans : Node3D
       this.UpdateGaitShot(dt); // dev capture rides the live branch (AI walks the enemy)
     }
 
+    if (this.DeathShot)
+    {
+      this.UpdateDeathShot(dt);
+    }
+
     if (this.LabOpen)
     {
       // The duel waits behind the RiderLab (owner's

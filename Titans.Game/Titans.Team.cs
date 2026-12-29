@@ -246,7 +246,7 @@ public partial class Titans
   private bool AnyHarness => this.Test || this.WeaponsTest || this.BreakTest || this.TerrainTest
       || this.PhotoTest || this.MissionTest || this.FfaTest || this.LrmProbe || this.ViewShot || this.PointTest
       || this.BrakeTest || this.LongshotTest || this.RangeTest || this.GrassShot
-      || this.BoomShot || this.LagCheck || this.FlipbookTest || this.GaitShot || this.LeaveShot;
+      || this.BoomShot || this.LagCheck || this.FlipbookTest || this.GaitShot || this.DeathShot || this.LeaveShot;
 
   private static string RoleForSlot(int slot) => Roles.AllyPrefix + slot;
 

@@ -393,6 +393,30 @@ public partial class Titans
     }
   }
 
+  // Death dev-shot (owner, 2026-12-29): kill the enemy through
+  // the real death path, let every debris piece settle, capture
+  // the wreck - legs must lie fallen, not stand upright.
+  private const float DeathShotKillSeconds = 0.5f;
+  private const float DeathShotCaptureSeconds = 3.2f;
+
+  private void UpdateDeathShot(float dt)
+  {
+    this.GaitT += dt;
+    if (!this.DeathShotKilled && this.GaitT > DeathShotKillSeconds)
+    {
+      this.DeathShotKilled = true;
+      this.Die(this.Enemy);
+    }
+
+    if (this.DeathShotKilled && this.GaitT > DeathShotCaptureSeconds
+        && this.CamMode != CamMode.EnemySide && this.CamMode != CamMode.EnemyFront)
+    {
+      this.PartsEnemy.DumpDebris("death-shot");
+      this.QueueCapture(ProofDir + "death_wreck.png", CaptureTags.Gait, CamMode.EnemySide, () =>
+                this.QueueCapture(ProofDir + "death_wreck_front.png", CaptureTags.GaitF, CamMode.EnemyFront, () => this.GetTree().Quit()));
+    }
+  }
+
   private void UpdatePhotoTest(float dt)
   {
     this.PhotoT += dt;

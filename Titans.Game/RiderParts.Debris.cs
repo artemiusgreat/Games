@@ -75,14 +75,28 @@ public sealed partial class RiderParts
       away = RiderWalker.HeadingVec(this.Walker.TorsoYawWorld);
     }
     away = away.Normalized();
+    // Legs detach only on death (damage wrecks them in place),
+    // and their feet start on the ground: the normal launch
+    // settled them upright on first contact, two standing legs
+    // under a destroyed rider (owner, 2026-12-29). They topple
+    // outward about the foot instead, then seat like any debris.
+    bool isLeg = part.Id == PartId.LegL || part.Id == PartId.LegR;
     var d = new Debris
     {
       Part = part,
       Node = container,
       Vel = away * DebrisLaunchAway + Vector3.Up * DebrisLaunchUp,
       AngAxisW = Vector3.Up.Cross(away).Normalized(),
-      AngSpeed = DebrisLaunchAngSpeed
+      AngSpeed = DebrisLaunchAngSpeed,
+      Toppling = isLeg,
+      ToppleDir = away,
+      TopplePivot = FootPivot(container)
     };
+    if (isLeg)
+    {
+      d.Vel = away * LegToppleLaunchAway;
+      d.AngSpeed = LegToppleAngSpeed;
+    }
     this.DebrisItems.Add(d);
   }
   // Probe dump: every debris piece's rest state against the
@@ -133,6 +147,12 @@ public sealed partial class RiderParts
         continue;
       }
 
+      if (d.Toppling)
+      {
+        this.StepTopple(d, dt);
+        continue;
+      }
+
       d.Vel = new Vector3(d.Vel.X, d.Vel.Y - DebrisGravity * dt, d.Vel.Z);
       d.Node.GlobalPosition += d.Vel * dt;
       if (d.AngSpeed > DebrisMinAngSpeed)
@@ -168,97 +188,6 @@ public sealed partial class RiderParts
         }
       }
     }
-  }
-
-  // Dev audit (gait-shot): the VISUAL clearance of a leg's foot -
-  // the lowest skinned vertex of the ankle-bound meshes in the
-  // leg part, measured above the terrain under that vertex. The
-  // walker's sole point is derived from the ankle's bind-pose
-  // projection; this measures what is actually rendered, so a
-  // bind/geometry mismatch shows up here even when the sole
-  // solver itself is exact.
-  public float FootVisualGap(PartId partId)
-  {
-    var part = this.Parts[partId];
-    string ankle = partId == PartId.LegL ? Bones.AnkleL : Bones.AnkleR;
-    float best = float.MaxValue;
-    foreach (var rec in part.Meshes)
-    {
-      if (rec.Detached || rec.BoneName != ankle || rec.Mi.Mesh == null)
-      {
-        continue;
-      }
-
-      var bind = rec.OrigSkin != null && rec.BindIndex >= 0
-                ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-                : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var eff = rec.Mi.GlobalTransform * (this.Skel.GetBoneGlobalPose(rec.Bone) * bind);
-      for (int s = 0; s < rec.Mi.Mesh.GetSurfaceCount(); s++)
-      {
-        var verts = rec.Mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        foreach (var v in verts)
-        {
-          var w = eff * v;
-          float gap = w.Y - Main.HeightAt(w.X, w.Z);
-          if (gap < best)
-          {
-            best = gap;
-          }
-        }
-      }
-    }
-    return best;
-  }
-
-  // Dev audit (gait-shot): the same visual clearance split by
-  // foot end - the lowest toe-side vertex (forward of the ankle)
-  // vs the lowest heel-side vertex. A foot can touch at the toe
-  // (gap 0) while standing pitched on its toes with the heel
-  // high; the split reads that pitch as two numbers.
-  public (float Toe, float Heel) FootPitchGaps(PartId partId, Vector3 ankleW, Vector3 fwdW)
-  {
-    var part = this.Parts[partId];
-    string ankle = partId == PartId.LegL ? Bones.AnkleL : Bones.AnkleR;
-    float toe = float.MaxValue, heel = float.MaxValue;
-    foreach (var rec in part.Meshes)
-    {
-      if (rec.Detached || rec.BoneName != ankle || rec.Mi.Mesh == null)
-      {
-        continue;
-      }
-
-      var bind = rec.OrigSkin != null && rec.BindIndex >= 0
-                ? rec.OrigSkin.GetBindPose(rec.BindIndex)
-                : this.Skel.GetBoneGlobalRest(rec.Bone).AffineInverse();
-      var eff = rec.Mi.GlobalTransform * (this.Skel.GetBoneGlobalPose(rec.Bone) * bind);
-      for (int s = 0; s < rec.Mi.Mesh.GetSurfaceCount(); s++)
-      {
-        var verts = rec.Mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        foreach (var v in verts)
-        {
-          var w = eff * v;
-          float fwd = (w - ankleW).Dot(fwdW);
-          if (Mathf.Abs(fwd) < FootPitchBand)
-          {
-            continue;
-          }
-
-          float gap = w.Y - Main.HeightAt(w.X, w.Z);
-          if (fwd > 0f)
-          {
-            if (gap < toe)
-            {
-              toe = gap;
-            }
-          }
-          else if (gap < heel)
-          {
-            heel = gap;
-          }
-        }
-      }
-    }
-    return (toe, heel);
   }
 
   public Debris DebrisOf(PartId partId)

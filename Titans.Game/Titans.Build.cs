@@ -427,7 +427,7 @@ public partial class Titans : Node3D
     await this.BuildFrame(); // staged build: HUD in, loadout and lab next
     this.ApplyLoadout();
     this.LoadMark("loadout");
-    bool noTestMode = !this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest && !this.GaitShot
+    bool noTestMode = !this.Test && !this.WeaponsTest && !this.BreakTest && !this.TerrainTest && !this.PhotoTest && !this.GaitShot && !this.DeathShot
       && !this.FfaTest && !this.LrmProbe && !this.BoneProbe && !this.PpcProbe && !this.DebrisProbe && !this.GuardProbe && !this.FfProbe
       && !this.SfxProbe && !this.TargetProbe && !this.FeedProbe && !this.AmbientProbe && !this.BeamShot && !this.ControlsShot
       && !this.BindingsProbe && !this.StoneShot && !this.ViewShot && !this.BrakeTest && !this.PointTest && !this.GrassShot

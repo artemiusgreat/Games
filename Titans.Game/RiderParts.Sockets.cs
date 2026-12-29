@@ -45,6 +45,13 @@ public sealed partial class RiderParts
   private const float DebrisRestitution = 0.22f;
   private const float DebrisBounceFriction = 0.55f; // horizontal velocity kept through a bounce
   private const float DebrisBounceAngDamp = 0.45f;  // tumble kept through a bounce
+  // Leg death topple (owner, 2026-12-29): a destroyed rider's
+  // legs stood upright because their feet start on the ground
+  // and the contact test settled them before any tumble. Legs
+  // now fall outward about the foot contact until lying.
+  private const float LegToppleAngSpeed = 1.6f;     // rad/s about the foot
+  private const float LegToppleAngleRad = 1.35f;    // ~77 degrees: lying, then normal seat
+  private const float LegToppleLaunchAway = 0.5f;   // outward drift kept after the fall
   private const float FootPitchBand = 0.5f;        // foot verts within this of the ankle plane are neither toe nor heel
   private const float SlopeSampleStep = 2.0f;      // terrain-normal sampling distance for the slope conform
   private const float SlopeConformMinNormalY = 0.94f; // normals above this (~20 deg or gentler) keep the corner rest
