@@ -34,7 +34,7 @@ public sealed partial class RiderParts
     if (d.ToppleAngle >= LegToppleAngleRad)
     {
       d.Toppling = false;
-      d.Vel = d.ToppleDir * LegToppleLaunchAway;
+      d.Vel = d.ToppleDir * d.ToppleLaunchAway;
       Dbg.Print($"BRK DEBRIS {this.RiderId} {d.Part.Id} toppled {Mathf.RadToDeg(d.ToppleAngle):F0}deg");
     }
   }

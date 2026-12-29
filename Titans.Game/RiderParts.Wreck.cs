@@ -108,7 +108,7 @@ public sealed partial class RiderParts
 
       part.Hp = 0f;
       var center = this.PartCenterWorld(part.Id);
-      this.BreakPart(part, center);
+      this.BreakPart(part, center, deathExplosion: true);
       this.OnBreak?.Invoke(part.Id, center);
     }
   }

@@ -74,6 +74,13 @@ public static partial class GameTheme
     public static float DeathExplosionHeight => GameTheme.Config.GetValue("fx", "death_explosion_height", 1.5f).AsSingle();
     public static float DeathFireballSize => GameTheme.Config.GetValue("fx", "death_fireball_size", 10f).AsSingle();
     public static float DeathFireballSeconds => GameTheme.Config.GetValue("fx", "death_fireball_seconds", 1.2f).AsSingle();
+    public static float DeathFireballHeightFactor => GameTheme.Config.GetValue("fx", "death_fireball_height_factor", 1.4f).AsSingle();
+    public static float DeathLightEnergy => GameTheme.Config.GetValue("fx", "death_light_energy", 6f).AsSingle();
+    public static float DeathLightRangeFactor => GameTheme.Config.GetValue("fx", "death_light_range_factor", 2.5f).AsSingle();
+    public static float DeathLightLife => GameTheme.Config.GetValue("fx", "death_light_life", 0.7f).AsSingle();
+    public static float DeathDebrisAway => GameTheme.Config.GetValue("fx", "death_debris_away", 11f).AsSingle();
+    public static float DeathDebrisUp => GameTheme.Config.GetValue("fx", "death_debris_up", 9f).AsSingle();
+    public static float DeathLegAway => GameTheme.Config.GetValue("fx", "death_leg_away", 5f).AsSingle();
     public static float FlameBlobFalloff => GameTheme.Config.GetValue("fx", "flame_blob_falloff", 2.6f).AsSingle();
     public static float FlameNoiseFreqU1 => GameTheme.Config.GetValue("fx", "flame_noise_freq_u1", 39.7f).AsSingle();
     public static float FlameNoiseFreqV1 => GameTheme.Config.GetValue("fx", "flame_noise_freq_v1", 17.3f).AsSingle();

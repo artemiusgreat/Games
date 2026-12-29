@@ -38,7 +38,7 @@ public sealed partial class RiderParts
   // (meshGlobal * bonePose * bindPose) reproduces the skinned vertex
   // positions at the detach instant, so nothing visually jumps; after
   // that the piece is plain scenery under simple gravity.
-  private void BreakPart(Part part, Vector3 center)
+  private void BreakPart(Part part, Vector3 center, bool deathExplosion = false)
   {
     part.Destroyed = true;
     if (part.Meshes.Count == 0)
@@ -85,16 +85,21 @@ public sealed partial class RiderParts
     {
       Part = part,
       Node = container,
-      Vel = away * DebrisLaunchAway + Vector3.Up * DebrisLaunchUp,
+      // Death explosion throws parts much further than a
+      // shot-off part (owner, 2026-12-29).
+      Vel = deathExplosion
+          ? away * GameTheme.Fx.DeathDebrisAway + Vector3.Up * GameTheme.Fx.DeathDebrisUp
+          : away * DebrisLaunchAway + Vector3.Up * DebrisLaunchUp,
       AngAxisW = Vector3.Up.Cross(away).Normalized(),
-      AngSpeed = DebrisLaunchAngSpeed,
+      AngSpeed = deathExplosion ? DebrisLaunchAngSpeed * 2f : DebrisLaunchAngSpeed,
       Toppling = isLeg,
       ToppleDir = away,
+      ToppleLaunchAway = deathExplosion ? GameTheme.Fx.DeathLegAway : LegToppleLaunchAway,
       TopplePivot = FootPivot(container)
     };
     if (isLeg)
     {
-      d.Vel = away * LegToppleLaunchAway;
+      d.Vel = away * d.ToppleLaunchAway;
       d.AngSpeed = LegToppleAngSpeed;
     }
     this.DebrisItems.Add(d);

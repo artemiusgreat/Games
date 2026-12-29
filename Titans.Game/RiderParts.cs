@@ -64,6 +64,7 @@ public sealed partial class RiderParts
     public float ToppleAngle { get; set; }
     public Vector3 TopplePivot { get; set; }
     public Vector3 ToppleDir { get; set; }
+    public float ToppleLaunchAway { get; set; }
     public bool Settled { get; set; }
     public float RestMinY { get; set; }
     public float RestGroundY { get; set; }

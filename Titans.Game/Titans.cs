@@ -96,7 +96,7 @@ public partial class Titans : Node3D
   private bool FlipbookTest; // TEMP probe: Freelancer flipbook fireball (explosion prototype)
   private bool GrassStaged;
   private Vector3 GrassPos;
-  private bool GaitShot, DeathShot, DeathShotKilled; // --gait-shot/--death-shot dev captures, quit
+  private bool GaitShot, DeathShot, DeathShotKilled, DeathShotBoom; // --gait-shot/--death-shot dev captures, quit
   private float GaitT;
   private float GaitDumpT;
   private PhotoPhase CurrentPhotoPhase;
