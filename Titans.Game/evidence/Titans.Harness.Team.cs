@@ -251,12 +251,12 @@ public partial class Titans
     Tonnage = 75f,
     JumpCapable = true,
     ModelPath = RiderSpecs.AvailableRiders[0].ModelPath,
-    // Height derives from class 5 (11.25, owner
+    // Height derives from class 5 (9.0, owner
     // 2026-12-29); radius/step match Enyo.
-    Radius = 1.7f,
+    Radius = 1.4f,
     StepTime = 0.46f,
-    StepThreshold = 1.5f,
-    StepLift = 0.8f,
+    StepThreshold = 1.2f,
+    StepLift = 0.65f,
     Accel = 4.2f,
     BaseSpeed = 4.8f,
     FlipKneePole = false,

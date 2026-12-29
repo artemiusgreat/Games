@@ -92,12 +92,12 @@ public static class CombatMath
     Math.Clamp((int)((tonnage - ClassTonnageBase) / ClassTonnageStep) + 1, MinClass, MaxClass);
 
   // Rider height by class (owner, 2026-12-29): class 10
-  // is 15 units (100%), every lower class 5% smaller -
-  // class 1 is 55% (8.25). Sizes are not final; the
+  // is 15 units (100%), every lower class 8% smaller -
+  // class 1 is 28% (4.2). Sizes are not final; the
   // owner finalizes them after review.
   public const float MaxRiderHeight = 15f;
-  public const float RiderHeightPercentBase = 50f;
-  public const float RiderHeightPercentPerClass = 5f;
+  public const float RiderHeightPercentBase = 20f;
+  public const float RiderHeightPercentPerClass = 8f;
   public const float PercentWhole = 100f;
 
   public static float RiderHeight(int riderClass) =>

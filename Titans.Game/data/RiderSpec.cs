@@ -47,7 +47,7 @@ public sealed class RiderSpec
   // Main pool (spec section 2): hull of the rider's class.
   public float MaxHp => CombatMath.HullCapacity(this.Class);
   // Height derives from class (owner, 2026-12-29):
-  // class 10 = 15, -5% per lower class. Model scale
+  // class 10 = 15, -8% per lower class. Model scale
   // and hit capsule both read this; not final until
   // the owner reviews the roster sizes.
   public float Height => CombatMath.RiderHeight(this.Class);
@@ -112,10 +112,10 @@ public static partial class RiderSpecs
     JumpCapable = true,
     ModelPath = Paths.EnyoModel,
     IconPath = Paths.EnyoIcon,
-    Radius = 1.7f,
+    Radius = 1.4f,
     StepTime = 0.46f,
-    StepThreshold = 1.5f,
-    StepLift = 0.8f,
+    StepThreshold = 1.2f,
+    StepLift = 0.65f,
     Accel = AccelNimble,
     BaseSpeed = 50f / 9f,
     FlipKneePole = false,
@@ -203,10 +203,10 @@ public static partial class RiderSpecs
     JumpCapable = false,
     ModelPath = Paths.TheseusModel,
     IconPath = Paths.TheseusIcon,
-    Radius = 2.5f,
+    Radius = 2.4f,
     StepTime = 0.60f,
-    StepThreshold = 1.8f,
-    StepLift = 1.0f,
+    StepThreshold = 1.75f,
+    StepLift = 0.95f,
     Accel = AccelStandard,
     BaseSpeed = 50f / 9f,
     FlipKneePole = false,
@@ -240,10 +240,10 @@ public static partial class RiderSpecs
     JumpCapable = false,
     ModelPath = Paths.HadesModel,
     IconPath = Paths.HadesIcon,
-    Radius = 1.7f,
+    Radius = 1.4f,
     StepTime = 0.52f,
-    StepThreshold = 1.4f,
-    StepLift = 0.8f,
+    StepThreshold = 1.1f,
+    StepLift = 0.65f,
     Accel = AccelBrisk,
     BaseSpeed = 50f / 9f,
     FlipKneePole = false,
@@ -263,7 +263,7 @@ public static partial class RiderSpecs
   // missile launchers on the back, two handguns, two chest
   // cannons - 2 missile slots, 2 laser slots, 2 cannon
   // slots, mirrored left/right. Height derives from
-  // class 7 (12.75, owner 2026-12-29), launchers
+  // class 7 (11.4, owner 2026-12-29), launchers
   // included in the scaled bounding box. Knee pole
   // measured forward - no mirror. Caps are
   // 14t on every slot (six mirrored slots cannot sum to
@@ -280,10 +280,10 @@ public static partial class RiderSpecs
     JumpCapable = false,
     ModelPath = Paths.AresModel,
     IconPath = Paths.AresIcon,
-    Radius = 2.1f,
+    Radius = 1.9f,
     StepTime = 0.56f,
-    StepThreshold = 1.55f,
-    StepLift = 0.85f,
+    StepThreshold = 1.4f,
+    StepLift = 0.75f,
     Accel = AccelStandard,
     BaseSpeed = 50f / 9f,
     FlipKneePole = false,
@@ -313,10 +313,10 @@ public static partial class RiderSpecs
     JumpCapable = false,
     ModelPath = Paths.AmadeusModel,
     IconPath = Paths.AmadeusIcon,
-    Radius = 2.3f,
+    Radius = 2.15f,
     StepTime = 0.58f,
-    StepThreshold = 1.7f,
-    StepLift = 0.95f,
+    StepThreshold = 1.6f,
+    StepLift = 0.9f,
     Accel = AccelStandard,
     BaseSpeed = 50f / 9f,
     FlipKneePole = false,
