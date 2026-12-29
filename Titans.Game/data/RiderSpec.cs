@@ -6,6 +6,11 @@ namespace Titans.Definitions;
 
 public sealed class RiderSpec
 {
+  public RiderSpec()
+  {
+    this.CamoUvScale = 1f;
+  }
+
   public RiderId Id { get; set; }
   public string Name { get; set; }
   // House affiliation (owner, 2026-11-23; recategorized
@@ -55,6 +60,15 @@ public sealed class RiderSpec
   // height change (2026-12-29) to keep capsule and
   // gait proportions; picks, not final.
   public float Radius { get; set; } // collision / hit capsule radius
+  // UV scale applied to the authored Camo/Cover
+  // materials (owner, 2026-12-29): the Dragons camo
+  // was rescaled in Demeter.blend - UV density halved,
+  // spots twice as large - and both Dragons wear it at
+  // that scale with the shipped colours untouched.
+  // Both Dragons share one texture file now: the
+  // 2026-12-27 Demeter 2x2 retile is superseded, so
+  // the halving reads the same 0.5 on both.
+  public float CamoUvScale { get; set; }
   public float StepTime { get; set; }
   public float StepThreshold { get; set; }
   public float StepLift { get; set; }
@@ -167,6 +181,7 @@ public static partial class RiderSpecs
     ModelPath = Paths.DemeterModel,
     IconPath = Paths.DemeterIcon,
     Radius = 2.8f,
+    CamoUvScale = 0.5f,
     StepTime = 0.62f,
     StepThreshold = 1.9f,
     StepLift = 1.05f,
@@ -241,6 +256,7 @@ public static partial class RiderSpecs
     ModelPath = Paths.HadesModel,
     IconPath = Paths.HadesIcon,
     Radius = 1.4f,
+    CamoUvScale = 0.5f,
     StepTime = 0.52f,
     StepThreshold = 1.1f,
     StepLift = 0.65f,

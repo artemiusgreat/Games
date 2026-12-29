@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using Titans.Definitions;
 
@@ -300,7 +301,20 @@ void fragment() {
             if (dup == null)
             {
               dup = (StandardMaterial3D)sm.Duplicate();
-              ((StandardMaterial3D)dup).CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+              var authored = (StandardMaterial3D)dup;
+              authored.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+              // Authored camo rescale (owner, 2026-12-29):
+              // Camo/Cover surfaces of a rider whose spec
+              // carries a CamoUvScale sample their texture
+              // at that scale; colours and texture files
+              // stay exactly as shipped.
+              float camoUvScale = RiderSpecs.ById(this.RiderId).CamoUvScale;
+              bool camoSurface = sm.ResourceName == PlainPaintMaterialName
+                || sm.ResourceName == LinedPaintMaterialName;
+              if (camoSurface && Math.Abs(camoUvScale - 1f) > float.Epsilon)
+              {
+                authored.Uv1Scale = new Vector3(camoUvScale, camoUvScale, 1f);
+              }
             }
 
             dupCache[(sm, kind, meshScale)] = dup;
