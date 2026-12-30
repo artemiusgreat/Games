@@ -13,7 +13,13 @@ public static class HadesParts
 {
   public static void Build(RiderParts parts, Dictionary<string, MeshInstance3D> byName)
   {
-    // Updated Hades.blend (owner, 2026-12-27): new pelvis
+    // Updated Hades.blend (owner, 2026-12-29): the chest
+    // cannon group moved outside the torso - Chest_Cannon
+    // plus tripo_part_50 (formerly a Torso child) is its
+    // own breakable Gun part, no slot; everything else
+    // stays as is. The chest cannon pair is renamed
+    // Left/Right_Chest_Launcher in the blend, same
+    // geometry and GunL/GunR slots. Earlier: new pelvis
     // shape with Camo material reference (the blend carries
     // no Cover material, so all plates wear the Dragons
     // camo as referenced); two new Bone sphere joints
@@ -32,7 +38,7 @@ public static class HadesParts
       "tripo_part_219", "tripo_part_223", "tripo_part_224", "tripo_part_225", "tripo_part_226", "tripo_part_227",
       "tripo_part_228", "tripo_part_229", "tripo_part_230", "tripo_part_231", "tripo_part_232", "tripo_part_236",
       "tripo_part_243", "tripo_part_244", "tripo_part_245", "tripo_part_246", "tripo_part_247", "tripo_part_248",
-      "tripo_part_249", "tripo_part_35", "tripo_part_40", "tripo_part_40_001", "tripo_part_50", "tripo_part_64",
+      "tripo_part_249", "tripo_part_35", "tripo_part_40", "tripo_part_40_001", "tripo_part_64",
       "tripo_part_9");
     parts.AddPart(PartId.PodL, "LEFT POD", 45f, byName, "Left_Shoulder", "tripo_part_142_002", "tripo_part_154_002",
       "tripo_part_197_002", "tripo_part_204_002", "tripo_part_24_001", "tripo_part_89_002");
@@ -43,9 +49,10 @@ public static class HadesParts
       "tripo_part_78_002");
     parts.AddPart(PartId.ArmR, "RIGHT ARM", 90f, byName, "Right_Cannon", "Right_Cannon_Barrel", "tripo_part_137_001",
       "tripo_part_78_001");
-    parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName, "Left_Chest_Cannon", "tripo_part_45",
+    parts.AddPart(PartId.Gun, "CHEST CANNON", 35f, byName, "Chest_Cannon", "tripo_part_50");
+    parts.AddPart(PartId.GunL, "LEFT CHEST CANNON", 35f, byName, "Left_Chest_Launcher", "tripo_part_45",
       "tripo_part_55", "tripo_part_57", "tripo_part_62");
-    parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Cannon", "tripo_part_45_001",
+    parts.AddPart(PartId.GunR, "RIGHT CHEST CANNON", 35f, byName, "Right_Chest_Launcher", "tripo_part_45_001",
       "tripo_part_55_001", "tripo_part_57_001", "tripo_part_62_001");
     parts.AddPart(PartId.LegL, "LEFT LEG", 90f, byName, "Left_Foot", "Left_Hip", "Left_Shin", "tripo_part_108",
       "tripo_part_110", "tripo_part_163", "tripo_part_175", "tripo_part_178", "tripo_part_179", "tripo_part_24",
