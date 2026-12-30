@@ -40,6 +40,7 @@ public partial class RiderLab : Control
     PartId.ArmL => SlotPosition.LeftHand,
     PartId.ArmR => SlotPosition.RightHand,
     PartId.Torso => SlotPosition.Chest,
+    PartId.Gun => SlotPosition.Chest,
     PartId.GunL => SlotPosition.ChestLeft,
     PartId.GunR => SlotPosition.ChestRight,
     _ => null,

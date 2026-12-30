@@ -275,18 +275,16 @@ public static partial class RiderSpecs
         }
   };
 
-  // ARES (grouped build, 85t Heavy, owner 2026-12-17): two
-  // missile launchers on the back, two handguns, two chest
-  // cannons - 2 missile slots, 2 laser slots, 2 cannon
-  // slots, mirrored left/right. Height derives from
-  // class 7 (11.4, owner 2026-12-29), launchers
-  // included in the scaled bounding box. Knee pole
-  // measured forward - no mirror. Caps are
-  // 14t on every slot (six mirrored slots cannot sum to
-  // the odd 85t, so they sum to 84t); defaults fill every
-  // slot to 84t. Each chest cannon's anchor offset puts
-  // its muzzle on its own FrontCannon group centre, pushed
-  // forward so the shot clears the barrel.
+  // ARES (grouped build, 85t Heavy, owner 2026-12-29):
+  // one chest launcher and one chest cannon replace the
+  // paired shoulder pods and chest cannons; two handguns
+  // keep energy distributed and symmetric. Caps: handguns
+  // 14+14, chest launcher 28, chest cannon 28 (the old
+  // pairs combined), summing to 84t. Height derives from
+  // class 7 (11.4, owner 2026-12-29). Knee pole
+  // measured forward - no mirror. Anchor offsets put
+  // the chest muzzles on their group centres, pushed
+  // forward so shots and missiles clear the chest.
   public static readonly RiderSpec Ares = new()
   {
     Id = RiderId.Ares,
@@ -307,10 +305,8 @@ public static partial class RiderSpecs
       {
             new SlotDef { Id = PartId.ArmL, Display = "LEFT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
             new SlotDef { Id = PartId.ArmR, Display = "RIGHT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
-            new SlotDef { Id = PartId.PodL, Display = "LEFT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 14f },
-            new SlotDef { Id = PartId.PodR, Display = "RIGHT LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 14f },
-            new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 14f, AnchorForward = 0.5f },
-            new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 14f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.PodL, Display = "CHEST LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 28f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.Gun, Display = "CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 28f, AnchorForward = 0.5f },
         }
   };
 
