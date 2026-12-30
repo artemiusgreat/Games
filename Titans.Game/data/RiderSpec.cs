@@ -243,9 +243,11 @@ public static partial class RiderSpecs
   // cannons breakable GunL/GunR), shoulder blocks the
   // PodL/PodR missile mounts. Energy distributed as on
   // Theseus (owner, 2026-12-20 item 3): an energy slot
-  // inside each arm plus the chest energy slot, the
-  // ballistic pair on the chest cannons. Caps sum to
-  // 75t.
+  // inside each arm, the
+  // ballistic pair on the chest cannons. Six slots
+  // (owner, 2026-12-29): centre chest slot removed,
+  // its 5t redistributed to the arms (12+12, picks);
+  // caps sum to 74t.
   public static readonly RiderSpec Hades = new()
   {
     Id = RiderId.Hades,
@@ -265,11 +267,10 @@ public static partial class RiderSpecs
     FlipKneePole = false,
     Slots = new[]
       {
-            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 2f },
-            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 10f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.ArmL, Display = "LEFT ARM", Type = WeaponSlotType.Energy, MaxWeight = 12f, AnchorForward = 2f },
+            new SlotDef { Id = PartId.ArmR, Display = "RIGHT ARM", Type = WeaponSlotType.Energy, MaxWeight = 12f, AnchorForward = 2f },
             new SlotDef { Id = PartId.GunL, Display = "LEFT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 15f, AnchorForward = 0.5f },
             new SlotDef { Id = PartId.GunR, Display = "RIGHT CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 15f, AnchorForward = 0.5f },
-            new SlotDef { Id = PartId.Torso, Display = "CHEST", Type = WeaponSlotType.Energy, MaxWeight = 5f },
             new SlotDef { Id = PartId.PodL, Display = "LEFT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
             new SlotDef { Id = PartId.PodR, Display = "RIGHT SHOULDER", Type = WeaponSlotType.Missile, MaxWeight = 10f },
         }
