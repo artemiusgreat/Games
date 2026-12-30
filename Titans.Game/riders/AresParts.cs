@@ -15,8 +15,9 @@ public static class AresParts
   {
     // Updated Ares.blend (owner, 2026-12-29): the two
     // shoulder pod launchers are replaced by one chest
-    // launcher (Left/Right_Chest_Launcher tubes, one
-    // PodL part, missiles leave from its centre) and the
+    // launcher (Left/Right_Chest_Launcher tubes, split
+    // into PodL/PodR parts for five slots, owner
+    // 2026-12-29, missiles leave from each tube) and the
     // two chest cannons by one central Chest_Cannon
     // (Gun part). Earlier: new pelvis
     // shape with Cover material reference, so the pelvis
@@ -35,9 +36,10 @@ public static class AresParts
       "tripo_part_186", "tripo_part_190", "tripo_part_210", "tripo_part_210_001", "tripo_part_211", "tripo_part_212",
       "tripo_part_35", "tripo_part_36", "tripo_part_37", "tripo_part_38", "tripo_part_41", "tripo_part_50",
       "tripo_part_69", "tripo_part_70", "tripo_part_71");
-    parts.AddPart(PartId.PodL, "CHEST LAUNCHER", 45f, byName, "Left_Chest_Launcher", "Right_Chest_Launcher",
-      "tripo_part_45", "tripo_part_45_001", "tripo_part_55", "tripo_part_55_001", "tripo_part_57",
-      "tripo_part_57_001", "tripo_part_62", "tripo_part_62_001");
+    parts.AddPart(PartId.PodL, "LEFT CHEST LAUNCHER", 45f, byName, "Left_Chest_Launcher",
+      "tripo_part_45", "tripo_part_55", "tripo_part_57", "tripo_part_62");
+    parts.AddPart(PartId.PodR, "RIGHT CHEST LAUNCHER", 45f, byName, "Right_Chest_Launcher",
+      "tripo_part_45_001", "tripo_part_55_001", "tripo_part_57_001", "tripo_part_62_001");
     parts.AddPart(PartId.Gun, "CHEST CANNON", 35f, byName, "Chest_Cannon", "tripo_part_169", "tripo_part_50_001",
       "tripo_part_64");
     parts.AddPart(PartId.Head, "HEAD", 50f, byName, "Head", "Sphere");

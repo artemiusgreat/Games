@@ -278,9 +278,11 @@ public static partial class RiderSpecs
   // ARES (grouped build, 85t Heavy, owner 2026-12-29):
   // one chest launcher and one chest cannon replace the
   // paired shoulder pods and chest cannons; two handguns
-  // keep energy distributed and symmetric. Caps: handguns
-  // 14+14, chest launcher 28, chest cannon 28 (the old
-  // pairs combined), summing to 84t. Height derives from
+  // keep energy distributed and symmetric. Five slots
+  // (owner, 2026-12-29): the chest launcher's two tubes
+  // are separate left/right missile slots. Caps (picks):
+  // handguns 14+14, launcher tubes 14+14, chest cannon
+  // 28, summing to 84t. Height derives from
   // class 7 (11.4, owner 2026-12-29). Knee pole
   // measured forward - no mirror. Anchor offsets put
   // the chest muzzles on their group centres, pushed
@@ -305,7 +307,8 @@ public static partial class RiderSpecs
       {
             new SlotDef { Id = PartId.ArmL, Display = "LEFT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
             new SlotDef { Id = PartId.ArmR, Display = "RIGHT HANDGUN", Type = WeaponSlotType.Energy, MaxWeight = 14f },
-            new SlotDef { Id = PartId.PodL, Display = "CHEST LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 28f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.PodL, Display = "LEFT CHEST LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 14f, AnchorForward = 0.5f },
+            new SlotDef { Id = PartId.PodR, Display = "RIGHT CHEST LAUNCHER", Type = WeaponSlotType.Missile, MaxWeight = 14f, AnchorForward = 0.5f },
             new SlotDef { Id = PartId.Gun, Display = "CHEST CANNON", Type = WeaponSlotType.Ballistic, MaxWeight = 28f, AnchorForward = 0.5f },
         }
   };

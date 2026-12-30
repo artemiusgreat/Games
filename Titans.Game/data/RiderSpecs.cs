@@ -129,7 +129,8 @@ public static partial class RiderSpecs
       {
             (PartId.ArmL, new[] { WeaponId.Ppc, WeaponId.LargeLaser }), // 14/14t
             (PartId.ArmR, new[] { WeaponId.Ppc, WeaponId.LargeLaser }), // 14/14t
-            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Lrm, WeaponId.Srm, WeaponId.Srm }), // 28/28t
+            (PartId.PodL, new[] { WeaponId.Lrm, WeaponId.Srm }), // 14/14t
+            (PartId.PodR, new[] { WeaponId.Lrm, WeaponId.Srm }), // 14/14t
             (PartId.Gun, new[] { WeaponId.Autocannon, WeaponId.Autocannon, WeaponId.MachineGun, WeaponId.MachineGun }), // 28/28t
         },
   };
