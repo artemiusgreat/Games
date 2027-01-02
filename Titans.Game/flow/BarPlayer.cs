@@ -17,6 +17,10 @@ public partial class BarPlayer : Node3D
   public float Yaw { get; set; } = Mathf.Pi;
   public bool Moving { get; private set; }
   public bool GunDrawn { get; set; }
+  // Camera aim pitch, positive looking up; the gun
+  // arm follows it so the pistol points where the
+  // crosshair points (owner, 2027-01-02).
+  public float AimPitch { get; set; }
   public Node3D GunMount { get; private set; }
 
   private Skeleton3D Skeleton;
@@ -24,16 +28,27 @@ public partial class BarPlayer : Node3D
   private readonly Dictionary<int, Quaternion> Rest = new();
   private float WalkPhase;
   private float SpeedBlend;
+  private float SpeedFactor = 1f;
+  private float Roll;
 
   private const float PlayerScale = 1.8f;
   private const float WalkSpeed = 2.2f;
   private const float RunSpeed = 3.6f;
   private const float Radius = 0.32f;
-  private const float WalkCycleRate = 7.0f;
-  private const float LegSwing = 0.55f;
-  private const float KneeBend = 0.7f;
-  private const float ArmSwing = 0.4f;
-  private const float ArmDown = 1.35f;
+  // Gait matched to walk speed: a full cycle covers
+  // about 1.3 m at this swing, so phase rate is
+  // 2*pi*speed/1.3 - feet plant instead of skating.
+  // The old 0.55 rad swing split the legs 63 degrees
+  // with stiff spread arms (owner, 2027-01-02: walks
+  // like he pooped in his pants).
+  private const float WalkCycleRate = 10.5f;
+  private const float LegSwing = 0.38f;
+  private const float KneeBend = 0.5f;
+  private const float ArmSwing = 0.32f;
+  private const float ArmDown = 1.25f;
+  private const float RightArmNeutral = 0.25f;
+  private const float GunArmRaise = 1.45f;
+  private const float HipSway = 0.035f;
 
   // Room bounds and solid boxes (x min, x max, z min,
   // z max), hand-authored against the bar model: walls,
@@ -145,35 +160,42 @@ public partial class BarPlayer : Node3D
     {
       return;
     }
-    this.WalkPhase += delta * WalkCycleRate * this.SpeedBlend;
+    this.WalkPhase += delta * WalkCycleRate * this.SpeedBlend * this.SpeedFactor;
     float swing = Mathf.Sin(this.WalkPhase) * this.SpeedBlend;
     // No bob (owner, 2027-01-02): the idle/walk bob read
     // as floating and breathing - feet stay grounded,
-    // hips stay at rest height.
+    // hips stay at rest height. A small hip roll sway
+    // keeps the gait from reading as a stiff march.
+    this.Roll = Mathf.Sin(this.WalkPhase) * HipSway * this.SpeedBlend;
     // Leg swing is about the bone-local back axis; the
     // right axis swung the legs sideways (owner report).
     this.Rotate("LeftUpLeg", Vector3.Back, swing * LegSwing);
     this.Rotate("RightUpLeg", Vector3.Back, -swing * LegSwing);
     this.Rotate("LeftLeg", Vector3.Back, -Mathf.Max(0f, -Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
     this.Rotate("RightLeg", Vector3.Back, Mathf.Max(0f, Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
-    // Left arm down mirrors the right arm's back-axis
-    // rotation; the right axis stretched it out front.
-    this.Rotate("LeftArm", Vector3.Up, ArmDown);
-    this.Rotate("LeftArm", Vector3.Right, -swing * ArmSwing);
+    // Arms down (owner, 2027-01-02: arms unnaturally
+    // spread). The rig rests in an A-pose with each arm
+    // bone's local Y along the arm, so rotating about
+    // local Up only twisted the arm around its own
+    // length and never lowered it - that was the spread.
+    // Local Right is the hinge that drops the arm to
+    // the side; local Back then swings it fore/aft,
+    // opposite the same-side leg.
+    this.Rotate("LeftArm", Vector3.Right, -ArmDown);
+    this.Rotate("LeftArm", Vector3.Back, -swing * ArmSwing);
+    this.Rotate("LeftForeArm", Vector3.Right, -0.1f - Mathf.Abs(swing) * 0.15f);
     if (this.GunDrawn)
     {
-      // Right arm forward, level: aim pose.
-      this.Rotate("RightArm", Vector3.Up, -ArmDown);
-      this.Rotate("RightArm", Vector3.Right, -1.4f);
-      this.Rotate("RightForeArm", Vector3.Right, -0.12f);
+      // Right arm forward and level, following the
+      // camera pitch: local Back is the shoulder hinge
+      // that raises the arm in front.
+      this.Rotate("RightArm", Vector3.Back, -(GunArmRaise + this.AimPitch * 0.85f));
     }
     else
     {
-      this.Rotate("RightArm", Vector3.Up, -ArmDown);
-      this.Rotate("RightArm", Vector3.Right, swing * ArmSwing);
-      this.Rotate("RightForeArm", Vector3.Right, -0.15f);
+      this.Rotate("RightArm", Vector3.Right, ArmDown);
+      this.Rotate("RightArm", Vector3.Back, -RightArmNeutral + swing * ArmSwing);
     }
-    this.Rotate("LeftForeArm", Vector3.Right, -0.2f - Mathf.Abs(swing) * 0.2f);
     this.Rotate("Spine", Vector3.Right, 0.05f * this.SpeedBlend);
     this.FlushPose();
   }
@@ -211,6 +233,7 @@ public partial class BarPlayer : Node3D
     if (this.Moving)
     {
       float speed = Input.IsPhysicalKeyPressed(Key.Shift) ? RunSpeed : WalkSpeed;
+      this.SpeedFactor = speed / WalkSpeed;
       var dir = new Vector3(input.X, 0f, input.Y).Normalized()
         .Rotated(Vector3.Up, cameraYaw);
       var next = this.Position + dir * speed * delta;
@@ -223,7 +246,7 @@ public partial class BarPlayer : Node3D
     {
       this.Yaw = Mathf.LerpAngle(this.Yaw, cameraYaw + Mathf.Pi, Mathf.Min(1f, delta * 12f));
     }
-    this.Rotation = new Vector3(0f, this.Yaw, 0f);
+    this.Rotation = new Vector3(0f, this.Yaw, this.Roll);
     this.Pose(delta);
   }
 
