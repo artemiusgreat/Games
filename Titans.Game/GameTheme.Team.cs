@@ -28,7 +28,7 @@ public static partial class GameTheme
     public static float PanelAccentBorderAlpha => GameTheme.Config.GetValue("team", "panel_accent_border_alpha", 0.0f).AsSingle();
     public static float PanelBorderWidth => GameTheme.Config.GetValue("team", "panel_border_width", 1.0f).AsSingle();
     public static Color HealthText => GameTheme.Config.GetValue("team", "health_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
-    public static Color TeamHullFill => GameTheme.Config.GetValue("team", "team_hull_fill", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
+    public static Color TeamHullFill => GameTheme.Config.GetValue("team", "team_hull_fill", new Color(0.2f, 0.85f, 0.3f, 1f)).AsColor();
     public static Color ShieldFill => GameTheme.Config.GetValue("team", "shield_fill", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
     public static int TeamHpFontSize => GameTheme.Config.GetValue("team", "team_hp_font_size", 13).AsInt32();
     public static Color DeadFill => GameTheme.Config.GetValue("team", "dead_fill", new Color(0.5f, 0.2f, 0.18f, 1f)).AsColor();
