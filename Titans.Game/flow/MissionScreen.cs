@@ -1,113 +1,24 @@
 using Godot;
-using System.Collections.Generic;
 using Titans.Definitions;
 
 namespace Titans;
 
-// Wizard step 2 (Story, owner - teams stage): pick the mission.
-// Left: the mission selector (slider) with the briefing monitor
-// and the offer rows - every available mission with its own
-// Accept button (the old "Command center" top button is gone).
-// Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, CLICKABLE -
-// clicking a patron selects their mission in the slider, exactly like clicking the offer row. Accept signs
-// the mission and advances to the Rider Lab.
+// Wizard step 2 (Story): pick the mission. Left: the
+// mission selector with the briefing monitor, then the
+// selected outpost's description in place of the old
+// mission list (owner, 2027-01-01), and one Accept
+// button. Right: the outpost map, like the planet map,
+// showing only rogue and friendly-house outposts. The
+// bar itself is entered in the rider game (press E at
+// a welcoming outpost).
 public partial class MissionScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private Label SelName, BriefBody, Status;
-  private ScrollContainer BriefScroll;
-  private VBoxContainer Offers;
-  private MeshInstance3D Holo;
-  private readonly List<Node3D> Figures = new();
-  private readonly List<int> PatronMissions = new();
-  private readonly List<MeshInstance3D> ContactShadows = new();
-  // Figure slots in assignment order: the near counter
-  // stool first, then the far one (one person per contract
-  // shown, two at most).
-  private static readonly int[] FigureOrder = { 0, 1 };
-
-  // The Baranco bar model (owner, 2026-12-17): room
-  // centre sits at z = -24.4 in model space, so the
-  // instance shifts +24.4 to centre it on the origin.
-  private static readonly Vector3 BarModelOffset = new(0f, 0f, 24.4f);
-  private static readonly Vector3 HoloPosition = new(1.5f, 2.6f, -8.5f);
-  // Futuristic v2 pendant lamps at the model's lamp
-  // positions (model z + BarModelOffset), alternating the
-  // two neon colours; fills from the v2 scene.
-  private static readonly Vector3[] PendantPositions =
-  {
-        new(-0.6f, 2.5f, 6.8f), new(-0.6f, 2.5f, 4.8f),
-        new(-0.6f, 2.5f, 2.8f), new(-0.6f, 2.5f, 0.8f),
-        new(1.4f, 2.5f, -0.9f), new(1.4f, 2.5f, 8.3f)
-    };
-  // Inside the room, below the 4.0 ceiling plane: at the
-  // v2 scene's 4.2 the fill shone through the ceiling,
-  // which worked only while it cast no shadow - with
-  // shadows on (2026-12-26) the ceiling blocked it
-  // entirely and the floor pools halved in brightness.
-  private static readonly Vector3 CeilingFillPosition = new(0.3f, 3.6f, 0f);
-  private static readonly Vector3 SeatingFillPosition = new(-4.0f, 3.2f, 6.4f);
-  private static readonly Vector3 ProbePosition = new(0.3f, 2.2f, 0f);
-  // Diorama camera inside the bar's south end, looking
-  // down the counter (owner's model, 2026-12-17).
-  private static readonly Vector3 DioramaCameraPosition = new(-2.5f, 2.2f, 11.5f);
-  private static readonly Vector3 DioramaCameraTarget = new(0.5f, 1.1f, -6.0f);
-  // Bar characters (owner, 2026-12-26): Tripo models
-  // replace the People.zip patrons. The standing
-  // bartender is always visible behind the counter; the
-  // two visitors sit on the bar chairs, one per contract
-  // shown. The visitors' own FBX stools are removed at
-  // export and each mesh is translated so its seat
-  // centre is the origin, so a holder placed on a bar
-  // chair centre seats the hips on that chair at any
-  // yaw. Models are normalised to height 1 seated, so
-  // visitor scale is picked by head/torso size against
-  // the standing bartender (2.4), not by matching the
-  // high bar seat: at 1.7/1.95 seated heads sit below
-  // his standing head (owner, 2026-12-27) and
-  // the feet dangle above the floor instead of dipping.
-  // The woman went 1.8 -> 1.55 -> 1.7 the same day: at
-  // 1.8 her 90-degree shins read as reaching the floor,
-  // 1.55 was too much; at the owner's 1.7 her shins are
-  // bent back at the knees in the export (46 degrees,
-  // knee angle well under 90 like the man's, spread leg
-  // rolled inward), so the boots rest on the chair's
-  // lower footrest platform (top 0.479) instead of
-  // floating in the air (owner, 2026-12-27).
-  // into it. Holder height is seat top minus the
-  // model's measured hip-contact height times scale.
-  // Yaws turn the visitors' faces toward the diorama
-  // camera at (-2.5, 2.2, 11.5).
-  private const float PatronStoolSeatTop = 0.882f;
-  private const float BartenderScale = 2.4f;
-  private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
-  private const float BartenderYaw = -1.2f;
-  private const float VisitorWomanScale = 1.7f;
-  private const float VisitorWomanSeatContact = 0.34f;
-  private static readonly Vector3 VisitorWomanPosition =
-    new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
-  private const float VisitorWomanYaw = -0.4f;
-  private const float VisitorManScale = 1.95f;
-  private const float VisitorManSeatContact = 0.32f;
-  private static readonly Vector3 VisitorManPosition =
-    new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
-  private const float VisitorManYaw = -0.1f;
-  private static readonly Vector3 WindowFixtureLightPosition = new(-4.7f, 3.45f, 4.6f);
-  private static readonly Color WindowFixtureLightColor = new(1f, 0.95f, 0.88f);
-  private const float WindowFixtureLightEnergy = 0.55f;
-  private const float WindowFixtureLightRange = 3.2f;
-  private const float WindowFixtureLightAttenuation = 1.2f;
-  private static readonly Vector3 FaceFillPosition = new(-3.4f, 2.6f, 9.5f);
-  private static readonly Vector3 FaceFillTarget = new(-1.5f, 1.7f, 5.9f);
-  private static readonly Color FaceFillColor = new(1f, 0.9f, 0.8f);
-  private const float FaceFillEnergy = 4.5f;
-  private const float FaceFillRange = 10.0f;
-  private const float FaceFillAttenuation = 1.1f;
-  private const float FaceFillAngle = 25.0f;
-  private const float FaceFillPenumbra = 0.6f;
-
+  private Label SelName, BriefBody, Status, OutpostBody;
+  private Button AcceptButton;
+  private OutpostMap Map;
+  private int SelectedOutpost = -1;
 
   private static PlanetDef Planet => MissionCatalog.Planets[FlowMain.PlanetIndex];
   private static MissionDef Mission => Planet.Missions[FlowMain.MissionIndex];
@@ -126,9 +37,6 @@ public partial class MissionScreen : Control
     root.AddThemeConstantOverride("separation", GameTheme.FlowUi.ScreenSeparation);
     margin.AddChild(root);
 
-    // ---- menu bar: Back on the left; Rider Lab (once a
-    // mission is signed on this planet) on the right -
-    // the owner's standing button rule ----
     var menu = new HBoxContainer();
     menu.AddThemeConstantOverride("separation", GameTheme.FlowUi.MenuSeparation);
     root.AddChild(menu);
@@ -144,7 +52,6 @@ public partial class MissionScreen : Control
       menu.AddChild(toLab);
     }
 
-    // ---- middle: contracts | bar ----
     var mid = new HBoxContainer();
     mid.AddThemeConstantOverride("separation", GameTheme.FlowUi.MidSeparation);
     mid.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -165,7 +72,6 @@ public partial class MissionScreen : Control
       SizeFlagsStretchRatio = GameTheme.MissionScreen.BriefScrollStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    this.BriefScroll = briefScroll;
     this.BriefBody = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
     this.BriefBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     briefScroll.AddChild(this.BriefBody);
@@ -175,21 +81,35 @@ public partial class MissionScreen : Control
     sv.AddChild(briefMonitor);
     this.Status = FlowUi.MakeLabel("", GameTheme.FlowUi.SmallTextFontSize, GameTheme.FlowUi.Dim, HorizontalAlignment.Left, wrap: true);
     sv.AddChild(this.Status);
-    var offersScroll = new ScrollContainer
+
+    // Selected outpost description, where the mission
+    // list used to be (owner, 2027-01-01).
+    sv.AddChild(FlowUi.NavHeading("Outpost", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
+    var outpostScroll = new ScrollContainer
     {
       SizeFlagsVertical = SizeFlags.ExpandFill,
       SizeFlagsStretchRatio = GameTheme.MissionScreen.OffersStretchRatio,
       HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
     };
-    sv.AddChild(offersScroll);
-    this.Offers = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    this.Offers.AddThemeConstantOverride("separation", GameTheme.FlowUi.RowSeparation);
-    offersScroll.AddChild(this.Offers);
+    this.OutpostBody = FlowUi.MakeLabel("", GameTheme.FlowUi.BodyTextFontSize, GameTheme.FlowUi.ScreenInk, HorizontalAlignment.Left, wrap: true);
+    this.OutpostBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    outpostScroll.AddChild(this.OutpostBody);
+    outpostScroll.Resized += () => FlowUi.FitTextWidth(outpostScroll, this.OutpostBody);
+    var outpostMonitor = FlowUi.Monitor(outpostScroll);
+    outpostMonitor.SizeFlagsVertical = SizeFlags.ExpandFill;
+    sv.AddChild(outpostMonitor);
 
-    var barPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = GameTheme.MissionScreen.BarPanelStretchRatio };
-    barPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.VisualPanelAlpha));
-    mid.AddChild(barPanel);
-    this.BuildDiorama(barPanel);
+    this.AcceptButton = FlowUi.MakeButton("Accept", GameTheme.FlowUi.BodyTextFontSize);
+    this.AcceptButton.CustomMinimumSize = new Vector2(GameTheme.MissionScreen.AcceptButtonWidth, 0f);
+    this.AcceptButton.Pressed += () => this.Accept(FlowMain.MissionIndex);
+    sv.AddChild(this.AcceptButton);
+
+    var mapPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = GameTheme.MissionScreen.BarPanelStretchRatio };
+    mapPanel.AddThemeStyleboxOverride("panel", FlowUi.Panel(GameTheme.FlowUi.NavySoft, GameTheme.FlowUi.VisualPanelAlpha));
+    mid.AddChild(mapPanel);
+    this.Map = new OutpostMap { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+    this.Map.OnSelect = this.SelectOutpost;
+    mapPanel.AddChild(this.Map);
 
     ClampToUnlocked();
     this.Refresh();
@@ -211,13 +131,11 @@ public partial class MissionScreen : Control
     {
       return;
     }
-
     int cur = un.IndexOf(FlowMain.MissionIndex);
     if (cur < 0)
     {
       cur = 0;
     }
-
     FlowMain.MissionIndex = un[(cur + d + un.Count) % un.Count];
     this.Refresh();
   }
@@ -228,13 +146,14 @@ public partial class MissionScreen : Control
     this.Refresh();
   }
 
+  private void SelectOutpost(int campIndex)
+  {
+    this.SelectedOutpost = campIndex;
+    this.RefreshOutpost();
+  }
+
   private void Accept(int missionIdx)
   {
-    // Completed contracts are disabled (owner, 2026-11-16):
-    // they can be viewed but never signed again - except an
-    // always-available test contract (Babylon), which stays
-    // signable after a win (owner's report, 2026-11-29: a
-    // completed Babylon could no longer be entered at all).
     if (!StoryProgress.CanSign(FlowMain.PlanetIndex, missionIdx))
     {
       this.Select(missionIdx);
@@ -242,13 +161,9 @@ public partial class MissionScreen : Control
     }
     FlowMain.MissionIndex = missionIdx;
     WorldConfig.SelectedMission = Planet.Missions[missionIdx];
-    // The team for the contract is formed on the next
-    // screen (owner, 2026-11-15); the lab follows it.
     this.Flow.GoStoryTeam();
   }
 
-  // Harness hook (--flowtest-nav): sign the first available
-  // mission and deploy, as the player's clicks would.
   public void HarnessAcceptFirst()
   {
     var un = StoryProgress.UnlockedList(FlowMain.PlanetIndex);
@@ -256,7 +171,6 @@ public partial class MissionScreen : Control
     {
       if (StoryProgress.CanSign(FlowMain.PlanetIndex, mi)) { this.Accept(mi); return; }
     }
-
     if (un.Count > 0)
     {
       this.Accept(un[0]);
@@ -269,7 +183,6 @@ public partial class MissionScreen : Control
     {
       return;
     }
-
     ClampToUnlocked();
     var m = Mission;
     this.SelName.Text = m.Name;
@@ -280,122 +193,41 @@ public partial class MissionScreen : Control
     var signed = WorldConfig.SelectedMission;
     this.Status.Text = signed != null && signed.Planet == Planet
             ? $"Mission signed: {signed.Name}. Accepting another replaces it."
-            : "Click a patron in the bar, or a contract below - Accept signs and deploys.";
-
-    foreach (var c in this.Offers.GetChildren())
+            : "Select an outpost on the map. Accept signs the mission and deploys.";
+    bool canSign = StoryProgress.CanSign(FlowMain.PlanetIndex, FlowMain.MissionIndex);
+    bool isSigned = signed == m;
+    this.AcceptButton.Text = (isSigned, canSign) switch
     {
-      c.QueueFree();
-    }
-
-    foreach (int mi in StoryProgress.UnlockedList(FlowMain.PlanetIndex))
-    {
-      var mm = Planet.Missions[mi];
-      int idx = mi;
-      var row = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
-      row.AddThemeStyleboxOverride("panel", FlowUi.Panel(
-          mi == FlowMain.MissionIndex ? GameTheme.FlowUi.Navy : GameTheme.FlowUi.NavySoft, GameTheme.MissionScreen.OfferRowPanelAlpha));
-      row.GuiInput += ev =>
-      {
-        if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-        { UiSfx.Play(); this.Select(idx); }
-      };
-      var h = new HBoxContainer();
-      h.AddThemeConstantOverride("separation", GameTheme.MissionScreen.OfferRowSeparation);
-      row.AddChild(h);
-      var tx = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.Expand, MouseFilter = MouseFilterEnum.Ignore };
-      tx.AddThemeConstantOverride("separation", GameTheme.MissionScreen.OfferTextSeparation);
-      h.AddChild(tx);
-      bool doneRow = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
-      var patronColor = GameTheme.FlowUi.Ink;
-      if (doneRow) { patronColor = GameTheme.FlowUi.Dim; }
-      else if (mi == FlowMain.MissionIndex) { patronColor = GameTheme.FlowUi.Gold; }
-      var patron = FlowUi.NavHeading(mm.Patron, GameTheme.MissionScreen.OfferTitleFontSize, patronColor);
-      patron.MouseFilter = MouseFilterEnum.Ignore;
-      tx.AddChild(patron);
-      var pitch = FlowUi.MakeLabel($"“{mm.Pitch}”", GameTheme.FlowUi.SmallTextFontSize, doneRow ? GameTheme.FlowUi.Dim : GameTheme.FlowUi.Ink,
-        HorizontalAlignment.Left, wrap: true);
-      pitch.MouseFilter = MouseFilterEnum.Ignore;
-      tx.AddChild(pitch);
-      var meta = FlowUi.MakeLabel($"{mm.Name} · {mm.Type} · {mm.Payment:N0} credits · Threat {FlowUi.ThreatPips(mm.Threat)}", GameTheme.FlowUi.SubTextFontSize,
-        GameTheme.FlowUi.Dim);
-      meta.MouseFilter = MouseFilterEnum.Ignore;
-      tx.AddChild(meta);
-      bool isSigned = signed == mm;
-      bool isDone = StoryProgress.IsCompleted(FlowMain.PlanetIndex, idx);
-      bool canSign = StoryProgress.CanSign(FlowMain.PlanetIndex, idx);
-      var acceptLabel = "Accept";
-      if (isDone && !canSign) { acceptLabel = "Completed"; }
-      else if (isSigned) { acceptLabel = "Signed"; }
-      var b = FlowUi.MakeButton(acceptLabel, GameTheme.FlowUi.BodyTextFontSize);
-      b.CustomMinimumSize = new Vector2(GameTheme.MissionScreen.AcceptButtonWidth, 0f);
-      b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-      b.Disabled = isSigned || !canSign;
-      b.Pressed += () => this.Accept(idx);
-      h.AddChild(b);
-      this.Offers.AddChild(row);
-    }
-    this.RefreshPatrons();
+      (true, _) => "Signed",
+      (false, true) => "Accept",
+      _ => "Completed",
+    };
+    this.AcceptButton.Disabled = isSigned || !canSign;
+    this.Map.SetMission(m);
+    this.SelectedOutpost = this.Map.Selected;
+    this.RefreshOutpost();
   }
 
-  // Click area for every figure slot (in FigureOrder):
-  // clicking a visitor selects their mission, hovering
-  // shows the pointing hand. No ring or name text over
-  // the characters (owner, 2026-12-27) - the selected
-  // contract reads from the offer row on the left.
-  private void BuildPatronClickAreas(Node3D root)
+  private void RefreshOutpost()
   {
-    foreach (int fi in FigureOrder)
+    if (this.OutpostBody == null)
     {
-      var holder = this.Figures[fi];
-      var hp = holder.Position;
-      var area = new Area3D { Position = hp + Vector3.Up * GameTheme.MissionScreen.PatronClickHeight * VisitorManScale };
-      var shape = new CollisionShape3D
-      {
-        Shape = new SphereShape3D { Radius = GameTheme.MissionScreen.PatronClickRadius }
-      };
-      area.AddChild(shape);
-      int slot = this.PatronMissions.Count;
-      area.InputEvent += (cam, ev, pos, normal, shapeIdx) =>
-      {
-        if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-        {
-          int mi = this.PatronMissions[slot];
-          if (mi >= 0)
-          {
-            this.Select(mi);
-          }
-        }
-      };
-      area.MouseEntered += () => this.MouseDefaultCursorShape = CursorShape.PointingHand;
-      area.MouseExited += () => this.MouseDefaultCursorShape = CursorShape.Arrow;
-      root.AddChild(area);
-      this.PatronMissions.Add(-1);
+      return;
     }
-  }
-
-  public override void _Process(double delta)
-  {
-    if (this.Holo != null)
+    var m = Mission;
+    if (m.Map != MapKind.Babylon || this.SelectedOutpost < 0)
     {
-      this.Holo.RotateY((float)delta * GameTheme.MissionScreen.HoloSpinRate);
+      this.OutpostBody.Text = m.Map != MapKind.Babylon
+        ? $"{m.Site}\n\nNo outposts are charted on this contract yet. Rogue and friendly outposts will appear on this map when the mission has them."
+        : "No rogue or friendly outpost is open to you here.";
+      return;
     }
-  }
-
-  private static Node3D Patron(Node3D root, Vector3 pos, string modelPath, float yaw, float scale)
-  {
-    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * scale };
-    root.AddChild(holder);
-    var scene = GD.Load<PackedScene>(modelPath);
-    var model = scene.Instantiate<Node3D>();
-    holder.AddChild(model);
-    // Cast explicitly (owner, 2026-12-27: legs without
-    // visible shadows) - do not rely on the GLB import
-    // default surviving a re-export.
-    foreach (var node in model.FindChildren("*", "MeshInstance3D", true, false))
-    {
-      ((MeshInstance3D)node).CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
-    }
-
-    return holder;
+    var camp = Babylon.Camps[this.SelectedOutpost];
+    string houseLine = camp.House == House.None
+      ? "Rogue - neutral, takes anyone"
+      : $"{camp.House} - standing {Reputation.Standing(camp.House):+0;-0;0}, friendly";
+    this.OutpostBody.Text =
+      $"{camp.Name}\n{houseLine}\nGuards: {camp.Guards}\n\n{camp.Description}\n\n" +
+      "Services: repair hull and shield, bar. In the mission, stand on its ground and press E to enter.";
   }
 }

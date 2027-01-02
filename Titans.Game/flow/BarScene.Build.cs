@@ -4,15 +4,10 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Wizard step 2 (Story, owner - teams stage): pick the mission.
-// Left: the mission selector (slider) with the briefing monitor
-// and the offer rows - every available mission with its own
-// Accept button (the old "Command center" top button is gone).
-// Right: the 3D port bar; the patrons standing in it are the
-// people offering the missions on the left, CLICKABLE -
-// clicking a patron selects their mission in the slider, exactly like clicking the offer row. Accept signs
-// the mission and advances to the Rider Lab.
-public partial class MissionScreen : Control
+// Bar room construction: environment, model, materials,
+// people, holo planet and lights. The host (BarGame)
+// owns the viewport, camera and player.
+public partial class BarScene : Node3D
 {
   // Baranco futuristic v2 environment (owner, 2026-12-17):
   // AgX tonemap with glow and the Forward+ contact/reflection
@@ -156,23 +151,8 @@ public partial class MissionScreen : Control
     { "mezz", "mezz.tres" }
   };
 
-  private void BuildDiorama(Control hostPanel)
+  public void Build(PlanetDef planet)
   {
-    var svc = new SubViewportContainer
-    {
-      Stretch = true,
-      MouseFilter = MouseFilterEnum.Stop
-    };
-    hostPanel.AddChild(svc);
-    var sv = new SubViewport
-    {
-      Size = new Vector2I(GameTheme.MissionScreen.DioramaWidth, GameTheme.MissionScreen.DioramaHeight),
-      RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
-      OwnWorld3D = true,
-      PhysicsObjectPicking = true
-    };
-    svc.AddChild(sv);
-
     var we = new WorldEnvironment
     {
       Environment = new Environment
@@ -200,14 +180,9 @@ public partial class MissionScreen : Control
         AdjustmentSaturation = DioramaAdjustmentSaturation
       }
     };
-    sv.AddChild(we);
+    this.AddChild(we);
 
-    var cam = new Camera3D { Position = DioramaCameraPosition, Fov = GameTheme.MissionScreen.DioramaCameraFov };
-    sv.AddChild(cam);
-    cam.LookAt(DioramaCameraTarget, Vector3.Up);
-
-    var root = new Node3D();
-    sv.AddChild(root);
+    var root = this;
     // The bar itself (owner's Baranco-Mexico futuristic v2,
     // 2026-12-17): same room geometry as the first import,
     // with PBR materials (albedo/normal/ORM, emission,
@@ -234,12 +209,11 @@ public partial class MissionScreen : Control
     // hidden there. No name text over the characters
     // (owner, 2026-12-27: no ring highlight either -
     // the selected contract reads from the offer row).
-    Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
-    this.Figures.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
-    this.Figures.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
-    this.ContactShadows.Add(ContactShadow(root, VisitorWomanPosition + ContactShadowOffset));
-    this.ContactShadows.Add(ContactShadow(root, VisitorManPosition + ContactShadowOffset));
-    this.BuildPatronClickAreas(root);
+    this.Bartender = Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
+    this.Visitors.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
+    this.Visitors.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
+    ContactShadow(root, VisitorWomanPosition + ContactShadowOffset);
+    ContactShadow(root, VisitorManPosition + ContactShadowOffset);
     // Holo planet over the far end of the counter.
     var holo = new MeshInstance3D
     {
@@ -255,9 +229,9 @@ public partial class MissionScreen : Control
     };
     var holoMat = new StandardMaterial3D
     {
-      AlbedoTexture = FlowUi.PlanetTexture(Planet, GameTheme.MissionScreen.HoloTextureSize, GameTheme.MissionScreen.HoloTextureSeed),
+      AlbedoTexture = FlowUi.PlanetTexture(planet, GameTheme.MissionScreen.HoloTextureSize, GameTheme.MissionScreen.HoloTextureSeed),
       EmissionEnabled = true,
-      EmissionTexture = FlowUi.PlanetTexture(Planet, GameTheme.MissionScreen.HoloTextureSize, GameTheme.MissionScreen.HoloTextureSeed),
+      EmissionTexture = FlowUi.PlanetTexture(planet, GameTheme.MissionScreen.HoloTextureSize, GameTheme.MissionScreen.HoloTextureSeed),
       Emission = GameTheme.MissionScreen.HoloEmissionColor,
       EmissionEnergyMultiplier = GameTheme.MissionScreen.HoloEmissionEnergy,
       ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
@@ -446,7 +420,5 @@ public partial class MissionScreen : Control
     });
   }
 
-  // Click area for every figure slot (in FigureOrder);
-  // RefreshPatrons assigns them to the unlocked missions.
 
 }

@@ -4,13 +4,13 @@ using System.Collections.Generic;
 namespace Titans;
 
 // Bar contact shadows and window frame (owner,
-// 2026-12-26/27), split from MissionScreen.Diorama.cs
+// 2026-12-26/27), split from BarScene.Build.cs
 // for the 500-line file cap. Soft radial ellipses
 // ground figures and the front bottle where the nine
 // positional shadow maps wash each other out; dark
 // mullion bars break the near-transparent window pane
 // into real window lights.
-public partial class MissionScreen : Control
+public partial class BarScene : Node3D
 {
   // Soft contact shadow under a seated visitor (owner,
   // 2026-12-27: legs without visible shadows). Nine
@@ -19,7 +19,7 @@ public partial class MissionScreen : Control
   // leg shadow never reads on the floor; this radial
   // dark ellipse grounds the boots and stool. It is
   // offset back-left, away from the visitor key light,
-  // and hides with its visitor in RefreshPatrons.
+  // under each seated visitor.
   private static readonly Vector2 ContactShadowSize = new(1.7f, 1.25f);
   private static readonly Vector3 ContactShadowOffset = new(-0.18f, 0f, -0.12f);
   private const float ContactShadowHeight = 0.015f;

@@ -45,5 +45,11 @@ public static partial class GameTheme
     public static float OfferRowPanelAlpha => GameTheme.Config.GetValue("mission_screen", "offer_row_panel_alpha", 0.9f).AsSingle();
     public static int OfferTextSeparation => GameTheme.Config.GetValue("mission_screen", "offer_text_separation", 2).AsInt32();
     public static float PatronClickHeight => GameTheme.Config.GetValue("mission_screen", "patron_click_height", 1.15f).AsSingle();
+    public static float OutpostNodeRadius => GameTheme.Config.GetValue("mission_screen", "outpost_node_radius", 10f).AsSingle();
+    public static float OutpostHitDistance => GameTheme.Config.GetValue("mission_screen", "outpost_hit_distance", 34f).AsSingle();
+    public static int OutpostLabelFontSize => GameTheme.Config.GetValue("mission_screen", "outpost_label_font_size", 15).AsInt32();
+    public static int OutpostSubLabelFontSize => GameTheme.Config.GetValue("mission_screen", "outpost_sub_label_font_size", 12).AsInt32();
+    public static Color OutpostRogueColor => GameTheme.Config.GetValue("mission_screen", "outpost_rogue_color", new Color(0.65f, 0.7f, 0.75f)).AsColor();
+    public static Color OutpostFriendlyColor => GameTheme.Config.GetValue("mission_screen", "outpost_friendly_color", new Color(0.35f, 0.85f, 0.5f)).AsColor();
   }
 }

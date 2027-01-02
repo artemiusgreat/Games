@@ -67,7 +67,13 @@ public static partial class Babylon
     // box centre, Hx/Hz its half-extents, Roof its roof
     // line as an absolute height.
     public Building[] Buildings { get; }
-    public Site(float x, float z, float r, int guards, float blockR, float bldH, House house, bool objective, Building[] buildings)
+    // Display name and description for the outpost map
+    // and selector (owner, 2027-01-01). Names/descriptions
+    // are picks until the owner renames them.
+    public string Name { get; }
+    public string Description { get; }
+    public Site(float x, float z, float r, int guards, float blockR, float bldH, House house, bool objective, Building[] buildings,
+      string name = "", string description = "")
     {
       this.C = new Vector2(x, z);
       this.R = r;
@@ -77,6 +83,8 @@ public static partial class Babylon
       this.House = house;
       this.Objective = objective;
       this.Buildings = buildings;
+      this.Name = name;
+      this.Description = description;
     }
   }
 
@@ -184,10 +192,13 @@ public static partial class Babylon
         // OutpostC is Dragons (owner, 2026-12-09; phase 3b).
         // The house assignment is provisional (owner: a
         // prototype, review later).
-        new(-441.4f, -440.6f, 200f, 5, 127f, 63f, House.Shadows, true, null),
-        new(-500.0f, 423.1f, 100f, 2, 55f, 52f, House.None, false, OutpostABuildings),
-        new(559.0f, 71.7f, 98f, 1, 53f, 38f, House.Harpies, false, OutpostBBuildings),
-        new(520.8f, 340.4f, 80f, 3, 38f, 63f, House.Dragons, false, OutpostCBuildings),
+        new(-441.4f, -440.6f, 200f, 5, 127f, 63f, House.Shadows, true, null, "Citadel", "The contract objective."),
+        new(-500.0f, 423.1f, 100f, 2, 55f, 52f, House.None, false, OutpostABuildings, "Freeport",
+          "A rogue outpost in the south-west. No house claims it, so it takes anyone - repair crews, a bar, and work for riders who ask."),
+        new(559.0f, 71.7f, 98f, 1, 53f, 38f, House.Harpies, false, OutpostBBuildings, "Harpies Outpost",
+          "An eastern Harpies outpost. Friendly riders can repair here and hear contract offers in the bar."),
+        new(520.8f, 340.4f, 80f, 3, 38f, 63f, House.Dragons, false, OutpostCBuildings, "Dragons Outpost",
+          "A walled Dragons courtyard in the east. Welcome while your standing holds; the bar is where its patrons talk."),
     };
 
   // The player's team appears here (his word, 2026-12-05:
