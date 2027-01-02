@@ -95,10 +95,11 @@ public partial class Titans
   private void UpdateOutpostPrompt()
   {
     int idx = this.ServiceOutpostIndex();
-    bool inRange = idx >= 0 && this.NeedsRepair();
+    bool inRange = idx >= 0;
     if (inRange && !this.OutpostInRange)
     {
-      this.AddFeed("Outpost in range - press E to repair hull and restore shields.");
+      string repair = this.NeedsRepair() ? "repair and " : "";
+      this.AddFeed($"Outpost in range - press E to {repair}enter the bar.");
     }
 
     this.OutpostInRange = inRange;

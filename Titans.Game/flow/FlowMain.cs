@@ -167,6 +167,11 @@ public partial class FlowMain : Node3D
         TeamRoster.Story.Add(TeamRoster.Make(RiderSpecs.Demeter));
         this.GoStoryTeam();
         break;
+      case "barwalk":
+      case "barpopup":
+      case "bargun":
+        this.GoBarHarness();
+        break;
       case "bar":
       case "missions":
         WorldConfig.Mode = WorldConfig.MapMode.Mission;

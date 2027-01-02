@@ -37,4 +37,18 @@ public partial class FlowMain
       this.EnterLab();
     }
   }
+
+  // Harness: walkable bar sub-game standalone
+  // (--flowshot=barwalk|barpopup|bargun).
+  private void GoBarHarness()
+  {
+    WorldConfig.Mode = WorldConfig.MapMode.Mission;
+    PlanetIndex = 1;
+    MissionIndex = 0;
+    WorldConfig.SelectedMission = MissionCatalog.Planets[1].Missions[0];
+    var bar = new BarGame { OutpostName = "Freeport" };
+    this.Layer.AddChild(bar);
+    if (this.Flowshot == "barpopup") { bar.CallDeferred("HarnessTalk"); }
+    if (this.Flowshot == "bargun") { bar.CallDeferred("HarnessGun"); }
+  }
 }

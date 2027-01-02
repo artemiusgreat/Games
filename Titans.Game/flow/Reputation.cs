@@ -138,6 +138,22 @@ public static class Reputation
     }
   }
 
+  // Accepting a new mission without completing the
+  // active one (owner, 2027-01-01): standing with the
+  // active employer drops by the gain completing it
+  // would have given, applied immediately in the bar.
+  public static void ApplyAbandonPenalty(House house, int threat)
+  {
+    if (house == House.None)
+    {
+      return;
+    }
+    int penalty = ReputationMath.ContractGain(threat);
+    State.Set(house, State.Get(house) - penalty);
+    Save();
+    Dbg.Print($"REPUTATION {house} -{penalty} (abandoned active contract) -> {State.Get(house)}");
+  }
+
   public static void Reset()
   {
     StateCache = new ReputationState();

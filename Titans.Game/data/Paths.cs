@@ -97,6 +97,21 @@ public static class Paths
   public const string PatronVisitorManModel = "res://assets/flow/bar/patron_visitor_man.glb";
   public const string PatronVisitorWomanModel = "res://assets/flow/bar/patron_visitor_woman.glb";
 
+  // Bar sub-game player (owner, 2027-01-01): her
+  // Soldier.zip rigged FBX (Mixamo skeleton, no
+  // animation - procedural pose in BarPlayer), converted
+  // to GLB with the base-colour map at 1024px. No licence
+  // file in the archive - confirm before release, same
+  // as the Tripo patrons above.
+  public const string SoldierPlayerModel = "res://assets/flow/bar/soldier_player.glb";
+  // Handgun (owner, 2027-01-01): Poly Haven "Service
+  // Pistol" by Mateusz Sadek, CC0 1.0, glTF 1K set.
+  public const string HandgunModel = "res://assets/flow/bar/service_pistol/service_pistol_1k.gltf";
+  // Bar music (owner, 2027-01-01): "jazz improvisation
+  // looped" by Pro Sensory (Alex McCulloch), CC0 via
+  // OpenGameArt; credit line kept here at author's ask.
+  public const string BarMusic = "res://assets/sfx/bar_jazz.mp3";
+
   // Rider HUD icons (owner, 2026-12-14): front-on
   // silhouette renders of each model above, drawn in
   // the framed box left of the player's title and
