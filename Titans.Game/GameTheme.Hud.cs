@@ -33,7 +33,7 @@ public static partial class GameTheme
     public static Color MarkerText => GameTheme.Config.GetValue("hud", "marker_text", new Color(1.0f, 0.95f, 0.7f, 1f)).AsColor();
     public static Color SelectedText => GameTheme.Config.GetValue("hud", "selected_text", new Color(1.0f, 0.95f, 0.7f, 1f)).AsColor();
     public static int WeaponRowFontSize => GameTheme.Config.GetValue("hud", "weapon_row_font_size", 12).AsInt32();
-    public static Color CdReady => GameTheme.Config.GetValue("hud", "cd_ready", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
+    public static Color CdReady => GameTheme.Config.GetValue("hud", "cd_ready", new Color(0.2f, 0.75f, 1.0f, 1f)).AsColor();
     public static Color CdCharging => GameTheme.Config.GetValue("hud", "cd_charging", new Color(1.0f, 0.15f, 0.1f, 1f)).AsColor();
     public static Color CdDead => GameTheme.Config.GetValue("hud", "cd_dead", new Color(0.5f, 0.2f, 0.18f, 1f)).AsColor();
     public static Color CdDeny => GameTheme.Config.GetValue("hud", "cd_deny", new Color(1.0f, 0.55f, 0.05f, 1f)).AsColor();

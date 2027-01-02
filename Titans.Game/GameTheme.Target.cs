@@ -29,7 +29,7 @@ public static partial class GameTheme
     public static Color EnemyText => GameTheme.Config.GetValue("target", "enemy_text", new Color(1.0f, 1.0f, 1.0f, 1f)).AsColor();
     public static int MainHealthFontSize => GameTheme.Config.GetValue("target", "main_health_font_size", 16).AsInt32();
     public static Color EnemyBarFill => GameTheme.Config.GetValue("target", "enemy_bar_fill", new Color(0.2f, 0.85f, 0.3f, 1f)).AsColor();
-    public static Color ShieldFill => GameTheme.Config.GetValue("target", "shield_fill", new Color(0.1f, 0.5f, 1.0f, 1f)).AsColor();
+    public static Color ShieldFill => GameTheme.Config.GetValue("target", "shield_fill", new Color(0.2f, 0.75f, 1.0f, 1f)).AsColor();
     public static Color FoeBarFill => GameTheme.Config.GetValue("target", "foe_bar_fill", new Color(0.2f, 0.85f, 0.3f, 1f)).AsColor();
     public static float RiderIconWidth => GameTheme.Config.GetValue("target", "rider_icon_width", 44.0f).AsSingle();
     public static float RiderIconHeight => GameTheme.Config.GetValue("target", "rider_icon_height", 45.0f).AsSingle();
