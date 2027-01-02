@@ -18,7 +18,7 @@ public static partial class Babylon
   // the disc), grown by radius + clearance, minimizing
   // the origin -> waypoint -> destination path. Zero
   // allocation: plain loops over the camp table.
-  private const float DetourClearance = 3f; // waypoint stands this far clear of the grown solid
+  private const float DetourClearance = 6f; // waypoint stands this far clear of the grown solid
   private const int DetourRingPoints = 12;  // disc waypoint candidates around the ring
   private const float DetourExcludeDist = 7f; // candidates this close to origin/previous waypoint are skipped
 

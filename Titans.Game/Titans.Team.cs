@@ -59,10 +59,11 @@ public partial class Titans
     // only inside the guard ranges - not a roster member.
     public bool Guard;
     public Vector3 GuardHome;
+    public Vector3 GuardPost;
+    public float GuardPostYaw;
+    public float GuardScanPhase;
     public bool Engaged;
     public bool Alerted; // hit by the player: engages at any distance (owner, 2026-11-25)
-    public Vector3 Patrol;
-    public float PatrolT;
     public DetourState Detour; // committed building detour (Titans.AiDetour.cs)
     // Phase 3b (owner, 2026-12-09): the guard's camp
     // affiliation - the house whose outpost it guards.
@@ -77,7 +78,6 @@ public partial class Titans
   // their pad/home at this radius, stepped by this angle.
   private const float MusterRingRadius = 13f;
   private const float MusterRingStep = 2.1f;
-  private const float GuardRingStep = 2.4f; // the guards' own ring step (wider than the muster ring's)
   private const float BracketRingRadius = 12f, BracketRingOffset = 0.8f; // bracket NPC ring around the team anchor
   private const float FourthTeamAngleDeg = 60f; // a fourth team's anchor sits rotated this far off pad 0
 

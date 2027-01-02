@@ -184,14 +184,19 @@ public partial class Titans
       for (int k = 0; k < site.Guards; k++)
       {
         var spec = pool[(seed + k) % pool.Length];
-        float ang = k * GuardRingStep + seed;
+        // Evenly spread posts around the area (owner,
+        // 2027-01-02): equal angle steps, facing outward.
+        float ang = seed + k * Mathf.Tau / Mathf.Max(1, site.Guards);
         var pos = home + new Vector3(Mathf.Sin(ang) * site.R, 0f, Mathf.Cos(ang) * site.R);
         pos.Y = Main.HeightAt(pos.X, pos.Z);
-        float yaw = Mathf.Atan2(site.C.X - pos.X, site.C.Y - pos.Z);
+        float yaw = Mathf.Atan2(pos.X - site.C.X, pos.Z - site.C.Y);
         await this.AwaitPreload(spec.ModelPath);
         var a = this.MakeAlly(TeamRoster.Make(spec), $"{Roles.AllyPrefix}G{n}", 100 + n, 1, pos, yaw, $"Guard{n}");
         a.Guard = true;
         a.GuardHome = home;
+        a.GuardPost = pos;
+        a.GuardPostYaw = yaw;
+        a.GuardScanPhase = ang;
         a.House = site.House;
         a.Objective = site.Objective;
         this.Allies.Add(a);

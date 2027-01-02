@@ -36,6 +36,12 @@ public partial class Titans
   private const float DetourRetargetDist = 25f; // target moved this far: replan from scratch
   private const float DetourMinTargetDist = 20f; // closer than this, wall slide finishes the approach
   private const float DetourCooldownSeconds = 5f; // after a no-progress replan, steer direct this long
+  // NPCs keep this distance from buildings (owner,
+  // 2027-01-02), team members included - unless the
+  // destination itself sits inside the clearance
+  // (following the player beside a building), when
+  // the plain rider radius applies: the only way.
+  private const float BuildingClearance = 7f;
 
   private static bool TryDetourYaw(RiderWalker w, RiderSpec spec, Vector3 targetPos,
       ref DetourState state, float dt, out float desiredYaw)
@@ -61,7 +67,10 @@ public partial class Titans
       state.Active = false;
     }
 
-    if (!Maps.Active.SegmentBlocked(from, to, spec.Radius,
+    float steerRadius = Maps.Active.PointInSolid(to, spec.Radius + BuildingClearance)
+      ? spec.Radius
+      : spec.Radius + BuildingClearance;
+    if (!Maps.Active.SegmentBlocked(from, to, steerRadius,
           state.Active ? state.PrevPoint : from, out var waypoint))
     {
       state.Active = false;

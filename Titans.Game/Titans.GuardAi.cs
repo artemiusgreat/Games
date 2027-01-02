@@ -71,8 +71,7 @@ public partial class Titans
       if (!Titans.IsGuardHostile(a) || !this.GuardGate(a.Walker, ref a.Engaged, a.Alerted))
       {
         a.TargetW = null;
-        this.PatrolMove(a.Walker, a.Parts, a.Spec, a.GuardHome, ref a.Yaw,
-                    ref a.Patrol, ref a.PatrolT, ref a.Detour, Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), dt);
+        this.GuardIdleAtPost(a, dt);
         continue;
       }
       var tgt = this.NearestTeamWalker(a.Walker.RootPos) ?? this.Player;
@@ -92,6 +91,39 @@ public partial class Titans
                     a.Weapon?.Class ?? a.Spec.Class, () => { a.Weapon?.StartCooldown(); this.AllyShots++; });
       }
     }
+  }
+
+  private const float GuardPostArriveDist = 2.5f;
+  private const float GuardScanAmplitude = 0.65f;
+  private const float GuardScanRate = 0.35f;
+
+  // Idle guard (owner, 2027-01-02): stay still at the
+  // evenly spread post, only the torso rotating to
+  // check the surroundings. A guard displaced by
+  // combat walks back to its post first. Hostile
+  // combat behaviour is unchanged.
+  private void GuardIdleAtPost(Ally a, float dt)
+  {
+    var to = a.GuardPost - a.Walker.RootPos;
+    to.Y = 0f;
+    if (to.Length() > GuardPostArriveDist)
+    {
+      a.Walker.TorsoTwist = 0f;
+      float yawTo = RiderWalker.YawOf(to.Normalized());
+      float desiredYaw = yawTo;
+      if (Titans.TryDetourYaw(a.Walker, a.Spec, a.GuardPost, ref a.Detour, dt, out float detourYaw))
+      {
+        desiredYaw = detourYaw;
+      }
+      var cmd = Titans.AiDriveCommand(desiredYaw, a.Yaw,
+        Mathf.Min(a.Spec.MaxSpeed, EnemyMaxSpeed), a.Spec.MaxSpeed, yawTo, dt);
+      a.Yaw = Titans.ApplyDriveCommand(a.Walker, a.Parts, a.Spec, cmd, dt,
+        NpcTurnRate, legScaledTurn: false, torsoHeadLag: true, applyTorso: true);
+      return;
+    }
+    a.Yaw = a.GuardPostYaw;
+    a.Walker.SetDrive(a.GuardPostYaw, 0f);
+    a.Walker.TorsoTwist = Mathf.Sin(this.CombatClock * GuardScanRate + a.GuardScanPhase) * GuardScanAmplitude;
   }
 
   private int BracketShots;
