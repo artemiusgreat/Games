@@ -9,7 +9,7 @@ namespace Titans;
 // entered from the rider game with E at a welcoming
 // outpost. Third-person Soldier, WASD + mouse, E talks
 // to NPCs (Freelancer-style mission popup, Titans
-// styling), H draws the handgun, Esc leaves. Hosted as
+// styling), H draws the handgun, Q leaves. Hosted as
 // an overlay in its own SubViewport world while the
 // duel tree is paused; ProcessMode.Always keeps it
 // running behind that pause.
@@ -39,6 +39,7 @@ public partial class BarGame : Control
     public int Planet;
     public int Mission = -1;
     public bool Alive = true;
+    public float FallT = -1f;
     public Vector3 BasePos;
     public Vector3 BaseRot;
   }
@@ -46,6 +47,11 @@ public partial class BarGame : Control
 
   private const float CamDistance = 3.0f;
   private const float CamHeight = 1.65f;
+  // Shoulder offset (owner, 2027-01-02): camera and
+  // aim target shift right so the player stands left
+  // of screen centre and the reticle points past him
+  // at the target, not at his back.
+  private const float CamShoulderOffset = 0.65f;
   private const float MouseSensitivity = 0.0032f;
   private const float InteractRange = 2.4f;
   private const float MusicVolumeDb = -16f;
@@ -206,8 +212,10 @@ public partial class BarGame : Control
     }
     bool popupOpen = this.Popup != null && this.Popup.Visible;
     this.StepGunFx(dt);
+    this.StepNpcFalls(dt);
     this.Player.Step(dt, this.CamYaw, popupOpen);
-    var target = this.Player.Position + Vector3.Up * CamHeight;
+    var right = new Vector3(Mathf.Cos(this.CamYaw), 0f, -Mathf.Sin(this.CamYaw));
+    var target = this.Player.Position + Vector3.Up * CamHeight + right * CamShoulderOffset;
     var offset = new Vector3(0f, 0f, CamDistance)
       .Rotated(Vector3.Right, -this.CamPitch)
       .Rotated(Vector3.Up, this.CamYaw);
@@ -215,8 +223,8 @@ public partial class BarGame : Control
     this.Cam.LookAt(target, Vector3.Up);
     int near = popupOpen ? -1 : this.NearestNpc();
     this.Prompt.Text = near >= 0
-      ? $"[E] Talk - {this.Npcs[near].Name}    [H] Handgun    [Esc] Leave bar"
-      : "[H] Handgun    [Esc] Leave bar";
+      ? $"[E] Talk - {this.Npcs[near].Name}    [H] Handgun    [Q] Leave bar"
+      : "[H] Handgun    [Q] Leave bar";
     this.Crosshair.Visible = this.Player.GunDrawn && !popupOpen;
   }
 
@@ -245,6 +253,12 @@ public partial class BarGame : Control
     switch (key)
     {
       case Key.Escape:
+        // Esc belongs to the rider game (its exit
+        // popup); it only closes the mission popup
+        // here, never leaves the bar (owner, 2027-01-02).
+        if (popupOpen) { this.ClosePopup(); }
+        break;
+      case Key.Q:
         if (Time.GetTicksMsec() - this.OpenedAt < 250)
         {
           return;
@@ -285,6 +299,17 @@ public partial class BarGame : Control
   {
     this.Player.Position = new Vector3(-2.9f, 0f, 7.6f);
     this.OpenPopup(0);
+  }
+
+  public void HarnessWalk()
+  {
+    this.Player.Position = new Vector3(-2.9f, 0f, 8.6f);
+    this.Player.Yaw = Mathf.Pi;
+    this.CamYaw = Mathf.Pi / 2f;
+    this.CamPitch = 0.12f;
+    this.Player.HarnessWalkPose();
+    this._Process(0.016);
+    this.Player.HarnessWalkPose();
   }
 
   public void HarnessGun()

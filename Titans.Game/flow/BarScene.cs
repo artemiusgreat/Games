@@ -70,15 +70,20 @@ public partial class BarScene : Node3D
   // Yaws turn the visitors' faces toward the diorama
   // camera at (-2.5, 2.2, 11.5).
   private const float PatronStoolSeatTop = 0.882f;
-  private const float BartenderScale = 2.4f;
+  // NPCs the same size as the player (owner,
+  // 2027-01-02): bartender standing at the player's
+  // 1.8, seated visitors at 1.5 - their models are
+  // normalised to seated height, so 1.5 seated reads
+  // as the same body size as 1.8 standing.
+  private const float BartenderScale = 1.8f;
   private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
   private const float BartenderYaw = -1.2f;
-  private const float VisitorWomanScale = 1.7f;
+  private const float VisitorWomanScale = 1.5f;
   private const float VisitorWomanSeatContact = 0.34f;
   private static readonly Vector3 VisitorWomanPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
   private const float VisitorWomanYaw = -0.4f;
-  private const float VisitorManScale = 1.95f;
+  private const float VisitorManScale = 1.5f;
   private const float VisitorManSeatContact = 0.32f;
   private static readonly Vector3 VisitorManPosition =
     new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);

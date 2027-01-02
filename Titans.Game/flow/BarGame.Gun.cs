@@ -3,7 +3,7 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Handgun in the bar (owner, 2027-01-01): Q pulls out
+// Handgun in the bar (owner, 2027-01-01): H pulls out
 // a Poly Haven CC0 service pistol, left click fires
 // from the camera centre, NPCs can be killed. A killed
 // NPC falls and offers nothing; no reputation effect
@@ -20,6 +20,7 @@ public partial class BarGame : Control
   private const float FlashSeconds = 0.06f;
   private const float NpcHitRadius = 0.55f;
   private const float NpcHitHeight = 1.35f;
+  private const float NpcFallSeconds = 0.9f;
 
   private void BuildGun()
   {
@@ -125,9 +126,10 @@ public partial class BarGame : Control
   {
     var npc = this.Npcs[index];
     npc.Alive = false;
-    // Fall backward off the stool / onto the floor.
-    npc.Holder.Rotation = npc.BaseRot + new Vector3(-Mathf.Pi / 2f, 0f, 0f);
-    npc.Holder.Position = npc.BasePos + new Vector3(0f, -0.55f, 0.35f);
+    // Fall animation starts; StepNpcFalls eases the
+    // body backward off the stool onto the floor
+    // (owner, 2027-01-02: fall more naturally).
+    npc.FallT = 0f;
     if (this.PopupNpc == index)
     {
       this.ClosePopup();
@@ -157,6 +159,25 @@ public partial class BarGame : Control
       CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
     };
     this.Scene.AddChild(this.Tracer);
+  }
+
+  // Eased fall: slow tip, fast drop, small settle
+  // bounce at the floor.
+  private void StepNpcFalls(float dt)
+  {
+    foreach (var npc in this.Npcs)
+    {
+      if (npc.FallT < 0f || npc.FallT >= 1f)
+      {
+        continue;
+      }
+      npc.FallT = Mathf.Min(1f, npc.FallT + dt / NpcFallSeconds);
+      float t = npc.FallT;
+      float ease = t * t * (3f - 2f * t);
+      float bounce = t > 0.82f ? Mathf.Sin((t - 0.82f) / 0.18f * Mathf.Pi) * 0.04f : 0f;
+      npc.Holder.Rotation = npc.BaseRot + new Vector3(-Mathf.Pi / 2f * ease, 0f, 0f);
+      npc.Holder.Position = npc.BasePos + new Vector3(0f, -0.55f * ease + bounce, 0.35f * ease);
+    }
   }
 
   // Called from _Process via StepGunFx in BarGame.

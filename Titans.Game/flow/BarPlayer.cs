@@ -33,9 +33,7 @@ public partial class BarPlayer : Node3D
   private const float LegSwing = 0.55f;
   private const float KneeBend = 0.7f;
   private const float ArmSwing = 0.4f;
-  private const float ArmDown = 1.15f;
-  private const float IdleBob = 0.012f;
-  private const float WalkBob = 0.035f;
+  private const float ArmDown = 1.35f;
 
   // Room bounds and solid boxes (x min, x max, z min,
   // z max), hand-authored against the bar model: walls,
@@ -47,10 +45,25 @@ public partial class BarPlayer : Node3D
     new(3.6f, 4.4f, -11.5f, 11.8f),    // east wall
     new(-5.3f, 4.4f, -12.2f, -11.2f),  // north end
     new(-5.3f, 4.4f, 11.8f, 12.6f),    // south end / entry
+    // Furniture measured off the bar model (owner,
+    // 2027-01-02: no walking through walls, tables or
+    // furniture - crates, fridge, plants, booths).
+    new(2.19f, 2.99f, 3.22f, 4.22f),   // fridge behind counter
+    new(1.40f, 2.96f, 10.0f, 11.78f),  // south-east crates
+    new(1.99f, 3.03f, 9.22f, 10.23f),  // south-east plant
+    new(-2.35f, 2.95f, 11.9f, 12.5f),  // south crates / paintings
+    new(-6.10f, -4.92f, 11.51f, 12.69f), // south-west plant
+    new(-5.61f, -4.60f, 5.45f, 6.49f), // west plant
+    new(-5.57f, -4.67f, 2.75f, 3.64f), // west plant
   };
+  // Hard room bounds inside the walls, so no step or
+  // push-out resolution can leave the room through a
+  // wall or painting.
+  private static readonly Vector4 RoomBounds = new(-4.28f, 3.28f, -10.88f, 11.48f);
   private static readonly Vector3[] StoolCentres =
   {
-    new(-1.5f, 0f, 5.9f), new(-1.5f, 0f, 1.9f),
+    new(-1.5f, 0f, 7.9f), new(-1.5f, 0f, 5.9f), new(-1.5f, 0f, 3.9f),
+    new(-1.5f, 0f, 1.9f), new(-1.5f, 0f, -0.1f),
   };
   private const float StoolRadius = 0.42f;
 
@@ -134,31 +147,29 @@ public partial class BarPlayer : Node3D
     }
     this.WalkPhase += delta * WalkCycleRate * this.SpeedBlend;
     float swing = Mathf.Sin(this.WalkPhase) * this.SpeedBlend;
-    float bob = Mathf.Abs(Mathf.Sin(this.WalkPhase)) * WalkBob * this.SpeedBlend
-      + Mathf.Sin(Time.GetTicksMsec() * 0.0016f) * IdleBob;
-    this.Rotate("Hips", Vector3.Right, 0f);
-    int hips = this.Bone("Hips");
-    if (hips >= 0)
-    {
-      var rest = this.Skeleton.GetBoneRest(hips);
-      this.Skeleton.SetBonePosePosition(hips, rest.Origin + new Vector3(0f, bob / PlayerScale, 0f));
-    }
-    this.Rotate("LeftUpLeg", Vector3.Right, swing * LegSwing);
-    this.Rotate("RightUpLeg", Vector3.Right, -swing * LegSwing);
-    this.Rotate("LeftLeg", Vector3.Right, Mathf.Max(0f, -Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
-    this.Rotate("RightLeg", Vector3.Right, Mathf.Max(0f, Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
-    this.Rotate("LeftArm", Vector3.Right, -ArmDown);
+    // No bob (owner, 2027-01-02): the idle/walk bob read
+    // as floating and breathing - feet stay grounded,
+    // hips stay at rest height.
+    // Leg swing is about the bone-local back axis; the
+    // right axis swung the legs sideways (owner report).
+    this.Rotate("LeftUpLeg", Vector3.Back, swing * LegSwing);
+    this.Rotate("RightUpLeg", Vector3.Back, -swing * LegSwing);
+    this.Rotate("LeftLeg", Vector3.Back, -Mathf.Max(0f, -Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
+    this.Rotate("RightLeg", Vector3.Back, Mathf.Max(0f, Mathf.Cos(this.WalkPhase)) * KneeBend * this.SpeedBlend);
+    // Left arm down mirrors the right arm's back-axis
+    // rotation; the right axis stretched it out front.
+    this.Rotate("LeftArm", Vector3.Up, ArmDown);
     this.Rotate("LeftArm", Vector3.Right, -swing * ArmSwing);
     if (this.GunDrawn)
     {
       // Right arm forward, level: aim pose.
-      this.Rotate("RightArm", Vector3.Back, -ArmDown);
-      this.Rotate("RightArm", Vector3.Right, 0.95f);
+      this.Rotate("RightArm", Vector3.Up, -ArmDown);
+      this.Rotate("RightArm", Vector3.Right, -1.4f);
       this.Rotate("RightForeArm", Vector3.Right, -0.12f);
     }
     else
     {
-      this.Rotate("RightArm", Vector3.Back, -ArmDown);
+      this.Rotate("RightArm", Vector3.Up, -ArmDown);
       this.Rotate("RightArm", Vector3.Right, swing * ArmSwing);
       this.Rotate("RightForeArm", Vector3.Right, -0.15f);
     }
@@ -167,10 +178,25 @@ public partial class BarPlayer : Node3D
     this.FlushPose();
   }
 
+  // Harness: freeze a mid-stride walk pose for captures.
+  private bool HarnessFrozen;
+
+  public void HarnessWalkPose()
+  {
+    this.HarnessFrozen = true;
+    this.SpeedBlend = 1f;
+    this.WalkPhase = 1.1f;
+    this.Pose(0f);
+  }
+
   // WASD in camera space; the soldier turns to face his
   // movement, or the camera yaw while the gun is drawn.
   public void Step(float delta, float cameraYaw, bool popupOpen)
   {
+    if (this.HarnessFrozen)
+    {
+      return;
+    }
     var input = Vector2.Zero;
     if (!popupOpen)
     {
@@ -203,6 +229,8 @@ public partial class BarPlayer : Node3D
 
   private static Vector3 PushOut(Vector3 p)
   {
+    p.X = Mathf.Clamp(p.X, RoomBounds.X, RoomBounds.Y);
+    p.Z = Mathf.Clamp(p.Z, RoomBounds.Z, RoomBounds.W);
     foreach (var box in Solids)
     {
       float cx = Mathf.Clamp(p.X, box.X, box.Y);
