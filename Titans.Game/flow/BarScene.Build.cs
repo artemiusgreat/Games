@@ -210,8 +210,8 @@ public partial class BarScene : Node3D
     // (owner, 2026-12-27: no ring highlight either -
     // the selected contract reads from the offer row).
     this.Bartender = Patron(root, BartenderPosition, Paths.PatronBartenderModel, BartenderYaw, BartenderScale);
-    this.Visitors.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale));
-    this.Visitors.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale));
+    this.Visitors.Add(Patron(root, VisitorWomanPosition, Paths.PatronVisitorWomanModel, VisitorWomanYaw, VisitorWomanScale, VisitorCounterLean));
+    this.Visitors.Add(Patron(root, VisitorManPosition, Paths.PatronVisitorManModel, VisitorManYaw, VisitorManScale, VisitorCounterLean));
     ContactShadow(root, VisitorWomanPosition + ContactShadowOffset);
     ContactShadow(root, VisitorManPosition + ContactShadowOffset);
     // Holo planet over the far end of the counter.

@@ -78,15 +78,24 @@ public partial class BarScene : Node3D
   private const float BartenderScale = 1.8f;
   private static readonly Vector3 BartenderPosition = new(0.35f, 0f, 3.9f);
   private const float BartenderYaw = -1.2f;
+  // Visitors lean on the counter (owner, 2027-01-02:
+  // elbows floating above the bar stand). The static
+  // seated meshes cannot bend an arm, so the holders
+  // sit closer to the counter (edge x -0.83, top
+  // y 1.19), drop a little into the seat and roll
+  // toward the counter until the counter-side forearm
+  // rests on the top instead of hovering short of it.
+  private const float VisitorCounterLean = -0.14f;
+  private const float VisitorSeatSink = 0.05f;
   private const float VisitorWomanScale = 1.5f;
   private const float VisitorWomanSeatContact = 0.34f;
   private static readonly Vector3 VisitorWomanPosition =
-    new(-1.5f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale, 5.9f);
+    new(-1.27f, PatronStoolSeatTop - VisitorWomanSeatContact * VisitorWomanScale - VisitorSeatSink, 5.9f);
   private const float VisitorWomanYaw = -0.4f;
   private const float VisitorManScale = 1.5f;
   private const float VisitorManSeatContact = 0.32f;
   private static readonly Vector3 VisitorManPosition =
-    new(-1.5f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale, 1.9f);
+    new(-1.27f, PatronStoolSeatTop - VisitorManSeatContact * VisitorManScale - VisitorSeatSink, 1.9f);
   private const float VisitorManYaw = -0.1f;
   private static readonly Vector3 WindowFixtureLightPosition = new(-4.7f, 3.45f, 4.6f);
   private static readonly Color WindowFixtureLightColor = new(1f, 0.95f, 0.88f);
@@ -103,9 +112,9 @@ public partial class BarScene : Node3D
   private const float FaceFillPenumbra = 0.6f;
 
 
-  private static Node3D Patron(Node3D root, Vector3 pos, string modelPath, float yaw, float scale)
+  private static Node3D Patron(Node3D root, Vector3 pos, string modelPath, float yaw, float scale, float lean = 0f)
   {
-    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, 0f), Scale = Vector3.One * scale };
+    var holder = new Node3D { Position = pos, Rotation = new Vector3(0f, yaw, lean), Scale = Vector3.One * scale };
     root.AddChild(holder);
     var scene = GD.Load<PackedScene>(modelPath);
     var model = scene.Instantiate<Node3D>();
