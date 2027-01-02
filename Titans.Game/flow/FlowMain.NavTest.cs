@@ -38,6 +38,15 @@ public partial class FlowMain
     }
   }
 
+  // Harness: outpost screen on the Babylon contract.
+  private void GoMissionsHarness()
+  {
+    WorldConfig.Mode = WorldConfig.MapMode.Mission;
+    PlanetIndex = 1;
+    MissionIndex = 0;
+    this.GoMissions();
+  }
+
   // Harness: walkable bar sub-game standalone
   // (--flowshot=barwalk|barpopup|bargun).
   private void GoBarHarness()
@@ -48,6 +57,7 @@ public partial class FlowMain
     WorldConfig.SelectedMission = MissionCatalog.Planets[1].Missions[0];
     var bar = new BarGame { OutpostName = "Freeport" };
     this.Layer.AddChild(bar);
+    if (this.Flowshot == "barwalk") { bar.CallDeferred("HarnessWalk"); }
     if (this.Flowshot == "barpopup") { bar.CallDeferred("HarnessTalk"); }
     if (this.Flowshot == "bargun") { bar.CallDeferred("HarnessGun"); }
   }

@@ -36,6 +36,13 @@ public static class WorldConfig
   // Tournament path and in harness runs.
   public static MissionDef SelectedMission { get; set; }
 
+  // The outpost picked on the outpost screen (owner,
+  // 2027-01-02): deploy starts in that outpost's bar,
+  // the rider waiting outside it. Babylon camp index,
+  // -1 = none (normal spawn). Consumed by the first
+  // deploy so a later lab visit never teleports back.
+  public static int StartOutpostIndex { get; set; } = -1;
+
   // The building kit for City maps (owner): each mission
   // contract names the kit its city is built from (real
   // building models converted from the map archives the owner
@@ -154,6 +161,7 @@ public static class WorldConfig
     Mode = InitMode();
     Biome = InitBiome();
     SelectedMission = null;
+    StartOutpostIndex = -1;
     CityKit = InitCityKit();
     SkyTex = InitSky();
     SnowGround = InitSnow();

@@ -3,11 +3,12 @@ using Titans.Definitions;
 
 namespace Titans;
 
-// Wizard step 2 (Story): pick the mission. Left: the
-// mission selector with the briefing monitor, then the
-// selected outpost's description in place of the old
-// mission list (owner, 2027-01-01), and one Accept
-// button. Right: the outpost map, like the planet map,
+// Wizard step 2 (Story): the outpost screen. No
+// mission selector here (owner, 2027-01-02): the
+// mission is selected in the bar mode, this screen
+// shows the current contract's briefing, the selected
+// outpost's description, and one Accept button.
+// Right: the outpost map, like the planet map,
 // showing only rogue and friendly-house outposts. The
 // bar itself is entered in the rider game (press E at
 // a welcoming outpost).
@@ -15,7 +16,7 @@ public partial class MissionScreen : Control
 {
   public FlowMain Flow { get; set; }
 
-  private Label SelName, BriefBody, Status, OutpostBody;
+  private Label BriefBody, Status, OutpostBody;
   private Button AcceptButton;
   private OutpostMap Map;
   private int SelectedOutpost = -1;
@@ -63,8 +64,6 @@ public partial class MissionScreen : Control
     var sv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     sv.AddThemeConstantOverride("separation", GameTheme.FlowUi.PanelColumnSeparation);
     side.AddChild(sv);
-    sv.AddChild(FlowUi.NavHeading("Mission", GameTheme.FlowUi.SectionHeadingFontSize, GameTheme.FlowUi.Gold));
-    sv.AddChild(FlowUi.SelectorRow(out this.SelName, GameTheme.MissionScreen.MissionSelectorFontSize, this.StepMission));
     var briefScroll = new ScrollContainer
     {
       CustomMinimumSize = new Vector2(0f, GameTheme.MissionScreen.BriefScrollMinHeight),
@@ -124,22 +123,6 @@ public partial class MissionScreen : Control
     }
   }
 
-  private void StepMission(int d)
-  {
-    var un = StoryProgress.UnlockedList(FlowMain.PlanetIndex);
-    if (un.Count == 0)
-    {
-      return;
-    }
-    int cur = un.IndexOf(FlowMain.MissionIndex);
-    if (cur < 0)
-    {
-      cur = 0;
-    }
-    FlowMain.MissionIndex = un[(cur + d + un.Count) % un.Count];
-    this.Refresh();
-  }
-
   private void Select(int missionIdx)
   {
     FlowMain.MissionIndex = missionIdx;
@@ -149,6 +132,7 @@ public partial class MissionScreen : Control
   private void SelectOutpost(int campIndex)
   {
     this.SelectedOutpost = campIndex;
+    WorldConfig.StartOutpostIndex = campIndex;
     this.RefreshOutpost();
   }
 
@@ -179,13 +163,12 @@ public partial class MissionScreen : Control
 
   private void Refresh()
   {
-    if (this.SelName == null)
+    if (this.BriefBody == null)
     {
       return;
     }
     ClampToUnlocked();
     var m = Mission;
-    this.SelName.Text = m.Name;
     this.BriefBody.Text =
             $"Mission: {m.Name}\nType: {m.Type}\nTerrain: {m.Biome}\nEmployer: {m.Employer}\n" +
             $"Payment: {m.Payment:N0} credits\nThreat: {FlowUi.ThreatPips(m.Threat)}\n\n" +
@@ -193,7 +176,7 @@ public partial class MissionScreen : Control
     var signed = WorldConfig.SelectedMission;
     this.Status.Text = signed != null && signed.Planet == Planet
             ? $"Mission signed: {signed.Name}. Accepting another replaces it."
-            : "Select an outpost on the map. Accept signs the mission and deploys.";
+            : "Select an outpost on the map. Deploy starts in its bar.";
     bool canSign = StoryProgress.CanSign(FlowMain.PlanetIndex, FlowMain.MissionIndex);
     bool isSigned = signed == m;
     this.AcceptButton.Text = (isSigned, canSign) switch
@@ -205,6 +188,7 @@ public partial class MissionScreen : Control
     this.AcceptButton.Disabled = isSigned || !canSign;
     this.Map.SetMission(m);
     this.SelectedOutpost = this.Map.Selected;
+    WorldConfig.StartOutpostIndex = m.Map == MapKind.Babylon ? this.SelectedOutpost : -1;
     this.RefreshOutpost();
   }
 

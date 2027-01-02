@@ -41,7 +41,6 @@ public static partial class GameTheme
     public static float SeatingFillEnergy => GameTheme.Config.GetValue("mission_screen", "seating_fill_energy", 1.8f).AsSingle();
     public static float PatronClickRadius => GameTheme.Config.GetValue("mission_screen", "patron_click_radius", 1.0f).AsSingle();
     public static float ContractsStretchRatio => GameTheme.Config.GetValue("mission_screen", "contracts_stretch_ratio", 1.0f).AsSingle();
-    public static int MissionSelectorFontSize => GameTheme.Config.GetValue("mission_screen", "mission_selector_font_size", 15).AsInt32();
     public static float OfferRowPanelAlpha => GameTheme.Config.GetValue("mission_screen", "offer_row_panel_alpha", 0.9f).AsSingle();
     public static int OfferTextSeparation => GameTheme.Config.GetValue("mission_screen", "offer_text_separation", 2).AsInt32();
     public static float PatronClickHeight => GameTheme.Config.GetValue("mission_screen", "patron_click_height", 1.15f).AsSingle();

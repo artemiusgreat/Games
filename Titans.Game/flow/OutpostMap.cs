@@ -24,6 +24,10 @@ public partial class OutpostMap : Control
   private readonly List<int> Shown = new();
 
   private const float MapPadding = 46f;
+  // Owner, 2027-01-02: marks slightly closer to the
+  // centre - the fitted span is drawn at 85% so the
+  // middle of the map does not look empty.
+  private const float MapInsetScale = 0.85f;
 
   public override void _Ready()
   {
@@ -83,17 +87,8 @@ public partial class OutpostMap : Control
     var span = max - min;
     float scale = Mathf.Min(
       (this.Size.X - MapPadding * 2f) / Mathf.Max(span.X, 1f),
-      (this.Size.Y - MapPadding * 2f) / Mathf.Max(span.Y, 1f));
+      (this.Size.Y - MapPadding * 2f) / Mathf.Max(span.Y, 1f)) * MapInsetScale;
     return this.Size * 0.5f + (world - (min + max) * 0.5f) * scale;
-  }
-
-  private float MapScale()
-  {
-    var (min, max) = this.FitBounds();
-    var span = max - min;
-    return Mathf.Min(
-      (this.Size.X - MapPadding * 2f) / Mathf.Max(span.X, 1f),
-      (this.Size.Y - MapPadding * 2f) / Mathf.Max(span.Y, 1f));
   }
 
   private Vector2 CampPos(Babylon.Site camp) => this.WorldToMap(camp.C);
@@ -165,7 +160,7 @@ public partial class OutpostMap : Control
       this.DrawArc(ctr, r, 0f, Mathf.Tau, 64, GameTheme.FlowUi.Steel, 1.5f, true);
       var site = ctr + (this.Mission?.SitePos ?? Vector2.Zero) * r;
       this.DrawCircle(site, GameTheme.MissionScreen.OutpostNodeRadius, GameTheme.FlowUi.Gold);
-      this.DrawString(font, site + new Vector2(-90f, 34f), this.Mission?.Site ?? "",
+      this.DrawString(font, site + new Vector2(-90f, GameTheme.UniverseMap.NameLabelOffsetY), this.Mission?.Site ?? "",
         HorizontalAlignment.Center, 180f, GameTheme.MissionScreen.OutpostLabelFontSize, GameTheme.FlowUi.Ink);
       return;
     }
@@ -186,8 +181,9 @@ public partial class OutpostMap : Control
       var camp = Babylon.Camps[i];
       var ctr = this.CampPos(camp);
       bool sel = i == this.Selected;
-      float groundR = camp.R * this.MapScale();
-      this.DrawArc(ctr, groundR, 0f, Mathf.Tau, 48, new Color(CampColor(camp), 0.35f), 1f, true);
+      // No external ground circle (owner, 2027-01-02):
+      // the node, its border ring and the selected/hover
+      // ring are the whole mark, like the planet map.
       if (sel)
       {
         this.DrawCircle(ctr, GameTheme.UniverseMap.SelectedHaloRadius, new Color(GameTheme.FlowUi.Gold, GameTheme.UniverseMap.SelectedHaloAlpha));
@@ -203,10 +199,13 @@ public partial class OutpostMap : Control
       this.DrawArc(ctr, GameTheme.MissionScreen.OutpostNodeRadius + 2f, 0f, Mathf.Tau, GameTheme.UniverseMap.RingSegments,
         sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink, sel ? 2.5f : 1.5f, true);
       string sub = camp.House == House.None ? "Rogue" : camp.House.ToString();
-      this.DrawString(font, ctr + new Vector2(-90f, 34f), camp.Name,
+      // Label spacing matches the planet selector
+      // (owner, 2027-01-02): same name/sub offsets
+      // from the node centre as UniverseMap.
+      this.DrawString(font, ctr + new Vector2(-90f, GameTheme.UniverseMap.NameLabelOffsetY), camp.Name,
         HorizontalAlignment.Center, 180f, GameTheme.MissionScreen.OutpostLabelFontSize,
         sel ? GameTheme.FlowUi.Gold : GameTheme.FlowUi.Ink);
-      this.DrawString(font, ctr + new Vector2(-90f, 52f), sub,
+      this.DrawString(font, ctr + new Vector2(-90f, GameTheme.UniverseMap.SystemLabelOffsetY), sub,
         HorizontalAlignment.Center, 180f, GameTheme.MissionScreen.OutpostSubLabelFontSize, GameTheme.FlowUi.Steel);
     }
   }

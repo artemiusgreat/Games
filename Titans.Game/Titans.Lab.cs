@@ -100,6 +100,9 @@ public partial class Titans
       this.Radar.Visible = true;
       Input.MouseMode = Input.MouseModeEnum.Captured;
       Dbg.Print("LAB deploy: duel started with the lab loadout");
+      // Owner, 2027-01-02: with an outpost selected,
+      // the game starts in its bar, not outside.
+      this.StartInSelectedOutpostBar();
     };
     lab.OnSelectionChanged = () => this.SetRiderSelection(lab.PlayerSpecId, lab.EnemySpecId);
     // Showroom stance (owner, 2026-11-25): the lab rider

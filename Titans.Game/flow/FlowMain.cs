@@ -174,8 +174,7 @@ public partial class FlowMain : Node3D
         break;
       case "bar":
       case "missions":
-        WorldConfig.Mode = WorldConfig.MapMode.Mission;
-        this.GoMissions();
+        this.GoMissionsHarness();
         break;
       default:
         switch (StartScreen)
