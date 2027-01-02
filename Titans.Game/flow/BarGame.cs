@@ -205,6 +205,7 @@ public partial class BarGame : Control
       this.Scene.Holo.RotateY(dt * GameTheme.MissionScreen.HoloSpinRate);
     }
     bool popupOpen = this.Popup != null && this.Popup.Visible;
+    this.StepGunFx(dt);
     this.Player.Step(dt, this.CamYaw, popupOpen);
     var target = this.Player.Position + Vector3.Up * CamHeight;
     var offset = new Vector3(0f, 0f, CamDistance)
@@ -289,11 +290,13 @@ public partial class BarGame : Control
   public void HarnessGun()
   {
     this.Player.Position = new Vector3(-2.9f, 0f, 8.6f);
-    this.CamYaw = 0f;
+    this.CamYaw = -0.48f;
+    this.CamPitch = 0.12f;
     if (!this.Player.GunDrawn)
     {
       this.ToggleGun();
     }
+    this._Process(0.016);
     this.Shoot();
   }
 }

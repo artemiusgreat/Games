@@ -152,8 +152,8 @@ public partial class BarPlayer : Node3D
     if (this.GunDrawn)
     {
       // Right arm forward, level: aim pose.
-      this.Rotate("RightArm", Vector3.Back, -ArmDown * 0.15f);
-      this.Rotate("RightArm", Vector3.Right, -1.35f);
+      this.Rotate("RightArm", Vector3.Back, -ArmDown);
+      this.Rotate("RightArm", Vector3.Right, 0.95f);
       this.Rotate("RightForeArm", Vector3.Right, -0.12f);
     }
     else
