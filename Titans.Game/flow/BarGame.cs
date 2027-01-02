@@ -9,7 +9,7 @@ namespace Titans;
 // entered from the rider game with E at a welcoming
 // outpost. Third-person Soldier, WASD + mouse, E talks
 // to NPCs (Freelancer-style mission popup, Titans
-// styling), Q draws the handgun, Esc leaves. Hosted as
+// styling), H draws the handgun, Esc leaves. Hosted as
 // an overlay in its own SubViewport world while the
 // duel tree is paused; ProcessMode.Always keeps it
 // running behind that pause.
@@ -215,8 +215,8 @@ public partial class BarGame : Control
     this.Cam.LookAt(target, Vector3.Up);
     int near = popupOpen ? -1 : this.NearestNpc();
     this.Prompt.Text = near >= 0
-      ? $"[E] Talk - {this.Npcs[near].Name}    [Q] Handgun    [Esc] Leave bar"
-      : "[Q] Handgun    [Esc] Leave bar";
+      ? $"[E] Talk - {this.Npcs[near].Name}    [H] Handgun    [Esc] Leave bar"
+      : "[H] Handgun    [Esc] Leave bar";
     this.Crosshair.Visible = this.Player.GunDrawn && !popupOpen;
   }
 
@@ -262,7 +262,7 @@ public partial class BarGame : Control
           }
         }
         break;
-      case Key.Q:
+      case Key.H:
         if (!popupOpen)
         {
           this.ToggleGun();
