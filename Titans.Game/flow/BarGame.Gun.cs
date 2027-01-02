@@ -20,7 +20,17 @@ public partial class BarGame : Control
   private const float FlashSeconds = 0.06f;
   private const float NpcHitRadius = 0.55f;
   private const float NpcHitHeight = 1.35f;
-  private const float NpcFallSeconds = 0.9f;
+  private const float NpcFallSeconds = 1.1f;
+  private const float MuzzleHeight = 1.45f;
+  private const float MuzzleForward = 0.55f;
+  // Final holder heights on the floor: the old fall
+  // rotated about the seat origin and dropped the
+  // holder to y -0.18, so the body lay mostly under
+  // the floor (owner, 2027-01-02). These put the
+  // lowest body point just on the floorboards.
+  private const float VisitorFallY = 0.45f;
+  private const float BartenderFallY = 0.28f;
+  private const float FallShift = 0.55f;
 
   private void BuildGun()
   {
@@ -31,9 +41,19 @@ public partial class BarGame : Control
     }
     var scene = GD.Load<PackedScene>(Paths.HandgunModel);
     this.Gun = scene.Instantiate<Node3D>();
-    this.Gun.Scale = Vector3.One * GunScale;
-    this.Gun.Rotation = new Vector3(0f, -Mathf.Pi / 2f, 0f);
-    this.Gun.Position = new Vector3(0.02f, 0.03f, -0.04f);
+    // Grip orientation (owner, 2027-01-02: handgun
+    // twisted, pointing sideways). The pistol model
+    // points its barrel along +X with +Y up; in the
+    // aim pose the hand bone's local Y points forward
+    // and its Z up-left, measured from the rig. This
+    // basis maps barrel to hand-forward and pistol-up
+    // to world-up, so the gun sits in the fist pointing
+    // where the arm points.
+    var gunBasis = new Basis(
+      new Vector3(0.10f, 0.995f, 0.01f) * GunScale,
+      new Vector3(-0.66f, 0.06f, 0.75f) * GunScale,
+      new Vector3(0.75f, -0.08f, 0.66f) * GunScale);
+    this.Gun.Transform = new Transform3D(gunBasis, new Vector3(0f, 0.03f, -0.01f));
     foreach (var node in this.Gun.FindChildren("*", "Node3D", true, false))
     {
       string name = node.Name;
@@ -83,14 +103,20 @@ public partial class BarGame : Control
     {
       return;
     }
-    var from = this.Cam.GlobalPosition;
     var dir = -this.Cam.GlobalTransform.Basis.Z;
+    // The shot starts at the muzzle, not the camera
+    // (owner, 2027-01-02: shot at the window killed the
+    // woman behind him). From the camera, an NPC between
+    // camera and player - behind the player - sat on the
+    // crosshair line and took the hit. From the muzzle,
+    // only NPCs in front of the player can be hit, and
+    // walls/furniture block the ray.
+    var from = this.Player.Position + Vector3.Up * MuzzleHeight + dir * MuzzleForward;
     this.FlashT = FlashSeconds;
-    this.MuzzleFlash.Position = this.Player.Position + Vector3.Up * 1.45f + dir * 0.6f;
+    this.MuzzleFlash.Position = from;
     this.MuzzleFlash.LightEnergy = 5f;
     this.GunShot.Play();
-    // Nearest living NPC whose body sphere the shot
-    // line passes through.
+    float blockT = BarPlayer.ShotBlockDistance(from, dir);
     int hit = -1;
     float hitT = float.MaxValue;
     for (int i = 0; i < this.Npcs.Count; i++)
@@ -101,8 +127,12 @@ public partial class BarGame : Control
         continue;
       }
       var centre = npc.Holder.Position + Vector3.Up * NpcHitHeight;
+      if ((centre - this.Player.Position).Dot(dir) < 0.4f)
+      {
+        continue;
+      }
       float t = (centre - from).Dot(dir);
-      if (t < 0.5f || t > hitT)
+      if (t < 0.2f || t > hitT || t > blockT)
       {
         continue;
       }
@@ -113,8 +143,8 @@ public partial class BarGame : Control
         hitT = t;
       }
     }
-    var end = hit >= 0 ? from + dir * hitT : from + dir * 18f;
-    this.ShowTracer(this.MuzzleFlash.Position, end);
+    float endT = hit >= 0 ? hitT : Mathf.Min(blockT, 18f);
+    this.ShowTracer(from, from + dir * endT);
     if (hit >= 0)
     {
       this.KillNpc(hit);
@@ -161,8 +191,13 @@ public partial class BarGame : Control
     this.Scene.AddChild(this.Tracer);
   }
 
-  // Eased fall: slow tip, fast drop, small settle
-  // bounce at the floor.
+  // Death fall (owner, 2027-01-02: unnatural, woman
+  // falling through the floor). Seated visitors slump
+  // sideways off the stool away from the counter; the
+  // bartender falls backward. Rotation is a quaternion
+  // slerp in holder-local space, the holder arcs down
+  // to a floor height where the body rests on the
+  // boards, with a small settle at the end.
   private void StepNpcFalls(float dt)
   {
     foreach (var npc in this.Npcs)
@@ -174,9 +209,16 @@ public partial class BarGame : Control
       npc.FallT = Mathf.Min(1f, npc.FallT + dt / NpcFallSeconds);
       float t = npc.FallT;
       float ease = t * t * (3f - 2f * t);
-      float bounce = t > 0.82f ? Mathf.Sin((t - 0.82f) / 0.18f * Mathf.Pi) * 0.04f : 0f;
-      npc.Holder.Rotation = npc.BaseRot + new Vector3(-Mathf.Pi / 2f * ease, 0f, 0f);
-      npc.Holder.Position = npc.BasePos + new Vector3(0f, -0.55f * ease + bounce, 0.35f * ease);
+      var axis = npc.FallSide ? Vector3.Back : Vector3.Right;
+      float angle = (npc.FallSide ? 1.35f : -1.45f) * ease;
+      npc.Holder.Quaternion = npc.BaseQuat * new Quaternion(axis, angle);
+      var shiftDir = npc.BaseQuat * (npc.FallSide ? Vector3.Left : Vector3.Forward);
+      shiftDir.Y = 0f;
+      float finalY = npc.FallSide ? VisitorFallY : BartenderFallY;
+      float bounce = t > 0.85f ? Mathf.Sin((t - 0.85f) / 0.15f * Mathf.Pi) * 0.015f : 0f;
+      var pos = npc.BasePos + shiftDir.Normalized() * FallShift * ease * ease;
+      pos.Y = Mathf.Lerp(npc.BasePos.Y, finalY, ease) + Mathf.Sin(t * Mathf.Pi) * 0.04f + bounce;
+      npc.Holder.Position = pos;
     }
   }
 

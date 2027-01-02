@@ -250,6 +250,75 @@ public partial class BarPlayer : Node3D
     this.Pose(delta);
   }
 
+  // Nearest wall/furniture distance along a shot ray
+  // (owner, 2027-01-02: a shot at the window killed an
+  // NPC behind the player). The movement solids double
+  // as shot blockers; the counter block is waist high,
+  // walls and furniture stand taller. Picks.
+  private const float CounterBlockHeight = 1.19f;
+  private const float SolidBlockHeight = 2.6f;
+  private const float StoolBlockHeight = 0.88f;
+
+  public static float ShotBlockDistance(Vector3 from, Vector3 dir)
+  {
+    float best = float.MaxValue;
+    for (int i = 0; i < Solids.Length; i++)
+    {
+      var box = Solids[i];
+      float height = i == 0 ? CounterBlockHeight : SolidBlockHeight;
+      float t = RayBox(from, dir, new Vector3(box.X, 0f, box.Z), new Vector3(box.Y, height, box.W));
+      if (t > 0.1f && t < best)
+      {
+        best = t;
+      }
+    }
+    foreach (var stool in StoolCentres)
+    {
+      float t = RayBox(from, dir,
+        new Vector3(stool.X - StoolRadius, 0f, stool.Z - StoolRadius),
+        new Vector3(stool.X + StoolRadius, StoolBlockHeight, stool.Z + StoolRadius));
+      if (t > 0.1f && t < best)
+      {
+        best = t;
+      }
+    }
+    return best;
+  }
+
+  private static float RayBox(Vector3 from, Vector3 dir, Vector3 lo, Vector3 hi)
+  {
+    float tMin = 0f;
+    float tMax = float.MaxValue;
+    for (int axis = 0; axis < 3; axis++)
+    {
+      float o = axis switch { 0 => from.X, 1 => from.Y, _ => from.Z };
+      float d = axis switch { 0 => dir.X, 1 => dir.Y, _ => dir.Z };
+      float mn = axis switch { 0 => lo.X, 1 => lo.Y, _ => lo.Z };
+      float mx = axis switch { 0 => hi.X, 1 => hi.Y, _ => hi.Z };
+      if (Mathf.Abs(d) < 0.0001f)
+      {
+        if (o < mn || o > mx)
+        {
+          return -1f;
+        }
+        continue;
+      }
+      float t1 = (mn - o) / d;
+      float t2 = (mx - o) / d;
+      if (t1 > t2)
+      {
+        (t1, t2) = (t2, t1);
+      }
+      tMin = Mathf.Max(tMin, t1);
+      tMax = Mathf.Min(tMax, t2);
+      if (tMin > tMax)
+      {
+        return -1f;
+      }
+    }
+    return tMin;
+  }
+
   private static Vector3 PushOut(Vector3 p)
   {
     p.X = Mathf.Clamp(p.X, RoomBounds.X, RoomBounds.Y);
@@ -298,3 +367,4 @@ public partial class BarPlayer : Node3D
     return p;
   }
 }
+

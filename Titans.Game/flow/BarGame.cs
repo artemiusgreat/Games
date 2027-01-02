@@ -41,7 +41,8 @@ public partial class BarGame : Control
     public bool Alive = true;
     public float FallT = -1f;
     public Vector3 BasePos;
-    public Vector3 BaseRot;
+    public Quaternion BaseQuat;
+    public bool FallSide;
   }
   private readonly List<Npc> Npcs = new();
 
@@ -136,7 +137,8 @@ public partial class BarGame : Control
         Planet = FlowMain.PlanetIndex,
         Mission = mission,
         BasePos = this.Scene.Visitors[i].Position,
-        BaseRot = this.Scene.Visitors[i].Rotation,
+        BaseQuat = this.Scene.Visitors[i].Quaternion,
+        FallSide = true,
       });
     }
     this.Npcs.Add(new Npc
@@ -146,7 +148,8 @@ public partial class BarGame : Control
       Planet = FlowMain.PlanetIndex,
       Mission = -1,
       BasePos = this.Scene.Bartender.Position,
-      BaseRot = this.Scene.Bartender.Rotation,
+      BaseQuat = this.Scene.Bartender.Quaternion,
+      FallSide = false,
     });
   }
 
@@ -213,10 +216,18 @@ public partial class BarGame : Control
     bool popupOpen = this.Popup != null && this.Popup.Visible;
     this.StepGunFx(dt);
     this.StepNpcFalls(dt);
+    this.Player.AimPitch = -this.CamPitch;
     this.Player.Step(dt, this.CamYaw, popupOpen);
     var right = new Vector3(Mathf.Cos(this.CamYaw), 0f, -Mathf.Sin(this.CamYaw));
-    var target = this.Player.Position + Vector3.Up * CamHeight + right * CamShoulderOffset;
-    var offset = new Vector3(0f, 0f, CamDistance)
+    // Looking up (owner, 2027-01-02: mouse blocked, could
+    // not shoot the ceiling): the old pitch clamp stopped
+    // at -0.15, about 9 degrees above level. Pitch now
+    // reaches -0.9; the look target rises and the boom
+    // shortens as pitch drops, so the camera stays off
+    // the floor instead of burying itself.
+    float lookUp = Mathf.Max(0f, -this.CamPitch);
+    var target = this.Player.Position + Vector3.Up * (CamHeight + lookUp * 1.1f) + right * CamShoulderOffset;
+    var offset = new Vector3(0f, 0f, CamDistance * (1f - lookUp * 0.35f))
       .Rotated(Vector3.Right, -this.CamPitch)
       .Rotated(Vector3.Up, this.CamYaw);
     this.Cam.Position = target + offset;
@@ -234,7 +245,7 @@ public partial class BarGame : Control
       && !(this.Popup?.Visible ?? false))
     {
       this.CamYaw -= mm.Relative.X * MouseSensitivity;
-      this.CamPitch = Mathf.Clamp(this.CamPitch + mm.Relative.Y * MouseSensitivity, -0.15f, 0.9f);
+      this.CamPitch = Mathf.Clamp(this.CamPitch + mm.Relative.Y * MouseSensitivity, -0.9f, 0.95f);
     }
     else if (@event is InputEventKey k && k.Pressed && !k.Echo)
     {
@@ -315,8 +326,8 @@ public partial class BarGame : Control
   public void HarnessGun()
   {
     this.Player.Position = new Vector3(-2.9f, 0f, 8.6f);
-    this.CamYaw = -0.48f;
-    this.CamPitch = 0.12f;
+    this.CamYaw = -0.54f;
+    this.CamPitch = 0.02f;
     if (!this.Player.GunDrawn)
     {
       this.ToggleGun();
